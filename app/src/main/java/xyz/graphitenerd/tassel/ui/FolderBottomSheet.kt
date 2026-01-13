@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -215,7 +214,7 @@ fun FolderBottomSheetContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { currentFolder.parent?.let { onNavigateToFolder(it) } }
+                    .clickable { onNavigateToFolder(currentFolder.parent)  }
                     .padding(vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -228,7 +227,7 @@ fun FolderBottomSheetContent(
                         .padding(end = 4.dp)
                 )
                 Text(
-                    text = "Back to ${currentFolder.parent?.folderName ?: "home"}",
+                    text = "Back to ${currentFolder.parent.folderName}",
                     color = Color.Gray,
                     fontSize = 14.sp
                 )
