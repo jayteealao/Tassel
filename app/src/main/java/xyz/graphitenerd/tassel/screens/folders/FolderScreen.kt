@@ -6,9 +6,7 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.Divider
@@ -38,7 +36,6 @@ import compose.icons.fontawesomeicons.solid.FolderPlus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.FileTree
@@ -75,10 +72,6 @@ fun FolderScreen(
         initialValue = ModalBottomSheetValue.Hidden,
         skipHalfExpanded = true
     )
-    val createFolderSheetState = rememberModalBottomSheetState(
-        initialValue = ModalBottomSheetValue.Hidden,
-        skipHalfExpanded = true
-    )
 
     // Collect folder selection state
     val folderSelectionState by VM.folderSelectionStateFlow.collectAsStateWithLifecycle(
@@ -107,7 +100,7 @@ fun FolderScreen(
     }
 
     // Handle back press to close bottom sheet
-    BackHandler(enabled = bottomSheetState.isVisible) {
+    BackHandler(enabled = bottomSheetState.isVisible && !showCreateFolderSheet) {
         scope.launch {
             bottomSheetState.hide()
             folderSelectionState.toggleFolderSelection()
@@ -117,14 +110,14 @@ fun FolderScreen(
     // Sync create folder sheet state
     LaunchedEffect(showCreateFolderSheet) {
         if (showCreateFolderSheet) {
-            createFolderSheetState.show()
+            bottomSheetState.show()
         } else {
-            createFolderSheetState.hide()
+            bottomSheetState.hide()
         }
     }
 
     // Handle back press to close create folder sheet
-    BackHandler(enabled = createFolderSheetState.isVisible) {
+    BackHandler(enabled = bottomSheetState.isVisible && showCreateFolderSheet) {
         VM.hideCreateFolderSheet()
     }
 
@@ -137,45 +130,48 @@ fun FolderScreen(
     }
 
     FolderBottomSheet(
-        sheetState = createFolderSheetState,
-        currentFolder = folderSelectionState.currentFolder,
-        selectedFolder = null,
-        onNavigateToFolder = { folderSelectionState.onClick(it) },
-        onFolderSelected = { },
-        onCreateFolder = { name -> VM.createFolder(name) },
-        onDismiss = { VM.hideCreateFolderSheet() },
-        onConfirm = { },
-        isCreateMode = true,
-        createButtonEnabled = true
-    ) {
-        FolderBottomSheet(
         sheetState = bottomSheetState,
         currentFolder = folderSelectionState.currentFolder,
-        selectedFolder = folderSelectionState.selectedFolder,
+        selectedFolder = if (showCreateFolderSheet) null else folderSelectionState.selectedFolder,
         onNavigateToFolder = { folderSelectionState.onClick(it) },
         onFolderSelected = { folder ->
-            if (folder.folderId == folderSelectionState.selectedFolder?.folderId) {
-                folderSelectionState.onFolderSelected(FileTree())
+            if (showCreateFolderSheet) {
+                // In create mode, navigation selects the parent folder
             } else {
-                folderSelectionState.onFolderSelected(folder)
+                if (folder.folderId == folderSelectionState.selectedFolder?.folderId) {
+                    folderSelectionState.onFolderSelected(FileTree())
+                } else {
+                    folderSelectionState.onFolderSelected(folder)
+                }
             }
         },
         onCreateFolder = { name ->
-            folderSelectionState.createFolder(name)
+            if (showCreateFolderSheet) {
+                VM.createFolder(name)
+            } else {
+                folderSelectionState.createFolder(name)
+            }
         },
         onDismiss = {
-            scope.launch {
-                bottomSheetState.hide()
-                folderSelectionState.toggleFolderSelection()
-                folderSelectionState.onFolderSelected(FileTree())
+            if (showCreateFolderSheet) {
+                VM.hideCreateFolderSheet()
+            } else {
+                scope.launch {
+                    bottomSheetState.hide()
+                    folderSelectionState.toggleFolderSelection()
+                    folderSelectionState.onFolderSelected(FileTree())
+                }
             }
         },
         onConfirm = {
-            VM.moveSelectedItems()
-            scope.launch {
-                bottomSheetState.hide()
+            if (!showCreateFolderSheet) {
+                VM.moveSelectedItems()
+                scope.launch {
+                    bottomSheetState.hide()
+                }
             }
-        }
+        },
+        showCreateFolderExpanded = showCreateFolderSheet
     ) {
         Scaffold(
             scaffoldState = scaffoldState,
@@ -309,7 +305,6 @@ fun FolderScreen(
                 }
             }
         }
-    }
     }
     }
 }
