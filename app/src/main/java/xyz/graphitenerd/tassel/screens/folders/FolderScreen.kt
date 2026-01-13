@@ -41,7 +41,6 @@ import kotlinx.coroutines.withContext
 import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.ui.BookmarkCard
-import xyz.graphitenerd.tassel.ui.CreateFolderBottomSheet
 import xyz.graphitenerd.tassel.ui.FileTree
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.FolderCard
@@ -137,13 +136,17 @@ fun FolderScreen(
         }
     }
 
-    CreateFolderBottomSheet(
+    FolderBottomSheet(
         sheetState = createFolderSheetState,
-        parentFolder = folderSelectionState.currentFolder,
-        onNavigateToParent = { folderSelectionState.onClick(it) },
-        onParentSelected = { },
-        onCreateFolder = { name, _ -> VM.createFolder(name) },
-        onDismiss = { VM.hideCreateFolderSheet() }
+        currentFolder = folderSelectionState.currentFolder,
+        selectedFolder = null,
+        onNavigateToFolder = { folderSelectionState.onClick(it) },
+        onFolderSelected = { },
+        onCreateFolder = { name -> VM.createFolder(name) },
+        onDismiss = { VM.hideCreateFolderSheet() },
+        onConfirm = { },
+        isCreateMode = true,
+        createButtonEnabled = true
     ) {
         FolderBottomSheet(
         sheetState = bottomSheetState,
@@ -307,6 +310,6 @@ fun FolderScreen(
             }
         }
     }
-}
-}
+    }
+    }
 }
