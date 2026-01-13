@@ -4,22 +4,15 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
 import androidx.compose.material.ModalBottomSheetValue
-import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Snackbar
 import androidx.compose.material.SnackbarHost
@@ -30,16 +23,12 @@ import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,8 +40,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.model.Bookmark
-import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.ui.BookmarkCard
+import xyz.graphitenerd.tassel.ui.CreateFolderBottomSheet
 import xyz.graphitenerd.tassel.ui.FileTree
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.FolderCard
@@ -77,14 +66,17 @@ fun FolderScreen(
     val deletedFolders by VM.deletedFolders.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
     val deletedBookmarks by VM.deletedBookmarks.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
 
-    var newFolderName by remember {
-        mutableStateOf("")
-    }
-    var showNewFolderInput by remember { mutableStateOf(false) }
+    val showCreateFolderSheet by VM.showCreateFolderSheet.collectAsStateWithLifecycle()
+    val snackbarMessage by VM.snackbarMessage.collectAsStateWithLifecycle()
+
     val scope = rememberCoroutineScope()
     val scaffoldState = rememberScaffoldState()
     val context = LocalContext.current
     val bottomSheetState = rememberModalBottomSheetState(
+        initialValue = ModalBottomSheetValue.Hidden,
+        skipHalfExpanded = true
+    )
+    val createFolderSheetState = rememberModalBottomSheetState(
         initialValue = ModalBottomSheetValue.Hidden,
         skipHalfExpanded = true
     )
@@ -123,7 +115,37 @@ fun FolderScreen(
         }
     }
 
-    FolderBottomSheet(
+    // Sync create folder sheet state
+    LaunchedEffect(showCreateFolderSheet) {
+        if (showCreateFolderSheet) {
+            createFolderSheetState.show()
+        } else {
+            createFolderSheetState.hide()
+        }
+    }
+
+    // Handle back press to close create folder sheet
+    BackHandler(enabled = createFolderSheetState.isVisible) {
+        VM.hideCreateFolderSheet()
+    }
+
+    // Handle snackbar for folder creation
+    LaunchedEffect(snackbarMessage) {
+        if (snackbarMessage != null) {
+            scaffoldState.snackbarHostState.showSnackbar(snackbarMessage!!)
+            VM.clearSnackbarMessage()
+        }
+    }
+
+    CreateFolderBottomSheet(
+        sheetState = createFolderSheetState,
+        parentFolder = folderSelectionState.currentFolder,
+        onNavigateToParent = { folderSelectionState.onClick(it) },
+        onParentSelected = { },
+        onCreateFolder = { name, _ -> VM.createFolder(name) },
+        onDismiss = { VM.hideCreateFolderSheet() }
+    ) {
+        FolderBottomSheet(
         sheetState = bottomSheetState,
         currentFolder = folderSelectionState.currentFolder,
         selectedFolder = folderSelectionState.selectedFolder,
@@ -168,7 +190,7 @@ fun FolderScreen(
                         HomeAppBar(
                             actionIcon = rememberVectorPainter(image = FontAwesomeIcons.Solid.FolderPlus),
                             onClickActionButton = {
-                                showNewFolderInput = !showNewFolderInput
+                                VM.showCreateFolderSheet()
                             }
                         )
                         Divider(
@@ -214,58 +236,6 @@ fun FolderScreen(
             state = lazyListState,
             contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 78.dp)
         ) {
-            item {
-                AnimatedVisibility(visible = showNewFolderInput) {
-                    Column(
-                        modifier = Modifier
-                            .wrapContentHeight()
-                            .fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .wrapContentHeight()
-                                .padding(vertical = 12.dp, horizontal = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            OutlinedTextField(
-                                value = newFolderName,
-                                onValueChange = { newFolderName = it },
-                                placeholder = { Text(text = "Folder Name") },
-                                shape = RoundedCornerShape(50),
-                                modifier = Modifier
-                                    .fillMaxWidth(0.9f)
-                                    .padding(end = 8.dp)
-                            )
-                            IconButton(
-                                onClick = {
-                                    if (newFolderName.isNotBlank()) {
-                                        scope.launch(Dispatchers.IO) {
-                                            VM.saveAndSync(
-                                                BookmarkFolder(
-                                                    name = newFolderName,
-                                                    parentId = VM.currentFolderId
-                                                )
-                                            )
-                                            VM.refreshScreen(id = VM.currentFolderId)
-                                            newFolderName = ""
-                                            showNewFolderInput = false
-                                        }
-                                    }
-                                }
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.folder_plus_outline),
-                                    contentDescription = "Add New Folder Button",
-                                    modifier = Modifier.size(32.dp)
-                                )
-                            }
-                        }
-                        Divider(color = Color.Black)
-                    }
-                }
-            }
-
             // Folders with multiselect support
             items(
                 count = folders.size,
@@ -337,5 +307,6 @@ fun FolderScreen(
             }
         }
     }
-    }
+}
+}
 }

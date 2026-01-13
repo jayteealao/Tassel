@@ -375,6 +375,45 @@ class FolderViewModel @Inject constructor(
         }
     }
 
+    // Create folder bottom sheet state
+    private val _showCreateFolderSheet = MutableStateFlow(false)
+    val showCreateFolderSheet: StateFlow<Boolean> = _showCreateFolderSheet.asStateFlow()
+
+    private val _createFolderParentId = MutableStateFlow(1L)
+    val createFolderParentId: StateFlow<Long> = _createFolderParentId.asStateFlow()
+
+    private val _snackbarMessage = MutableStateFlow<String?>(null)
+    val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
+
+    fun showCreateFolderSheet() {
+        _createFolderParentId.value = currentFolderId
+        _showCreateFolderSheet.value = true
+    }
+
+    fun hideCreateFolderSheet() {
+        _showCreateFolderSheet.value = false
+    }
+
+    fun createFolder(name: String) {
+        if (name.isBlank()) return
+        viewModelScope.launch(coroutineDispatcher) {
+            val folder = BookmarkFolder(
+                name = name.trim(),
+                parentId = _createFolderParentId.value
+            )
+            folderRepository.saveAndSyncFolder(folder)
+            withContext(Dispatchers.Main) {
+                hideCreateFolderSheet()
+                _snackbarMessage.value = "Folder created"
+                refreshScreen(currentFolderId)
+            }
+        }
+    }
+
+    fun clearSnackbarMessage() {
+        _snackbarMessage.value = null
+    }
+
     // ========== End Multiselect Functions ==========
 
      val folderSelectionStateFlow: StateFlow<FolderSelectionState> = combine(
