@@ -1,0 +1,46 @@
+{
+  "references": [
+    {
+      "key": "current-recents-light",
+      "kind": "screen",
+      "file": ".ai/design/references/current-recents-light.png",
+      "note": "Recents today, light, empty with no words (C8)"
+    },
+    {
+      "key": "current-recents-dark",
+      "kind": "screen",
+      "file": ".ai/design/references/current-recents-dark.png",
+      "note": "Recents today, system dark: white bars over a dark body (A1, A5)"
+    },
+    {
+      "key": "current-folders-light",
+      "kind": "screen",
+      "file": ".ai/design/references/current-folders-light.png",
+      "note": "Folders today, light"
+    },
+    {
+      "key": "current-folders-dark",
+      "kind": "screen",
+      "file": ".ai/design/references/current-folders-dark.png",
+      "note": "Folders today, dark: invisible status icons, grey 50% nav band (A5, A11)"
+    },
+    {
+      "key": "current-folder-sheet-create-light",
+      "kind": "screen",
+      "file": ".ai/design/references/current-folder-sheet-create-light.png",
+      "note": "Create-folder sheet today: titled Move to folder, confirm Select a folder (C2); nav over scrim (C11)"
+    },
+    {
+      "key": "current-folder-sheet-create-dark",
+      "kind": "screen",
+      "file": ".ai/design/references/current-folder-sheet-create-dark.png",
+      "note": "The same sheet in dark: white sheet on a grey scrim"
+    },
+    {
+      "key": "current-add-bookmark-light",
+      "kind": "screen",
+      "file": ".ai/design/references/current-add-bookmark-light.png",
+      "note": "Add Bookmark today: Choose folder row, FontAwesome icons (C5)"
+    }
+  ]
+}
