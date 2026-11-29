@@ -22,7 +22,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:23:41Z",
       "updated-at": "2026-11-29T13:23:41Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "recents": {
       "title": "Recents",
@@ -35,7 +43,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:15Z",
       "updated-at": "2026-11-29T13:27:15Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "nav-drawer": {
       "title": "Menu",
@@ -48,7 +64,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:15Z",
       "updated-at": "2026-11-29T13:27:15Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "search": {
       "title": "Search",
@@ -61,7 +85,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:15Z",
       "updated-at": "2026-11-29T13:27:15Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "smart-collection": {
       "title": "Smart collection",
@@ -74,7 +106,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:15Z",
       "updated-at": "2026-11-29T13:27:15Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "add-bookmark": {
       "title": "Add bookmark",
@@ -87,7 +127,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:15Z",
       "updated-at": "2026-11-29T13:27:15Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "folders": {
       "title": "Folders",
@@ -100,7 +148,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:16Z",
       "updated-at": "2026-11-29T13:27:16Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "folder-sheet-choose": {
       "title": "Folder sheet: choose",
@@ -113,7 +169,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:16Z",
       "updated-at": "2026-11-29T13:27:16Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "folder-create": {
       "title": "Folder sheet: new folder",
@@ -126,7 +190,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:16Z",
       "updated-at": "2026-11-29T13:27:16Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "edit-bookmark": {
       "title": "Edit bookmark",
@@ -139,7 +211,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:16Z",
       "updated-at": "2026-11-29T13:27:16Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "share-sheet": {
       "title": "Share to Tassel",
@@ -152,7 +232,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:16Z",
       "updated-at": "2026-11-29T13:27:16Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "settings": {
       "title": "Settings",
@@ -165,7 +253,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:17Z",
       "updated-at": "2026-11-29T13:27:17Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "login": {
       "title": "Sign in",
@@ -178,7 +274,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:17Z",
       "updated-at": "2026-11-29T13:27:17Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "wide-window": {
       "title": "Wide window",
@@ -191,7 +295,15 @@
       "slices": [],
       "created-at": "2026-11-29T13:27:17Z",
       "updated-at": "2026-11-29T13:27:17Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     },
     "wide-window-rail": {
       "title": "Wide window: rail",
@@ -204,7 +316,15 @@
       "slices": [],
       "created-at": "2026-11-29T14:34:29Z",
       "updated-at": "2026-11-29T14:34:29Z",
-      "approvals": []
+      "approvals": [
+        {
+          "commit": "4f0015e0595f23705fda2fffeba209d73566d2d0",
+          "version": "v1",
+          "at": "2026-11-29T15:17:49Z",
+          "answeredAt": "2026-11-29T15:15:20.434Z",
+          "workflow": "design-fixes-dark-theme"
+        }
+      ]
     }
   },
   "explore": {
