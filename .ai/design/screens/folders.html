@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wf:screen" content="folders">
+<title>Folders</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../layout.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* Placement only: arrange with the l-* primitives of layout.css and the components; every value is a token. */
+  body { margin: 0; font-family: var(--font-body); background: var(--ground); color: var(--text); }
+  body [data-state] { display: none; }
+  html[data-state="default"] [data-state~="default"], html[data-state="empty"] [data-state~="empty"],
+  html[data-state="loading"] [data-state~="loading"], html[data-state="error"] [data-state~="error"],
+  html[data-state="worst"] [data-state~="worst"] { display: block; }
+</style>
+<!-- The only script of the page: the canvas then draws the page with no frame. A control that opens, closes or switches a part changes a class, a data value or a state attribute in an inline handler: onclick="this.closest('.shell').classList.toggle('open')". -->
+<script>
+  // The canvas and the checks open a state with ?state=<name>.
+  document.documentElement.dataset.state = new URLSearchParams(location.search).get('state') || 'default';
+</script>
+</head>
+<body>
+<main>
+  <section data-state="default">
+<div data-component="app-frame" class="app-frame" data-variant="width=compact"><header data-component="top-bar" class="top-bar" data-variant="kind=home"><a data-component="icon-button" class="icon-button" href="nav-drawer.html" aria-label="Open menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></a><h1 class="top-bar__title">Folders</h1><a data-component="icon-button" class="icon-button" href="folder-create.html" aria-label="New folder in Home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z"/></svg></a></header><main class="app-frame__body"><nav data-component="breadcrumb" class="breadcrumb" aria-label="Folder path"><span class="breadcrumb__crumb" aria-current="location">Home</span></nav><div class="list" role="list"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">Programming</span><span class="folder-row__count">16 bookmarks · 19 folders</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Programming"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">story</span><span class="folder-row__count">37 bookmarks</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open story"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">Media server setup</span><span class="folder-row__count">10 bookmarks · 1 folder</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Media server setup"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">OT</span><span class="folder-row__count">13 bookmarks</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open OT"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">speed dial</span><span class="folder-row__count">13 bookmarks</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open speed dial"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name" data-empty>Untitled folder</span><span class="folder-row__count">12 bookmarks · 2 folders</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Untitled folder"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div></div><h2 class="section-label">Bookmarks in Home · 564</h2><div class="list" role="list"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">P</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">motor 2.0.0-dev.0 | Flutter package</span><span class="bookmark-row__url">pub.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">E</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Introducing Effect UI</span><span class="bookmark-row__url">ui.effect.website</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">K</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Agentic coding meta and tier list | Kevin Kern</span><span class="bookmark-row__url">kevinkern.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">D</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Dive into Deep Learning</span><span class="bookmark-row__url">d2l.ai</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Hex: local voice dictation</span><span class="bookmark-row__url">anoma.ly</span></span>
+</div></div><div class="toast-dock"><div data-component="snackbar" class="snackbar" role="status"><span class="snackbar__msg">Moved 3 bookmarks to Rust</span><button class="snackbar__action">Undo</button></div></div></main><nav data-component="nav-bar" class="nav-bar" data-variant="orient=bar" aria-label="Main">
+  <a class="nav-bar__item" href="recents.html"><span class="nav-bar__pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></span>Recents</a>
+  <a class="nav-bar__item" href="folders.html" aria-current="page"><span class="nav-bar__pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg></span>Folders</a>
+  
+</nav></div>
+  </section>
+  <section data-state="empty">
+<div data-component="app-frame" class="app-frame" data-variant="width=compact"><header data-component="top-bar" class="top-bar" data-variant="kind=home"><a data-component="icon-button" class="icon-button" href="nav-drawer.html" aria-label="Open menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></a><h1 class="top-bar__title">Folders</h1><a data-component="icon-button" class="icon-button" href="folder-create.html" aria-label="New folder in Home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z"/></svg></a></header><main class="app-frame__body"><nav data-component="breadcrumb" class="breadcrumb" aria-label="Folder path"><span class="breadcrumb__crumb" aria-current="location">Home</span></nav><div data-component="empty-state" class="empty-state"><span class="empty-state__mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg></span><p class="empty-state__title">Nothing filed yet</p><p class="empty-state__body">Make a folder for a topic, then move bookmarks in from Recents. Folders can hold folders.</p><a data-component="button" class="button" data-variant="tone=outlined" href="folder-create.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z"/></svg>New folder</a></div></main><nav data-component="nav-bar" class="nav-bar" data-variant="orient=bar" aria-label="Main">
+  <a class="nav-bar__item" href="recents.html"><span class="nav-bar__pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></span>Recents</a>
+  <a class="nav-bar__item" href="folders.html" aria-current="page"><span class="nav-bar__pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg></span>Folders</a>
+  
+</nav></div>
+  </section>
+  <section data-state="loading">
+<div data-component="app-frame" class="app-frame" data-variant="width=compact"><header data-component="top-bar" class="top-bar" data-variant="kind=home"><a data-component="icon-button" class="icon-button" href="nav-drawer.html" aria-label="Open menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></a><h1 class="top-bar__title">Folders</h1><a data-component="icon-button" class="icon-button" href="folder-create.html" aria-label="New folder in Home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z"/></svg></a></header><main class="app-frame__body"><nav data-component="breadcrumb" class="breadcrumb" aria-label="Folder path"><span class="breadcrumb__crumb" aria-current="location">Home</span></nav><div class="list" aria-busy="true" aria-label="Loading"><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div></div><h2 class="section-label">Bookmarks in Home</h2><div class="list" aria-busy="true" aria-label="Loading"><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div></div></main><nav data-component="nav-bar" class="nav-bar" data-variant="orient=bar" aria-label="Main">
+  <a class="nav-bar__item" href="recents.html"><span class="nav-bar__pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></span>Recents</a>
+  <a class="nav-bar__item" href="folders.html" aria-current="page"><span class="nav-bar__pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg></span>Folders</a>
+  
+</nav></div>
+  </section>
+  <section data-state="error">
+<div data-component="app-frame" class="app-frame" data-variant="width=compact"><header data-component="top-bar" class="top-bar" data-variant="kind=home"><a data-component="icon-button" class="icon-button" href="nav-drawer.html" aria-label="Open menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></a><h1 class="top-bar__title">Folders</h1><a data-component="icon-button" class="icon-button" href="folder-create.html" aria-label="New folder in Home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z"/></svg></a></header><main class="app-frame__body"><nav data-component="breadcrumb" class="breadcrumb" aria-label="Folder path"><span class="breadcrumb__crumb" aria-current="location">Home</span></nav><div data-component="notice" class="notice" data-variant="tone=info" role="status"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg><span class="notice__text"><span class="notice__title">Offline</span><span>Showing what’s on this phone. New folders sync when you’re back online.</span></span></div><div class="list" role="list"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">Programming</span><span class="folder-row__count">16 bookmarks · 19 folders</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Programming"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">story</span><span class="folder-row__count">37 bookmarks</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open story"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">Media server setup</span><span class="folder-row__count">10 bookmarks · 1 folder</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Media server setup"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">OT</span><span class="folder-row__count">13 bookmarks</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open OT"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">speed dial</span><span class="folder-row__count">13 bookmarks</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open speed dial"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name" data-empty>Untitled folder</span><span class="folder-row__count">12 bookmarks · 2 folders</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Untitled folder"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div></div><h2 class="section-label">Bookmarks in Home · 564</h2><div class="list" role="list"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">P</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">motor 2.0.0-dev.0 | Flutter package</span><span class="bookmark-row__url">pub.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">E</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Introducing Effect UI</span><span class="bookmark-row__url">ui.effect.website</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">K</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Agentic coding meta and tier list | Kevin Kern</span><span class="bookmark-row__url">kevinkern.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">D</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Dive into Deep Learning</span><span class="bookmark-row__url">d2l.ai</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Hex: local voice dictation</span><span class="bookmark-row__url">anoma.ly</span></span>
+</div></div></main><nav data-component="nav-bar" class="nav-bar" data-variant="orient=bar" aria-label="Main">
+  <a class="nav-bar__item" href="recents.html"><span class="nav-bar__pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></span>Recents</a>
+  <a class="nav-bar__item" href="folders.html" aria-current="page"><span class="nav-bar__pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg></span>Folders</a>
+  
+</nav></div>
+  </section>
+  <section data-state="worst">
+<div data-component="app-frame" class="app-frame" data-variant="width=compact"><header data-component="top-bar" class="top-bar" data-variant="kind=nested"><a data-component="icon-button" class="icon-button" href="folders.html" aria-label="Back to Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></a><h1 class="top-bar__title">Articles</h1><a data-component="icon-button" class="icon-button" href="folder-create.html" aria-label="New folder in Articles"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z"/></svg></a></header><main class="app-frame__body"><nav data-component="breadcrumb" class="breadcrumb" aria-label="Folder path"><a class="breadcrumb__crumb" href="folders.html">Home</a><span class="breadcrumb__sep" aria-hidden="true">/</span><a class="breadcrumb__crumb" href="folders.html">Programming</a><span class="breadcrumb__sep" aria-hidden="true">/</span><a class="breadcrumb__crumb" href="folders.html">Rust</a><span class="breadcrumb__sep" aria-hidden="true">/</span><span class="breadcrumb__crumb" aria-current="location">Articles</span></nav><div class="list" role="list"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">Project tuts</span><span class="folder-row__count">13 bookmarks</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Project tuts"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">Data Science</span><span class="folder-row__count">9 bookmarks</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Data Science"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">Serde</span><span class="folder-row__count">Empty</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Serde"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">Macros</span><span class="folder-row__count">Empty</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Macros"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">Async</span><span class="folder-row__count">Empty</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Async"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">Concurrency</span><span class="folder-row__count">Empty</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Concurrency"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-row__text"><span class="folder-row__name">Lifetimes, traits, borrows</span><span class="folder-row__count">Empty</span></span>
+  <a data-component="icon-button" class="icon-button folder-row__chev" href="folders.html" aria-label="Open Lifetimes, traits, borrows"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></a>
+</div></div><h2 class="section-label">Bookmarks in Articles · 17</h2><div class="list" role="list"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">G</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">GitHub - SmartToolFactory/Compose-Colorful-Sliders: 🚀🌈 😍 Colorful Sliders written with Jetpack Compose that enliven default sliders with track and thumb dimensions, and gradient colors, borders, labels on top or at the bottom move with thumb and ColorfulIconSlider that can display emoji or any Composable as thumb</span><span class="bookmark-row__url">github.com</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">Q</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Access Denied</span><span class="bookmark-row__url">booking.qatarairways.com</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">T</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title" data-empty>Untitled</span><span class="bookmark-row__url">tk.rhys.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">G</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Writing a Microservice in Rust</span><span class="bookmark-row__url">goldsborough.me</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">M</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Lessons learned on writing web applications completely in Rust</span><span class="bookmark-row__url">medium.com</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">L</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Getting Started with Rust: Working with Files and Doing File I/O | Linux Journal</span><span class="bookmark-row__url">linuxjournal.com</span></span>
+</div></div></main><nav data-component="nav-bar" class="nav-bar" data-variant="orient=bar" aria-label="Main">
+  <a class="nav-bar__item" href="recents.html"><span class="nav-bar__pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></span>Recents</a>
+  <a class="nav-bar__item" href="folders.html" aria-current="page"><span class="nav-bar__pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg></span>Folders</a>
+  
+</nav></div>
+  </section>
+</main>
+</body>
+</html>

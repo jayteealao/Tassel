@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wf:screen" content="smart-collection">
+<title>Smart collection</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../layout.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* Placement only: arrange with the l-* primitives of layout.css and the components; every value is a token. */
+  body { margin: 0; font-family: var(--font-body); background: var(--ground); color: var(--text); }
+  body [data-state] { display: none; }
+  html[data-state="default"] [data-state~="default"], html[data-state="empty"] [data-state~="empty"],
+  html[data-state="loading"] [data-state~="loading"], html[data-state="error"] [data-state~="error"],
+  html[data-state="worst"] [data-state~="worst"] { display: block; }
+</style>
+<!-- The only script of the page: the canvas then draws the page with no frame. A control that opens, closes or switches a part changes a class, a data value or a state attribute in an inline handler: onclick="this.closest('.shell').classList.toggle('open')". -->
+<script>
+  // The canvas and the checks open a state with ?state=<name>.
+  document.documentElement.dataset.state = new URLSearchParams(location.search).get('state') || 'default';
+</script>
+</head>
+<body>
+<main>
+  <section data-state="default">
+<div data-component="app-frame" class="app-frame" data-variant="width=compact"><header data-component="top-bar" class="top-bar" data-variant="kind=nested"><a data-component="icon-button" class="icon-button" href="recents.html" aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></a><h1 class="top-bar__title">This week</h1></header><main class="app-frame__body"><h2 class="section-label">12 saved in the last 7 days</h2><div class="list" role="list"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">P</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">motor 2.0.0-dev.0 | Flutter package</span><span class="bookmark-row__url">pub.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">E</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Introducing Effect UI</span><span class="bookmark-row__url">ui.effect.website</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">K</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Agentic coding meta and tier list | Kevin Kern</span><span class="bookmark-row__url">kevinkern.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">D</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Dive into Deep Learning</span><span class="bookmark-row__url">d2l.ai</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Hex: local voice dictation</span><span class="bookmark-row__url">anoma.ly</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">H</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">hilo: a drive for your agents</span><span class="bookmark-row__url">hilo.dapan.es</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">F</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">FlashDrive | A shared drive for AI agents</span><span class="bookmark-row__url">flashdrive.ai</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">L</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Loupe — Free Screenshot &amp; Screen Recorder for Mac</span><span class="bookmark-row__url">loupe.pics</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">M</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Mole · Keep your Mac clean and light</span><span class="bookmark-row__url">mole.fit</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">P</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Plotter — A language for drawing</span><span class="bookmark-row__url">plotter.pasqualevitiello.com</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">R</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Glass — The AI workspace where knowledge compounds</span><span class="bookmark-row__url">ramp.com</span></span>
+</div></div></main></div>
+  </section>
+  <section data-state="empty">
+<div data-component="app-frame" class="app-frame" data-variant="width=compact"><header data-component="top-bar" class="top-bar" data-variant="kind=nested"><a data-component="icon-button" class="icon-button" href="recents.html" aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></a><h1 class="top-bar__title">This week</h1></header><main class="app-frame__body"><div data-component="empty-state" class="empty-state"><span class="empty-state__mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z"/></svg></span><p class="empty-state__title">Nothing saved this week</p><p class="empty-state__body">Links you save in the next 7 days collect here.</p><a data-component="button" class="button" data-variant="tone=outlined" href="add-bookmark.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Add bookmark</a></div></main></div>
+  </section>
+  <section data-state="loading">
+<div data-component="app-frame" class="app-frame" data-variant="width=compact"><header data-component="top-bar" class="top-bar" data-variant="kind=nested"><a data-component="icon-button" class="icon-button" href="recents.html" aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></a><h1 class="top-bar__title">This week</h1></header><main class="app-frame__body"><h2 class="section-label">Saved in the last 7 days</h2><div class="list" aria-busy="true" aria-label="Loading"><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div></div></main></div>
+  </section>
+  <section data-state="error">
+<div data-component="app-frame" class="app-frame" data-variant="width=compact"><header data-component="top-bar" class="top-bar" data-variant="kind=nested"><a data-component="icon-button" class="icon-button" href="recents.html" aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></a><h1 class="top-bar__title">This week</h1></header><main class="app-frame__body"><div data-component="notice" class="notice" data-variant="tone=info" role="status"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg><span class="notice__text"><span class="notice__title">Offline</span><span>Showing what’s on this phone. Changes sync when you’re back online.</span></span></div><h2 class="section-label">12 saved in the last 7 days</h2><div class="list" role="list"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">P</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">motor 2.0.0-dev.0 | Flutter package</span><span class="bookmark-row__url">pub.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">E</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Introducing Effect UI</span><span class="bookmark-row__url">ui.effect.website</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">K</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Agentic coding meta and tier list | Kevin Kern</span><span class="bookmark-row__url">kevinkern.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">D</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Dive into Deep Learning</span><span class="bookmark-row__url">d2l.ai</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Hex: local voice dictation</span><span class="bookmark-row__url">anoma.ly</span></span>
+</div></div></main></div>
+  </section>
+  <section data-state="worst">
+<div data-component="app-frame" class="app-frame" data-variant="width=compact"><header data-component="top-bar" class="top-bar" data-variant="kind=selection"><a data-component="icon-button" class="icon-button" href="folders.html" aria-label="Clear selection"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></a><h1 class="top-bar__title">3 selected</h1><a data-component="icon-button" class="icon-button" href="folder-sheet.html" aria-label="Move to folder"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 12v-3h-4v-4h4V8l5 5-5 5z"/></svg></a><button data-component="icon-button" class="icon-button" aria-label="Delete"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></header><main class="app-frame__body"><div class="list" role="list"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=selected" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span><span class="bookmark-row__tile" aria-hidden="true">G</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">GitHub - SmartToolFactory/Compose-Colorful-Sliders: 🚀🌈 😍 Colorful Sliders written with Jetpack Compose that enliven default sliders with track and thumb dimensions, and gradient colors, borders, labels on top or at the bottom move with thumb and ColorfulIconSlider that can display emoji or any Composable as thumb</span><span class="bookmark-row__url">github.com</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=selected" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span><span class="bookmark-row__tile" aria-hidden="true">Q</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Access Denied</span><span class="bookmark-row__url">booking.qatarairways.com</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=selected" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span><span class="bookmark-row__tile" aria-hidden="true">T</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title" data-empty>Untitled</span><span class="bookmark-row__url">tk.rhys.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=select" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"></span><span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=select" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"></span><span class="bookmark-row__tile" aria-hidden="true">P</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">motor 2.0.0-dev.0 | Flutter package</span><span class="bookmark-row__url">pub.dev</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=select" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"></span><span class="bookmark-row__tile" aria-hidden="true">E</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Introducing Effect UI</span><span class="bookmark-row__url">ui.effect.website</span></span>
+</div><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=select" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"></span><span class="bookmark-row__tile" aria-hidden="true">K</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Agentic coding meta and tier list | Kevin Kern</span><span class="bookmark-row__url">kevinkern.dev</span></span>
+</div></div></main></div>
+  </section>
+</main>
+</body>
+</html>

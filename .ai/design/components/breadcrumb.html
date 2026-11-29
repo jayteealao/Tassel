@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wf:component" content="breadcrumb">
+<meta name="wf:kind" content="component">
+<meta name="wf:variants" content="">
+<meta name="wf:states" content="default">
+<title>Breadcrumb</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../layout.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* Every value is a token. Each panel shows the cells in one theme. */
+  body { margin: 0; font-family: var(--font-body); background: var(--ground); color: var(--text); }
+  .wf-theme { background: var(--ground); color: var(--text); padding: var(--space-4); }
+  .wf-theme::before { content: attr(data-theme); flex-basis: 100%; }
+  .wf-theme[hidden] { display: none; }
+  [data-spec] { display: flex; flex-direction: column; gap: var(--space-1); }
+  [data-spec]::before { content: attr(data-spec); font-size: var(--text-xs); color: var(--text-secondary); }
+  [data-spec] { inline-size: calc(var(--size-control) * 7.5); max-inline-size: 100%; }
+</style>
+</head>
+<body>
+<section class="wf-theme l-cluster l-start" data-theme="light" data-theme-source>
+<div data-spec="state=default"><nav data-component="breadcrumb" class="breadcrumb" aria-label="Folder path"><a class="breadcrumb__crumb" href="#">Home</a><span class="breadcrumb__sep" aria-hidden="true">/</span><a class="breadcrumb__crumb" href="#">Programming</a><span class="breadcrumb__sep" aria-hidden="true">/</span><a class="breadcrumb__crumb" href="#">Rust</a><span class="breadcrumb__sep" aria-hidden="true">/</span><a class="breadcrumb__crumb" href="#">Articles</a><span class="breadcrumb__sep" aria-hidden="true">/</span><span class="breadcrumb__crumb" aria-current="location">Project tuts</span></nav></div>
+</section>
+<section class="wf-theme l-cluster l-start" data-theme="dark" data-theme-copy></section>
+<script data-wf-themes>
+  (() => {
+    const panels = [...document.querySelectorAll('section.wf-theme')];
+    const source = panels.find((p) => p.dataset.themeSource !== undefined);
+    for (const p of panels) if (source && p !== source) p.innerHTML = source.innerHTML;
+    const only = new URLSearchParams(location.search).get('theme');
+    if (only && panels.some((p) => p.dataset.theme === only)) for (const p of panels) p.hidden = p.dataset.theme !== only;
+  })();
+</script>
+</body>
+</html>

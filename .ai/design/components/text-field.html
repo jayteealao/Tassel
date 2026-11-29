@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wf:component" content="text-field">
+<meta name="wf:kind" content="component">
+<meta name="wf:variants" content="lines=single|multi">
+<meta name="wf:states" content="default hover pressed focus disabled error">
+<title>Text field</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../layout.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* Every value is a token. Each panel shows the cells in one theme. */
+  body { margin: 0; font-family: var(--font-body); background: var(--ground); color: var(--text); }
+  .wf-theme { background: var(--ground); color: var(--text); padding: var(--space-4); }
+  .wf-theme::before { content: attr(data-theme); flex-basis: 100%; }
+  .wf-theme[hidden] { display: none; }
+  [data-spec] { display: flex; flex-direction: column; gap: var(--space-1); }
+  [data-spec]::before { content: attr(data-spec); font-size: var(--text-xs); color: var(--text-secondary); }
+  [data-spec] { inline-size: calc(var(--size-control) * 7.5); max-inline-size: 100%; }
+</style>
+</head>
+<body>
+<section class="wf-theme l-cluster l-start" data-theme="light" data-theme-source>
+<div data-spec="lines=single state=default"><label data-component="text-field" class="text-field" data-variant="lines=single"><span class="text-field__label">Link</span><span class="text-field__box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg><input class="text-field__input" type="url" placeholder="https://"></span></label></div>
+<div data-spec="lines=multi state=default"><label data-component="text-field" class="text-field" data-variant="lines=multi"><span class="text-field__label">Title</span><span class="text-field__box"><textarea class="text-field__area" rows="2">Rust: The Hard Parts - Part One · naftuli.wtf</textarea></span></label></div>
+<div data-spec="lines=single state=hover"><label data-component="text-field" class="text-field" data-variant="lines=single" data-ui="hover"><span class="text-field__label">Link</span><span class="text-field__box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg><input class="text-field__input" type="url" value="https://ardia.dev/"></span></label></div>
+<div data-spec="lines=multi state=hover"><label data-component="text-field" class="text-field" data-variant="lines=multi" data-ui="hover"><span class="text-field__label">Title</span><span class="text-field__box"><textarea class="text-field__area" rows="2">Rust: The Hard Parts - Part One · naftuli.wtf</textarea></span></label></div>
+<div data-spec="lines=single state=pressed"><label data-component="text-field" class="text-field" data-variant="lines=single" data-ui="pressed"><span class="text-field__label">Link</span><span class="text-field__box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg><input class="text-field__input" type="url" value="https://ardia.dev/"></span></label></div>
+<div data-spec="lines=multi state=pressed"><label data-component="text-field" class="text-field" data-variant="lines=multi" data-ui="pressed"><span class="text-field__label">Title</span><span class="text-field__box"><textarea class="text-field__area" rows="2">Rust: The Hard Parts - Part One · naftuli.wtf</textarea></span></label></div>
+<div data-spec="lines=single state=focus"><label data-component="text-field" class="text-field" data-variant="lines=single" data-ui="focus"><span class="text-field__label">Link</span><span class="text-field__box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg><input class="text-field__input" type="url" value="https://ardia.dev/"></span></label></div>
+<div data-spec="lines=multi state=focus"><label data-component="text-field" class="text-field" data-variant="lines=multi" data-ui="focus"><span class="text-field__label">Title</span><span class="text-field__box"><textarea class="text-field__area" rows="2">Rust: The Hard Parts - Part One · naftuli.wtf</textarea></span></label></div>
+<div data-spec="lines=single state=disabled"><label data-component="text-field" class="text-field" data-variant="lines=single" data-ui="disabled"><span class="text-field__label">Link</span><span class="text-field__box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg><input class="text-field__input" type="url" value="https://ardia.dev/" disabled></span></label></div>
+<div data-spec="lines=multi state=disabled"><label data-component="text-field" class="text-field" data-variant="lines=multi" data-ui="disabled"><span class="text-field__label">Title</span><span class="text-field__box"><textarea class="text-field__area" rows="2" disabled>Rust: The Hard Parts - Part One · naftuli.wtf</textarea></span></label></div>
+<div data-spec="lines=single state=error"><label data-component="text-field" class="text-field" data-variant="lines=single" data-ui="error"><span class="text-field__label">Link</span><span class="text-field__box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg><input class="text-field__input" type="url" value="ardia dev"></span><span class="text-field__help">That isn’t a web link. Check for a typo, like a space instead of a dot.</span></label></div>
+<div data-spec="lines=multi state=error"><label data-component="text-field" class="text-field" data-variant="lines=multi" data-ui="error"><span class="text-field__label">Title</span><span class="text-field__box"><textarea class="text-field__area" rows="2">Rust: The Hard Parts - Part One · naftuli.wtf</textarea></span><span class="text-field__help">A title can be up to 500 characters.</span></label></div>
+</section>
+<section class="wf-theme l-cluster l-start" data-theme="dark" data-theme-copy></section>
+<script data-wf-themes>
+  (() => {
+    const panels = [...document.querySelectorAll('section.wf-theme')];
+    const source = panels.find((p) => p.dataset.themeSource !== undefined);
+    for (const p of panels) if (source && p !== source) p.innerHTML = source.innerHTML;
+    const only = new URLSearchParams(location.search).get('theme');
+    if (only && panels.some((p) => p.dataset.theme === only)) for (const p of panels) p.hidden = p.dataset.theme !== only;
+  })();
+</script>
+</body>
+</html>

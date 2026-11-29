@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wf:component" content="folder-field">
+<meta name="wf:kind" content="component">
+<meta name="wf:variants" content="">
+<meta name="wf:states" content="default hover pressed focus disabled">
+<title>Folder field</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../layout.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* Every value is a token. Each panel shows the cells in one theme. */
+  body { margin: 0; font-family: var(--font-body); background: var(--ground); color: var(--text); }
+  .wf-theme { background: var(--ground); color: var(--text); padding: var(--space-4); }
+  .wf-theme::before { content: attr(data-theme); flex-basis: 100%; }
+  .wf-theme[hidden] { display: none; }
+  [data-spec] { display: flex; flex-direction: column; gap: var(--space-1); }
+  [data-spec]::before { content: attr(data-spec); font-size: var(--text-xs); color: var(--text-secondary); }
+  [data-spec] { inline-size: calc(var(--size-control) * 7.5); max-inline-size: 100%; }
+</style>
+</head>
+<body>
+<section class="wf-theme l-cluster l-start" data-theme="light" data-theme-source>
+<div data-spec="state=default"><button data-component="folder-field" class="folder-field" aria-label="Save in Rust. Change folder"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-field__text"><span class="folder-field__label">Save in</span><span class="folder-field__value">Rust</span></span><span class="folder-field__chev"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></span></button></div>
+<div data-spec="state=hover"><button data-component="folder-field" class="folder-field" data-ui="hover" aria-label="Save in Rust. Change folder"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-field__text"><span class="folder-field__label">Save in</span><span class="folder-field__value">Rust</span></span><span class="folder-field__chev"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></span></button></div>
+<div data-spec="state=pressed"><button data-component="folder-field" class="folder-field" data-ui="pressed" aria-label="Save in Rust. Change folder"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-field__text"><span class="folder-field__label">Save in</span><span class="folder-field__value">Rust</span></span><span class="folder-field__chev"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></span></button></div>
+<div data-spec="state=focus"><button data-component="folder-field" class="folder-field" data-ui="focus" aria-label="Save in Rust. Change folder"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-field__text"><span class="folder-field__label">Save in</span><span class="folder-field__value">Rust</span></span><span class="folder-field__chev"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></span></button></div>
+<div data-spec="state=disabled"><button data-component="folder-field" class="folder-field" data-ui="disabled" aria-label="Save in Rust. Change folder"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg><span class="folder-field__text"><span class="folder-field__label">Save in</span><span class="folder-field__value">Rust</span></span><span class="folder-field__chev"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></span></button></div>
+</section>
+<section class="wf-theme l-cluster l-start" data-theme="dark" data-theme-copy></section>
+<script data-wf-themes>
+  (() => {
+    const panels = [...document.querySelectorAll('section.wf-theme')];
+    const source = panels.find((p) => p.dataset.themeSource !== undefined);
+    for (const p of panels) if (source && p !== source) p.innerHTML = source.innerHTML;
+    const only = new URLSearchParams(location.search).get('theme');
+    if (only && panels.some((p) => p.dataset.theme === only)) for (const p of panels) p.hidden = p.dataset.theme !== only;
+  })();
+</script>
+</body>
+</html>

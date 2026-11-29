@@ -1,0 +1,420 @@
+{
+  "schema": "sdlc/design-screens/v1",
+  "viewports": {
+    "phone": "412x915",
+    "fold": "851x882"
+  },
+  "areas": [
+    "recents",
+    "folders",
+    "settings",
+    "shared"
+  ],
+  "screens": {
+    "folder-sheet": {
+      "title": "Folder sheet",
+      "area": "folders",
+      "flow": "organize",
+      "order": 15,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:23:41Z",
+      "updated-at": "2026-11-29T13:23:41Z",
+      "approvals": []
+    },
+    "recents": {
+      "title": "Recents",
+      "area": "recents",
+      "flow": "find",
+      "order": 10,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:15Z",
+      "updated-at": "2026-11-29T13:27:15Z",
+      "approvals": []
+    },
+    "nav-drawer": {
+      "title": "Menu",
+      "area": "recents",
+      "flow": null,
+      "order": 15,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:15Z",
+      "updated-at": "2026-11-29T13:27:15Z",
+      "approvals": []
+    },
+    "search": {
+      "title": "Search",
+      "area": "recents",
+      "flow": "find",
+      "order": 20,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:15Z",
+      "updated-at": "2026-11-29T13:27:15Z",
+      "approvals": []
+    },
+    "smart-collection": {
+      "title": "Smart collection",
+      "area": "recents",
+      "flow": "find",
+      "order": 30,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:15Z",
+      "updated-at": "2026-11-29T13:27:15Z",
+      "approvals": []
+    },
+    "add-bookmark": {
+      "title": "Add bookmark",
+      "area": "recents",
+      "flow": "save",
+      "order": 40,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:15Z",
+      "updated-at": "2026-11-29T13:27:15Z",
+      "approvals": []
+    },
+    "folders": {
+      "title": "Folders",
+      "area": "folders",
+      "flow": "organize",
+      "order": 10,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:16Z",
+      "updated-at": "2026-11-29T13:27:16Z",
+      "approvals": []
+    },
+    "folder-sheet-choose": {
+      "title": "Folder sheet: choose",
+      "area": "recents",
+      "flow": "save",
+      "order": 45,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:16Z",
+      "updated-at": "2026-11-29T13:27:16Z",
+      "approvals": []
+    },
+    "folder-create": {
+      "title": "Folder sheet: new folder",
+      "area": "folders",
+      "flow": "organize",
+      "order": 16,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:16Z",
+      "updated-at": "2026-11-29T13:27:16Z",
+      "approvals": []
+    },
+    "edit-bookmark": {
+      "title": "Edit bookmark",
+      "area": "folders",
+      "flow": "organize",
+      "order": 20,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:16Z",
+      "updated-at": "2026-11-29T13:27:16Z",
+      "approvals": []
+    },
+    "share-sheet": {
+      "title": "Share to Tassel",
+      "area": "shared",
+      "flow": "save",
+      "order": 20,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:16Z",
+      "updated-at": "2026-11-29T13:27:16Z",
+      "approvals": []
+    },
+    "settings": {
+      "title": "Settings",
+      "area": "settings",
+      "flow": null,
+      "order": 10,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:17Z",
+      "updated-at": "2026-11-29T13:27:17Z",
+      "approvals": []
+    },
+    "login": {
+      "title": "Sign in",
+      "area": "shared",
+      "flow": "sign-in",
+      "order": 10,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:17Z",
+      "updated-at": "2026-11-29T13:27:17Z",
+      "approvals": []
+    },
+    "wide-window": {
+      "title": "Wide window",
+      "area": "folders",
+      "flow": "organize",
+      "order": 30,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T13:27:17Z",
+      "updated-at": "2026-11-29T13:27:17Z",
+      "approvals": []
+    },
+    "wide-window-rail": {
+      "title": "Wide window: rail",
+      "area": "folders",
+      "flow": "organize",
+      "order": 35,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "slices": [],
+      "created-at": "2026-11-29T14:34:29Z",
+      "updated-at": "2026-11-29T14:34:29Z",
+      "approvals": []
+    }
+  },
+  "explore": {
+    "direction-design-fixes-dark-theme-bottom-bar": {
+      "title": "bottom-bar",
+      "link": "design-fixes-dark-theme",
+      "updated-at": "2026-11-29T13:56:51Z"
+    },
+    "direction-design-fixes-dark-theme-joined-rail": {
+      "title": "joined-rail",
+      "link": "design-fixes-dark-theme",
+      "updated-at": "2026-11-29T13:56:51Z"
+    },
+    "direction-design-fixes-dark-theme-top-bar-pair": {
+      "title": "top-bar-pair",
+      "link": "design-fixes-dark-theme",
+      "updated-at": "2026-11-29T13:56:51Z"
+    },
+    "direction-design-fixes-dark-theme-canon": {
+      "title": "canon",
+      "link": "design-fixes-dark-theme",
+      "updated-at": "2026-11-29T13:56:51Z"
+    }
+  },
+  "components": {
+    "button": {
+      "title": "Button",
+      "code": null,
+      "name": null,
+      "workflows": [
+        "design-fixes-dark-theme"
+      ],
+      "created-at": "2026-11-29T13:10:24Z",
+      "updated-at": "2026-11-29T13:10:24Z"
+    },
+    "app-frame": {
+      "title": "App frame",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/MainActivity.kt",
+      "name": "MainActivity",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:47Z",
+      "updated-at": "2026-11-29T13:20:47Z"
+    },
+    "top-bar": {
+      "title": "Top bar",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/ui/TopAppBar.kt",
+      "name": "HomeAppBar",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:48Z",
+      "updated-at": "2026-11-29T13:20:48Z"
+    },
+    "icon-button": {
+      "title": "Icon button",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/ui/ToggleViewButton.kt",
+      "name": "IconButton",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:48Z",
+      "updated-at": "2026-11-29T13:20:48Z"
+    },
+    "search-field": {
+      "title": "Search field",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/ui/TopAppBar.kt",
+      "name": "TasselSearchBar",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:49Z",
+      "updated-at": "2026-11-29T13:20:49Z"
+    },
+    "chip": {
+      "title": "Collection chip",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/ui/SmartCollectionCard.kt",
+      "name": "CompactSmartCollectionCard",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:49Z",
+      "updated-at": "2026-11-29T13:20:49Z"
+    },
+    "bookmark-row": {
+      "title": "Bookmark row",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/ui/BookmarkCard.kt",
+      "name": "BookmarkCard",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:50Z",
+      "updated-at": "2026-11-29T13:20:50Z"
+    },
+    "swipe-reveal": {
+      "title": "Swipe reveal",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/ui/SwipeBox.kt",
+      "name": "SwipeBox",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:50Z",
+      "updated-at": "2026-11-29T13:20:50Z"
+    },
+    "folder-row": {
+      "title": "Folder row",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderCard.kt",
+      "name": "FolderCard",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:51Z",
+      "updated-at": "2026-11-29T13:20:51Z"
+    },
+    "nav-bar": {
+      "title": "Navigation bar",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/ui/ToggleViewButton.kt",
+      "name": "BottomNavButton",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:52Z",
+      "updated-at": "2026-11-29T13:20:52Z"
+    },
+    "checkbox": {
+      "title": "Selection checkbox",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/ui/SelectionCheckbox.kt",
+      "name": "SelectionCheckbox",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:52Z",
+      "updated-at": "2026-11-29T13:20:52Z"
+    },
+    "text-field": {
+      "title": "Text field",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/AddBookmarkComponents.kt",
+      "name": "UrlFieldSection",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:53Z",
+      "updated-at": "2026-11-29T13:20:53Z"
+    },
+    "folder-field": {
+      "title": "Folder field",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/AddBookmarkComponents.kt",
+      "name": "FolderSelectorRow",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:53Z",
+      "updated-at": "2026-11-29T13:20:53Z"
+    },
+    "sheet": {
+      "title": "Bottom sheet",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderBottomSheet.kt",
+      "name": "FolderBottomSheet",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:54Z",
+      "updated-at": "2026-11-29T13:20:54Z"
+    },
+    "empty-state": {
+      "title": "Empty state",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/ui/EmptyFolder.kt",
+      "name": "EmptyBookmarkFolder",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:54Z",
+      "updated-at": "2026-11-29T13:21:09Z"
+    },
+    "share-card": {
+      "title": "Share confirmation",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/IntentActivity.kt",
+      "name": "LoadingBookmark",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:55Z",
+      "updated-at": "2026-11-29T13:21:09Z"
+    },
+    "nav-drawer": {
+      "title": "Navigation drawer",
+      "code": "app/src/main/java/xyz/graphitenerd/tassel/ui/NavDrawer.kt",
+      "name": "NavDrawerContent",
+      "workflows": [],
+      "created-at": "2026-11-29T13:20:57Z",
+      "updated-at": "2026-11-29T13:21:10Z"
+    },
+    "breadcrumb": {
+      "title": "Breadcrumb",
+      "code": null,
+      "name": null,
+      "workflows": [],
+      "created-at": "2026-11-29T13:21:08Z",
+      "updated-at": "2026-11-29T13:21:08Z"
+    },
+    "snackbar": {
+      "title": "Snackbar",
+      "code": null,
+      "name": null,
+      "workflows": [],
+      "created-at": "2026-11-29T13:21:08Z",
+      "updated-at": "2026-11-29T13:21:08Z"
+    },
+    "skeleton-row": {
+      "title": "Loading row",
+      "code": null,
+      "name": null,
+      "workflows": [],
+      "created-at": "2026-11-29T13:21:09Z",
+      "updated-at": "2026-11-29T13:21:09Z"
+    },
+    "list-item": {
+      "title": "Settings item",
+      "code": null,
+      "name": null,
+      "workflows": [],
+      "created-at": "2026-11-29T13:21:09Z",
+      "updated-at": "2026-11-29T13:21:09Z"
+    },
+    "segmented": {
+      "title": "Segmented choice",
+      "code": null,
+      "name": null,
+      "workflows": [],
+      "created-at": "2026-11-29T13:21:09Z",
+      "updated-at": "2026-11-29T13:21:09Z"
+    },
+    "notice": {
+      "title": "Notice",
+      "code": null,
+      "name": null,
+      "workflows": [],
+      "created-at": "2026-11-29T13:25:27Z",
+      "updated-at": "2026-11-29T13:25:27Z"
+    }
+  }
+}

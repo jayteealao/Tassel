@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wf:screen" content="share-sheet">
+<title>Share to Tassel</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../layout.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* Placement only: arrange with the l-* primitives of layout.css and the components; every value is a token. */
+  body { margin: 0; font-family: var(--font-body); background: var(--ground); color: var(--text); }
+  body [data-state] { display: none; }
+  html[data-state="default"] [data-state~="default"], html[data-state="empty"] [data-state~="empty"],
+  html[data-state="loading"] [data-state~="loading"], html[data-state="error"] [data-state~="error"],
+  html[data-state="worst"] [data-state~="worst"] { display: block; }
+</style>
+<!-- The only script of the page: the canvas then draws the page with no frame. A control that opens, closes or switches a part changes a class, a data value or a state attribute in an inline handler: onclick="this.closest('.shell').classList.toggle('open')". -->
+<script>
+  // The canvas and the checks open a state with ?state=<name>.
+  document.documentElement.dataset.state = new URLSearchParams(location.search).get('state') || 'default';
+</script>
+</head>
+<body>
+<main>
+  <section data-state="default">
+<div class="l-layer"><div class="another-app"><p>Ardia — ardia.dev</p><p>A browser, a news app or a chat: the app the link was shared from stays behind.</p></div><div class="overlay" role="dialog" aria-modal="true"><div class="cards"><div data-component="share-card" class="share-card" data-variant="status=saved" role="status"><span class="share-card__status"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Saved to Home</span><span class="share-card__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="share-card__url">ardia.dev</span><div class="share-card__actions"><a data-component="button" class="button" data-variant="tone=outlined" href="folder-sheet-choose.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>Change folder</a><button data-component="button" class="button" data-variant="tone=text">Undo</button></div></div></div></div></div>
+  </section>
+  <section data-state="empty">
+<div class="l-layer"><div class="another-app"><p>Ardia — ardia.dev</p><p>A browser, a news app or a chat: the app the link was shared from stays behind.</p></div><div class="overlay" role="dialog" aria-modal="true"><div class="cards"><div data-component="share-card" class="share-card" data-variant="status=saved" role="status"><span class="share-card__status"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Saved to Home</span><span class="share-card__title">Preview unavailable</span><span class="share-card__url">https://ardia.dev/</span><div class="share-card__actions"><a data-component="button" class="button" data-variant="tone=outlined" href="folder-sheet-choose.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>Change folder</a><button data-component="button" class="button" data-variant="tone=text">Undo</button></div></div></div></div></div>
+  </section>
+  <section data-state="loading">
+<div class="l-layer"><div class="another-app"><p>Ardia — ardia.dev</p><p>A browser, a news app or a chat: the app the link was shared from stays behind.</p></div><div class="overlay" role="dialog" aria-modal="true"><div class="cards"><div data-component="share-card" class="share-card" data-variant="status=saved" role="status"><span class="share-card__status"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Saved to Home</span><div class="list"><div class="list" aria-busy="true" aria-label="Loading"><div data-component="skeleton-row" class="skeleton-row" aria-hidden="true"><span class="favicon"></span><span class="skeleton-row__lines"><span class="skeleton-row__bar skeleton-row__bar--long"></span><span class="skeleton-row__bar skeleton-row__bar--short"></span></span></div></div></div><span class="share-card__url">https://ardia.dev/</span><div class="share-card__actions"><a data-component="button" class="button" data-variant="tone=outlined" href="folder-sheet-choose.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>Change folder</a><button data-component="button" class="button" data-variant="tone=text">Undo</button></div></div></div></div></div>
+  </section>
+  <section data-state="error">
+<div class="l-layer"><div class="another-app"><p>Ardia — ardia.dev</p><p>A browser, a news app or a chat: the app the link was shared from stays behind.</p></div><div class="overlay" role="dialog" aria-modal="true"><div class="cards"><div data-component="share-card" class="share-card" data-variant="status=failed" role="alert"><span class="share-card__status"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>Not saved</span><span class="share-card__title">No link found in what was shared.</span><span class="share-card__url">Shared text: “check this out later”</span><div class="share-card__actions"><button data-component="button" class="button" data-variant="tone=outlined">Close</button></div></div></div></div></div>
+  </section>
+  <section data-state="worst">
+<div class="l-layer"><div class="another-app"><p>Ardia — ardia.dev</p><p>A browser, a news app or a chat: the app the link was shared from stays behind.</p></div><div class="overlay" role="dialog" aria-modal="true"><div class="cards"><div data-component="share-card" class="share-card" data-variant="status=saved" role="status"><span class="share-card__status"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Saved to Home</span><span class="share-card__title">GitHub - SmartToolFactory/Compose-Colorful-Sliders: 🚀🌈 😍 Colorful Sliders written with Jetpack Compose that enliven default sliders with track and thumb dimensions, and gradient colors, borders, labels on top or at the bottom move with thumb and ColorfulIconSlider that can display emoji or any Composable as thumb</span><span class="share-card__url">https://booking.qatarairways.com/nsp/views/showBooking.action?widget=QR&amp;searchType=F&amp;addTaxToFare=Y&amp;minPurTime=0&amp;selLang=en&amp;tripType=R&amp;fromStation=MAN&amp;toStation=LOS&amp;departing=2025-04-01&amp;returning=2025-04-07&amp;bookingClass=E&amp;adults=1&amp;children=0&amp;infants=0&amp;ofw=0&amp;teenager=0&amp;flexibleDate=true&amp;allowRedemption=N</span><div class="share-card__actions"><a data-component="button" class="button" data-variant="tone=outlined" href="folder-sheet-choose.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>Change folder</a><button data-component="button" class="button" data-variant="tone=text">Undo</button></div></div></div></div></div>
+  </section>
+</main>
+</body>
+</html>
