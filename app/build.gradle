@@ -25,7 +25,7 @@ android {
 //            keyPassword project.property("SIGNING_KEY_PASSWORD").toString()
         }
     }
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "xyz.graphitenerd.tassel"
