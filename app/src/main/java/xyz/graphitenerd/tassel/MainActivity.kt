@@ -21,15 +21,12 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.rememberNavBackStack
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -38,7 +35,7 @@ import xyz.graphitenerd.tassel.data.appstate.ThemeSettings
 import xyz.graphitenerd.tassel.navigation.TasselNavDisplay
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.navigation.tasselSavedStateConfiguration
-import xyz.graphitenerd.tassel.screens.AuthViewModel
+import xyz.graphitenerd.tassel.screens.AccountViewModel
 import xyz.graphitenerd.tassel.ui.BottomNavButton
 import xyz.graphitenerd.tassel.ui.NavDrawerContent
 import xyz.graphitenerd.tassel.ui.ToggleButtonState
@@ -77,12 +74,9 @@ class MainActivity : ComponentActivity() {
                 drawEdgeToEdge()
             }
             TasselTheme(darkTheme = dark) {
-                val authViewModel = hiltViewModel<AuthViewModel>()
-                val user by authViewModel.user.collectAsState()
-                // The account flow starts empty after a cold start, so also ask the account
-                // service; Sign out clears it at once.
-                var signedIn by remember { mutableStateOf(authViewModel.hasUser()) }
-                LaunchedEffect(user) { signedIn = user != null || authViewModel.hasUser() }
+                // The same activity-wide account the screens read; it follows the auth state.
+                val account = hiltViewModel<AccountViewModel>()
+                val signedIn by account.signedIn.collectAsStateWithLifecycle()
                 val colors = tasselColors()
                 ModalNavigationDrawer(
                     drawerState = drawerState,
@@ -111,8 +105,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 onSignOutClick = {
-                                    authViewModel.signOut()
-                                    signedIn = false
+                                    account.signOut()
                                     backStack.add(TasselRoute.Login)
                                 },
                                 onCloseDrawer = {
