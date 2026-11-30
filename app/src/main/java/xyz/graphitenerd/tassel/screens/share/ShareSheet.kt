@@ -32,6 +32,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -157,6 +158,8 @@ fun ShareSheetContent(
             Modifier
                 .matchParentSize()
                 .background(colors.scrim)
+                // A tap outside closes the card; the keyboard reaches Close on the card instead.
+                .focusProperties { canFocus = false }
                 .clickable(
                     interactionSource = scrimTaps,
                     indication = null,
