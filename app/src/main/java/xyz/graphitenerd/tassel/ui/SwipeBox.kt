@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel.ui
 
-import android.util.Log
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -19,10 +18,10 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +29,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,34 +82,27 @@ fun SwipeBox(
         }
     }
 
-    when (swipeState.currentValue) {
-        SwipeToDismissBoxValue.EndToStart -> {
-            Log.d("SwipeBox", "${swipeState.progress}")
-
-            if (swipeState.progress > 0.95f) {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                onDelete()
-            }
-            LaunchedEffect(swipeState) {
-                swipeState.snapTo(SwipeToDismissBoxValue.Settled)
-            }
-        }
-
-        SwipeToDismissBoxValue.StartToEnd -> {
-            LaunchedEffect(swipeState) {
-                onEdit()
-                swipeState.snapTo(SwipeToDismissBoxValue.Settled)
-            }
-        }
-
-        SwipeToDismissBoxValue.Settled -> {
-        }
-    }
+    val scope = rememberCoroutineScope()
 
     SwipeToDismissBox(
         modifier = modifier.animateContentSize(),
         state = swipeState,
         enableDismissFromStartToEnd = false,
+        // Called once the row has settled off screen, so a fling that is still moving never
+        // counts as half a delete; the row then comes back for the list to remove or keep it.
+        onDismiss = { direction ->
+            when (direction) {
+                SwipeToDismissBoxValue.EndToStart -> {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onDelete()
+                }
+
+                SwipeToDismissBoxValue.StartToEnd -> onEdit()
+
+                SwipeToDismissBoxValue.Settled -> Unit
+            }
+            scope.launch { swipeState.snapTo(SwipeToDismissBoxValue.Settled) }
+        },
         backgroundContent = {
             Box(
                 contentAlignment = alignment.value,
