@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -52,7 +53,9 @@ fun NavDrawerContent(
             Image(
                 painter = painterResource(id = R.drawable.tassel_app_icon),
                 contentDescription = "Tassel Logo",
-                modifier = Modifier.size(64.dp)
+                modifier = Modifier.size(64.dp),
+                // The logo is drawn in ink, so it takes the text colour of the theme.
+                colorFilter = ColorFilter.tint(tasselColors().text)
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
