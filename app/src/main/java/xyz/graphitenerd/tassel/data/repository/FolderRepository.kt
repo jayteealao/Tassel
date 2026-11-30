@@ -1,7 +1,9 @@
 package xyz.graphitenerd.tassel.data.repository
 
+import android.util.Log
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -61,8 +63,24 @@ class FolderRepository @Inject constructor(
             onError = { onComplete() },
             onResult = { folders ->
                 scope.launch(Dispatchers.IO) {
-                    folders.forEach { folder ->
-                        folderDao.insertFolder(folder)
+                    // Parents before their subfolders, and one bad row skips only that folder.
+                    var pending = folders
+                    while (pending.isNotEmpty()) {
+                        val failed = pending.filterNot { folder ->
+                            try {
+                                folderDao.insertFolder(folder)
+                                true
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                false
+                            }
+                        }
+                        if (failed.size == pending.size) {
+                            Log.w(SYNC_TAG, "Skipped ${failed.size} cloud folders that could not be stored")
+                            break
+                        }
+                        pending = failed
                     }
                     onComplete()
                 }
@@ -105,3 +123,6 @@ class FolderRepository @Inject constructor(
         storageService.saveFolder(folder)
     }
 }
+
+/** The log tag of the cloud sync. */
+internal const val SYNC_TAG = "TasselSync"

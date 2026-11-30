@@ -67,8 +67,8 @@ class AccountViewModel @Inject constructor(
         // Point the cloud store at this account before syncing, so a second account after a
         // sign-out reads its own bookmarks.
         storage.setUserId(uid)
-        bookmarks.syncBookmarksFromCloud()
-        folders.syncFoldersFromCloud()
+        // Folders first: a bookmark refers to its folder, so it can only land once the folder has.
+        folders.syncFoldersFromCloud(onComplete = { bookmarks.syncBookmarksFromCloud() })
         LoginPhase.Done
     } catch (e: CancellationException) {
         throw e

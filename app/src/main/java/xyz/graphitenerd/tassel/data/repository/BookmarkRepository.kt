@@ -1,11 +1,13 @@
 package xyz.graphitenerd.tassel.data.repository
 
+import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -134,8 +136,16 @@ class BookmarkRepository @Inject constructor(
             },
             onResult = { bookmarks ->
                 scope.launch(Dispatchers.IO) {
+                    // One bad row (say, a folder this phone does not have) skips that bookmark
+                    // and keeps the rest of the sync going.
                     bookmarks.forEach { bookmark ->
-                        bookmarkDao.addBookmark(bookmark.copy(synced = true))
+                        try {
+                            bookmarkDao.addBookmark(bookmark.copy(synced = true))
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(SYNC_TAG, "Skipped a cloud bookmark that could not be stored", e)
+                        }
                     }
                     onComplete()
                 }
