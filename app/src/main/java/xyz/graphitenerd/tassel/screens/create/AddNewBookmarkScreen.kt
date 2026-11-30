@@ -17,6 +17,9 @@ import androidx.compose.material.Text
 import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -78,10 +81,9 @@ fun AddBookmarkScreen(addNewVM: NewBookmarkViewModel, onBack: () -> Unit = {}) {
             )
         },
         bottomBar = {
-            PrimaryActionBar(
-                isSaving = uiState.isSaving,
-                isEnabled = formState.address.isNotBlank(),
-                saveError = uiState.saveError,
+            FormFoot(
+                label = "Save bookmark",
+                enabled = formState.canSave && !uiState.isSaving,
                 onClick = { addNewVM.saveBookmarkForm(onSuccess = onBack) }
             )
         },
@@ -91,9 +93,9 @@ fun AddBookmarkScreen(addNewVM: NewBookmarkViewModel, onBack: () -> Unit = {}) {
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize(),
-            urlValue = formState.address,
-            titleValue = formState.title,
-            selectedFolder = FileTree(formState.folderLabel, formState.folderId),
+            addressField = addNewVM.addressField,
+            titleField = addNewVM.titleField,
+            folderLabel = formState.folderLabel,
             previewBookmark = if (previewBookmark == EmptyBookmark) {
                 null
             } else {
@@ -101,8 +103,6 @@ fun AddBookmarkScreen(addNewVM: NewBookmarkViewModel, onBack: () -> Unit = {}) {
             },
             isFetchingMetadata = uiState.isFetchingMetadata,
             linkError = formState.linkError,
-            onUrlChange = { addNewVM.onEvent(FormEvent.AddressChanged(it)) },
-            onTitleChange = { addNewVM.onEvent(FormEvent.TitleChanged(it)) },
             onFolderClick = addNewVM::openChooseSheet
         )
     }
@@ -111,14 +111,12 @@ fun AddBookmarkScreen(addNewVM: NewBookmarkViewModel, onBack: () -> Unit = {}) {
 @Composable
 private fun AddBookmarkContent(
     modifier: Modifier = Modifier,
-    urlValue: String,
-    titleValue: String,
-    selectedFolder: FileTree?,
+    addressField: TextFieldState,
+    titleField: TextFieldState,
+    folderLabel: String,
     previewBookmark: Bookmark?,
     isFetchingMetadata: Boolean,
     linkError: String?,
-    onUrlChange: (String) -> Unit,
-    onTitleChange: (String) -> Unit,
     onFolderClick: () -> Unit
 ) {
     val scrollState = rememberScrollState()
@@ -132,34 +130,26 @@ private fun AddBookmarkContent(
         Divider(color = tasselColors().hairline)
         Spacer(Modifier.height(16.dp))
 
-        UrlFieldSection(
-            value = urlValue,
-            isLoading = isFetchingMetadata,
-            error = linkError,
-            onValueChange = onUrlChange
-        )
+        FormTextField(addressField, "Link", Icons.Filled.Link, error = linkError)
 
         Spacer(Modifier.height(16.dp))
 
-        TitleFieldSection(
-            value = titleValue,
-            onValueChange = onTitleChange
-        )
+        FormTextField(titleField, "Title (optional)", Icons.Filled.Edit, multiLine = true)
 
         Spacer(Modifier.height(16.dp))
 
-        FolderSelectorRow(
-            selectedFolder = selectedFolder,
-            onClick = onFolderClick
-        )
+        FolderSelectorRow(label = folderLabel, onClick = onFolderClick)
 
         Spacer(Modifier.height(20.dp))
         Divider(color = tasselColors().hairline)
         Spacer(Modifier.height(12.dp))
 
         PreviewSection(
-            isLoading = isFetchingMetadata,
-            bookmark = previewBookmark
+            when {
+                isFetchingMetadata -> PreviewUi.Loading
+                previewBookmark != null -> PreviewUi.Row(previewBookmark)
+                else -> PreviewUi.Empty
+            }
         )
 
         Spacer(Modifier.height(80.dp))
