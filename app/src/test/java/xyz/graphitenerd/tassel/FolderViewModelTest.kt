@@ -177,6 +177,7 @@ class FolderViewModelTest {
         repository.deleteFolderById(3)
 
         assertEquals(2L, viewModel.currentFolderId)
+        assertEquals(2L, viewModel.goneTo.value)
         assertEquals(2L, viewModel.currentFolder.value?.id)
         assertEquals(emptyList<Long>(), viewModel.listState.value.rows.map { it.id })
     }

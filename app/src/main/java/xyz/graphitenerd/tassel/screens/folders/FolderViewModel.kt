@@ -75,6 +75,15 @@ class FolderViewModel @AssistedInject constructor(
     /** The last folder seen on screen, so a folder deleted under it can fall back to its parent. */
     private var lastShownFolder: BookmarkFolder? = null
 
+    private val _goneTo = MutableStateFlow<Long?>(null)
+
+    /**
+     * The folder to show instead once the folder on screen was deleted (by sync, say): its parent,
+     * or Home. The navigation replaces this screen's entry with it, so the back stack names the
+     * folder on screen.
+     */
+    val goneTo: StateFlow<Long?> = _goneTo.asStateFlow()
+
     /** The folder on screen. When it is deleted (by sync, say) the screen moves to its parent, or Home. */
     val currentFolder: StateFlow<BookmarkFolder?> = currentFolderIdFlow
         .flatMapLatest { id -> folderRepository.observeFolder(id).map { id to it } }
@@ -84,8 +93,9 @@ class FolderViewModel @AssistedInject constructor(
             if (folder != null) {
                 lastShownFolder = folder
             } else if (id != HOME_FOLDER_ID) {
-                val parent = lastShownFolder?.takeIf { it.id == id }?.parentId
-                refreshScreen(parent ?: HOME_FOLDER_ID)
+                val parent = lastShownFolder?.takeIf { it.id == id }?.parentId ?: HOME_FOLDER_ID
+                _goneTo.value = parent
+                refreshScreen(parent)
             }
         }
         .map { (_, folder) -> folder }

@@ -47,3 +47,20 @@ fun MutableList<NavKey>.showFolderBeside(folderId: Long) {
         add(TasselRoute.Folders(folderId))
     }
 }
+
+/**
+ * Takes [gone], the entry of a folder that no longer exists, off this back stack in favour of
+ * [fallbackId], its parent or Home. When the entry under it already shows [fallbackId], the entry
+ * is popped, as back would; otherwise it is replaced, so the stack, the pane metadata and the
+ * folder on screen name the same folder. A stack without [gone] is left as it is.
+ */
+fun MutableList<NavKey>.replaceGoneFolder(gone: TasselRoute.Folders, fallbackId: Long) {
+    val index = lastIndexOf(gone)
+    if (index < 0) return
+    val below = getOrNull(index - 1)
+    if (below is TasselRoute.Folders && below.folderId == fallbackId) {
+        removeAt(index)
+    } else {
+        this[index] = TasselRoute.Folders(fallbackId)
+    }
+}

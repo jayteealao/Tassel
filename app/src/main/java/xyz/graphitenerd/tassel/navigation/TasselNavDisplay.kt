@@ -2,6 +2,9 @@ package xyz.graphitenerd.tassel.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -87,6 +90,12 @@ fun TasselNavDisplay(
             ) { key ->
                 val vm = hiltViewModel<FolderViewModel, FolderViewModel.Factory> {
                     it.create(key.folderId)
+                }
+                // A folder deleted while on screen hands its entry to its parent, so the stack, the
+                // pane metadata and Up all name the folder the screen shows.
+                val goneTo by vm.goneTo.collectAsState()
+                LaunchedEffect(goneTo) {
+                    goneTo?.let { backStack.replaceGoneFolder(key, it) }
                 }
                 FolderScreen(
                     VM = vm,

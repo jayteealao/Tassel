@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.navigation.popToFolder
+import xyz.graphitenerd.tassel.navigation.replaceGoneFolder
 
 /** A crumb or Up edits the folder entries at the top of the back stack, as system back would. */
 class FolderStackTest {
@@ -67,5 +68,23 @@ class FolderStackTest {
         back.popToFolder(listOf(1, 2), 99)
 
         assertEquals(listOf(*folders(1, 2)), back)
+    }
+
+    @Test
+    fun a_deleted_folder_whose_parent_is_below_it_is_popped_like_back() {
+        val back = stack(TasselRoute.Recents, *folders(1, 2, 3))
+
+        back.replaceGoneFolder(TasselRoute.Folders(3), 2)
+
+        assertEquals(listOf(TasselRoute.Recents, *folders(1, 2)), back)
+    }
+
+    @Test
+    fun a_deleted_folder_opened_alone_is_replaced_by_its_parent() {
+        val back = stack(TasselRoute.Recents, *folders(7))
+
+        back.replaceGoneFolder(TasselRoute.Folders(7), 1)
+
+        assertEquals(listOf(TasselRoute.Recents, *folders(1)), back)
     }
 }
