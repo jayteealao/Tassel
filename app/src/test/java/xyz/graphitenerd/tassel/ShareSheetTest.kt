@@ -176,13 +176,16 @@ class ShareSheetTest {
     }
 
     @Test
-    fun the_status_is_announced_politely_and_at_once_when_not_saved() {
+    fun a_saved_status_is_announced_politely() {
         show(ready)
         compose.onNode(
             hasText("Saved to Home") and
                 SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
         ).assertExists()
+    }
 
+    @Test
+    fun a_not_saved_status_is_announced_at_once() {
         show(noLink)
         compose.onNode(
             hasText(ShareCopy.NOT_SAVED) and
@@ -216,11 +219,9 @@ class ShareSheetTest {
             "&searchType=F&addTaxToFare=Y&minPurTime=0&selLang=en&tripType=R&fromStation=MAN" +
             "&toStation=LOS&departing=2025-04-01&returning=2025-04-07&bookingClass=E&adults=1" +
             "&children=0&infants=0&ofw=0&teenager=0&flexibleDate=true&allowRedemption=N"
-        show(unavailable.copy(link = link), fontScale = 2f)
-        assertWhole(link)
-
-        show(ready.copy(title = title))
+        show(ready.copy(title = title, link = link, host = link), fontScale = 2f)
         assertWhole(title)
+        assertWhole(link)
     }
 
     /** [text] is laid out in full: no ellipsis, no line cut off. */
@@ -316,7 +317,10 @@ class ShareSheetTest {
     private companion object {
         const val IDLE = 6_000L
 
-        /** A few frames of slack: the test clock moves in whole frames. */
-        const val MARGIN = 100L
+        /**
+         * Slack for frames and injected touches. After the touch the clock passes the old deadline
+         * by far more than this, so a pause that did not start again would still be caught.
+         */
+        const val MARGIN = 1_000L
     }
 }

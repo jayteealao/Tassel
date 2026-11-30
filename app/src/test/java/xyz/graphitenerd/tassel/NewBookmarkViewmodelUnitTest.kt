@@ -280,7 +280,8 @@ class NewBookmarkViewModelTest {
         repository.addBookmark(bookmark.copy(folderId = 20))
 
         viewModel!!.loadBookmark(bookmark.id)
-        formWhen { it.isEdit }
+        // The folder's name is read after the bookmark, so wait for both.
+        formWhen { it.isEdit && it.folderLabel == "Work" }
 
         assertEquals(20L, formFolder()?.folderId)
         assertEquals("Work", formFolder()?.folderLabel)
