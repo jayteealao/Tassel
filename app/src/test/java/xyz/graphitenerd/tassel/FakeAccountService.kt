@@ -31,26 +31,4 @@ class FakeAccountService(startSignedIn: Boolean = false) : AccountService {
         signOuts++
         signedIn.value = false
     }
-
-    override fun isAnonymousUser(): Boolean = false
-
-    override fun getUserDetails() = throw UnsupportedOperationException()
-
-    override fun authenticate(email: String, password: String, onResult: (Throwable?) -> Unit) =
-        throw UnsupportedOperationException()
-
-    override fun createAccount(email: String, password: String, onResult: (Throwable?) -> Unit) =
-        throw UnsupportedOperationException()
-
-    override fun sendRecoveryEmail(email: String, onResult: (Throwable?) -> Unit) =
-        throw UnsupportedOperationException()
-
-    override fun createAnonymousAccount(onResult: (Throwable?) -> Unit) =
-        throw UnsupportedOperationException()
-
-    override fun linkAccount(email: String, password: String, onResult: (Throwable?) -> Unit) =
-        throw UnsupportedOperationException()
-
-    override fun deleteAccount(onResult: (Throwable?) -> Unit) =
-        throw UnsupportedOperationException()
 }

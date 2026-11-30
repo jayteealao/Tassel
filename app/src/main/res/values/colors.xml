@@ -2,8 +2,4 @@
 <resources>
     <!-- The ground of the light theme, from DESIGN.md (ground). -->
     <color name="ground">#FFFFFFFF</color>
-    <!-- Used only by the sign-in screen's theme until sign-in moves to Compose. -->
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
 </resources>
