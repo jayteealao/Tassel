@@ -48,7 +48,8 @@ fun SelectionCheckbox(isSelected: Boolean, modifier: Modifier = Modifier) {
         if (isSelected) {
             Icon(
                 imageVector = Icons.Filled.Check,
-                contentDescription = "Selected",
+                // The row carries the selected state, so the mark itself is not read.
+                contentDescription = null,
                 tint = tasselColors().textOnAccent,
                 modifier = Modifier.size(16.dp)
             )
