@@ -2,7 +2,6 @@ package xyz.graphitenerd.tassel.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,6 +22,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.focusOutline
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * The path to the folder on show, as "Home / Programming / Rust". Each earlier crumb is a 48 dp

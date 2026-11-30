@@ -35,14 +35,14 @@ import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.SmartCollectionsSection
 import xyz.graphitenerd.tassel.ui.SwipeBox
-import xyz.graphitenerd.tassel.ui.rowSwipeActions
 import xyz.graphitenerd.tassel.ui.TasselSearchBar
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
-import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.rowSwipeActions
 import xyz.graphitenerd.tassel.ui.search.resultCountLine
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * Search, under the "Search" bar that [RecentScreen] draws: the pill with ×, then the results of

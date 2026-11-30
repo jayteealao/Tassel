@@ -28,8 +28,8 @@ import xyz.graphitenerd.tassel.screens.recents.ScreenState
 import xyz.graphitenerd.tassel.screens.recents.SearchResult
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
 import xyz.graphitenerd.tassel.screens.recents.SearchStatus
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /** Search with results and with no match, as the person sees it, against the recorded goldens. */
 @RunWith(AndroidJUnit4::class)

@@ -19,6 +19,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.focusOutline
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * Tassel's snackbar: a short message in ink with an optional underlined action such as Undo.

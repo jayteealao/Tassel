@@ -1,4 +1,4 @@
-package xyz.graphitenerd.tassel.ui.components
+package xyz.graphitenerd.tassel.ui.theme
 
 import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
@@ -14,8 +14,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
-import xyz.graphitenerd.tassel.ui.theme.DesignTokens
-import xyz.graphitenerd.tassel.ui.theme.ElevationTokens
 
 /** The colour roles of the design system, as the shared components read them. */
 @Immutable

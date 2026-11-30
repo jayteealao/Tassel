@@ -44,11 +44,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import xyz.graphitenerd.tassel.ui.components.focusOutline
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.ClearColor
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
+import xyz.graphitenerd.tassel.ui.theme.focusOutline
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /** The two top-level places of the app. */
 enum class ToggleButtonState {

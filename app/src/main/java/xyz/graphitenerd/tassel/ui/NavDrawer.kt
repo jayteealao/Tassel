@@ -15,8 +15,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xyz.graphitenerd.tassel.ui.components.TasselListItem
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * The content of the navigation drawer: the name of the app, Settings, and, while someone is

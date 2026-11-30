@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.focusOutline
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * A choice of one option out of a few, drawn as joined segments in an ink outline. The chosen

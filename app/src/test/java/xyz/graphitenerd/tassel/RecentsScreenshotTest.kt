@@ -33,9 +33,9 @@ import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
 import xyz.graphitenerd.tassel.ui.BottomNavButton
 import xyz.graphitenerd.tassel.ui.NavDrawerContent
 import xyz.graphitenerd.tassel.ui.ToggleButtonState
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /** Recents and its drawer as the person sees them, in both themes, against the recorded goldens. */
 @RunWith(AndroidJUnit4::class)

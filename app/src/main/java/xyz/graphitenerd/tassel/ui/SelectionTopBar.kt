@@ -26,9 +26,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import xyz.graphitenerd.tassel.ui.components.focusOutline
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.focusOutline
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * The top bar while rows are selected: "Clear selection" (the way out), "<n> selected", then

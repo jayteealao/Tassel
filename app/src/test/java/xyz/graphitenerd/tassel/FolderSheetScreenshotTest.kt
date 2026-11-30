@@ -13,13 +13,13 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import xyz.graphitenerd.tassel.ui.FolderSheetContent
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderRowUi
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /** The folder sheet moving three bookmarks, in both themes, against the recorded goldens. */
 @RunWith(AndroidJUnit4::class)

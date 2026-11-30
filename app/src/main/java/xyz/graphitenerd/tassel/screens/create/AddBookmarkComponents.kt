@@ -51,10 +51,10 @@ import xyz.graphitenerd.tassel.ui.components.ButtonTone
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
 import xyz.graphitenerd.tassel.ui.components.TasselButton
 import xyz.graphitenerd.tassel.ui.components.TasselListItem
-import xyz.graphitenerd.tassel.ui.components.focusOutline
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.focusOutline
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /** Body text in fields: 1.45 leading, as the type scale sets for body. */
 private const val BODY_LEADING = 1.45f

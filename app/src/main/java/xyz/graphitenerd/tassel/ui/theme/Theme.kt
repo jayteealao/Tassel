@@ -5,9 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
-import xyz.graphitenerd.tassel.ui.components.DarkTasselColors
-import xyz.graphitenerd.tassel.ui.components.LightTasselColors
-import xyz.graphitenerd.tassel.ui.components.LocalTasselColors
 
 /** The one transparent value, for clear fills. UI code outside the theme uses no colour literal. */
 val ClearColor = Color.Transparent

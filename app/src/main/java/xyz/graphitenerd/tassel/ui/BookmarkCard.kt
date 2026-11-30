@@ -45,11 +45,11 @@ import coil3.compose.LocalPlatformContext
 import java.net.URI
 import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.model.Bookmark
-import xyz.graphitenerd.tassel.ui.components.focusOutline
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.search.highlightMatches
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
+import xyz.graphitenerd.tassel.ui.theme.focusOutline
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * A bookmark in a list: a flat row with the site tile, a title of up to two lines, the host under

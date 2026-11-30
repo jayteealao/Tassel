@@ -38,8 +38,8 @@ import xyz.graphitenerd.tassel.ui.components.ButtonTone
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.components.TasselButton
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /** The one way in: continue with a Google account. [onSignedIn] runs once the sign-in is done. */
 @Composable

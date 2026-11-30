@@ -26,8 +26,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.text.font.FontWeight
 import kotlinx.coroutines.launch
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /** How far a row must be dragged, as a share of its width, before letting go edits or deletes it. */
 const val SWIPE_COMMIT_FRACTION = 0.75f

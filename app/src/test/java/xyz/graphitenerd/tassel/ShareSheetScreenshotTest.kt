@@ -17,8 +17,8 @@ import xyz.graphitenerd.tassel.screens.share.PreviewPhase
 import xyz.graphitenerd.tassel.screens.share.SharePhase
 import xyz.graphitenerd.tassel.screens.share.ShareSheetContent
 import xyz.graphitenerd.tassel.screens.share.ShareUiState
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /** The share card over the app it was shared from, in each state, against the recorded goldens. */
 @RunWith(AndroidJUnit4::class)

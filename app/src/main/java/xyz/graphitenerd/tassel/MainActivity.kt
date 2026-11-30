@@ -18,9 +18,9 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,13 +49,13 @@ import xyz.graphitenerd.tassel.navigation.showSettings
 import xyz.graphitenerd.tassel.navigation.tasselSavedStateConfiguration
 import xyz.graphitenerd.tassel.screens.AccountViewModel
 import xyz.graphitenerd.tassel.ui.BottomNavButton
-import xyz.graphitenerd.tassel.ui.NavRail
 import xyz.graphitenerd.tassel.ui.NavDrawerContent
+import xyz.graphitenerd.tassel.ui.NavRail
 import xyz.graphitenerd.tassel.ui.ToggleButtonState
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 import xyz.graphitenerd.tassel.ui.theme.resolveDarkTheme
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.tasselNavigationBarStyle
 import xyz.graphitenerd.tassel.ui.theme.tasselStatusBarStyle
 

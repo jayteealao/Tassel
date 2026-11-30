@@ -6,10 +6,10 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.graphitenerd.tassel.ui.components.DarkTasselColors
-import xyz.graphitenerd.tassel.ui.components.LightTasselColors
-import xyz.graphitenerd.tassel.ui.components.TasselColors
+import xyz.graphitenerd.tassel.ui.theme.DarkTasselColors
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.LightTasselColors
+import xyz.graphitenerd.tassel.ui.theme.TasselColors
 import xyz.graphitenerd.tassel.ui.theme.TasselDarkColorScheme
 import xyz.graphitenerd.tassel.ui.theme.TasselLightColorScheme
 

@@ -1,9 +1,6 @@
 package xyz.graphitenerd.tassel.ui.theme
 
 import androidx.compose.material3.ColorScheme
-import xyz.graphitenerd.tassel.ui.components.DarkTasselColors
-import xyz.graphitenerd.tassel.ui.components.LightTasselColors
-import xyz.graphitenerd.tassel.ui.components.TasselColors
 
 /**
  * The Material 3 scheme of one theme, every role taken from the approved tokens. There is no

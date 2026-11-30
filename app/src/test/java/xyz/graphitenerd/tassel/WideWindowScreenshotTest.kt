@@ -21,10 +21,10 @@ import xyz.graphitenerd.tassel.screens.folders.FolderScreenContent
 import xyz.graphitenerd.tassel.ui.BottomNavButton
 import xyz.graphitenerd.tassel.ui.NavRail
 import xyz.graphitenerd.tassel.ui.ToggleButtonState
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.foldersheet.folderRows
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * Folders on the inner display of a foldable, against the goldens: Programming's folders beside

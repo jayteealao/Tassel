@@ -19,10 +19,10 @@ import xyz.graphitenerd.tassel.screens.folders.FolderListUi
 import xyz.graphitenerd.tassel.screens.folders.FolderScreenContent
 import xyz.graphitenerd.tassel.ui.BottomNavButton
 import xyz.graphitenerd.tassel.ui.ToggleButtonState
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.foldersheet.folderRows
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * Folders as the person sees it, against the goldens: Home in both themes, a deep folder with long
