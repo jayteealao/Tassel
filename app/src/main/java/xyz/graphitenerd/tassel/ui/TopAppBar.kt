@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +28,9 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -159,57 +161,57 @@ fun NestedTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The search pill: an ink-outlined field with a named search button at its end. Typing updates
+ * the query; the button or the keyboard's search key shows the results.
+ */
 @Composable
 fun TasselSearchBar(
     searchScreenState: SearchScreenState = SearchScreenState(),
-    onEvent: (RecentsEvent) -> Unit = {}
+    onEvent: (RecentsEvent) -> Unit = {},
+    modifier: Modifier = Modifier
 ) {
+    val colors = tasselColors()
+    val search = {
+        onEvent(RecentsEvent.Search)
+        onEvent(RecentsEvent.ShowSearchResults(true))
+    }
     OutlinedTextField(
         value = searchScreenState.searchQuery,
         onValueChange = { onEvent(RecentsEvent.QueryChanged(it)) },
         placeholder = {
-            Text(
-                text = "Search",
-                modifier = Modifier.wrapContentHeight(),
-                style = MaterialTheme.typography.body2
-            )
+            Text(text = "Search", fontSize = DesignTokens.Type.textMd)
         },
         trailingIcon = {
-            IconButton(
-                onClick = {
-                    onEvent(RecentsEvent.Search)
-                    onEvent(RecentsEvent.ShowSearchResults(true))
-                }
-            ) {
+            IconButton(onClick = search, modifier = Modifier.focusOutline()) {
                 Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = ""
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = "Search bookmarks",
+                    modifier = Modifier.size(DesignTokens.Size.sizeIcon)
                 )
             }
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(
-            onSearch = {
-                onEvent(RecentsEvent.Search)
-                onEvent(RecentsEvent.ShowSearchResults(true))
-            }
-        ),
-        modifier = Modifier
+        keyboardActions = KeyboardActions(onSearch = { search() }),
+        modifier = modifier
             .fillMaxWidth()
-            .wrapContentHeight(),
-        colors = TextFieldDefaults.outlinedTextFieldColors(
-            textColor = tasselColors().text,
-            backgroundColor = tasselColors().surface,
-            unfocusedBorderColor = tasselColors().border,
-            focusedBorderColor = tasselColors().focus,
-            cursorColor = tasselColors().text,
-            placeholderColor = tasselColors().textSecondary,
-            trailingIconColor = tasselColors().text
+            .heightIn(min = OutlinedTextFieldDefaults.MinHeight),
+        textStyle = LocalTextStyle.current.copy(fontSize = DesignTokens.Type.textMd),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = colors.text,
+            unfocusedTextColor = colors.text,
+            focusedContainerColor = colors.surface,
+            unfocusedContainerColor = colors.surface,
+            focusedBorderColor = colors.focus,
+            unfocusedBorderColor = colors.border,
+            cursorColor = colors.text,
+            focusedPlaceholderColor = colors.textSecondary,
+            unfocusedPlaceholderColor = colors.textSecondary,
+            focusedTrailingIconColor = colors.text,
+            unfocusedTrailingIconColor = colors.text
         ),
         shape = RoundedCornerShape(DesignTokens.Radius.radiusFull),
         singleLine = true
-
     )
 }
 
@@ -222,7 +224,7 @@ fun SearchContent(
 ) {
     LazyColumn(
         modifier = modifier,
-        contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 78.dp)
+        contentPadding = PaddingValues(horizontal = DesignTokens.Space.gutter)
     ) {
         item {
             Divider(
@@ -240,9 +242,6 @@ fun SearchContent(
             key = { it.id }
         ) {
             BookmarkCard(bookmark = it)
-            Divider(
-                color = tasselColors().hairline
-            )
         }
     }
 }
