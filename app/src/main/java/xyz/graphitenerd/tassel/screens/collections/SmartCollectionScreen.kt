@@ -40,6 +40,7 @@ import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.components.Notice
+import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
 import xyz.graphitenerd.tassel.ui.components.TasselSnackbar
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
@@ -174,6 +175,7 @@ private fun CollectionList(
             item(key = "error", contentType = "notice") {
                 Notice(
                     title = "Couldn’t load this collection",
+                    tone = NoticeTone.Error,
                     body = "The bookmarks on this phone are safe.",
                     actionLabel = "Try again",
                     onAction = { bookmarks.retry() }

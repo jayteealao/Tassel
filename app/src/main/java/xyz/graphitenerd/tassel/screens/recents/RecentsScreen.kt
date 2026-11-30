@@ -50,6 +50,7 @@ import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.TasselSearchBar
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.components.Notice
+import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
 import xyz.graphitenerd.tassel.ui.components.TasselSnackbar
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
@@ -267,6 +268,7 @@ private fun RecentBookmarks(
             item(key = "error", contentType = "notice") {
                 Notice(
                     title = "Couldn’t load your bookmarks",
+                    tone = NoticeTone.Error,
                     body = "The bookmarks on this phone are safe.",
                     actionLabel = "Try again",
                     onAction = { bookmarks.retry() },
