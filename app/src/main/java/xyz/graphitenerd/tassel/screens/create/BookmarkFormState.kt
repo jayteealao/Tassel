@@ -16,6 +16,15 @@ data class BookmarkFormState(
     val loading: Boolean = false
 ) {
     val isEdit: Boolean get() = editId != 0L
+
+    /** What the Link field holds: nothing, a web link, or text that is not one. */
+    val linkCheck: LinkCheck get() = checkLink(address)
+
+    /** The Link field's error, shown while its text is not a web link. */
+    val linkError: String? get() = if (linkCheck == LinkCheck.Invalid) LINK_ERROR else null
+
+    /** Save is on once the link is a web link and the bookmark to edit has loaded. */
+    val canSave: Boolean get() = linkCheck is LinkCheck.Valid && !loading
 }
 
 /** What a person (or the screen's start) does to the form. */

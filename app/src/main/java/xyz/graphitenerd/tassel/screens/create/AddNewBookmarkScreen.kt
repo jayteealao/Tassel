@@ -100,7 +100,7 @@ fun AddBookmarkScreen(addNewVM: NewBookmarkViewModel, onBack: () -> Unit = {}) {
                 previewBookmark as Bookmark
             },
             isFetchingMetadata = uiState.isFetchingMetadata,
-            urlError = uiState.urlError,
+            linkError = formState.linkError,
             onUrlChange = { addNewVM.onEvent(FormEvent.AddressChanged(it)) },
             onTitleChange = { addNewVM.onEvent(FormEvent.TitleChanged(it)) },
             onFolderClick = addNewVM::openChooseSheet
@@ -116,7 +116,7 @@ private fun AddBookmarkContent(
     selectedFolder: FileTree?,
     previewBookmark: Bookmark?,
     isFetchingMetadata: Boolean,
-    urlError: String?,
+    linkError: String?,
     onUrlChange: (String) -> Unit,
     onTitleChange: (String) -> Unit,
     onFolderClick: () -> Unit
@@ -135,7 +135,7 @@ private fun AddBookmarkContent(
         UrlFieldSection(
             value = urlValue,
             isLoading = isFetchingMetadata,
-            error = urlError,
+            error = linkError,
             onValueChange = onUrlChange
         )
 
