@@ -37,8 +37,8 @@ fun TasselTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable
 
     MaterialTheme(
         colors = colors,
-        typography = Typography,
-        shapes = Shapes,
+        typography = TasselM2Typography,
+        shapes = TasselM2Shapes,
         content = content
     )
 }
