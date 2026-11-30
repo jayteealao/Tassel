@@ -62,7 +62,8 @@ interface BookmarkDao {
     /**
      * Every bookmark whose url, title, description or link matches [pattern], newest first.
      * [pattern] is a `LIKE` pattern whose literal `%`, `_` and `\` are escaped with `\`.
-     * The Flow emits again after each change of the table.
+     * SQLite's `LIKE` ignores case for the ASCII letters only, so other letters match only in the
+     * case typed. The Flow emits again after each change of the table.
      */
     @Query(
         """

@@ -13,8 +13,9 @@ interface IBookmarkRepository {
     suspend fun searchBookmarks(query: String): List<Bookmark>
 
     /**
-     * The bookmarks whose url, title, description or link contains [query] (any case), newest
-     * first, again after each change. A blank query matches every bookmark.
+     * The bookmarks whose url, title, description or link contains [query], newest first, again
+     * after each change. A blank query matches every bookmark. The database folds case for the
+     * letters A to Z only: "rust" finds "Rust", but "zürich" does not find "ZÜRICH".
      */
     fun observeSearch(query: String): Flow<List<Bookmark>>
     fun countBookmarks(): Flow<Int>
