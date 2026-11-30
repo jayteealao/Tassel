@@ -5,7 +5,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -17,7 +21,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +41,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import xyz.graphitenerd.tassel.ui.components.focusOutline
 import xyz.graphitenerd.tassel.ui.components.tasselColors
@@ -43,7 +52,10 @@ import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 /** The two top-level places of the app. */
 enum class ToggleButtonState {
     FOLDERS,
-    RECENTS
+    RECENTS,
+
+    /** Settings, a place of the rail only; the bottom bar never shows it as current. */
+    SETTINGS
 }
 
 /**
@@ -162,6 +174,91 @@ private fun NavBarItem(
             textAlign = TextAlign.Center
         )
     }
+}
+
+/**
+ * The rail form of the main navigation, for wide windows when the person picks it in Settings: the
+ * Material navigation rail at the start edge, on the surface with a hairline at its end. Recents
+ * and Folders sit at the top and Settings at its foot. Each item is an icon in a pill over its
+ * label; the [current] one has its pill filled with the soft accent and its label in ink. Each item
+ * is a tab of at least 48 dp that screen readers name by its label and announce as selected or not.
+ */
+@Composable
+fun NavRail(
+    current: ToggleButtonState,
+    onRecents: () -> Unit,
+    onFolders: () -> Unit,
+    onSettings: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = tasselColors()
+    val hairline = colors.hairline
+    NavigationRail(
+        modifier = modifier.drawBehind {
+            val width = DesignTokens.Radius.hairlineWidth.toPx()
+            val x = if (layoutDirection == LayoutDirection.Ltr) {
+                size.width - width / 2
+            } else {
+                width / 2
+            }
+            drawLine(hairline, Offset(x, 0f), Offset(x, size.height), width)
+        },
+        containerColor = colors.surface,
+        contentColor = colors.text,
+        // The frame already keeps its content clear of the system bars.
+        windowInsets = WindowInsets(0)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(vertical = DesignTokens.Space.space4)
+                .selectableGroup(),
+            verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space4),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            NavRailItem(
+                label = "Recents",
+                icon = Icons.Outlined.History,
+                selected = current == ToggleButtonState.RECENTS,
+                onClick = onRecents
+            )
+            NavRailItem(
+                label = "Folders",
+                icon = Icons.Outlined.Folder,
+                selected = current == ToggleButtonState.FOLDERS,
+                onClick = onFolders
+            )
+            Spacer(Modifier.weight(1f))
+            NavRailItem(
+                label = "Settings",
+                icon = Icons.Outlined.Settings,
+                selected = current == ToggleButtonState.SETTINGS,
+                onClick = onSettings
+            )
+        }
+    }
+}
+
+@Composable
+private fun NavRailItem(label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
+    val colors = tasselColors()
+    NavigationRailItem(
+        selected = selected,
+        onClick = onClick,
+        icon = { Icon(imageVector = icon, contentDescription = null) },
+        label = {
+            Text(text = label, fontSize = DesignTokens.Type.textXs, fontWeight = FontWeight.Medium)
+        },
+        alwaysShowLabel = true,
+        colors = NavigationRailItemDefaults.colors(
+            selectedIconColor = colors.text,
+            selectedTextColor = colors.text,
+            indicatorColor = colors.accentSoft,
+            unselectedIconColor = colors.textSecondary,
+            unselectedTextColor = colors.textSecondary
+        ),
+        modifier = Modifier.focusOutline().heightIn(min = DesignTokens.Size.sizeTarget)
+    )
 }
 
 /** The widest a bar button grows on a wide phone. */
