@@ -176,14 +176,27 @@ private fun SiteTile(host: String, favIcon: String?) {
 /** The title a row shows, and whether it is the host standing in for a missing title. */
 internal data class RowTitle(val text: String, val isFallback: Boolean)
 
-/** The bookmark's title, or its host when the title is missing or blank. */
+/**
+ * The bookmark's title, or, when the title is missing or blank, its host and path (for example
+ * `github.com/ctjhoa/rust-learning`), so two untitled pages of one site can be told apart and the
+ * line differs from the host line under it.
+ */
 internal fun bookmarkRowTitle(bookmark: Bookmark): RowTitle {
     val title = bookmark.title
     return if (title.isNullOrBlank()) {
-        RowTitle(bookmarkHost(bookmark), isFallback = true)
+        RowTitle(bookmarkHostAndPath(bookmark), isFallback = true)
     } else {
         RowTitle(title, isFallback = false)
     }
+}
+
+/** The host as [bookmarkHost] gives it, then the path without a trailing slash; no query. */
+internal fun bookmarkHostAndPath(bookmark: Bookmark): String {
+    val host = bookmarkHost(bookmark)
+    val raw = (bookmark.url?.takeIf { it.isNotBlank() } ?: bookmark.rawUrl).trim()
+    val withScheme = if ("://" in raw) raw else "https://$raw"
+    val path = runCatching { URI(withScheme).rawPath }.getOrNull().orEmpty().trimEnd('/')
+    return host + path
 }
 
 /**

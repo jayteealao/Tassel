@@ -20,7 +20,7 @@ class CloudBookmarkMappingTest {
         assertNull(bookmark.desc)
         assertEquals(1L, bookmark.folderId)
         assertEquals(7L, bookmark.id)
-        assertEquals("ardia.dev", bookmarkRowTitle(bookmark).text)
+        assertEquals("ardia.dev/notes", bookmarkRowTitle(bookmark).text)
     }
 
     @Test

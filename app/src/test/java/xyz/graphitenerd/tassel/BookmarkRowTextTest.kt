@@ -19,16 +19,16 @@ class BookmarkRowTextTest {
     }
 
     @Test
-    fun aBookmarkWithoutTitleShowsItsHost() {
+    fun aBookmarkWithoutTitleShowsItsHostAndPath() {
         val title = bookmarkRowTitle(Bookmark(rawUrl = "https://www.example.com/a/b?c=d"))
-        assertEquals("example.com", title.text)
+        assertEquals("example.com/a/b", title.text)
         assertTrue(title.isFallback)
     }
 
     @Test
     fun aBlankTitleCountsAsMissing() {
         val title = bookmarkRowTitle(Bookmark(rawUrl = "https://kotlinlang.org/docs", title = "   "))
-        assertEquals("kotlinlang.org", title.text)
+        assertEquals("kotlinlang.org/docs", title.text)
         assertTrue(title.isFallback)
     }
 
@@ -52,5 +52,10 @@ class BookmarkRowTextTest {
     @Test
     fun textThatIsNoLinkComesBackAsItIs() {
         assertEquals("not a link", bookmarkHost(Bookmark(rawUrl = "  not a link  ")))
+    }
+
+    @Test
+    fun anUntitledHomePageShowsItsHostAlone() {
+        assertEquals("example.com", bookmarkRowTitle(Bookmark(rawUrl = "https://www.example.com/")).text)
     }
 }

@@ -116,12 +116,13 @@ class RecentsScreenTest {
     }
 
     @Test
-    fun rowsShowTheirTitlesAndAnUntitledRowShowsItsHost() {
+    fun rowsShowTheirTitlesAndAnUntitledRowShowsItsHostAndPath() {
         compose.setContent { Screen(PagingData.from(listOf(titled, untitled), loaded)) }
         awaitText("A page")
         compose.onNodeWithText("A page").assertExists()
-        // The host stands in for the missing title and also shows on its own line.
-        compose.onAllNodesWithText("kotlinlang.org", useUnmergedTree = true).assertCountEquals(2)
+        // The host and path stand in for the missing title; the host line under it stays the host.
+        compose.onAllNodesWithText("kotlinlang.org/docs/home.html", useUnmergedTree = true)
+            .assertCountEquals(1)
         compose.onAllNodesWithText("No bookmarks yet").assertCountEquals(0)
         compose.onAllNodesWithContentDescription("Loading").assertCountEquals(0)
     }
