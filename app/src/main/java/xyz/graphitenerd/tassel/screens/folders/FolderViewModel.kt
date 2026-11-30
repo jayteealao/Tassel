@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -23,7 +24,6 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
-import javax.inject.Inject
 
 @HiltViewModel
 class FolderViewModel @Inject constructor(
@@ -54,8 +54,10 @@ class FolderViewModel @Inject constructor(
     private val _isSelectionMode: MutableStateFlow<Boolean> = MutableStateFlow(false)
     private val _selectedFolders: MutableStateFlow<List<Long>> = MutableStateFlow(emptyList())
     private val _selectedBookmarks: MutableStateFlow<List<Long>> = MutableStateFlow(emptyList())
-    private val _deletedFolders: MutableStateFlow<List<DeletedFolderWithBookmarks>> = MutableStateFlow(emptyList())
-    private val _deletedBookmarksForUndo: MutableStateFlow<List<Bookmark>> = MutableStateFlow(emptyList())
+    private val _deletedFolders: MutableStateFlow<List<DeletedFolderWithBookmarks>> =
+        MutableStateFlow(emptyList())
+    private val _deletedBookmarksForUndo: MutableStateFlow<List<Bookmark>> =
+        MutableStateFlow(emptyList())
     private val _movedFolders: MutableStateFlow<MovedFolderState?> = MutableStateFlow(null)
 
     // Public multiselect state exposure
@@ -86,7 +88,10 @@ class FolderViewModel @Inject constructor(
 
         // Auto-exit selection mode when all items deselected
         viewModelScope.launch(coroutineDispatcher) {
-            combine(_selectedFolders, _selectedBookmarks) { folders: List<Long>, bookmarks: List<Long> ->
+            combine(_selectedFolders, _selectedBookmarks) {
+                    folders: List<Long>,
+                    bookmarks: List<Long>
+                ->
                 folders.isEmpty() && bookmarks.isEmpty()
             }.collect { allDeselected ->
                 if (allDeselected && _isSelectionMode.value) {
@@ -242,7 +247,9 @@ class FolderViewModel @Inject constructor(
                 }
 
                 folderRepository.deleteFolderById(folderId)
-                deletedFoldersList.add(DeletedFolderWithBookmarks(folder, bookmarks, folder.parentId))
+                deletedFoldersList.add(
+                    DeletedFolderWithBookmarks(folder, bookmarks, folder.parentId)
+                )
             }
 
             // Delete bookmarks
@@ -311,14 +318,18 @@ class FolderViewModel @Inject constructor(
     private var moveJob: Job? = null
 
     /** Opens the folder sheet to move [bookmarkIds] (and [folderIds]) away from [fromLabel]. */
-    fun openMoveSheet(bookmarkIds: List<Long>, fromLabel: String, folderIds: Set<Long> = emptySet()) {
+    fun openMoveSheet(
+        bookmarkIds: List<Long>,
+        fromLabel: String,
+        folderIds: Set<Long> = emptySet()
+    ) {
         folderSheet.open(
             FolderSheetMode.Move(
                 count = bookmarkIds.size + folderIds.size,
                 fromLabel = fromLabel,
-                excludedFolderIds = folderIds,
+                excludedFolderIds = folderIds
             ),
-            HOME_FOLDER_ID,
+            HOME_FOLDER_ID
         )
     }
 
@@ -342,8 +353,19 @@ class FolderViewModel @Inject constructor(
                         .filter { it != HOME_FOLDER_ID && it != target.id }
                         .map { folderRepository.getFolderById(it) }
                         .filter { it.parentId != target.id }
-                    if (bookmarks.isNotEmpty()) bookmarkRepository.moveBookmarks(bookmarks, target.id)
-                    if (folders.isNotEmpty()) folderRepository.updateFolders(folders.map { it.copy(parentId = target.id) })
+                    if (bookmarks.isNotEmpty()) {
+                        bookmarkRepository.moveBookmarks(
+                            bookmarks,
+                            target.id
+                        )
+                    }
+                    if (folders.isNotEmpty()) {
+                        folderRepository.updateFolders(
+                            folders.map {
+                                it.copy(parentId = target.id)
+                            }
+                        )
+                    }
                 }
                 folderSheet.dismiss()
                 onDone()

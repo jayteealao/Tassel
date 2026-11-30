@@ -36,7 +36,7 @@ fun TasselListItem(
     modifier: Modifier = Modifier,
     supporting: String? = null,
     leadingIcon: ImageVector? = null,
-    onClick: (() -> Unit)? = null,
+    onClick: (() -> Unit)? = null
 ) {
     val colors = tasselColors()
     val interaction = remember { MutableInteractionSource() }
@@ -54,33 +54,41 @@ fun TasselListItem(
                                 interactionSource = interaction,
                                 indication = null,
                                 role = Role.Button,
-                                onClick = onClick,
+                                onClick = onClick
                             )
                     } else {
                         Modifier.semantics(mergeDescendants = true) { }
-                    },
+                    }
                 )
                 .background(if (pressed || hovered) colors.surfaceSunken else colors.surfaceRaised)
                 .heightIn(min = DesignTokens.Size.sizeControl)
                 .padding(vertical = DesignTokens.Space.space3),
             horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space3),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             if (leadingIcon != null) {
                 Icon(
                     imageVector = leadingIcon,
                     contentDescription = null,
                     tint = colors.text,
-                    modifier = Modifier.size(DesignTokens.Size.sizeIcon),
+                    modifier = Modifier.size(DesignTokens.Size.sizeIcon)
                 )
             }
             Column(Modifier.weight(1f)) {
                 Text(text = headline, color = colors.text, fontSize = DesignTokens.Type.textMd)
                 if (supporting != null) {
-                    Text(text = supporting, color = colors.textSecondary, fontSize = DesignTokens.Type.textSm)
+                    Text(
+                        text = supporting,
+                        color = colors.textSecondary,
+                        fontSize = DesignTokens.Type.textSm
+                    )
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().height(DesignTokens.Radius.hairlineWidth).background(colors.hairline))
+        Box(
+            Modifier.fillMaxWidth().height(
+                DesignTokens.Radius.hairlineWidth
+            ).background(colors.hairline)
+        )
     }
 }

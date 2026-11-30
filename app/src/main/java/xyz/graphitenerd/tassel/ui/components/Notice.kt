@@ -4,11 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,7 +39,7 @@ fun Notice(
     body: String? = null,
     tone: NoticeTone = NoticeTone.Info,
     actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
+    onAction: (() -> Unit)? = null
 ) {
     val colors = tasselColors()
     val toneColor = if (tone == NoticeTone.Error) colors.error else colors.info
@@ -47,26 +47,40 @@ fun Notice(
         modifier = modifier
             .padding(horizontal = DesignTokens.Space.gutter)
             .fillMaxWidth()
-            .background(colors.surface),
+            .background(colors.surface)
     ) {
-        Box(Modifier.fillMaxWidth().height(DesignTokens.Radius.hairlineWidth).background(colors.hairline))
+        Box(
+            Modifier.fillMaxWidth().height(
+                DesignTokens.Radius.hairlineWidth
+            ).background(colors.hairline)
+        )
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             // The tone edge stays a hairline: a thicker coloured stripe reads as decoration.
-            Box(Modifier.width(DesignTokens.Radius.hairlineWidth).fillMaxHeight().background(toneColor))
+            Box(
+                Modifier.width(
+                    DesignTokens.Radius.hairlineWidth
+                ).fillMaxHeight().background(toneColor)
+            )
             Column(Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(
                         horizontal = DesignTokens.Space.space4,
-                        vertical = DesignTokens.Space.space3,
+                        vertical = DesignTokens.Space.space3
                     ),
                     horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space3),
-                    verticalAlignment = Alignment.Top,
+                    verticalAlignment = Alignment.Top
                 ) {
                     Icon(
-                        imageVector = if (tone == NoticeTone.Error) Icons.Outlined.ErrorOutline else Icons.Outlined.Info,
+                        imageVector = if (tone ==
+                            NoticeTone.Error
+                        ) {
+                            Icons.Outlined.ErrorOutline
+                        } else {
+                            Icons.Outlined.Info
+                        },
                         contentDescription = null,
                         tint = toneColor,
-                        modifier = Modifier.size(DesignTokens.Size.sizeIcon),
+                        modifier = Modifier.size(DesignTokens.Size.sizeIcon)
                     )
                     Column(
                         modifier = Modifier
@@ -78,16 +92,20 @@ fun Notice(
                                     LiveRegionMode.Polite
                                 }
                             },
-                        verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1),
+                        verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1)
                     ) {
                         Text(
                             text = title,
                             color = colors.text,
                             fontSize = DesignTokens.Type.textSm,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Bold
                         )
                         if (body != null) {
-                            Text(text = body, color = colors.textSecondary, fontSize = DesignTokens.Type.textSm)
+                            Text(
+                                text = body,
+                                color = colors.textSecondary,
+                                fontSize = DesignTokens.Type.textSm
+                            )
                         }
                     }
                 }
@@ -98,12 +116,16 @@ fun Notice(
                         tone = ButtonTone.Text,
                         modifier = Modifier.padding(
                             start = DesignTokens.Space.space6 + DesignTokens.Space.space3,
-                            bottom = DesignTokens.Space.space2,
-                        ),
+                            bottom = DesignTokens.Space.space2
+                        )
                     )
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().height(DesignTokens.Radius.hairlineWidth).background(colors.hairline))
+        Box(
+            Modifier.fillMaxWidth().height(
+                DesignTokens.Radius.hairlineWidth
+            ).background(colors.hairline)
+        )
     }
 }

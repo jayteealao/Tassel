@@ -52,13 +52,15 @@ interface BookmarkDao {
     @Query("SELECT * FROM bookmark WHERE id IN (:ids)")
     fun getBookmarksById(ids: List<Long>): List<Bookmark>
 
-    @Query("""
+    @Query(
+        """
         SELECT * FROM bookmark
         WHERE url LIKE '%' || :search || '%'
         OR title LIKE '%' || :search || '%'
         OR `desc` LIKE '%' || :search || '%'
         OR rawUrl LIKE '%' || :search || '%'
-    """)
+    """
+    )
     fun searchBookmarks(search: String): List<Bookmark>
 
     @Query("SELECT * FROM bookmark WHERE folderId = :folderId ORDER BY creation_date DESC")
@@ -93,7 +95,9 @@ interface BookmarkDao {
     @Query("SELECT COUNT(*) FROM bookmark WHERE isFavorite = 1")
     fun countFavoriteBookmarks(): Flow<Int>
 
-    @Query("SELECT * FROM bookmark WHERE openCount > 0 ORDER BY openCount DESC, last_opened DESC LIMIT :limit")
+    @Query(
+        "SELECT * FROM bookmark WHERE openCount > 0 ORDER BY openCount DESC, last_opened DESC LIMIT :limit"
+    )
     fun getMostVisitedBookmarks(limit: Int = 50): PagingSource<Int, Bookmark>
 
     @Query("SELECT COUNT(*) FROM bookmark WHERE openCount > 0")
@@ -121,11 +125,10 @@ interface BookmarkDao {
     @Query("UPDATE bookmark SET isFavorite = :isFavorite WHERE rawUrl = :url")
     fun updateFavoriteStatus(url: String, isFavorite: Boolean)
 
-    @Query("UPDATE bookmark SET openCount = openCount + 1, last_opened = :timestamp WHERE rawUrl = :url")
+    @Query(
+        "UPDATE bookmark SET openCount = openCount + 1, last_opened = :timestamp WHERE rawUrl = :url"
+    )
     fun incrementOpenCount(url: String, timestamp: Long = System.currentTimeMillis())
-
 }
 
-data class BookmarkId(
-    val id: Long
-)
+data class BookmarkId(val id: Long)

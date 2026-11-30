@@ -56,8 +56,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import xyz.graphitenerd.tassel.ui.components.ButtonTone
 import xyz.graphitenerd.tassel.ui.components.Breadcrumb
+import xyz.graphitenerd.tassel.ui.components.ButtonTone
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.components.TasselButton
@@ -66,8 +66,8 @@ import xyz.graphitenerd.tassel.ui.components.TasselListItem
 import xyz.graphitenerd.tassel.ui.components.focusOutline
 import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.foldersheet.CreateForm
-import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
@@ -90,11 +90,11 @@ fun FolderBottomSheet(
     onSubmitCreate: () -> Unit,
     onCancelCreate: () -> Unit,
     onConfirm: () -> Unit,
-    onRetry: () -> Unit,
+    onRetry: () -> Unit
 ) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
-        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(state.visible) }
@@ -115,7 +115,10 @@ fun FolderBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = DesignTokens.Radius.radiusLg, topEnd = DesignTokens.Radius.radiusLg),
+        shape = RoundedCornerShape(
+            topStart = DesignTokens.Radius.radiusLg,
+            topEnd = DesignTokens.Radius.radiusLg
+        ),
         containerColor = colors.surfaceRaised,
         contentColor = colors.text,
         tonalElevation = 0.dp,
@@ -124,9 +127,9 @@ fun FolderBottomSheet(
             BottomSheetDefaults.DragHandle(
                 width = DesignTokens.Size.sizeControl,
                 height = DesignTokens.Space.space1,
-                color = colors.border,
+                color = colors.border
             )
-        },
+        }
     ) {
         FolderSheetContent(
             state = state,
@@ -139,7 +142,7 @@ fun FolderBottomSheet(
             onSubmitCreate = onSubmitCreate,
             onCancelCreate = onCancelCreate,
             onConfirm = onConfirm,
-            onRetry = onRetry,
+            onRetry = onRetry
         )
     }
 }
@@ -150,7 +153,7 @@ fun FolderBottomSheet(
     state: FolderSheetUiState,
     events: FolderSheetEvents,
     onConfirm: () -> Unit,
-    onRetry: () -> Unit = onConfirm,
+    onRetry: () -> Unit = onConfirm
 ) {
     FolderBottomSheet(
         state = state,
@@ -162,7 +165,7 @@ fun FolderBottomSheet(
         onSubmitCreate = events.onSubmitCreate,
         onCancelCreate = events.onCancelCreate,
         onConfirm = onConfirm,
-        onRetry = onRetry,
+        onRetry = onRetry
     )
 }
 
@@ -180,7 +183,7 @@ fun FolderSheetContent(
     onConfirm: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    colors: TasselColors = tasselColors(),
+    colors: TasselColors = tasselColors()
 ) {
     val title = FolderSheetCopy.title(state.mode)
     val create = state.create
@@ -190,13 +193,17 @@ fun FolderSheetContent(
                 .fillMaxWidth()
                 .padding(start = DesignTokens.Space.space1, end = DesignTokens.Space.space4),
             horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
                 onClick = onClose,
-                modifier = Modifier.focusOutline().size(DesignTokens.Size.sizeTarget),
+                modifier = Modifier.focusOutline().size(DesignTokens.Size.sizeTarget)
             ) {
-                Icon(Icons.Filled.Close, contentDescription = FolderSheetCopy.CLOSE, tint = colors.text)
+                Icon(
+                    Icons.Filled.Close,
+                    contentDescription = FolderSheetCopy.CLOSE,
+                    tint = colors.text
+                )
             }
             Text(
                 text = title,
@@ -204,7 +211,7 @@ fun FolderSheetContent(
                 fontSize = DesignTokens.Type.textLg,
                 lineHeight = DesignTokens.Type.textLg * 1.25f,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f).semantics { heading() },
+                modifier = Modifier.weight(1f).semantics { heading() }
             )
         }
         Text(
@@ -214,14 +221,14 @@ fun FolderSheetContent(
             modifier = Modifier.padding(
                 start = DesignTokens.Space.gutter,
                 end = DesignTokens.Space.gutter,
-                bottom = DesignTokens.Space.space2,
-            ),
+                bottom = DesignTokens.Space.space2
+            )
         )
 
         Column(
             modifier = Modifier
                 .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
         ) {
             if (create == null) {
                 BrowseBody(state, colors, onBrowse, onPick, onStartCreate, onRetry)
@@ -230,7 +237,11 @@ fun FolderSheetContent(
             }
         }
 
-        Box(Modifier.fillMaxWidth().height(DesignTokens.Radius.hairlineWidth).background(colors.hairline))
+        Box(
+            Modifier.fillMaxWidth().height(
+                DesignTokens.Radius.hairlineWidth
+            ).background(colors.hairline)
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -238,10 +249,10 @@ fun FolderSheetContent(
                     start = DesignTokens.Space.space4,
                     end = DesignTokens.Space.space4,
                     top = DesignTokens.Space.space3,
-                    bottom = DesignTokens.Space.space4,
+                    bottom = DesignTokens.Space.space4
                 ),
             horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             if (create == null) {
                 TasselButton(
@@ -249,21 +260,25 @@ fun FolderSheetContent(
                     onClick = onStartCreate,
                     tone = ButtonTone.Outlined,
                     icon = Icons.Outlined.CreateNewFolder,
-                    enabled = !state.loading,
+                    enabled = !state.loading
                 )
                 TasselButton(
                     text = FolderSheetCopy.confirmLabel(state),
                     onClick = onConfirm,
                     enabled = state.confirmTarget != null,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
                 )
             } else {
-                TasselButton(text = FolderSheetCopy.CANCEL, onClick = onCancelCreate, tone = ButtonTone.Text)
+                TasselButton(
+                    text = FolderSheetCopy.CANCEL,
+                    onClick = onCancelCreate,
+                    tone = ButtonTone.Text
+                )
                 TasselButton(
                     text = FolderSheetCopy.confirmLabel(state),
                     onClick = onSubmitCreate,
                     enabled = !create.saving && create.name.isNotBlank(),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -277,64 +292,70 @@ private fun BrowseBody(
     onBrowse: (Long) -> Unit,
     onPick: (Long) -> Unit,
     onStartCreate: () -> Unit,
-    onRetry: () -> Unit,
+    onRetry: () -> Unit
 ) {
     Breadcrumb(crumbs = state.path, onCrumb = onBrowse)
     when (state.error) {
         SheetError.MoveFailed -> Notice(
-            title = FolderSheetCopy.moveFailedTitle((state.mode as? FolderSheetMode.Move)?.count ?: 0),
+            title = FolderSheetCopy.moveFailedTitle(
+                (state.mode as? FolderSheetMode.Move)?.count ?: 0
+            ),
             body = FolderSheetCopy.MOVE_FAILED_BODY,
             tone = NoticeTone.Error,
             actionLabel = FolderSheetCopy.TRY_AGAIN,
             onAction = onRetry,
-            modifier = Modifier.padding(vertical = DesignTokens.Space.space2),
+            modifier = Modifier.padding(vertical = DesignTokens.Space.space2)
         )
+
         SheetError.LoadFailed -> Notice(
             title = FolderSheetCopy.LOAD_FAILED_TITLE,
             body = FolderSheetCopy.loadFailedBody(state),
             tone = NoticeTone.Error,
             actionLabel = FolderSheetCopy.TRY_AGAIN,
             onAction = { onBrowse(state.folderId) },
-            modifier = Modifier.padding(vertical = DesignTokens.Space.space2),
+            modifier = Modifier.padding(vertical = DesignTokens.Space.space2)
         )
+
         null -> Unit
     }
     when {
         state.loading || state.error == SheetError.LoadFailed -> Unit
+
         state.rows.isEmpty() -> {
             Column(
                 modifier = Modifier.padding(
                     horizontal = DesignTokens.Space.gutter,
-                    vertical = DesignTokens.Space.space4,
+                    vertical = DesignTokens.Space.space4
                 ),
-                verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1),
+                verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1)
             ) {
                 Text(
                     text = FolderSheetCopy.emptyTitle(state),
                     color = colors.text,
                     fontSize = DesignTokens.Type.textMd,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = FolderSheetCopy.emptyBody(state),
                     color = colors.textSecondary,
-                    fontSize = DesignTokens.Type.textSm,
+                    fontSize = DesignTokens.Type.textSm
                 )
             }
             TasselListItem(
                 headline = FolderSheetCopy.NEW_FOLDER_HERE,
                 supporting = FolderSheetCopy.createIn(state.path),
                 leadingIcon = Icons.Outlined.CreateNewFolder,
-                onClick = onStartCreate,
+                onClick = onStartCreate
             )
         }
+
         else -> Column(Modifier.selectableGroup()) {
             state.rows.forEach { row ->
                 FolderSheetRow(
                     row = row,
                     selected = row.id == state.pickedId,
                     onSelect = { onPick(row.id) },
-                    onOpen = { onBrowse(row.id) },
+                    onOpen = { onBrowse(row.id) }
                 )
             }
         }
@@ -346,7 +367,7 @@ private fun NameField(
     form: CreateForm,
     colors: TasselColors,
     onNameChange: (String) -> Unit,
-    onSubmit: () -> Unit,
+    onSubmit: () -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -362,15 +383,15 @@ private fun NameField(
     Column(
         modifier = Modifier.padding(
             horizontal = DesignTokens.Space.gutter,
-            vertical = DesignTokens.Space.space3,
+            vertical = DesignTokens.Space.space3
         ),
-        verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1),
+        verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1)
     ) {
         Text(
             text = FolderSheetCopy.NAME,
             color = colors.text,
             fontSize = DesignTokens.Type.textSm,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.Medium
         )
         BasicTextField(
             state = field,
@@ -378,12 +399,12 @@ private fun NameField(
             lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = TextStyle(
                 color = if (form.saving) colors.textSecondary else colors.text,
-                fontSize = DesignTokens.Type.textMd,
+                fontSize = DesignTokens.Type.textMd
             ),
             cursorBrush = SolidColor(colors.text),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
-                imeAction = ImeAction.Done,
+                imeAction = ImeAction.Done
             ),
             onKeyboardAction = { onSubmit() },
             modifier = Modifier
@@ -402,25 +423,25 @@ private fun NameField(
                         .border(
                             DesignTokens.Radius.borderWidth,
                             edge,
-                            RoundedCornerShape(DesignTokens.Radius.radiusSm),
+                            RoundedCornerShape(DesignTokens.Radius.radiusSm)
                         )
                         .background(
                             if (form.saving) colors.surfaceSunken else colors.surface,
-                            RoundedCornerShape(DesignTokens.Radius.radiusSm),
+                            RoundedCornerShape(DesignTokens.Radius.radiusSm)
                         )
                         .padding(horizontal = DesignTokens.Space.space3),
                     horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Folder,
                         contentDescription = null,
                         tint = colors.text,
-                        modifier = Modifier.size(DesignTokens.Size.sizeIcon),
+                        modifier = Modifier.size(DesignTokens.Size.sizeIcon)
                     )
                     Box(Modifier.weight(1f)) { inner() }
                 }
-            },
+            }
         )
         if (form.error != null) {
             Text(text = form.error, color = colors.error, fontSize = DesignTokens.Type.textSm)

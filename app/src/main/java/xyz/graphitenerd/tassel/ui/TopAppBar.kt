@@ -39,19 +39,17 @@ fun HomeAppBar(
     secondaryIcon: Painter? = null,
     secondaryLabel: String = "",
     onClickSecondary: () -> Unit = {},
-    onClickActionButton: () -> Unit,
+    onClickActionButton: () -> Unit
 ) {
-
     TopAppBar(
         backgroundColor = Color.White,
         elevation = 0.dp
     ) {
-
         Row(
             modifier = Modifier
                 .fillMaxWidth(1f)
                 .align(Alignment.CenterVertically),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             IconButton(onClick = onClickMenuButton) {
                 Icon(
@@ -140,29 +138,33 @@ fun TasselSearchBar(searchScreenState: SearchScreenState = SearchScreenState()) 
 }
 
 @Composable
-fun SearchContent(modifier: Modifier = Modifier, searchScreenState: SearchScreenState, bookmarks: List<Bookmark>) {
+fun SearchContent(
+    modifier: Modifier = Modifier,
+    searchScreenState: SearchScreenState,
+    bookmarks: List<Bookmark>
+) {
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 78.dp)
-        ) {
+    ) {
         item {
             Divider(
                 color = Color.Black
             )
             Spacer(modifier = Modifier.height(20.dp))
-            TasselSearchBar(searchScreenState) //TODO: shared content animation
+            TasselSearchBar(searchScreenState) // TODO: shared content animation
             Spacer(modifier = Modifier.height(20.dp))
             Divider(
                 color = Color.Black
             )
         }
         items(
-            items=bookmarks,
+            items = bookmarks,
             key = { it.id }
         ) {
             BookmarkCard(bookmark = it)
             Divider(
-                color = Color.Black,
+                color = Color.Black
             )
         }
     }

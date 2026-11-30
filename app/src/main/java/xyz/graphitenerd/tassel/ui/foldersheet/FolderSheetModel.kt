@@ -9,7 +9,7 @@ sealed interface FolderSheetMode {
     data class Move(
         val count: Int,
         val fromLabel: String,
-        val excludedFolderIds: Set<Long> = emptySet(),
+        val excludedFolderIds: Set<Long> = emptySet()
     ) : FolderSheetMode
 
     /** Choosing where a new bookmark is saved; [nowLabel] names the folder chosen so far. */
@@ -28,15 +28,11 @@ data class FolderRowUi(
     val label: String,
     val untitled: Boolean,
     val countLine: String,
-    val hasSubfolders: Boolean,
+    val hasSubfolders: Boolean
 )
 
 /** The name field of create mode. */
-data class CreateForm(
-    val name: String = "",
-    val error: String? = null,
-    val saving: Boolean = false,
-)
+data class CreateForm(val name: String = "", val error: String? = null, val saving: Boolean = false)
 
 enum class SheetError { MoveFailed, LoadFailed }
 
@@ -51,7 +47,7 @@ data class FolderSheetUiState(
     val loading: Boolean = false,
     val pickedId: Long? = null,
     val create: CreateForm? = null,
-    val error: SheetError? = null,
+    val error: SheetError? = null
 ) {
     /** The folder the sheet shows now. */
     val here: FolderCrumb get() = path.lastOrNull() ?: FolderCrumb(folderId, FolderSheetCopy.HOME)
@@ -88,8 +84,8 @@ object FolderSheetCopy {
     const val LOAD_FAILED_TITLE = "Couldn’t load your folders"
 
     /** A folder with no real name: blank, or the "undefined" an old version of the app wrote. */
-    fun isUntitled(id: Long, name: String?): Boolean =
-        id != HOME_FOLDER_ID && (name.isNullOrBlank() || name.trim().equals("undefined", ignoreCase = true))
+    fun isUntitled(id: Long, name: String?): Boolean = id != HOME_FOLDER_ID &&
+        (name.isNullOrBlank() || name.trim().equals("undefined", ignoreCase = true))
 
     /** The name a person sees for a folder: Home for the root, "Untitled folder" for one with no name. */
     fun displayName(id: Long, name: String?): String = when {
@@ -151,6 +147,7 @@ object FolderSheetCopy {
                 } else {
                     "Save the bookmark in $here itself, or make a folder in it."
                 }
+
             else -> "Move the bookmarks into $here itself, or make a folder in it."
         }
     }
@@ -172,7 +169,13 @@ object FolderSheetCopy {
     private fun quoteIfNeeded(name: String): String =
         if (name.all { it.isLetterOrDigit() }) name else "“$name”"
 
-    private fun plural(count: Int, noun: String): String = if (count == 1) "1 $noun" else "$count ${noun}s"
+    private fun plural(count: Int, noun: String): String = if (count ==
+        1
+    ) {
+        "1 $noun"
+    } else {
+        "$count ${noun}s"
+    }
 }
 
 /** What the person does inside the folder sheet, apart from confirming, which each screen owns. */
@@ -183,5 +186,5 @@ data class FolderSheetEvents(
     val onStartCreate: () -> Unit = {},
     val onNameChange: (String) -> Unit = {},
     val onSubmitCreate: () -> Unit = {},
-    val onCancelCreate: () -> Unit = {},
+    val onCancelCreate: () -> Unit = {}
 )

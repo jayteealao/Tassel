@@ -20,7 +20,7 @@ interface IBookmarkRepository {
     fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>>
     fun getBookmarksByFolderId(folderId: Long): List<Bookmark>
     fun syncBookmarksToCloud()
-    suspend fun saveBookmarkToCloud(bookmark: Bookmark) //TODO: move sync to service
+    suspend fun saveBookmarkToCloud(bookmark: Bookmark) // TODO: move sync to service
     suspend fun saveAndSyncBookmark(bookmark: Bookmark)
     suspend fun syncUnsyncedBookmarks()
     fun syncBookmarksFromCloud(onComplete: () -> Unit = {})

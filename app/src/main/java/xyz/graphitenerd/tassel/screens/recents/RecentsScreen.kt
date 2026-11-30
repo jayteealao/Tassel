@@ -64,13 +64,13 @@ fun RecentScreen(
     onBookmarkOpen: (Bookmark) -> Unit = {},
     scaffoldState: ScaffoldState = rememberScaffoldState(),
     onOpenDrawer: () -> Unit = {},
-    onNavigateToAddNew: () -> Unit = {},
+    onNavigateToAddNew: () -> Unit = {}
 ) {
     val selected = recentScreenState.selectedBookmarks
     FolderBottomSheet(
         state = folderSheetState,
         events = folderSheetEvents,
-        onConfirm = { onConfirmMove(selected) },
+        onConfirm = { onConfirmMove(selected) }
     )
     Scaffold(
         scaffoldState = scaffoldState,
@@ -79,7 +79,9 @@ fun RecentScreen(
                 SelectionTopBar(
                     selectedCount = recentScreenState.selectedBookmarks.size,
                     onCloseSelection = { recentScreenState.clearSelectedBookmarks() },
-                    onDelete = { recentScreenState.deleteBookmarks(recentScreenState.selectedBookmarks) },
+                    onDelete = {
+                        recentScreenState.deleteBookmarks(recentScreenState.selectedBookmarks)
+                    },
                     onMoveToFolder = { onMoveSelected(selected) },
                     onSelectAll = { recentScreenState.selectAllBookmarks() }
                 )
@@ -99,7 +101,10 @@ fun RecentScreen(
             }
         }
     ) {
-        BackHandler(enabled = recentScreenState.isSelectionMode || searchScreenState.showSearchResults) {
+        BackHandler(
+            enabled =
+                recentScreenState.isSelectionMode || searchScreenState.showSearchResults
+        ) {
             if (searchScreenState.showSearchResults) {
                 searchScreenState.toggleShowSearchResults(false)
             }
@@ -155,8 +160,22 @@ fun RecentScreenContent(
     ) { targetState ->
         when (targetState) {
             ScreenState.EMPTY -> EmptyBookmarkFolder()
-            ScreenState.RECENT -> RecentBookmarks(bookmarks, deleteAction, recentScreenState, searchScreenState, smartCollections, onCollectionClick, onBookmarkOpen)
-            ScreenState.SEARCH -> SearchContent(modifier = Modifier.fillMaxSize(), searchScreenState = searchScreenState, bookmarks = searchScreenState.searchResults)
+
+            ScreenState.RECENT -> RecentBookmarks(
+                bookmarks,
+                deleteAction,
+                recentScreenState,
+                searchScreenState,
+                smartCollections,
+                onCollectionClick,
+                onBookmarkOpen
+            )
+
+            ScreenState.SEARCH -> SearchContent(
+                modifier = Modifier.fillMaxSize(),
+                searchScreenState = searchScreenState,
+                bookmarks = searchScreenState.searchResults
+            )
         }
     }
 }
@@ -177,9 +196,7 @@ private fun RecentBookmarks(
     LazyColumn(
         contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 78.dp)
     ) {
-
         item {
-
             Divider(
                 color = Color.Black
             )
@@ -187,7 +204,7 @@ private fun RecentBookmarks(
             TasselSearchBar(searchScreenState)
             Spacer(modifier = Modifier.height(20.dp))
             Divider(
-                color = Color.Black,
+                color = Color.Black
             )
         }
 
@@ -243,7 +260,7 @@ private fun RecentBookmarks(
                 )
                 Divider(
                     modifier = Modifier.align(Alignment.BottomCenter),
-                    color = Color.Black,
+                    color = Color.Black
                 )
             }
         }

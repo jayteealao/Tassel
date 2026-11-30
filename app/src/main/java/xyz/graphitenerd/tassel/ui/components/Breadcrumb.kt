@@ -27,11 +27,7 @@ import xyz.graphitenerd.tassel.ui.theme.DesignTokens
  * and keeps the current location in view.
  */
 @Composable
-fun Breadcrumb(
-    crumbs: List<FolderCrumb>,
-    onCrumb: (Long) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun Breadcrumb(crumbs: List<FolderCrumb>, onCrumb: (Long) -> Unit, modifier: Modifier = Modifier) {
     val colors = tasselColors()
     val scroll = rememberScrollState()
     LaunchedEffect(crumbs) { scroll.scrollTo(scroll.maxValue) }
@@ -40,7 +36,7 @@ fun Breadcrumb(
             .fillMaxWidth()
             .horizontalScroll(scroll)
             .padding(horizontal = DesignTokens.Space.gutter - DesignTokens.Space.space1),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         crumbs.forEachIndexed { index, crumb ->
             if (index > 0) {
@@ -48,13 +44,13 @@ fun Breadcrumb(
                     text = "/",
                     color = colors.textSecondary,
                     fontSize = DesignTokens.Type.textSm,
-                    modifier = Modifier.clearAndSetSemantics { },
+                    modifier = Modifier.clearAndSetSemantics { }
                 )
             }
             val current = index == crumbs.lastIndex
             val target = Modifier.defaultMinSize(
                 minWidth = DesignTokens.Size.sizeTarget,
-                minHeight = DesignTokens.Size.sizeTarget,
+                minHeight = DesignTokens.Size.sizeTarget
             )
             Box(
                 modifier = if (current) {
@@ -64,14 +60,14 @@ fun Breadcrumb(
                         .focusOutline()
                         .clickable(role = Role.Button) { onCrumb(crumb.id) }
                 }.padding(horizontal = DesignTokens.Space.space1),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = crumb.label,
                     color = if (current) colors.text else colors.textSecondary,
                     fontSize = DesignTokens.Type.textSm,
                     fontWeight = if (current) FontWeight.Medium else FontWeight.Normal,
-                    maxLines = 1,
+                    maxLines = 1
                 )
             }
         }

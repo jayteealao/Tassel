@@ -43,21 +43,35 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
-fun FolderScreen(
-    VM: FolderViewModel,
-    onAddBookmark: (Long) -> Unit = {},
-) {
+fun FolderScreen(VM: FolderViewModel, onAddBookmark: (Long) -> Unit = {}) {
     val lazyListState = rememberLazyListState()
-    val folders by VM.folders.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
-    val bookmarks by VM.bookmarks.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle, initialValue = emptyList())
-    val currentFolder by VM.currentFolder.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
+    val folders by VM.folders.collectAsStateWithLifecycle(
+        lifecycle = LocalLifecycleOwner.current.lifecycle
+    )
+    val bookmarks by VM.bookmarks.collectAsStateWithLifecycle(
+        lifecycle = LocalLifecycleOwner.current.lifecycle,
+        initialValue = emptyList()
+    )
+    val currentFolder by VM.currentFolder.collectAsStateWithLifecycle(
+        lifecycle = LocalLifecycleOwner.current.lifecycle
+    )
 
     // Multiselect state
-    val selectedFolders by VM.selectedFolders.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
-    val selectedBookmarks by VM.selectedBookmarks.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
-    val isSelectionMode by VM.isSelectionMode.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
-    val deletedFolders by VM.deletedFolders.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
-    val deletedBookmarks by VM.deletedBookmarks.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
+    val selectedFolders by VM.selectedFolders.collectAsStateWithLifecycle(
+        lifecycle = LocalLifecycleOwner.current.lifecycle
+    )
+    val selectedBookmarks by VM.selectedBookmarks.collectAsStateWithLifecycle(
+        lifecycle = LocalLifecycleOwner.current.lifecycle
+    )
+    val isSelectionMode by VM.isSelectionMode.collectAsStateWithLifecycle(
+        lifecycle = LocalLifecycleOwner.current.lifecycle
+    )
+    val deletedFolders by VM.deletedFolders.collectAsStateWithLifecycle(
+        lifecycle = LocalLifecycleOwner.current.lifecycle
+    )
+    val deletedBookmarks by VM.deletedBookmarks.collectAsStateWithLifecycle(
+        lifecycle = LocalLifecycleOwner.current.lifecycle
+    )
 
     val folderSheetState by VM.folderSheet.state.collectAsStateWithLifecycle()
     val snackbarMessage by VM.snackbarMessage.collectAsStateWithLifecycle()
@@ -66,7 +80,9 @@ fun FolderScreen(
     val scaffoldState = rememberScaffoldState()
     val context = LocalContext.current
 
-    val snackbarState by VM.deletedBookmark.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
+    val snackbarState by VM.deletedBookmark.collectAsStateWithLifecycle(
+        lifecycle = LocalLifecycleOwner.current.lifecycle
+    )
 
     // BackHandler for folder navigation (only when not in selection mode)
     BackHandler(currentFolder?.parentId != null && currentFolder?.id != 1L && !isSelectionMode) {
@@ -89,7 +105,7 @@ fun FolderScreen(
     FolderBottomSheet(
         state = folderSheetState,
         events = VM.folderSheet.events,
-        onConfirm = { VM.moveSelectedItems() },
+        onConfirm = { VM.moveSelectedItems() }
     )
     Scaffold(
         scaffoldState = scaffoldState,
@@ -102,19 +118,22 @@ fun FolderScreen(
                     onMoveToFolder = {
                         VM.openMoveSheet(
                             bookmarkIds = selectedBookmarks,
-                            fromLabel = FolderSheetCopy.displayName(currentFolder?.id ?: 1L, currentFolder?.name.orEmpty()),
-                            folderIds = selectedFolders.toSet(),
+                            fromLabel = FolderSheetCopy.displayName(
+                                currentFolder?.id ?: 1L,
+                                currentFolder?.name.orEmpty()
+                            ),
+                            folderIds = selectedFolders.toSet()
                         )
                     },
                     onSelectAll = { VM.selectAllInCurrentFolder() }
                 )
             } else {
-                Column() {
+                Column {
                     HomeAppBar(
                         actionIcon = rememberVectorPainter(image = Icons.Outlined.CreateNewFolder),
                         actionLabel = "New folder in " + FolderSheetCopy.displayName(
                             currentFolder?.id ?: 1L,
-                            currentFolder?.name.orEmpty(),
+                            currentFolder?.name.orEmpty()
                         ),
                         secondaryIcon = rememberVectorPainter(image = Icons.Outlined.BookmarkAdd),
                         secondaryLabel = "Add bookmark",
@@ -231,7 +250,7 @@ fun FolderScreen(
                     )
                     Divider(
                         modifier = Modifier.align(Alignment.BottomCenter),
-                        color = Color.Black,
+                        color = Color.Black
                     )
                 }
             }

@@ -47,9 +47,27 @@ class FolderBottomSheetTest {
     private val programming = FolderCrumb(4, "Programming")
 
     private val rows = listOf(
-        FolderRowUi(id = 7, label = "Kotlin", untitled = false, countLine = "Empty", hasSubfolders = false),
-        FolderRowUi(id = 8, label = "Rust", untitled = false, countLine = "2 bookmarks · 1 folder", hasSubfolders = true),
-        FolderRowUi(id = 9, label = FolderSheetCopy.UNTITLED, untitled = true, countLine = "Empty", hasSubfolders = false),
+        FolderRowUi(
+            id = 7,
+            label = "Kotlin",
+            untitled = false,
+            countLine = "Empty",
+            hasSubfolders = false
+        ),
+        FolderRowUi(
+            id = 8,
+            label = "Rust",
+            untitled = false,
+            countLine = "2 bookmarks · 1 folder",
+            hasSubfolders = true
+        ),
+        FolderRowUi(
+            id = 9,
+            label = FolderSheetCopy.UNTITLED,
+            untitled = true,
+            countLine = "Empty",
+            hasSubfolders = false
+        )
     )
 
     private fun browse(mode: FolderSheetMode, pickedId: Long? = null) = FolderSheetUiState(
@@ -58,7 +76,7 @@ class FolderBottomSheetTest {
         folderId = 4,
         path = listOf(home, programming),
         rows = rows,
-        pickedId = pickedId,
+        pickedId = pickedId
     )
 
     private fun show(state: FolderSheetUiState, fontScale: Float = 1f) {
@@ -75,7 +93,7 @@ class FolderBottomSheetTest {
                     onSubmitCreate = {},
                     onCancelCreate = {},
                     onConfirm = {},
-                    onRetry = {},
+                    onRetry = {}
                 )
             }
         }
@@ -109,15 +127,20 @@ class FolderBottomSheetTest {
                 mode = FolderSheetMode.Create(standalone = true),
                 folderId = 4,
                 path = listOf(home, programming),
-                create = CreateForm(name = "Rust", error = "Programming already has a folder named Rust. Pick another name."),
-            ),
+                create = CreateForm(
+                    name = "Rust",
+                    error = "Programming already has a folder named Rust. Pick another name."
+                )
+            )
         )
 
         compose.onNodeWithText("New folder").assertIsDisplayed()
         compose.onNodeWithText("Create in: Home / Programming").assertIsDisplayed()
         compose.onNodeWithText("Cancel").assertIsDisplayed()
         compose.onNodeWithText("Create folder").assertIsEnabled()
-        compose.onNodeWithText("Programming already has a folder named Rust. Pick another name.").assertIsDisplayed()
+        compose.onNodeWithText(
+            "Programming already has a folder named Rust. Pick another name."
+        ).assertIsDisplayed()
     }
 
     @Test
@@ -141,13 +164,15 @@ class FolderBottomSheetTest {
         show(browse(FolderSheetMode.Move(3, "Home"), pickedId = 8))
 
         val radios = compose.onAllNodes(
-            SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton),
+            SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
         ).fetchSemanticsNodes()
         assertEquals(3, radios.size)
         val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
         compose.onNode(radio and hasContentDescription("Rust")).assertIsSelected()
         compose.onNode(radio and hasContentDescription("Kotlin")).assertIsNotSelected()
-        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Move 3 bookmarks"))
+        compose.onNode(
+            SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Move 3 bookmarks")
+        )
             .assertExists()
     }
 
@@ -166,7 +191,10 @@ class FolderBottomSheetTest {
         val chevrons = compose.onAllNodesWithContentDescription("Open", substring = true)
         val chevronNodes = chevrons.fetchSemanticsNodes()
         assertEquals(1, chevronNodes.size)
-        assertEquals("Open Rust", chevronNodes.single().config[SemanticsProperties.ContentDescription].single())
+        assertEquals(
+            "Open Rust",
+            chevronNodes.single().config[SemanticsProperties.ContentDescription].single()
+        )
         val bounds = chevrons[0].getUnclippedBoundsInRoot()
         assertTrue(bounds.height >= 48.dp && bounds.width >= 48.dp)
     }

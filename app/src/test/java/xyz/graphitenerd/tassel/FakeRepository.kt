@@ -27,7 +27,7 @@ import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
  */
 class FakeRepository(
     seedBookmarks: List<Bookmark> = bookmarks,
-    seedFolders: List<BookmarkFolder> = folders,
+    seedFolders: List<BookmarkFolder> = folders
 ) : IBookmarkRepository,
     IFolderRepository {
 
@@ -177,7 +177,7 @@ class FakeRepository(
                 name = folder.name,
                 parentId = folder.parentId,
                 bookmarkCount = storedBookmarks.count { it.folderId == folder.id },
-                folderCount = storedFolders.count { it.parentId == folder.id },
+                folderCount = storedFolders.count { it.parentId == folder.id }
             )
         }
 

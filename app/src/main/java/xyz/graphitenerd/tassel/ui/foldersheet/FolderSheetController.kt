@@ -23,7 +23,7 @@ import xyz.graphitenerd.tassel.model.BookmarkFolder
 class FolderSheetController(
     private val folders: IFolderRepository,
     private val scope: CoroutineScope,
-    private val dispatcher: CoroutineDispatcher,
+    private val dispatcher: CoroutineDispatcher
 ) {
     private val _state = MutableStateFlow(FolderSheetUiState())
     val state: StateFlow<FolderSheetUiState> = _state.asStateFlow()
@@ -43,7 +43,7 @@ class FolderSheetController(
         onStartCreate = ::startCreate,
         onNameChange = ::onNameChange,
         onSubmitCreate = ::submitCreate,
-        onCancelCreate = ::cancelCreate,
+        onCancelCreate = ::cancelCreate
     )
 
     /** Opens the sheet in [mode] at [startFolderId]. */
@@ -53,7 +53,7 @@ class FolderSheetController(
             visible = true,
             mode = mode,
             folderId = startFolderId,
-            create = if (mode is FolderSheetMode.Create) CreateForm() else null,
+            create = if (mode is FolderSheetMode.Create) CreateForm() else null
         )
         browse(startFolderId)
     }
@@ -62,7 +62,9 @@ class FolderSheetController(
     fun browse(folderId: Long, pick: Long? = null) {
         loadJob?.cancel()
         val previousPath = _state.value.path
-        _state.update { it.copy(folderId = folderId, loading = true, pickedId = pick, error = null) }
+        _state.update {
+            it.copy(folderId = folderId, loading = true, pickedId = pick, error = null)
+        }
         loadJob = scope.launch {
             try {
                 val (path, rows) = withContext(dispatcher) { load(folderId, previousPath) }
@@ -72,7 +74,9 @@ class FolderSheetController(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(rows = emptyList(), loading = false, error = SheetError.LoadFailed) }
+                _state.update {
+                    it.copy(rows = emptyList(), loading = false, error = SheetError.LoadFailed)
+                }
             }
         }
     }
@@ -93,7 +97,7 @@ class FolderSheetController(
                 mode = FolderSheetMode.Create(standalone = back == null),
                 returnMode = back,
                 create = CreateForm(),
-                error = null,
+                error = null
             )
         }
     }
@@ -131,10 +135,17 @@ class FolderSheetController(
         scope.launch {
             try {
                 val taken = withContext(dispatcher) {
-                    folders.getFoldersByParentId(parent.id).any { it.name.trim().equals(name, ignoreCase = true) }
+                    folders.getFoldersByParentId(parent.id).any {
+                        it.name.trim().equals(name, ignoreCase = true)
+                    }
                 }
                 if (taken) {
-                    setCreateForm(form.copy(error = FolderSheetCopy.duplicateName(parent.label, name), saving = false))
+                    setCreateForm(
+                        form.copy(
+                            error = FolderSheetCopy.duplicateName(parent.label, name),
+                            saving = false
+                        )
+                    )
                     return@launch
                 }
                 val folder = withContext(dispatcher) { folders.createFolder(name, parent.id) }
@@ -143,13 +154,17 @@ class FolderSheetController(
                 if (after.returnMode == null) {
                     dismiss()
                 } else {
-                    _state.update { it.copy(mode = it.returnMode, returnMode = null, create = null) }
+                    _state.update {
+                        it.copy(mode = it.returnMode, returnMode = null, create = null)
+                    }
                     browse(parent.id, pick = folder.id)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                setCreateForm(form.copy(error = "Couldn’t create the folder. Try again.", saving = false))
+                setCreateForm(
+                    form.copy(error = "Couldn’t create the folder. Try again.", saving = false)
+                )
             }
         }
     }
@@ -175,7 +190,10 @@ class FolderSheetController(
     }
 
     /** The path from Home to [folderId] and its rows. A folder that no longer exists falls back to its parent, then Home. */
-    private fun load(folderId: Long, previousPath: List<FolderCrumb>): Pair<List<FolderCrumb>, List<FolderRowUi>> {
+    private fun load(
+        folderId: Long,
+        previousPath: List<FolderCrumb>
+    ): Pair<List<FolderCrumb>, List<FolderRowUi>> {
         val path = pathTo(folderId)
             ?: previousPath.takeWhile { it.id != folderId }.lastOrNull()?.let { pathTo(it.id) }
             ?: pathTo(HOME_FOLDER_ID)
@@ -190,8 +208,11 @@ class FolderSheetController(
                     id = summary.id,
                     label = FolderSheetCopy.displayName(summary.id, summary.name),
                     untitled = FolderSheetCopy.isUntitled(summary.id, summary.name),
-                    countLine = FolderSheetCopy.countLine(summary.bookmarkCount, summary.folderCount),
-                    hasSubfolders = summary.folderCount > 0,
+                    countLine = FolderSheetCopy.countLine(
+                        summary.bookmarkCount,
+                        summary.folderCount
+                    ),
+                    hasSubfolders = summary.folderCount > 0
                 )
             }
         return path to rows
@@ -203,7 +224,9 @@ class FolderSheetController(
         var id: Long? = folderId
         while (id != null && crumbs.size < MAX_DEPTH) {
             val folder = runCatching { folders.getFolderById(id) }.getOrNull() ?: return null
-            crumbs.addFirst(FolderCrumb(folder.id, FolderSheetCopy.displayName(folder.id, folder.name)))
+            crumbs.addFirst(
+                FolderCrumb(folder.id, FolderSheetCopy.displayName(folder.id, folder.name))
+            )
             id = folder.parentId
         }
         return crumbs.toList()

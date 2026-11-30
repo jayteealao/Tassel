@@ -25,7 +25,7 @@ val sheetTreeFolders = listOf(
     BookmarkFolder(id = 3, name = "Reading", parentId = 2),
     BookmarkFolder(id = 4, name = "Programming", parentId = 1),
     BookmarkFolder(id = 5, name = "undefined", parentId = 1),
-    BookmarkFolder(id = 6, name = " ", parentId = 1),
+    BookmarkFolder(id = 6, name = " ", parentId = 1)
 )
 
 fun sheetTreeBookmarks() = listOf(
@@ -33,7 +33,7 @@ fun sheetTreeBookmarks() = listOf(
     Bookmark(id = 102, rawUrl = "https://b.example", folderId = 1),
     Bookmark(id = 103, rawUrl = "https://c.example", folderId = 1),
     Bookmark(id = 104, rawUrl = "https://d.example", folderId = 2),
-    Bookmark(id = 105, rawUrl = "https://e.example", folderId = 2),
+    Bookmark(id = 105, rawUrl = "https://e.example", folderId = 2)
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -51,7 +51,7 @@ class FolderSheetControllerTest {
         assertEquals(listOf(FolderCrumb(1, "Home")), state.path)
         assertEquals(
             listOf("Untitled folder", "Programming", "Untitled folder", "Work"),
-            state.rows.map { it.label },
+            state.rows.map { it.label }
         )
         val work = state.rows.single { it.id == 2L }
         assertEquals("2 bookmarks · 1 folder", work.countLine)
@@ -121,32 +121,36 @@ class FolderSheetControllerTest {
         controller.onNameChange(" work ")
         controller.submitCreate()
 
-        assertEquals("Home already has a folder named work. Pick another name.", state.create?.error)
+        assertEquals(
+            "Home already has a folder named work. Pick another name.",
+            state.create?.error
+        )
         assertEquals(sheetTreeFolders.size, repository.getFolders().size)
     }
 
     @Test
-    fun creating_in_a_browsed_subfolder_creates_there_and_comes_back_picked() = runTest(dispatcher) {
-        val created = mutableListOf<BookmarkFolder>()
-        backgroundScope.launch { controller.created.collect { created += it } }
-        controller.open(FolderSheetMode.Choose("Home"), 1)
-        controller.browse(2)
+    fun creating_in_a_browsed_subfolder_creates_there_and_comes_back_picked() =
+        runTest(dispatcher) {
+            val created = mutableListOf<BookmarkFolder>()
+            backgroundScope.launch { controller.created.collect { created += it } }
+            controller.open(FolderSheetMode.Choose("Home"), 1)
+            controller.browse(2)
 
-        controller.startCreate()
-        assertEquals("New folder", FolderSheetCopy.title(state.mode))
-        assertEquals("Create in: Home / Work", FolderSheetCopy.subtitle(state.mode, state.path))
-        controller.onNameChange("Later")
-        controller.submitCreate()
+            controller.startCreate()
+            assertEquals("New folder", FolderSheetCopy.title(state.mode))
+            assertEquals("Create in: Home / Work", FolderSheetCopy.subtitle(state.mode, state.path))
+            controller.onNameChange("Later")
+            controller.submitCreate()
 
-        val later = repository.getFolders().single { it.name == "Later" }
-        assertEquals(2L, later.parentId)
-        assertEquals(listOf(later), created)
-        assertTrue(state.mode is FolderSheetMode.Choose)
-        assertEquals(2L, state.folderId)
-        assertEquals(later.id, state.pickedId)
-        assertNull(state.create)
-        assertEquals("Save in Later", FolderSheetCopy.confirmLabel(state))
-    }
+            val later = repository.getFolders().single { it.name == "Later" }
+            assertEquals(2L, later.parentId)
+            assertEquals(listOf(later), created)
+            assertTrue(state.mode is FolderSheetMode.Choose)
+            assertEquals(2L, state.folderId)
+            assertEquals(later.id, state.pickedId)
+            assertNull(state.create)
+            assertEquals("Save in Later", FolderSheetCopy.confirmLabel(state))
+        }
 
     @Test
     fun cancelling_create_returns_to_the_earlier_mode() {

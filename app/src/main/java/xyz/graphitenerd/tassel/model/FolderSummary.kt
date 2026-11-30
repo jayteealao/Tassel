@@ -6,5 +6,5 @@ data class FolderSummary(
     val name: String,
     val parentId: Long?,
     val bookmarkCount: Int,
-    val folderCount: Int,
+    val folderCount: Int
 )

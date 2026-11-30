@@ -70,7 +70,11 @@ fun FolderCard(
             )
             .then(
                 if (isSelected) {
-                    Modifier.border(2.dp, Color.Black, androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                    Modifier.border(
+                        2.dp,
+                        Color.Black,
+                        androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                    )
                 } else {
                     Modifier
                 }
@@ -78,7 +82,7 @@ fun FolderCard(
         elevation = 0.dp,
         shape = RectangleShape
     ) {
-        Column() {
+        Column {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Start
@@ -131,7 +135,7 @@ fun FolderSheetRow(
     selected: Boolean,
     onSelect: () -> Unit,
     onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val colors = tasselColors()
     Column(
@@ -144,9 +148,9 @@ fun FolderSheetRow(
                 .fillMaxWidth()
                 .padding(
                     start = DesignTokens.Space.gutter,
-                    end = if (row.hasSubfolders) DesignTokens.Space.space1 else DesignTokens.Space.gutter,
+                    end = if (row.hasSubfolders) DesignTokens.Space.space1 else DesignTokens.Space.gutter
                 ),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
                 modifier = Modifier
@@ -156,17 +160,19 @@ fun FolderSheetRow(
                     .heightIn(min = DesignTokens.Size.sizeControl + DesignTokens.Space.space4)
                     .padding(vertical = DesignTokens.Space.space2),
                 horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space3),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = Icons.Filled.Folder,
                     contentDescription = null,
                     tint = colors.text,
-                    modifier = Modifier.size(DesignTokens.Size.sizeIcon + DesignTokens.Space.space2),
+                    modifier = Modifier.size(
+                        DesignTokens.Size.sizeIcon + DesignTokens.Space.space2
+                    )
                 )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1),
+                    verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1)
                 ) {
                     Text(
                         text = if (row.untitled) row.label else row.label.uppercase(),
@@ -176,24 +182,24 @@ fun FolderSheetRow(
                         fontWeight = if (row.untitled) FontWeight.Medium else FontWeight.Black,
                         fontStyle = if (row.untitled) FontStyle.Italic else FontStyle.Normal,
                         // Read the name as written, not as capitals.
-                        modifier = Modifier.clearAndSetSemantics { contentDescription = row.label },
+                        modifier = Modifier.clearAndSetSemantics { contentDescription = row.label }
                     )
                     Text(
                         text = row.countLine,
                         color = colors.textSecondary,
-                        fontSize = DesignTokens.Type.textSm,
+                        fontSize = DesignTokens.Type.textSm
                     )
                 }
                 AnimatedVisibility(
                     visible = selected,
                     enter = fadeIn(tween(DesignTokens.Motion.durationFast)),
-                    exit = fadeOut(tween(DesignTokens.Motion.durationFast)),
+                    exit = fadeOut(tween(DesignTokens.Motion.durationFast))
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Check,
                         contentDescription = null,
                         tint = colors.text,
-                        modifier = Modifier.size(DesignTokens.Size.sizeIcon),
+                        modifier = Modifier.size(DesignTokens.Size.sizeIcon)
                     )
                 }
             }
@@ -202,12 +208,12 @@ fun FolderSheetRow(
                     onClick = onOpen,
                     modifier = Modifier
                         .focusOutline()
-                        .size(DesignTokens.Size.sizeTarget),
+                        .size(DesignTokens.Size.sizeTarget)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = FolderSheetCopy.openFolder(row.label),
-                        tint = colors.text,
+                        tint = colors.text
                     )
                 }
             }

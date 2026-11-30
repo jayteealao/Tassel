@@ -19,9 +19,9 @@ import xyz.graphitenerd.tassel.screens.create.AddBookmarkScreen
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.screens.folders.FolderScreen
 import xyz.graphitenerd.tassel.screens.folders.FolderViewModel
+import xyz.graphitenerd.tassel.screens.login.LoginScreen
 import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.screens.recents.RecentScreen
-import xyz.graphitenerd.tassel.screens.login.LoginScreen
 import xyz.graphitenerd.tassel.screens.settings.SettingsScreen
 
 @Composable
@@ -35,15 +35,19 @@ fun TasselNavHost(
     onOpenDrawer: () -> Unit = {}
 ) {
     val recentScreenState = bookmarkViewModel.recentScreenStateFlow.collectAsStateWithLifecycle(
-        LocalLifecycleOwner.current)
+        LocalLifecycleOwner.current
+    )
     val folderSheetState = folderViewModel.folderSheet.state.collectAsStateWithLifecycle(
-        LocalLifecycleOwner.current)
+        LocalLifecycleOwner.current
+    )
 
     val bookmarks = bookmarkViewModel.bookmarksPagingData.collectAsLazyPagingItems()
     val searchScreenState = bookmarkViewModel.searchScreenStateFlow.collectAsStateWithLifecycle(
-        LocalLifecycleOwner.current)
+        LocalLifecycleOwner.current
+    )
     val smartCollections = bookmarkViewModel.smartCollectionsWithCounts.collectAsStateWithLifecycle(
-        LocalLifecycleOwner.current)
+        LocalLifecycleOwner.current
+    )
 
     NavHost(
         modifier = modifier.fillMaxSize(),
@@ -103,7 +107,7 @@ fun TasselNavHost(
                 VM = folderViewModel,
                 onAddBookmark = { folderId ->
                     navController.navigate("${Screens.ADDNEW.name}?folderId=$folderId")
-                },
+                }
 //                navController = navController
             )
         }

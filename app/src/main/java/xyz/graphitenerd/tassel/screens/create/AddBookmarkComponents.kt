@@ -4,18 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import xyz.graphitenerd.tassel.ui.components.focusOutline
-import xyz.graphitenerd.tassel.ui.components.tasselColors
-import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
-import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,21 +28,32 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.Text
 import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
-import compose.icons.fontawesomeicons.solid.Font
 import compose.icons.fontawesomeicons.solid.Folder
+import compose.icons.fontawesomeicons.solid.Font
 import compose.icons.fontawesomeicons.solid.Link
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.FileTree
+import xyz.graphitenerd.tassel.ui.components.focusOutline
+import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
 @Composable
 fun UrlFieldSection(
@@ -105,10 +105,7 @@ fun UrlFieldSection(
 }
 
 @Composable
-fun TitleFieldSection(
-    value: String,
-    onValueChange: (String) -> Unit
-) {
+fun TitleFieldSection(value: String, onValueChange: (String) -> Unit) {
     OutlinedTextField(
         modifier = Modifier.fillMaxWidth(),
         value = value,
@@ -138,10 +135,7 @@ fun TitleFieldSection(
  * sheet; a screen reader hears it as one button, "Save in: <folder>".
  */
 @Composable
-fun FolderSelectorRow(
-    selectedFolder: FileTree?,
-    onClick: () -> Unit
-) {
+fun FolderSelectorRow(selectedFolder: FileTree?, onClick: () -> Unit) {
     val colors = tasselColors()
     val label = selectedFolder?.folderName ?: FolderSheetCopy.HOME
     val shape = RoundedCornerShape(DesignTokens.Radius.radiusSm)
@@ -160,42 +154,38 @@ fun FolderSelectorRow(
             }
             .padding(horizontal = DesignTokens.Space.space3, vertical = DesignTokens.Space.space2),
         horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space3),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = FontAwesomeIcons.Solid.Folder,
             contentDescription = null,
             tint = colors.text,
-            modifier = Modifier.size(DesignTokens.Size.sizeIcon - DesignTokens.Space.space1),
+            modifier = Modifier.size(DesignTokens.Size.sizeIcon - DesignTokens.Space.space1)
         )
         Column(Modifier.weight(1f)) {
             Text(
                 text = FolderSheetCopy.SAVE_IN,
                 fontSize = DesignTokens.Type.textSm,
-                color = colors.textSecondary,
+                color = colors.textSecondary
             )
             Text(
                 text = label,
                 fontWeight = FontWeight.Medium,
                 fontSize = DesignTokens.Type.textMd,
-                color = colors.text,
+                color = colors.text
             )
         }
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = colors.text,
-            modifier = Modifier.size(DesignTokens.Size.sizeIcon),
+            modifier = Modifier.size(DesignTokens.Size.sizeIcon)
         )
     }
 }
 
 @Composable
-fun BookmarkPreview(
-    show: Boolean,
-    bookmark: Bookmark?,
-    modifier: Modifier = Modifier
-) {
+fun BookmarkPreview(show: Boolean, bookmark: Bookmark?, modifier: Modifier = Modifier) {
     if (show && bookmark != null) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -208,10 +198,7 @@ fun BookmarkPreview(
 }
 
 @Composable
-fun PreviewSection(
-    isLoading: Boolean,
-    bookmark: Bookmark?
-) {
+fun PreviewSection(isLoading: Boolean, bookmark: Bookmark?) {
     Column(
         modifier = Modifier
             .wrapContentHeight()
@@ -241,10 +228,12 @@ fun PreviewSection(
                 }
                 Divider(color = Color.Black)
             }
+
             bookmark != null -> {
                 BookmarkCard(bookmark = bookmark)
                 Divider(color = Color.Black)
             }
+
             else -> {
                 Box(
                     modifier = Modifier
@@ -284,7 +273,7 @@ fun PrimaryActionBar(
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
-        
+
         Button(
             onClick = onClick,
             enabled = isEnabled && !isSaving,

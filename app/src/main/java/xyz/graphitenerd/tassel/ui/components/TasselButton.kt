@@ -40,7 +40,7 @@ enum class ButtonTone {
     Outlined,
 
     /** An underlined label with no fill: a quiet action such as Cancel or Try again. */
-    Text,
+    Text
 }
 
 /**
@@ -54,7 +54,7 @@ fun TasselButton(
     modifier: Modifier = Modifier,
     tone: ButtonTone = ButtonTone.Filled,
     enabled: Boolean = true,
-    icon: ImageVector? = null,
+    icon: ImageVector? = null
 ) {
     val colors = tasselColors()
     val interaction = remember { MutableInteractionSource() }
@@ -102,12 +102,12 @@ fun TasselButton(
                             color = shadowColor,
                             topLeft = Offset(offset, offset),
                             size = size,
-                            cornerRadius = CornerRadius(radius.toPx()),
+                            cornerRadius = CornerRadius(radius.toPx())
                         )
                     }
                 } else {
                     Modifier
-                },
+                }
             )
             .focusOutline(shape)
             .clip(shape)
@@ -119,22 +119,34 @@ fun TasselButton(
                 indication = null,
                 enabled = enabled,
                 role = Role.Button,
-                onClick = onClick,
+                onClick = onClick
             )
-            .defaultMinSize(minWidth = DesignTokens.Size.sizeTarget, minHeight = DesignTokens.Size.sizeControl)
+            .defaultMinSize(
+                minWidth = DesignTokens.Size.sizeTarget,
+                minHeight = DesignTokens.Size.sizeControl
+            )
             .padding(
-                horizontal = if (tone == ButtonTone.Text) DesignTokens.Space.space3 else DesignTokens.Space.space5,
-                vertical = DesignTokens.Space.space2,
+                horizontal = if (tone ==
+                    ButtonTone.Text
+                ) {
+                    DesignTokens.Space.space3
+                } else {
+                    DesignTokens.Space.space5
+                },
+                vertical = DesignTokens.Space.space2
             ),
-        horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(
+            DesignTokens.Space.space2,
+            Alignment.CenterHorizontally
+        ),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = content,
-                modifier = Modifier.size(DesignTokens.Size.sizeIcon),
+                modifier = Modifier.size(DesignTokens.Size.sizeIcon)
             )
         }
         Text(
@@ -143,7 +155,7 @@ fun TasselButton(
             fontSize = DesignTokens.Type.textMd,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
-            textDecoration = if (tone == ButtonTone.Text) TextDecoration.Underline else null,
+            textDecoration = if (tone == ButtonTone.Text) TextDecoration.Underline else null
         )
     }
 }

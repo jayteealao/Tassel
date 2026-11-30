@@ -35,7 +35,7 @@ data class TasselColors(
     val info: Color,
     val scrim: Color,
     /** The hard offset shadow under raised buttons. */
-    val shadow: Color,
+    val shadow: Color
 )
 
 val LightTasselColors = TasselColors(
@@ -55,7 +55,7 @@ val LightTasselColors = TasselColors(
     info = DesignTokens.ColorsLight.info,
     scrim = DesignTokens.ColorsLight.scrim,
     // The light shadow is the ink colour; DESIGN.md has no colour role for the shadow yet.
-    shadow = DesignTokens.ColorsLight.border,
+    shadow = DesignTokens.ColorsLight.border
 )
 
 /**
@@ -74,6 +74,16 @@ fun Modifier.focusOutline(shape: Shape = RectangleShape): Modifier {
     var focused by remember { mutableStateOf(false) }
     val color = tasselColors().focus
     return this
-        .then(if (focused) Modifier.border(DesignTokens.Radius.borderWidth, color, shape) else Modifier)
+        .then(
+            if (focused) {
+                Modifier.border(
+                    DesignTokens.Radius.borderWidth,
+                    color,
+                    shape
+                )
+            } else {
+                Modifier
+            }
+        )
         .onFocusChanged { focused = it.isFocused }
 }

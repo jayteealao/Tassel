@@ -3,6 +3,9 @@ package xyz.graphitenerd.tassel.data.repository
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,9 +20,6 @@ import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 import xyz.graphitenerd.tassel.service.AccountService
 import xyz.graphitenerd.tassel.service.StorageService
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 class BookmarkRepository @Inject constructor(
@@ -29,13 +29,9 @@ class BookmarkRepository @Inject constructor(
     private val scope: CoroutineScope
 ) : IBookmarkRepository {
 
-    override fun getAllBookmarks(): Flow<List<Bookmark>> {
-        return bookmarkDao.getAllBookmarks()
-    }
+    override fun getAllBookmarks(): Flow<List<Bookmark>> = bookmarkDao.getAllBookmarks()
 
-    override suspend fun getAllBookmarkIds(): List<Long> {
-        return bookmarkDao.getAllBookmarkIds()
-    }
+    override suspend fun getAllBookmarkIds(): List<Long> = bookmarkDao.getAllBookmarkIds()
 
     override fun searchBookmarks(query: String): List<Bookmark> = bookmarkDao.searchBookmarks(query)
 
@@ -57,11 +53,13 @@ class BookmarkRepository @Inject constructor(
 
     override fun deleteBookmark(bookmarks: List<Bookmark>) = bookmarkDao.deleteBookmark(bookmarks)
 
-    override fun deleteBookmark(bookmarkIds: Array<BookmarkId>) = bookmarkDao.deleteBookmark(*bookmarkIds)
+    override fun deleteBookmark(bookmarkIds: Array<BookmarkId>) =
+        bookmarkDao.deleteBookmark(*bookmarkIds)
 
     override fun getBookmarksByFolders(id: Long) = bookmarkDao.getBookmarksByFolder(id)
 
-    override fun getBookmarksByFolderId(folderId: Long) = bookmarkDao.getBookmarksByFolderId(folderId)
+    override fun getBookmarksByFolderId(folderId: Long) =
+        bookmarkDao.getBookmarksByFolderId(folderId)
 
     init {
         if (accountService.hasUser() and !storageService.isUserSet()) {
@@ -71,7 +69,9 @@ class BookmarkRepository @Inject constructor(
     }
 
     override fun syncBookmarksToCloud() {
-        if (!accountService.hasUser()) { return }
+        if (!accountService.hasUser()) {
+            return
+        }
 
         val job = SupervisorJob()
         scope.launch(Dispatchers.IO + job) {
@@ -107,22 +107,21 @@ class BookmarkRepository @Inject constructor(
                 saveBookmarkToCloud(it)
             }
         }
-
     }
 
     override fun syncBookmarksFromCloud(onComplete: () -> Unit) {
-        if (!accountService.hasUser()) { 
+        if (!accountService.hasUser()) {
             onComplete()
-            return 
+            return
         }
-        
+
         if (!storageService.isUserSet()) {
             storageService.setUserId(accountService.getUserId())
         }
-        
+
         storageService.syncBookmarksFromFirebase(
-            onError = { 
-                onComplete() 
+            onError = {
+                onComplete()
             },
             onResult = { bookmarks ->
                 scope.launch(Dispatchers.IO) {
@@ -135,33 +134,38 @@ class BookmarkRepository @Inject constructor(
         )
     }
 
-    override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> {
-        return Pager(
-            config = PagingConfig(pageSize = 20),
-            pagingSourceFactory = { bookmarkDao.bookmarksPagingSource() }
-        ).flow
-    }
+    override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> = Pager(
+        config = PagingConfig(pageSize = 20),
+        pagingSourceFactory = { bookmarkDao.bookmarksPagingSource() }
+    ).flow
 
     // Smart Collections Implementation
 
-    override fun getSmartCollectionBookmarks(collection: SmartCollection): Flow<PagingData<Bookmark>> {
+    override fun getSmartCollectionBookmarks(
+        collection: SmartCollection
+    ): Flow<PagingData<Bookmark>> {
         val pagingSourceFactory = when (collection) {
             is SmartCollection.ReadLater -> {
                 { bookmarkDao.getUnreadBookmarks() }
             }
+
             is SmartCollection.RecentlyAdded -> {
                 val sevenDaysAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7);
                 { bookmarkDao.getRecentlyAddedBookmarks(sevenDaysAgo) }
             }
+
             is SmartCollection.Favorites -> {
                 { bookmarkDao.getFavoriteBookmarks() }
             }
+
             is SmartCollection.MostVisited -> {
                 { bookmarkDao.getMostVisitedBookmarks() }
             }
+
             is SmartCollection.Videos -> {
                 { bookmarkDao.getVideoBookmarks() }
             }
+
             is SmartCollection.RecentlyViewed -> {
                 val oneDayAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1);
                 { bookmarkDao.getRecentlyViewedBookmarks(oneDayAgo) }
@@ -174,22 +178,26 @@ class BookmarkRepository @Inject constructor(
         ).flow
     }
 
-    override fun getSmartCollectionCount(collection: SmartCollection): Flow<Int> {
-        return when (collection) {
+    override fun getSmartCollectionCount(collection: SmartCollection): Flow<Int> =
+        when (collection) {
             is SmartCollection.ReadLater -> bookmarkDao.countUnreadBookmarks()
+
             is SmartCollection.RecentlyAdded -> {
                 val sevenDaysAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7)
                 bookmarkDao.countRecentlyAddedBookmarks(sevenDaysAgo)
             }
+
             is SmartCollection.Favorites -> bookmarkDao.countFavoriteBookmarks()
+
             is SmartCollection.MostVisited -> bookmarkDao.countMostVisitedBookmarks()
+
             is SmartCollection.Videos -> bookmarkDao.countVideoBookmarks()
+
             is SmartCollection.RecentlyViewed -> {
                 val oneDayAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1)
                 bookmarkDao.countRecentlyViewedBookmarks(oneDayAgo)
             }
         }
-    }
 
     override fun getSmartCollectionsWithCounts(): Flow<List<SmartCollectionWithCount>> {
         val collections = SmartCollection.getFeatured()
@@ -230,4 +238,3 @@ class BookmarkRepository @Inject constructor(
     override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int =
         bookmarkDao.moveBookmarks(ids, folderId)
 }
-

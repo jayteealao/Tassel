@@ -8,6 +8,7 @@ import io.github.boguszpawlowski.chassis.chassis
 import io.github.boguszpawlowski.chassis.field
 import io.github.boguszpawlowski.chassis.longerThan
 import io.github.boguszpawlowski.chassis.reduce
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +33,6 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.utils.OpenGraphunfurlExtension
 import xyz.graphitenerd.tassel.utils.ogExtra
-import javax.inject.Inject
 
 @HiltViewModel
 class NewBookmarkViewModel @Inject constructor(
@@ -43,7 +43,8 @@ class NewBookmarkViewModel @Inject constructor(
 
     private var isEdit = false
 
-    private var _bookmarkStateFlow: MutableStateFlow<BookmarkMarker> = MutableStateFlow(EmptyBookmark)
+    private var _bookmarkStateFlow: MutableStateFlow<BookmarkMarker> =
+        MutableStateFlow(EmptyBookmark)
     val bookmarkStateFlow = _bookmarkStateFlow.asStateFlow()
 
     private val _uiState = MutableStateFlow(AddBookmarkUiState.Initial)
@@ -73,14 +74,13 @@ class NewBookmarkViewModel @Inject constructor(
     }
 
     fun previewBookmarkForm() {
-        if ( isEdit ) {
+        if (isEdit) {
             var bookmark = _bookmarkStateFlow.value as Bookmark
             with(bookmarkForm()) {
                 bookmark = bookmark.copy(
-                    title = title(),
+                    title = title()
                 )
                 _bookmarkStateFlow.value = bookmark
-
             }
             return
         }
@@ -108,24 +108,24 @@ class NewBookmarkViewModel @Inject constructor(
 
     fun fetchMetadataForUrl(url: String) {
         if (url.isBlank()) return
-        
+
         viewModelScope.launch(coroutineDispatcher) {
             _uiState.value = _uiState.value.copy(isFetchingMetadata = true, urlError = null)
             try {
                 val unfurlResult = unfurler.unfurl(url)
                 val extra = unfurlResult?.ogExtra()
-                
+
                 val formState = bookmarkForm.state.value
                 val currentFolderId = formState.folderTree.value?.folderId ?: 1L
                 val currentTitle = formState.title.value
-                
+
                 if (unfurlResult != null) {
                     _bookmarkStateFlow.value = unfurlResult.toBookmarkMapper(url).apply {
                         name = extra?.name
                         mediaType = extra?.mediaType
                         folderId = currentFolderId
                     }
-                    
+
                     if (currentTitle.isNullOrBlank() && unfurlResult.title != null) {
                         bookmarkForm.update(BookMarkForm::title, unfurlResult.title)
                     }
@@ -161,12 +161,12 @@ class NewBookmarkViewModel @Inject constructor(
 
     fun saveBookmarkForm(onSuccess: () -> Unit = {}) {
         _uiState.value = _uiState.value.copy(isSaving = true, saveError = null)
-        
+
         val formState = bookmarkForm.state.value
         val currentFolderId = formState.folderTree.value?.folderId ?: 1L
         val currentTitle = formState.title.value
         val currentAddress = formState.address.value
-        
+
         if (isEdit) {
             viewModelScope.launch(coroutineDispatcher) {
                 try {
@@ -210,7 +210,8 @@ class NewBookmarkViewModel @Inject constructor(
                                     mediaType = extra?.mediaType
                                 }
                             )
-                            _uiState.value = _uiState.value.copy(isSaving = false, bookmarkSaved = true)
+                            _uiState.value =
+                                _uiState.value.copy(isSaving = false, bookmarkSaved = true)
                             withContext(Dispatchers.Main) { onSuccess() }
                         } else {
                             bookmarkRepository.saveAndSyncBookmark(
@@ -221,7 +222,8 @@ class NewBookmarkViewModel @Inject constructor(
                                     folderId = currentFolderId
                                 )
                             )
-                            _uiState.value = _uiState.value.copy(isSaving = false, bookmarkSaved = true)
+                            _uiState.value =
+                                _uiState.value.copy(isSaving = false, bookmarkSaved = true)
                             withContext(Dispatchers.Main) { onSuccess() }
                         }
                     }
@@ -242,7 +244,7 @@ class NewBookmarkViewModel @Inject constructor(
 
     fun loadBookmark(id: Long) {
         viewModelScope.launch(coroutineDispatcher) {
-            val _bookmark= bookmarkRepository.getBookmarkById(id)
+            val _bookmark = bookmarkRepository.getBookmarkById(id)
             val _folder = folderRepository.getFolderById(_bookmark.folderId ?: HOME_FOLDER_ID)
             _bookmarkStateFlow.value = _bookmark
             bookmarkForm.update(BookMarkForm::title, _bookmark.title)
@@ -302,22 +304,21 @@ class NewBookmarkViewModel @Inject constructor(
         isEdit = false
     }
 
-    private fun getFolderChildren(fileTree: FileTree): List<FileTree> {
-        return runBlocking {
-            viewModelScope.async(coroutineDispatcher) {
-                folderRepository.getFoldersByParentId(fileTree.folderId).map { folder ->
-                    FileTree(
-                        folder.name,
-                        folder.id,
-                        fileTree,
-                    ).run { withChildren { getFolderChildren(this) } }
-                }.toMutableList()
-            }.await()
-        }
+    private fun getFolderChildren(fileTree: FileTree): List<FileTree> = runBlocking {
+        viewModelScope.async(coroutineDispatcher) {
+            folderRepository.getFoldersByParentId(fileTree.folderId).map { folder ->
+                FileTree(
+                    folder.name,
+                    folder.id,
+                    fileTree
+                ).run { withChildren { getFolderChildren(this) } }
+            }.toMutableList()
+        }.await()
     }
-//TODO: add folder cache, map id to list of children, to avoid calling database on click
+// TODO: add folder cache, map id to list of children, to avoid calling database on click
 
-    private var _currentFolder: MutableStateFlow<FileTree> = MutableStateFlow(FileTree().run { withChildren { getFolderChildren(this) } })
+    private var _currentFolder: MutableStateFlow<FileTree> =
+        MutableStateFlow(FileTree().run { withChildren { getFolderChildren(this) } })
     val currentFolder = _currentFolder.asStateFlow()
 
     fun refreshCurrentFolder(fileTree: FileTree) {
@@ -326,15 +327,11 @@ class NewBookmarkViewModel @Inject constructor(
     }
 }
 
-private fun UnfurlResult.toBookmarkMapper(rawUrl: String): Bookmark {
-
-    return Bookmark(
-        rawUrl = rawUrl,
-        url = this.url.toString(),
-        title = this.title,
-        desc = this.description,
-        favIcon = this.favicon.toString(),
-        imageUrl = this.thumbnail.toString()
-    )
-
-}
+private fun UnfurlResult.toBookmarkMapper(rawUrl: String): Bookmark = Bookmark(
+    rawUrl = rawUrl,
+    url = this.url.toString(),
+    title = this.title,
+    desc = this.description,
+    favIcon = this.favicon.toString(),
+    imageUrl = this.thumbnail.toString()
+)

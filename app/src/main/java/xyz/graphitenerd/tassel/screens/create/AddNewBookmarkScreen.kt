@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import xyz.graphitenerd.tassel.model.BookMarkForm
 import xyz.graphitenerd.tassel.model.Bookmark
@@ -33,7 +34,6 @@ import xyz.graphitenerd.tassel.model.EmptyBookmark
 import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.ui.FileTree
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun AddBookmarkScreen(
@@ -70,7 +70,7 @@ fun AddBookmarkScreen(
     FolderBottomSheet(
         state = folderSheetState,
         events = addNewVM.folderSheet.events,
-        onConfirm = addNewVM::confirmChoose,
+        onConfirm = addNewVM::confirmChoose
     )
     Scaffold(
         topBar = {
@@ -113,8 +113,11 @@ fun AddBookmarkScreen(
             urlValue = formState.address.value.orEmpty(),
             titleValue = formState.title.value.orEmpty(),
             selectedFolder = formState.folderTree.value,
-            previewBookmark = if (previewBookmark == EmptyBookmark) null 
-                else previewBookmark as Bookmark,
+            previewBookmark = if (previewBookmark == EmptyBookmark) {
+                null
+            } else {
+                previewBookmark as Bookmark
+            },
             isFetchingMetadata = uiState.isFetchingMetadata,
             urlError = uiState.urlError,
             onUrlChange = { formChassis.update(BookMarkForm::address, it) },
@@ -138,7 +141,7 @@ private fun AddBookmarkContent(
     onFolderClick: () -> Unit
 ) {
     val scrollState = rememberScrollState()
-    
+
     Column(
         modifier = modifier
             .background(Color.White)

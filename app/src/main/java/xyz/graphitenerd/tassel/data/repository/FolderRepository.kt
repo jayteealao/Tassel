@@ -1,5 +1,7 @@
 package xyz.graphitenerd.tassel.data.repository
 
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -8,15 +10,13 @@ import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.FolderSummary
 import xyz.graphitenerd.tassel.service.AccountService
 import xyz.graphitenerd.tassel.service.StorageService
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 class FolderRepository @Inject constructor(
     private val folderDao: FolderDao,
     private val storageService: StorageService,
     private val accountService: AccountService,
-    private val scope: CoroutineScope,
+    private val scope: CoroutineScope
 ) : IFolderRepository {
 
     init {

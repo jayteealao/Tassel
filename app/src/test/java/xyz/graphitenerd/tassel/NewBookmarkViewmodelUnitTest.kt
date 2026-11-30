@@ -30,10 +30,10 @@ import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
-import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
-import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.service.AccountServiceImpl
 import xyz.graphitenerd.tassel.service.StorageServiceImpl
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 
 /**
  * Example local unit test, which will execute on the development machine (host).
@@ -162,7 +162,13 @@ class NewBookmarkViewModelTest {
         vm.startNew(1)
         vm.openChooseSheet()
         assertEquals("Save in", FolderSheetCopy.title(vm.folderSheet.state.value.mode))
-        assertEquals("Now: Home", FolderSheetCopy.subtitle(vm.folderSheet.state.value.mode, vm.folderSheet.state.value.path))
+        assertEquals(
+            "Now: Home",
+            FolderSheetCopy.subtitle(
+                vm.folderSheet.state.value.mode,
+                vm.folderSheet.state.value.path
+            )
+        )
 
         vm.folderSheet.startCreate()
         vm.folderSheet.onNameChange("Rust")
@@ -195,9 +201,14 @@ class NewBookmarkViewModelTest {
         vm.folderSheet.submitCreate()
         assertEquals(
             "Home already has a folder named work. Pick another name.",
-            vm.folderSheet.state.value.create?.error,
+            vm.folderSheet.state.value.create?.error
         )
-        assertEquals(1, folderRepository.getFoldersByParentId(1).count { it.name.equals("work", ignoreCase = true) })
+        assertEquals(
+            1,
+            folderRepository.getFoldersByParentId(1).count {
+                it.name.equals("work", ignoreCase = true)
+            }
+        )
     }
 
     @Test
