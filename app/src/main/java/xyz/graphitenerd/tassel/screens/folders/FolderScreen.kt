@@ -3,6 +3,7 @@ package xyz.graphitenerd.tassel.screens.folders
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.navigation.FolderPane
+import xyz.graphitenerd.tassel.navigation.FolderPanesLayout
+import xyz.graphitenerd.tassel.navigation.LocalFolderPane
+import xyz.graphitenerd.tassel.navigation.LocalPaneFooter
 import xyz.graphitenerd.tassel.ui.BarIconButton
 import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
@@ -59,6 +64,10 @@ import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 /**
  * One level of Folders, drawn from its ViewModel. [onOpenFolder] opens a subfolder; a crumb and Up
  * call [onNavigateToFolder] with the path's folder ids and the folder to go to.
+ *
+ * On a wide window the panes tell the screen which part it draws ([LocalFolderPane]) and what the
+ * folder list carries at its foot ([LocalPaneFooter]); a folder tapped in the list pane goes to
+ * [onShowFolder], which shows it beside the list.
  */
 @Composable
 fun FolderScreen(
@@ -67,7 +76,8 @@ fun FolderScreen(
     onAddBookmark: (Long) -> Unit = {},
     onNavigateToFolder: (path: List<Long>, target: Long) -> Unit = { _, _ -> },
     onOpenDrawer: () -> Unit = {},
-    onEditBookmark: (Long) -> Unit = {}
+    onEditBookmark: (Long) -> Unit = {},
+    onShowFolder: (Long) -> Unit = onOpenFolder
 ) {
     val listState by VM.listState.collectAsStateWithLifecycle()
     val selection by VM.selection
@@ -112,13 +122,22 @@ fun FolderScreen(
         onUndoDelete = VM::undoDelete,
         onUndoMove = VM::undoMove,
         onMoveSnackbarDone = VM::moveSnackbarDone,
-        onCreatedShown = VM::clearSnackbarMessage
+        onCreatedShown = VM::clearSnackbarMessage,
+        pane = LocalFolderPane.current,
+        footer = LocalPaneFooter.current,
+        onShowFolder = onShowFolder
     )
 }
 
 /**
  * Folders as plain data and callbacks: the bar (home, nested or selection), the path from Home,
  * then the subfolders and the folder's bookmarks, or its loading, failed or empty state.
+ *
+ * [pane] picks the part of a wide window it draws: the whole screen ([FolderPane.Single], the
+ * phone), the folder list with the open folder marked and [footer] at its foot ([FolderPane.List]),
+ * the open folder's content under a bar with no Back ([FolderPane.Detail]), or, for Home alone, its
+ * folders and its own bookmarks side by side ([FolderPane.Both]). A row of the list pane calls
+ * [onShowFolder].
  */
 @Composable
 fun FolderScreenContent(
@@ -149,9 +168,11 @@ fun FolderScreenContent(
     onUndoDelete: () -> Unit = {},
     onUndoMove: (MoveRecord) -> Unit = {},
     onMoveSnackbarDone: () -> Unit = {},
-    onCreatedShown: () -> Unit = {}
+    onCreatedShown: () -> Unit = {},
+    pane: FolderPane = FolderPane.Single,
+    footer: @Composable () -> Unit = {},
+    onShowFolder: (Long) -> Unit = onOpenFolder
 ) {
-    val colors = tasselColors()
     val snackbarHostState = remember { SnackbarHostState() }
     val here = state.here
     val parent = state.parent
@@ -210,66 +231,65 @@ fun FolderScreenContent(
         events = folderSheetEvents,
         onConfirm = onConfirmMove
     )
-    Scaffold(
-        modifier = modifier,
-        containerColor = colors.ground,
-        // The app frame keeps the content clear of the system bars already.
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            when {
-                selection.isSelectionMode -> SelectionTopBar(
-                    selectedCount = selection.folders.size + selection.bookmarks.size,
-                    onCloseSelection = { onEvent(FolderEvent.ClearSelection) },
-                    onDelete = onDeleteSelected,
-                    onMoveToFolder = onMoveSelected,
-                    onSelectAll = onSelectAll
-                )
 
-                parent == null -> HomeAppBar(
-                    title = "Folders",
-                    actionIcon = Icons.Outlined.CreateNewFolder,
-                    actionLabel = FolderSheetCopy.newFolderIn(here.label),
-                    onClickActionButton = onNewFolder,
-                    onClickMenuButton = onOpenDrawer,
-                    secondaryIcon = Icons.Outlined.BookmarkAdd,
-                    secondaryLabel = ADD_BOOKMARK,
-                    onClickSecondary = { onAddBookmark(here.id) }
-                )
-
-                else -> NestedTopBar(
-                    title = here.label,
-                    onBack = goUp,
-                    backLabel = FolderSheetCopy.backTo(parent.label),
-                    actions = {
-                        BarIconButton(Icons.Outlined.BookmarkAdd, ADD_BOOKMARK) {
-                            onAddBookmark(here.id)
-                        }
-                        BarIconButton(
-                            Icons.Outlined.CreateNewFolder,
-                            FolderSheetCopy.newFolderIn(here.label),
-                            onNewFolder
-                        )
-                    }
+    val selectionBar: @Composable () -> Unit = {
+        SelectionTopBar(
+            selectedCount = selection.folders.size + selection.bookmarks.size,
+            onCloseSelection = { onEvent(FolderEvent.ClearSelection) },
+            onDelete = onDeleteSelected,
+            onMoveToFolder = onMoveSelected,
+            onSelectAll = onSelectAll
+        )
+    }
+    // Home's bar, titled Folders; over the folder list of a wide window it leaves Add to the detail.
+    val homeBar: @Composable (withAddBookmark: Boolean) -> Unit = { withAddBookmark ->
+        HomeAppBar(
+            title = "Folders",
+            actionIcon = Icons.Outlined.CreateNewFolder,
+            actionLabel = FolderSheetCopy.newFolderIn(here.label),
+            onClickActionButton = onNewFolder,
+            onClickMenuButton = onOpenDrawer,
+            secondaryIcon = if (withAddBookmark) Icons.Outlined.BookmarkAdd else null,
+            secondaryLabel = if (withAddBookmark) ADD_BOOKMARK else "",
+            onClickSecondary = { onAddBookmark(here.id) }
+        )
+    }
+    // A folder's bar: Back to its parent on a phone; none in the detail pane of a wide window.
+    val nestedBar: @Composable (onBack: (() -> Unit)?) -> Unit = { onBack ->
+        NestedTopBar(
+            title = here.label,
+            onBack = onBack,
+            backLabel = parent?.let { FolderSheetCopy.backTo(it.label) } ?: "Back",
+            actions = {
+                BarIconButton(Icons.Outlined.BookmarkAdd, ADD_BOOKMARK) {
+                    onAddBookmark(here.id)
+                }
+                BarIconButton(
+                    Icons.Outlined.CreateNewFolder,
+                    FolderSheetCopy.newFolderIn(here.label),
+                    onNewFolder
                 )
             }
-        },
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState) { TasselSnackbar(it) }
-        }
-    ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            Breadcrumb(
-                crumbs = state.path,
-                onCrumb = { onNavigateToFolder(pathIds, it) },
-                modifier = Modifier
-                    .semantics { contentDescription = FolderSheetCopy.FOLDER_PATH }
-                    .padding(vertical = DesignTokens.Space.space2)
-            )
+        )
+    }
+    val breadcrumb: @Composable () -> Unit = {
+        Breadcrumb(
+            crumbs = state.path,
+            onCrumb = { onNavigateToFolder(pathIds, it) },
+            modifier = Modifier
+                .semantics { contentDescription = FolderSheetCopy.FOLDER_PATH }
+                .padding(vertical = DesignTokens.Space.space2)
+        )
+    }
+    val list: @Composable (FolderListPart, Long?, (Long) -> Unit) -> Unit =
+        { part, openFolderId, onRow ->
             FolderList(
                 state = state,
                 selection = selection,
+                part = part,
+                openFolderId = openFolderId,
                 onEvent = onEvent,
-                onOpenFolder = onOpenFolder,
+                onOpenFolder = onRow,
                 onNewFolder = onNewFolder,
                 onAddBookmark = onAddBookmark,
                 onRetry = onRetry,
@@ -277,13 +297,102 @@ fun FolderScreenContent(
                 onEditBookmark = onEditBookmark
             )
         }
+    // The folder list pane: the path, this level's folders, and the bottom bar at its foot.
+    val listPane: @Composable ColumnScope.(Long?) -> Unit = { openFolderId ->
+        breadcrumb()
+        Column(Modifier.weight(1f)) { list(FolderListPart.FOLDERS, openFolderId, onShowFolder) }
+        footer()
     }
+
+    when (pane) {
+        FolderPane.Single -> FolderScaffold(
+            snackbarHostState = snackbarHostState,
+            modifier = modifier,
+            topBar = {
+                when {
+                    selection.isSelectionMode -> selectionBar()
+                    parent == null -> homeBar(true)
+                    else -> nestedBar(goUp)
+                }
+            }
+        ) {
+            breadcrumb()
+            list(FolderListPart.ALL, null, onOpenFolder)
+        }
+
+        is FolderPane.List -> FolderScaffold(
+            snackbarHostState = snackbarHostState,
+            modifier = modifier,
+            topBar = { if (selection.isSelectionMode) selectionBar() else homeBar(false) }
+        ) { listPane(pane.openFolderId) }
+
+        FolderPane.Detail -> FolderScaffold(
+            snackbarHostState = snackbarHostState,
+            modifier = modifier,
+            topBar = { if (selection.isSelectionMode) selectionBar() else nestedBar(null) }
+        ) { list(FolderListPart.ALL, null, onOpenFolder) }
+
+        // Home alone: one entry, so one selection, whose bar sits over the folder list.
+        FolderPane.Both -> FolderPanesLayout(
+            modifier = modifier,
+            list = {
+                FolderScaffold(
+                    snackbarHostState = null,
+                    topBar = { if (selection.isSelectionMode) selectionBar() else homeBar(false) }
+                ) { listPane(null) }
+            },
+            detail = {
+                FolderScaffold(
+                    snackbarHostState = snackbarHostState,
+                    topBar = { nestedBar(null) }
+                ) { list(FolderListPart.BOOKMARKS, null, onOpenFolder) }
+            }
+        )
+    }
+}
+
+/** A folder screen or pane: its [topBar] over [content], with the snackbars of [snackbarHostState]. */
+@Composable
+private fun FolderScaffold(
+    snackbarHostState: SnackbarHostState?,
+    topBar: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Scaffold(
+        modifier = modifier,
+        containerColor = tasselColors().ground,
+        // The app frame keeps the content clear of the system bars already.
+        contentWindowInsets = WindowInsets(0),
+        topBar = topBar,
+        snackbarHost = {
+            if (snackbarHostState != null) {
+                SnackbarHost(hostState = snackbarHostState) { TasselSnackbar(it) }
+            }
+        }
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize(), content = content)
+    }
+}
+
+/** Which part of a folder's content a list draws. */
+private enum class FolderListPart {
+    /** Its folders, then its bookmarks: the phone and the detail pane. */
+    ALL,
+
+    /** Its folders only: the folder list pane. */
+    FOLDERS,
+
+    /** Its bookmarks only: Home's own bookmarks beside its folders. */
+    BOOKMARKS
 }
 
 @Composable
 private fun FolderList(
     state: FolderListUi,
     selection: FolderSelection,
+    part: FolderListPart,
+    openFolderId: Long?,
     onEvent: (FolderEvent) -> Unit,
     onOpenFolder: (Long) -> Unit,
     onNewFolder: () -> Unit,
@@ -309,18 +418,28 @@ private fun FolderList(
             }
         }
 
+        val folders = part != FolderListPart.BOOKMARKS
+        val bookmarks = part != FolderListPart.FOLDERS
+
         if (state.loading) {
             item(key = "loading", contentType = "loading") {
                 Column(gutter.semantics { contentDescription = FolderSheetCopy.LOADING }) {
-                    repeat(LOADING_ROWS) { SkeletonRow() }
-                    SectionLabel(FolderSheetCopy.bookmarksIn(here.label))
-                    repeat(LOADING_ROWS) { SkeletonRow() }
+                    if (folders) repeat(LOADING_ROWS) { SkeletonRow() }
+                    if (bookmarks) {
+                        SectionLabel(FolderSheetCopy.bookmarksIn(here.label))
+                        repeat(LOADING_ROWS) { SkeletonRow() }
+                    }
                 }
             }
             return@LazyColumn
         }
 
-        if (state.isEmpty) {
+        val empty = when (part) {
+            FolderListPart.ALL -> state.isEmpty
+            FolderListPart.FOLDERS -> !state.error && state.rows.isEmpty()
+            FolderListPart.BOOKMARKS -> !state.error && state.bookmarks.isEmpty()
+        }
+        if (empty) {
             item(key = "empty", contentType = "empty") {
                 EmptyBookmarkFolder(
                     modifier = gutter,
@@ -338,19 +457,24 @@ private fun FolderList(
             return@LazyColumn
         }
 
-        items(state.rows, key = { "f" + it.id }, contentType = { "folder" }) { row ->
-            FolderCard(
-                row = row,
-                modifier = gutter,
-                isSelected = row.id in selection.folders,
-                selectionEnabled = selection.isSelectionMode,
-                onClick = { onOpenFolder(row.id) },
-                onLongPress = {
-                    onEvent(FolderEvent.EnterSelectionMode)
-                    onEvent(FolderEvent.ToggleFolder(row.id))
-                }
-            )
+        if (folders) {
+            items(state.rows, key = { "f" + it.id }, contentType = { "folder" }) { row ->
+                FolderCard(
+                    row = row,
+                    modifier = gutter,
+                    isSelected = row.id in selection.folders,
+                    selectionEnabled = selection.isSelectionMode,
+                    onClick = { onOpenFolder(row.id) },
+                    onLongPress = {
+                        onEvent(FolderEvent.EnterSelectionMode)
+                        onEvent(FolderEvent.ToggleFolder(row.id))
+                    },
+                    isOpen = row.id == openFolderId
+                )
+            }
         }
+
+        if (!bookmarks) return@LazyColumn
 
         if (state.bookmarks.isNotEmpty()) {
             item(key = "bookmarks-label", contentType = "label") {
