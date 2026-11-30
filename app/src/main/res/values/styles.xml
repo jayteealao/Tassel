@@ -15,7 +15,7 @@
         <item name="colorAccent">@color/teal_200</item>
         <item name="android:colorBackground">@color/white</item>
 
-        <!-- On API 21+ you can use android:statusBarColor -->
+        <!-- On API 21+ this also colours the status bar. -->
         <item name="colorPrimaryDark">@color/white</item>
     </style>
 </resources>
