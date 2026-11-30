@@ -18,7 +18,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -89,8 +88,8 @@ class BookmarkFormScreenTest {
         }
     }
 
-    private fun field(name: String) =
-        compose.onNode(hasContentDescription(name) and hasSetTextAction())
+    /** A text field by the label it is read with; the label above it is not read separately. */
+    private fun field(name: String) = compose.onNode(hasContentDescription(name))
 
     @Test
     fun anEmptyAddOffersTheClipboardLink() {
@@ -115,7 +114,7 @@ class BookmarkFormScreenTest {
         compose.setContent { Form() }
 
         compose.onNodeWithText("New bookmark").assertExists()
-        compose.onNodeWithText("Title (optional)").assertExists()
+        field("Title (optional)").assertExists()
         compose.onNodeWithContentDescription("Close").performClick()
 
         assertEquals(1, closes)
@@ -141,7 +140,7 @@ class BookmarkFormScreenTest {
             Form(form = BookmarkFormState(address = "ardia dev"), preview = PreviewUi.Invalid)
         }
 
-        compose.onNodeWithText(LINK_ERROR).assertExists()
+        // The error is read as the field's error, not again as text of its own.
         field("Link").assert(SemanticsMatcher.expectValue(SemanticsProperties.Error, LINK_ERROR))
         compose.onNodeWithText("No preview until the link works.").assertExists()
     }
@@ -171,7 +170,7 @@ class BookmarkFormScreenTest {
         }
 
         compose.onNodeWithText("Edit bookmark").assertExists()
-        compose.onNodeWithText("Title").assertExists()
+        field("Title").assertExists()
         compose.onNodeWithText("Save changes").assertIsEnabled()
         compose.onAllNodesWithText("Preview").assertCountEquals(0)
         compose.onAllNodesWithText("Paste link").assertCountEquals(0)

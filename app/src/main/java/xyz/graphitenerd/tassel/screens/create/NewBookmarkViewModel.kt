@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -102,7 +103,11 @@ class NewBookmarkViewModel @AssistedInject constructor(
     /** The folder sheet that picks where the bookmark is saved, and can make a folder for it. */
     val folderSheet = FolderSheetController(folderRepository, viewModelScope, coroutineDispatcher)
 
-    val form: State<BookmarkFormState> = transform(
+    /**
+     * The form as saved with the screen. Its address and title are the fields' text as last copied,
+     * which brings the text back after the process is recreated; [form] reads the fields directly.
+     */
+    private val savedForm: State<BookmarkFormState> = transform(
         initialValue = BookmarkFormState(),
         scope = viewModelScope,
         container = savedStateHandle.transformContainer("form"),
@@ -136,12 +141,13 @@ class NewBookmarkViewModel @AssistedInject constructor(
                     loadBookmark(formRoute.bookmarkId)
                 }
             }
-            // The fields' text is copied into the saved form as it changes.
+            // The fields' text is copied into the saved form as it changes. The text is read again
+            // when copied, since an event may have changed the fields since the change was seen.
             launch {
                 snapshotFlow { addressField.text.toString() to titleField.text.toString() }
-                    .collect { (typedAddress, typedTitle) ->
-                        address = typedAddress
-                        title = typedTitle
+                    .collect {
+                        address = addressField.text.toString()
+                        title = titleField.text.toString()
                     }
             }
             for (event in events) {
@@ -182,6 +188,14 @@ class NewBookmarkViewModel @AssistedInject constructor(
         }
 
         BookmarkFormState(address, title, folderId, folderLabel, editId, loading)
+    }
+
+    /** The form: the saved form with the text the Link and Title fields show now. */
+    val form: State<BookmarkFormState> = derivedStateOf {
+        savedForm.value.copy(
+            address = addressField.text.toString(),
+            title = titleField.text.toString()
+        )
     }
 
     fun onEvent(event: FormEvent) {
@@ -285,6 +299,10 @@ class NewBookmarkViewModel @AssistedInject constructor(
                     val stored = bookmarkStateFlow.value as? Bookmark
                         ?: bookmarkRepository.getBookmarkById(formState.editId)
                     val linkChanged = formState.address.trim() != stored.rawUrl
+                    // A bookmark is stored under its link, so a new link replaces the old row.
+                    if (linkChanged && url != stored.rawUrl) {
+                        bookmarkRepository.deleteBookmark(listOf(stored))
+                    }
                     bookmarkRepository.saveAndSyncBookmark(
                         stored.copy(
                             rawUrl = if (linkChanged) url else stored.rawUrl,

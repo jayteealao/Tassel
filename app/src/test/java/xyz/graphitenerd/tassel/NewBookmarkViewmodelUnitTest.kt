@@ -368,6 +368,8 @@ class NewBookmarkViewModelTest {
         val saved = repository.getBookmarkById(EDITED_ID)
         assertEquals("https://ardia.dev", saved.rawUrl)
         assertEquals("https://ardia.dev", saved.url)
+        // The bookmark moved to its new link; no copy stays under the old one.
+        assertEquals(1, repository.getBookmarksById(listOf(EDITED_ID)).size)
     }
 
     @Test
