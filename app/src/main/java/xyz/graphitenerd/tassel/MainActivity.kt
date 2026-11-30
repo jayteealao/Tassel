@@ -179,12 +179,8 @@ class MainActivity : ComponentActivity() {
                             TasselNavDisplay(
                                 backStack = backStack,
                                 modifier = Modifier.weight(1f),
-                                // With the rail, Settings (and Sign out inside it) sits on the rail,
-                                // so the list panes show no menu button.
-                                onOpenDrawer = if (wide && form == WideNavForm.RAIL) {
-                                    null
-                                } else {
-                                    { scope.launch { drawerState.open() } }
+                                onOpenDrawer = {
+                                    scope.launch { drawerState.open() }
                                 },
                                 wide = wide,
                                 paneFooter = paneFooter

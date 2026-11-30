@@ -82,7 +82,7 @@ fun RecentScreen(
     smartCollections: List<SmartCollectionWithCount> = emptyList(),
     onCollectionClick: (SmartCollection) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {},
-    onOpenDrawer: (() -> Unit)? = {},
+    onOpenDrawer: () -> Unit = {},
     onNavigateToAddNew: () -> Unit = {},
     onUndoMove: (MoveRecord) -> Unit = {},
     onMoveSnackbarDone: () -> Unit = {},

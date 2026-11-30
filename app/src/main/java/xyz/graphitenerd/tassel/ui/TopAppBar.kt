@@ -61,8 +61,7 @@ fun HomeAppBar(
     actionIcon: ImageVector,
     actionLabel: String,
     onClickActionButton: () -> Unit,
-    /** Opens the drawer; null when the rail carries the navigation, which shows no menu button. */
-    onClickMenuButton: (() -> Unit)? = {},
+    onClickMenuButton: () -> Unit = {},
     secondaryIcon: ImageVector? = null,
     secondaryLabel: String = "",
     onClickSecondary: () -> Unit = {}
@@ -81,9 +80,7 @@ fun HomeAppBar(
                 )
             },
             navigationIcon = {
-                if (onClickMenuButton != null) {
-                    BarIconButton(Icons.Filled.Menu, "Open menu", onClickMenuButton)
-                }
+                BarIconButton(Icons.Filled.Menu, "Open menu", onClickMenuButton)
             },
             actions = {
                 if (secondaryIcon != null) {

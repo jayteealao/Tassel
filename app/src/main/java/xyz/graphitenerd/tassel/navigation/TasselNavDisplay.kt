@@ -37,7 +37,7 @@ import xyz.graphitenerd.tassel.screens.settings.SettingsScreen
 fun TasselNavDisplay(
     backStack: NavBackStack<NavKey>,
     modifier: Modifier = Modifier,
-    onOpenDrawer: (() -> Unit)? = {},
+    onOpenDrawer: () -> Unit = {},
     wide: Boolean = false,
     paneFooter: @Composable () -> Unit = {}
 ) {

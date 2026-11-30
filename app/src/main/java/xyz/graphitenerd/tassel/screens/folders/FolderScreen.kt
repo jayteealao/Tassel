@@ -75,7 +75,7 @@ fun FolderScreen(
     onOpenFolder: (Long) -> Unit = {},
     onAddBookmark: (Long) -> Unit = {},
     onNavigateToFolder: (path: List<Long>, target: Long) -> Unit = { _, _ -> },
-    onOpenDrawer: (() -> Unit)? = {},
+    onOpenDrawer: () -> Unit = {},
     onEditBookmark: (Long) -> Unit = {},
     onShowFolder: (Long) -> Unit = onOpenFolder
 ) {
@@ -155,7 +155,7 @@ fun FolderScreenContent(
     onEvent: (FolderEvent) -> Unit = {},
     onOpenFolder: (Long) -> Unit = {},
     onNavigateToFolder: (path: List<Long>, target: Long) -> Unit = { _, _ -> },
-    onOpenDrawer: (() -> Unit)? = {},
+    onOpenDrawer: () -> Unit = {},
     onNewFolder: () -> Unit = {},
     onAddBookmark: (Long) -> Unit = {},
     onRetry: () -> Unit = {},

@@ -106,19 +106,14 @@ class WideWindowScreenshotTest {
 
     /** Programming's folders with Rust open beside them; [footer] at the foot of the list. */
     @Composable
-    private fun Panes(
-        modifier: Modifier = Modifier,
-        footer: @Composable () -> Unit = {},
-        onOpenDrawer: (() -> Unit)? = {}
-    ) {
+    private fun Panes(modifier: Modifier = Modifier, footer: @Composable () -> Unit = {}) {
         FolderPanesLayout(
             modifier = modifier,
             list = {
                 FolderScreenContent(
                     state = programmingState,
                     pane = FolderPane.List(openFolderId = rust.id),
-                    footer = footer,
-                    onOpenDrawer = onOpenDrawer
+                    footer = footer
                 )
             },
             detail = { FolderScreenContent(state = rustState, pane = FolderPane.Detail) }
@@ -141,7 +136,7 @@ class WideWindowScreenshotTest {
     private fun RailForm() {
         Row(Modifier.fillMaxSize().background(tasselColors().ground)) {
             NavRail(ToggleButtonState.FOLDERS, onRecents = {}, onFolders = {}, onSettings = {})
-            Panes(modifier = Modifier.weight(1f), onOpenDrawer = null)
+            Panes(modifier = Modifier.weight(1f))
         }
     }
 
