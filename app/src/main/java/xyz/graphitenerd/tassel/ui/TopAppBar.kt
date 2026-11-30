@@ -130,12 +130,13 @@ internal fun BarIconButton(icon: ImageVector, label: String, onClick: () -> Unit
 /**
  * The top bar of a screen below the first level: Back (spoken as [backLabel], "Back to Rust" in a
  * folder), the screen's title on one line, the [actions] after it, and a 1 dp ink rule under it
- * inside the gutter.
+ * inside the gutter. With no [onBack] there is no Back, and the title starts at the gutter: the
+ * detail pane of a wide window, whose folder list beside it is the way back.
  */
 @Composable
 fun NestedTopBar(
     title: String,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     backLabel: String = "Back",
     actions: @Composable RowScope.() -> Unit = {}
@@ -149,13 +150,15 @@ fun NestedTopBar(
                 .padding(horizontal = DesignTokens.Space.space1),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack, modifier = Modifier.focusOutline()) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = backLabel,
-                    tint = colors.text,
-                    modifier = Modifier.size(DesignTokens.Size.sizeIcon)
-                )
+            if (onBack != null) {
+                IconButton(onClick = onBack, modifier = Modifier.focusOutline()) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = backLabel,
+                        tint = colors.text,
+                        modifier = Modifier.size(DesignTokens.Size.sizeIcon)
+                    )
+                }
             }
             Text(
                 text = title,
@@ -166,7 +169,14 @@ fun NestedTopBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = DesignTokens.Space.space2)
+                    .padding(
+                        // Without Back, the row's own inset plus this lands on the gutter.
+                        start = if (onBack != null) {
+                            DesignTokens.Space.space2
+                        } else {
+                            DesignTokens.Space.space4
+                        }
+                    )
             )
             actions()
         }

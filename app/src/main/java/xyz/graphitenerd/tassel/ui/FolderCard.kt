@@ -52,6 +52,9 @@ import xyz.graphitenerd.tassel.ui.theme.TasselTheme
  * below. The list around it supplies the gutter. A tap opens the folder and a long press starts
  * selection; in selection mode a tap selects, a check shows and a selected row takes the soft
  * ground. The row is read as "<name>, <count>", with the name as written, not as capitals.
+ *
+ * On a wide window the folder list marks the folder shown beside it: an [isOpen] row takes the soft
+ * ground and is announced as selected, outside selection mode.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -61,13 +64,15 @@ fun FolderCard(
     isSelected: Boolean = false,
     selectionEnabled: Boolean = false,
     onClick: () -> Unit = {},
-    onLongPress: () -> Unit = {}
+    onLongPress: () -> Unit = {},
+    isOpen: Boolean = false
 ) {
     val colors = tasselColors()
+    val marked = if (selectionEnabled) isSelected else isOpen
     Column(
         modifier
             .fillMaxWidth()
-            .background(if (selectionEnabled && isSelected) colors.accentSoft else colors.surface)
+            .background(if (marked) colors.accentSoft else colors.surface)
     ) {
         Row(
             modifier = Modifier
@@ -81,7 +86,7 @@ fun FolderCard(
                 )
                 .clearAndSetSemantics {
                     contentDescription = "${row.label}, ${row.countLine}"
-                    if (selectionEnabled) selected = isSelected
+                    if (selectionEnabled || isOpen) selected = marked
                 }
                 .heightIn(min = DesignTokens.Size.sizeControl + DesignTokens.Space.space4)
                 .padding(vertical = DesignTokens.Space.space2),
