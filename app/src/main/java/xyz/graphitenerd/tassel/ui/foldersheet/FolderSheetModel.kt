@@ -155,7 +155,9 @@ object FolderSheetCopy {
     fun moveFailedTitle(count: Int): String = "Couldn’t move ${plural(count, "bookmark")}"
 
     fun loadFailedBody(state: FolderSheetUiState): String = when (state.mode) {
-        is FolderSheetMode.Move -> "Your bookmarks stay where they are. Check your connection, then try again."
+        is FolderSheetMode.Move ->
+            "Your bookmarks stay where they are. Check your connection, then try again."
+
         else -> "Your bookmark will save to ${state.here.label}. You can move it later."
     }
 

@@ -148,7 +148,11 @@ fun FolderSheetRow(
                 .fillMaxWidth()
                 .padding(
                     start = DesignTokens.Space.gutter,
-                    end = if (row.hasSubfolders) DesignTokens.Space.space1 else DesignTokens.Space.gutter
+                    end = if (row.hasSubfolders) {
+                        DesignTokens.Space.space1
+                    } else {
+                        DesignTokens.Space.gutter
+                    }
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
