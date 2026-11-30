@@ -68,7 +68,8 @@ fun TasselNavDisplay(
                     onOpenDrawer = onOpenDrawer,
                     onNavigateToAddNew = { backStack.add(TasselRoute.AddBookmark()) },
                     onUndoMove = vm::undoMove,
-                    onMoveSnackbarDone = vm::moveSnackbarDone
+                    onMoveSnackbarDone = vm::moveSnackbarDone,
+                    onEditBookmark = { backStack.add(TasselRoute.EditBookmark(it)) }
                 )
             }
             entry<TasselRoute.Folders> { key ->
@@ -80,7 +81,8 @@ fun TasselNavDisplay(
                     onOpenFolder = { backStack.add(TasselRoute.Folders(it)) },
                     onAddBookmark = { backStack.add(TasselRoute.AddBookmark(it)) },
                     onNavigateToFolder = { path, target -> backStack.popToFolder(path, target) },
-                    onOpenDrawer = onOpenDrawer
+                    onOpenDrawer = onOpenDrawer,
+                    onEditBookmark = { backStack.add(TasselRoute.EditBookmark(it)) }
                 )
             }
             entry<TasselRoute.SmartCollection> { key ->
@@ -105,7 +107,8 @@ fun TasselNavDisplay(
                         onMoveSelected = vm::openMoveSheet,
                         onConfirmMove = vm::confirmMove,
                         onBookmarkOpen = vm::trackBookmarkOpen,
-                        onAddBookmark = { backStack.add(TasselRoute.AddBookmark()) }
+                        onAddBookmark = { backStack.add(TasselRoute.AddBookmark()) },
+                        onEditBookmark = { backStack.add(TasselRoute.EditBookmark(it)) }
                     )
                 }
             }
