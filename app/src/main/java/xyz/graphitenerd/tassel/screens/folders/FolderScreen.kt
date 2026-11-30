@@ -43,7 +43,11 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
-fun FolderScreen(VM: FolderViewModel, onAddBookmark: (Long) -> Unit = {}) {
+fun FolderScreen(
+    VM: FolderViewModel,
+    onOpenFolder: (Long) -> Unit = {},
+    onAddBookmark: (Long) -> Unit = {}
+) {
     val lazyListState = rememberLazyListState()
     val folders by VM.folders.collectAsStateWithLifecycle(
         lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -57,15 +61,10 @@ fun FolderScreen(VM: FolderViewModel, onAddBookmark: (Long) -> Unit = {}) {
     )
 
     // Multiselect state
-    val selectedFolders by VM.selectedFolders.collectAsStateWithLifecycle(
-        lifecycle = LocalLifecycleOwner.current.lifecycle
-    )
-    val selectedBookmarks by VM.selectedBookmarks.collectAsStateWithLifecycle(
-        lifecycle = LocalLifecycleOwner.current.lifecycle
-    )
-    val isSelectionMode by VM.isSelectionMode.collectAsStateWithLifecycle(
-        lifecycle = LocalLifecycleOwner.current.lifecycle
-    )
+    val selection by VM.selection
+    val selectedFolders = selection.folders
+    val selectedBookmarks = selection.bookmarks
+    val isSelectionMode = selection.isSelectionMode
     val deletedFolders by VM.deletedFolders.collectAsStateWithLifecycle(
         lifecycle = LocalLifecycleOwner.current.lifecycle
     )
@@ -83,11 +82,6 @@ fun FolderScreen(VM: FolderViewModel, onAddBookmark: (Long) -> Unit = {}) {
     val snackbarState by VM.deletedBookmark.collectAsStateWithLifecycle(
         lifecycle = LocalLifecycleOwner.current.lifecycle
     )
-
-    // BackHandler for folder navigation (only when not in selection mode)
-    BackHandler(currentFolder?.parentId != null && currentFolder?.id != 1L && !isSelectionMode) {
-        currentFolder?.parentId?.let { VM.refreshScreen(it) }
-    }
 
     // BackHandler for selection mode
     BackHandler(enabled = isSelectionMode) {
@@ -199,10 +193,7 @@ fun FolderScreen(VM: FolderViewModel, onAddBookmark: (Long) -> Unit = {}) {
                     isSelected = isSelected,
                     selectionEnabled = isSelectionMode,
                     onClick = {
-                        scope.launch(Dispatchers.Main) {
-                            VM.refreshScreen(folder.id)
-                            lazyListState.animateScrollToItem(0)
-                        }
+                        onOpenFolder(folder.id)
                     },
                     onLongPress = {
                         VM.enterSelectionMode()

@@ -30,7 +30,10 @@ fun TasselNavHost(
     navController: NavHostController = rememberNavController(),
     addNewBookmarkViewModel: NewBookmarkViewModel = hiltViewModel(),
     bookmarkViewModel: BookmarkViewModel = hiltViewModel(),
-    folderViewModel: FolderViewModel = hiltViewModel(),
+    folderViewModel: FolderViewModel =
+        androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel<FolderViewModel, FolderViewModel.Factory> {
+            it.create(1L)
+        },
     authViewModel: AuthViewModel = hiltViewModel(),
     onOpenDrawer: () -> Unit = {}
 ) {
@@ -103,6 +106,7 @@ fun TasselNavHost(
         composable(Screens.FOLDERS.name) {
             FolderScreen(
                 VM = folderViewModel,
+                onOpenFolder = folderViewModel::refreshScreen,
                 onAddBookmark = { folderId ->
                     navController.navigate("${Screens.ADDNEW.name}?folderId=$folderId")
                 }

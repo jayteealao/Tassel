@@ -1,16 +1,26 @@
 package xyz.graphitenerd.tassel.screens.folders
 
+import androidx.appstate.transform.transform
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -26,17 +36,27 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
+import xyz.graphitenerd.tassel.ui.state.LongListSaver
+import xyz.graphitenerd.tassel.ui.state.transformContainer
 
+/** One level of Folders: each folder the person opens is its own entry with its own ViewModel. */
 @OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel
-class FolderViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = FolderViewModel.Factory::class)
+class FolderViewModel @AssistedInject constructor(
     private val bookmarkRepository: IBookmarkRepository,
     private val folderRepository: IFolderRepository,
-    private val coroutineDispatcher: CoroutineDispatcher
+    private val coroutineDispatcher: CoroutineDispatcher,
+    savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    @Assisted folderId: Long = HOME_FOLDER_ID
 ) : ViewModel() {
 
+    @AssistedFactory
+    interface Factory {
+        fun create(folderId: Long): FolderViewModel
+    }
+
     /** The folder on screen; the lists below follow it. */
-    private val currentFolderIdFlow = MutableStateFlow(HOME_FOLDER_ID)
+    private val currentFolderIdFlow = MutableStateFlow(folderId)
 
     val currentFolderId: Long
         get() = currentFolderIdFlow.value
@@ -72,19 +92,57 @@ class FolderViewModel @Inject constructor(
         .map { (_, folder) -> folder }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    // Multiselect state - declared before init to ensure proper initialization order
-    private val _isSelectionMode: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    private val _selectedFolders: MutableStateFlow<List<Long>> = MutableStateFlow(emptyList())
-    private val _selectedBookmarks: MutableStateFlow<List<Long>> = MutableStateFlow(emptyList())
+    private val selectionEvents = Channel<FolderEvent>(Channel.UNLIMITED)
+
+    /**
+     * The selected folders and bookmarks and selection mode, saved with the entry so they come back
+     * after rotation and after the system closes the app.
+     */
+    val selection: State<FolderSelection> = transform(
+        initialValue = FolderSelection(),
+        scope = viewModelScope,
+        container = savedStateHandle.transformContainer("folders"),
+        dispatcher = coroutineDispatcher
+    ) {
+        var folders by rememberSaveable(stateSaver = LongListSaver) { mutableStateOf(emptyList()) }
+        var bookmarks by rememberSaveable(stateSaver = LongListSaver) { mutableStateOf(emptyList()) }
+        var selectionMode by rememberSaveable { mutableStateOf(false) }
+
+        LaunchedEffect(Unit) {
+            for (event in selectionEvents) {
+                when (event) {
+                    is FolderEvent.ToggleFolder ->
+                        folders = if (event.id in folders) folders - event.id else folders + event.id
+                    is FolderEvent.ToggleBookmark ->
+                        bookmarks = if (event.id in bookmarks) bookmarks - event.id else bookmarks + event.id
+                    FolderEvent.ToggleSelectionMode -> selectionMode = !selectionMode
+                    FolderEvent.EnterSelectionMode -> selectionMode = true
+                    FolderEvent.ClearSelection -> {
+                        folders = emptyList()
+                        bookmarks = emptyList()
+                        selectionMode = false
+                    }
+                    is FolderEvent.Select -> {
+                        folders = event.folders
+                        bookmarks = event.bookmarks
+                        selectionMode = true
+                    }
+                }
+                // Selection mode ends when the last item is deselected.
+                if (event is FolderEvent.ToggleFolder || event is FolderEvent.ToggleBookmark) {
+                    if (folders.isEmpty() && bookmarks.isEmpty()) selectionMode = false
+                }
+            }
+        }
+
+        FolderSelection(folders, bookmarks, selectionMode)
+    }
+
     private val _deletedFolders: MutableStateFlow<List<DeletedFolderWithBookmarks>> =
         MutableStateFlow(emptyList())
     private val _deletedBookmarks: MutableStateFlow<List<Bookmark>> =
         MutableStateFlow(emptyList())
 
-    // Public multiselect state exposure
-    val selectedFolders: StateFlow<List<Long>> = _selectedFolders.asStateFlow()
-    val selectedBookmarks: StateFlow<List<Long>> = _selectedBookmarks.asStateFlow()
-    val isSelectionMode: StateFlow<Boolean> = _isSelectionMode.asStateFlow()
     val deletedFolders: StateFlow<List<DeletedFolderWithBookmarks>> = _deletedFolders.asStateFlow()
     val deletedBookmarks: StateFlow<List<Bookmark>> = _deletedBookmarks.asStateFlow()
 
@@ -102,20 +160,6 @@ class FolderViewModel @Inject constructor(
             folderSheet.created.collect {
                 _snackbarMessage.value = "Folder created"
                 refreshScreen(currentFolderId)
-            }
-        }
-
-        // Auto-exit selection mode when all items deselected
-        viewModelScope.launch(coroutineDispatcher) {
-            combine(_selectedFolders, _selectedBookmarks) {
-                    folders: List<Long>,
-                    bookmarks: List<Long>
-                ->
-                folders.isEmpty() && bookmarks.isEmpty()
-            }.collect { allDeselected ->
-                if (allDeselected && _isSelectionMode.value) {
-                    _isSelectionMode.value = false
-                }
             }
         }
     }
@@ -160,56 +204,30 @@ class FolderViewModel @Inject constructor(
     /**
      * Toggle the multiselect state of a folder.
      */
-    fun toggleMultiSelectFolder(folderId: Long) {
-        _selectedFolders.value = if (folderId in _selectedFolders.value) {
-            _selectedFolders.value - folderId
-        } else {
-            _selectedFolders.value + folderId
-        }
-        updateSelectionModeFromSelection()
-    }
+    fun toggleMultiSelectFolder(folderId: Long) = onEvent(FolderEvent.ToggleFolder(folderId))
 
     /**
      * Toggle the multiselect state of a bookmark.
      */
-    fun toggleMultiSelectBookmark(bookmarkId: Long) {
-        _selectedBookmarks.value = if (bookmarkId in _selectedBookmarks.value) {
-            _selectedBookmarks.value - bookmarkId
-        } else {
-            _selectedBookmarks.value + bookmarkId
-        }
-        updateSelectionModeFromSelection()
-    }
+    fun toggleMultiSelectBookmark(bookmarkId: Long) = onEvent(FolderEvent.ToggleBookmark(bookmarkId))
 
     /**
      * Toggle selection mode on/off.
      */
-    fun toggleSelectionMode() {
-        _isSelectionMode.value = !_isSelectionMode.value
-    }
+    fun toggleSelectionMode() = onEvent(FolderEvent.ToggleSelectionMode)
 
     /**
      * Enter selection mode.
      */
-    fun enterSelectionMode() {
-        _isSelectionMode.value = true
-    }
+    fun enterSelectionMode() = onEvent(FolderEvent.EnterSelectionMode)
 
     /**
      * Clear all selections and exit selection mode.
      */
-    fun clearAllSelections() {
-        _selectedFolders.value = emptyList()
-        _selectedBookmarks.value = emptyList()
-        _isSelectionMode.value = false
-    }
+    fun clearAllSelections() = onEvent(FolderEvent.ClearSelection)
 
-    /**
-     * Update selection mode based on current selections.
-     * Auto-exit selection mode when all items are deselected.
-     */
-    private fun updateSelectionModeFromSelection() {
-        // Auto-exit is handled by the combine flow in init block
+    fun onEvent(event: FolderEvent) {
+        selectionEvents.trySend(event)
     }
 
     /**
@@ -220,9 +238,7 @@ class FolderViewModel @Inject constructor(
             val currentFolders = folderRepository.getFoldersByParentId(currentFolderId)
             val currentBookmarks = bookmarkRepository.getBookmarksByFolderId(currentFolderId)
 
-            _selectedFolders.value = currentFolders.map { folder -> folder.id }
-            _selectedBookmarks.value = currentBookmarks.map { bookmark -> bookmark.id }
-            _isSelectionMode.value = true
+            onEvent(FolderEvent.Select(currentFolders.map { it.id }, currentBookmarks.map { it.id }))
         }
     }
 
@@ -235,7 +251,8 @@ class FolderViewModel @Inject constructor(
             val deletedBookmarksList = mutableListOf<Bookmark>()
 
             // Delete folders (with validation - skip HOME folder)
-            _selectedFolders.value.forEach { folderId ->
+            val selected = selection.value
+            selected.folders.forEach { folderId ->
                 if (folderId == 1L) return@forEach // Skip HOME folder
 
                 val folder = folderRepository.getFolderById(folderId)
@@ -257,7 +274,7 @@ class FolderViewModel @Inject constructor(
             }
 
             // Delete bookmarks
-            _selectedBookmarks.value.forEach { bookmarkId ->
+            selected.bookmarks.forEach { bookmarkId ->
                 val bookmark = bookmarkRepository.getBookmarkById(bookmarkId)
                 bookmarkRepository.deleteBookmark(listOf(bookmark))
                 deletedBookmarksList.add(bookmark)
@@ -302,7 +319,7 @@ class FolderViewModel @Inject constructor(
      * selection and reloads the folder on screen.
      */
     fun moveSelectedItems() {
-        confirmMove(_selectedBookmarks.value, _selectedFolders.value) {
+        confirmMove(selection.value.bookmarks, selection.value.folders) {
             clearAllSelections()
             refreshScreen(currentFolderId)
         }
@@ -334,3 +351,20 @@ class FolderViewModel @Inject constructor(
     fun confirmMove(bookmarkIds: List<Long>, folderIds: List<Long>, onDone: () -> Unit) =
         mover.confirm(bookmarkIds, folderIds, onDone)
 }
+
+/** What a person does with the selection in Folders. */
+sealed interface FolderEvent {
+    data class ToggleFolder(val id: Long) : FolderEvent
+    data class ToggleBookmark(val id: Long) : FolderEvent
+    data object ToggleSelectionMode : FolderEvent
+    data object EnterSelectionMode : FolderEvent
+    data object ClearSelection : FolderEvent
+    data class Select(val folders: List<Long>, val bookmarks: List<Long>) : FolderEvent
+}
+
+/** The selection of one Folders entry. */
+data class FolderSelection(
+    val folders: List<Long> = emptyList(),
+    val bookmarks: List<Long> = emptyList(),
+    val isSelectionMode: Boolean = false
+)
