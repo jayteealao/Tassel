@@ -78,6 +78,23 @@
     public <methods>;
 }
 
+# Back stack routes and persisted app-state keys are saved through their kotlinx serializers.
+# The stored names live in the key objects and the @Serializable routes, not in class names,
+# so the classes may be renamed; only their serializers must stay reachable.
+-keep,allowobfuscation class * implements androidx.navigation3.runtime.NavKey
+-keepclassmembers class xyz.graphitenerd.tassel.navigation.TasselRoute$** {
+    static ** Companion;
+    static ** INSTANCE;
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keepclassmembers class xyz.graphitenerd.tassel.data.appstate.** {
+    static ** Companion;
+    static ** INSTANCE;
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep,allowobfuscation class xyz.graphitenerd.tassel.navigation.TasselRoute$**$$serializer { *; }
+-keep,allowobfuscation class xyz.graphitenerd.tassel.data.appstate.**$$serializer { *; }
+
 # Diagnostic output of the shrinker.
 -printconfiguration build/outputs/r8/full-r8-config.txt
 -printusage build/outputs/r8/usage.txt
