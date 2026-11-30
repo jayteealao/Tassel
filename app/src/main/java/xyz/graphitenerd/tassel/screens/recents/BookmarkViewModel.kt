@@ -47,6 +47,8 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
+import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
+import xyz.graphitenerd.tassel.ui.foldersheet.UndoFallback
 import xyz.graphitenerd.tassel.ui.search.folderPathLabels
 import xyz.graphitenerd.tassel.ui.state.LongListSaver
 import xyz.graphitenerd.tassel.ui.state.transformContainer
@@ -133,6 +135,8 @@ class BookmarkViewModel @Inject constructor(
         var attempt by rememberSaveable { mutableIntStateOf(0) }
         val deleted by deletedBookmarks.collectAsState()
         val outcome by searchOutcome.collectAsState()
+        val lastMove by mover.lastMove.collectAsState()
+        val undoFallback by mover.undoFallback.collectAsState()
 
         // A restored query searches again by itself, as does every change of the query.
         LaunchedEffect(query, searchOpen, attempt) {
@@ -182,7 +186,9 @@ class BookmarkViewModel @Inject constructor(
                 selectedBookmarks = selected,
                 isSelectionMode = selectionMode,
                 deletedBookmarks = deleted,
-                screenState = if (searchOpen) ScreenState.SEARCH else ScreenState.RECENT
+                screenState = if (searchOpen) ScreenState.SEARCH else ScreenState.RECENT,
+                lastMove = lastMove,
+                undoFallback = undoFallback
             ),
             search = searchScreenState(query, searchOpen, outcome)
         )
@@ -212,6 +218,12 @@ class BookmarkViewModel @Inject constructor(
     fun confirmMove(ids: List<Long>) = mover.confirm(ids, emptyList()) {
         onEvent(RecentsEvent.ClearSelection)
     }
+
+    /** Puts each bookmark of [record] back in the folder it came from. */
+    fun undoMove(record: MoveRecord) = mover.undo(record)
+
+    /** The move snackbar closed without an undo. */
+    fun moveSnackbarDone() = mover.clearLastMove()
 
     fun addBookmarks(bookmarks: List<Bookmark>) {
         viewModelScope.launch(dispatcher) {
@@ -288,7 +300,11 @@ data class RecentScreenState(
     val selectedBookmarks: List<Long> = emptyList(),
     val isSelectionMode: Boolean = false,
     val deletedBookmarks: List<Bookmark> = emptyList(),
-    val screenState: ScreenState = ScreenState.RECENT
+    val screenState: ScreenState = ScreenState.RECENT,
+    /** The last move, shown in a snackbar with Undo until it closes. */
+    val lastMove: MoveRecord? = null,
+    /** The last undo that sent bookmarks to Home because their folder is gone. */
+    val undoFallback: UndoFallback? = null
 )
 
 /**

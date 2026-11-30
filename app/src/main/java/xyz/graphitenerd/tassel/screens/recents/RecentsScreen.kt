@@ -53,7 +53,9 @@ import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
 import xyz.graphitenerd.tassel.ui.components.TasselSnackbar
 import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
+import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
@@ -79,7 +81,9 @@ fun RecentScreen(
     onCollectionClick: (SmartCollection) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {},
     onOpenDrawer: () -> Unit = {},
-    onNavigateToAddNew: () -> Unit = {}
+    onNavigateToAddNew: () -> Unit = {},
+    onUndoMove: (MoveRecord) -> Unit = {},
+    onMoveSnackbarDone: () -> Unit = {}
 ) {
     val selected = recentScreenState.selectedBookmarks
     val snackbarHostState = remember { SnackbarHostState() }
@@ -147,6 +151,28 @@ fun RecentScreen(
                 duration = SnackbarDuration.Long
             )
             if (result == SnackbarResult.ActionPerformed) onUndoDelete(deleted)
+        }
+
+        val lastMove = recentScreenState.lastMove
+        // Keyed on the move's id, so one move shows one snackbar.
+        LaunchedEffect(lastMove?.id) {
+            if (lastMove == null) return@LaunchedEffect
+            val result = snackbarHostState.showSnackbar(
+                message = FolderSheetCopy.moved(lastMove),
+                actionLabel = FolderSheetCopy.UNDO,
+                duration = SnackbarDuration.Long
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                onUndoMove(lastMove)
+            } else {
+                onMoveSnackbarDone()
+            }
+        }
+
+        val undoFallback = recentScreenState.undoFallback
+        LaunchedEffect(undoFallback?.id) {
+            if (undoFallback == null) return@LaunchedEffect
+            snackbarHostState.showSnackbar(FolderSheetCopy.undoFellBack(undoFallback.count))
         }
 
         RecentScreenContent(

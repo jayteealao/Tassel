@@ -66,7 +66,9 @@ fun TasselNavDisplay(
                     onCollectionClick = { backStack.add(TasselRoute.SmartCollection(it.id)) },
                     onBookmarkOpen = vm::trackBookmarkOpen,
                     onOpenDrawer = onOpenDrawer,
-                    onNavigateToAddNew = { backStack.add(TasselRoute.AddBookmark()) }
+                    onNavigateToAddNew = { backStack.add(TasselRoute.AddBookmark()) },
+                    onUndoMove = vm::undoMove,
+                    onMoveSnackbarDone = vm::moveSnackbarDone
                 )
             }
             entry<TasselRoute.Folders> { key ->
