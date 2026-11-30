@@ -1,64 +1,85 @@
 package xyz.graphitenerd.tassel
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.DrawerValue
 import androidx.compose.material.ModalDrawer
 import androidx.compose.material.rememberDrawerState
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.rememberNavBackStack
-import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.launch
+import xyz.graphitenerd.tassel.data.appstate.ThemeSettings
 import xyz.graphitenerd.tassel.navigation.TasselNavDisplay
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.navigation.tasselSavedStateConfiguration
 import xyz.graphitenerd.tassel.ui.BottomNavButton
 import xyz.graphitenerd.tassel.ui.NavDrawerContent
 import xyz.graphitenerd.tassel.ui.ToggleButtonState
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
+import xyz.graphitenerd.tassel.ui.theme.resolveDarkTheme
+import xyz.graphitenerd.tassel.ui.theme.tasselNavigationBarStyle
+import xyz.graphitenerd.tassel.ui.theme.tasselStatusBarStyle
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    @Inject
+    lateinit var themeSettings: ThemeSettings
+
+    /** Whether the app draws dark now; the system bar styles read it for their icon colour. */
+    private var appDark = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val systemDark = resources.configuration.uiMode and
+            Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        appDark = resolveDarkTheme(themeSettings.choice.value, systemDark)
+        drawEdgeToEdge()
 
         setContent {
-            // Remember a SystemUiController
-            val systemUiController = rememberSystemUiController()
-            val useDarkIcons = !isSystemInDarkTheme()
+            val dark = resolveDarkTheme(themeSettings.choice.value, isSystemInDarkTheme())
             val backStack = rememberNavBackStack(tasselSavedStateConfiguration, TasselRoute.Recents)
             val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
             val scope = rememberCoroutineScope()
 
-            DisposableEffect(systemUiController, useDarkIcons) {
-                systemUiController.setSystemBarsColor(
-                    color = Color.White,
-                    darkIcons = useDarkIcons
-                )
-                onDispose { }
+            // The bar icons follow the app's theme, which the person may set apart from the system.
+            LaunchedEffect(dark) {
+                appDark = dark
+                drawEdgeToEdge()
             }
-            TasselTheme {
+            TasselTheme(darkTheme = dark) {
                 ModalDrawer(
                     drawerState = drawerState,
                     gesturesEnabled = drawerState.isOpen,
                     drawerContent = {
                         NavDrawerContent(
+                            modifier = Modifier.windowInsetsPadding(
+                                WindowInsets.safeDrawing.only(
+                                    WindowInsetsSides.Vertical + WindowInsetsSides.Start
+                                )
+                            ),
                             onSettingsClick = {
                                 if (backStack.lastOrNull() != TasselRoute.Settings) {
                                     backStack.add(TasselRoute.Settings)
@@ -73,10 +94,13 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 ) {
+                    // The frame paints the ground behind the system bars and keeps the content
+                    // clear of them, of the display cutout and of the keyboard.
                     Box(
                         modifier = Modifier
-                            .padding(0.dp)
-                            .fillMaxHeight(),
+                            .fillMaxSize()
+                            .background(tasselColors().ground)
+                            .windowInsetsPadding(WindowInsets.safeDrawing),
                         contentAlignment = Alignment.BottomCenter
                     ) {
                         TasselNavDisplay(
@@ -92,7 +116,7 @@ class MainActivity : ComponentActivity() {
                         AnimatedVisibility(visible = showBottomNav) {
                             Box(
                                 modifier = Modifier
-                                    .background(color = Color(0xff, 0xff, 0xff, 128))
+                                    .background(color = tasselColors().ground)
                                     .fillMaxWidth()
                                     .height(72.dp),
                                 contentAlignment = Alignment.TopCenter
@@ -129,5 +153,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun drawEdgeToEdge() {
+        enableEdgeToEdge(
+            statusBarStyle = tasselStatusBarStyle { appDark },
+            navigationBarStyle = tasselNavigationBarStyle { appDark }
+        )
     }
 }

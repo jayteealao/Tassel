@@ -30,7 +30,6 @@ profileinstaller = "1.4.1"
 runtimeTracing = "1.13.0"
 fontAwesome = "1.0.0"
 chassis = "0.1.0"
-accompanist = "0.26.3-beta"
 shimmer = "1.0.3"
 unfurl = "2.2.0"
 jsoup = "1.18.1"
@@ -106,7 +105,6 @@ fontawesome = { module = "br.com.devsrsouza.compose.icons.android:font-awesome",
 androidx-paging-runtime-ktx = { module = "androidx.paging:paging-runtime-ktx", version.ref = "paging" }
 androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging" }
 chassis = { module = "io.github.boguszpawlowski.chassis:chassis", version.ref = "chassis" }
-accompanist-systemuicontroller = { module = "com.google.accompanist:accompanist-systemuicontroller", version.ref = "accompanist" }
 compose-shimmer = { module = "com.valentinilk.shimmer:compose-shimmer", version.ref = "shimmer" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serializationJson" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }

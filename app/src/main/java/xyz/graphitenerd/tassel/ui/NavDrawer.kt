@@ -31,12 +31,13 @@ import xyz.graphitenerd.tassel.R
 
 @Composable
 fun NavDrawerContent(
+    modifier: Modifier = Modifier,
     onSettingsClick: () -> Unit = {},
     onAboutClick: () -> Unit = {},
     onCloseDrawer: () -> Unit = {}
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxHeight()
             .width(280.dp)
             .background(Color.White)
