@@ -128,8 +128,11 @@ interface BookmarkDao {
     @Query("SELECT COUNT(*) FROM bookmark WHERE last_opened > :timestamp")
     fun countRecentlyViewedBookmarks(timestamp: Long): Flow<Int>
 
-    /** Moves every listed bookmark in one statement, so a move is all or nothing. */
-    @Query("UPDATE bookmark SET folderId = :folderId WHERE id IN (:ids)")
+    /**
+     * Moves every listed bookmark in one statement, so a move is all or nothing. The moved rows
+     * are marked unsynced, so the next sync sends the move to the cloud.
+     */
+    @Query("UPDATE bookmark SET folderId = :folderId, synced = 0 WHERE id IN (:ids)")
     suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int
 
     @Query("UPDATE bookmark SET isRead = :isRead WHERE rawUrl = :url")

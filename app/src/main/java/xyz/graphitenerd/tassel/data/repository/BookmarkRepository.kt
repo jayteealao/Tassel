@@ -140,6 +140,9 @@ class BookmarkRepository @Inject constructor(
                     // and keeps the rest of the sync going.
                     bookmarks.forEach { bookmark ->
                         try {
+                            // A local change the cloud has not had yet (a move, say) wins.
+                            val local = bookmarkDao.getBookmarkByUrl(bookmark.rawUrl)
+                            if (local != null && !local.synced) return@forEach
                             bookmarkDao.addBookmark(bookmark.copy(synced = true))
                         } catch (e: CancellationException) {
                             throw e
@@ -251,11 +254,16 @@ class BookmarkRepository @Inject constructor(
 
     override suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long) {
         val bookmark = bookmarkDao.getBookmarkById(bookmarkId)
-        bookmarkDao.addBookmark(bookmark.copy(folderId = folderId))
+        bookmarkDao.addBookmark(bookmark.copy(folderId = folderId, synced = false))
+        if (accountService.hasUser()) scope.launch { syncUnsyncedBookmarks() }
     }
 
-    override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int =
-        bookmarkDao.moveBookmarks(ids, folderId)
+    override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int {
+        val moved = bookmarkDao.moveBookmarks(ids, folderId)
+        // Send the move to the cloud, so the next sign-in sync does not move it back.
+        if (moved > 0 && accountService.hasUser()) scope.launch { syncUnsyncedBookmarks() }
+        return moved
+    }
 }
 
 /** [text] with the `LIKE` wildcards `%` and `_` and the escape `\` taken literally. */

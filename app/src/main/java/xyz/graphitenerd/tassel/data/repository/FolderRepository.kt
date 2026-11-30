@@ -34,8 +34,11 @@ class FolderRepository @Inject constructor(
 
     override suspend fun insertFolder(folder: BookmarkFolder) = folderDao.insertFolder(folder)
 
-    override suspend fun updateFolders(folders: List<BookmarkFolder>) =
+    /** Updates [folders] here and in the signed-in account, so a moved folder stays moved. */
+    override suspend fun updateFolders(folders: List<BookmarkFolder>) {
         folderDao.updateFolders(folders)
+        folders.forEach { saveToCloud(it) }
+    }
 
     override suspend fun deleteFolder(folder: BookmarkFolder) = folderDao.deleteFolder(folder)
 
