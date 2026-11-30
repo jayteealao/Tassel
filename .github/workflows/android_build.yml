@@ -46,6 +46,18 @@ jobs:
       - name: Run unit tests
         run: ./gradlew test --stacktrace
 
+      # The plain test run draws the screenshots but compares nothing; this compares them with the
+      # committed goldens, so a change to the light or dark screens shows up as a failure.
+      - name: Verify screenshot goldens
+        run: ./gradlew :app:verifyRoborazziDebug --stacktrace
+
+      - name: Upload screenshot differences
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: screenshot-differences
+          path: app/build/outputs/roborazzi
+
       - name: Check for retired libraries
         run: ./gradlew :app:checkDependencyGate --stacktrace
 
