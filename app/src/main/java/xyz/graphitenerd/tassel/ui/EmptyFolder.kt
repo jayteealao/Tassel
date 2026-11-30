@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -25,11 +26,22 @@ import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 /**
- * What an empty bookmark list says: that there is nothing yet, how bookmarks arrive, and, when
- * [onAddBookmark] is given, a button to add one.
+ * What an empty bookmark list says: by default that there is nothing yet, how bookmarks arrive,
+ * and, when [onAddBookmark] is given, a button to add one. A screen with its own reason for being
+ * empty (no search match, an empty collection) passes its own [title], [body], [icon] and
+ * [actionLabel]; the button then runs [onAddBookmark], whatever its words.
  */
 @Composable
-fun EmptyBookmarkFolder(modifier: Modifier = Modifier, onAddBookmark: (() -> Unit)? = null) {
+fun EmptyBookmarkFolder(
+    modifier: Modifier = Modifier,
+    onAddBookmark: (() -> Unit)? = null,
+    title: String = "No bookmarks yet",
+    body: String = "Share a link to Tassel from your browser or any app, or add one here. " +
+        "New bookmarks show up first.",
+    icon: ImageVector = Icons.Outlined.BookmarkAdd,
+    actionLabel: String = "Add a bookmark",
+    actionIcon: ImageVector? = Icons.Outlined.Add
+) {
     val colors = tasselColors()
     Column(
         modifier = modifier
@@ -39,13 +51,13 @@ fun EmptyBookmarkFolder(modifier: Modifier = Modifier, onAddBookmark: (() -> Uni
         verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space4)
     ) {
         Icon(
-            imageVector = Icons.Outlined.BookmarkAdd,
+            imageVector = icon,
             contentDescription = null,
             tint = colors.textSecondary,
             modifier = Modifier.size(DesignTokens.Size.sizeIcon)
         )
         Text(
-            text = "No bookmarks yet",
+            text = title,
             color = colors.text,
             fontSize = DesignTokens.Type.textLg,
             fontWeight = FontWeight.Bold,
@@ -53,18 +65,17 @@ fun EmptyBookmarkFolder(modifier: Modifier = Modifier, onAddBookmark: (() -> Uni
             modifier = Modifier.semantics { heading() }
         )
         Text(
-            text = "Share a link to Tassel from your browser or any app, or add one here. " +
-                "New bookmarks show up first.",
+            text = body,
             color = colors.textSecondary,
             fontSize = DesignTokens.Type.textMd,
             textAlign = TextAlign.Center
         )
         if (onAddBookmark != null) {
             TasselButton(
-                text = "Add a bookmark",
+                text = actionLabel,
                 onClick = onAddBookmark,
                 tone = ButtonTone.Outlined,
-                icon = Icons.Outlined.Add
+                icon = actionIcon
             )
         }
     }
