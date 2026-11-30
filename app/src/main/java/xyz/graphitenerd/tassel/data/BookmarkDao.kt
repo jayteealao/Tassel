@@ -55,6 +55,23 @@ interface BookmarkDao {
     )
     suspend fun searchBookmarks(search: String): List<Bookmark>
 
+    /**
+     * Every bookmark whose url, title, description or link matches [pattern], newest first.
+     * [pattern] is a `LIKE` pattern whose literal `%`, `_` and `\` are escaped with `\`.
+     * The Flow emits again after each change of the table.
+     */
+    @Query(
+        """
+        SELECT * FROM bookmark
+        WHERE url LIKE :pattern ESCAPE '\'
+        OR title LIKE :pattern ESCAPE '\'
+        OR `desc` LIKE :pattern ESCAPE '\'
+        OR rawUrl LIKE :pattern ESCAPE '\'
+        ORDER BY creation_date DESC
+    """
+    )
+    fun observeSearch(pattern: String): Flow<List<Bookmark>>
+
     @Query("SELECT * FROM bookmark WHERE folderId = :folderId ORDER BY creation_date DESC")
     fun getBookmarksByFolder(folderId: Long): Flow<List<Bookmark>>
 

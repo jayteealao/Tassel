@@ -3,11 +3,16 @@
 
 package xyz.graphitenerd.tassel
 
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
 import androidx.paging.PagingData
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -33,7 +38,8 @@ import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
  */
 class FakeRepository(
     seedBookmarks: List<Bookmark> = bookmarks,
-    seedFolders: List<BookmarkFolder> = folders
+    seedFolders: List<BookmarkFolder> = folders,
+    private val now: () -> Long = { System.currentTimeMillis() }
 ) : IBookmarkRepository,
     IFolderRepository {
 
@@ -46,6 +52,13 @@ class FakeRepository(
     /** When true, [moveBookmarks] throws and moves nothing, as a failed database write would. */
     var failMoves = false
 
+    /** When true, the next [observeSearch] fails, as a failed database read would. */
+    var failSearch = false
+
+    /** How many searches [observeSearch] started. */
+    var searchCount = 0
+        private set
+
     private fun updateBookmarksByUrl(url: String, change: (Bookmark) -> Bookmark) {
         bookmarkState.update { list -> list.map { if (it.rawUrl == url) change(it) else it } }
     }
@@ -56,6 +69,20 @@ class FakeRepository(
 
     override suspend fun searchBookmarks(query: String): List<Bookmark> =
         storedBookmarks.filter { it.rawUrl.contains(query) || it.title.orEmpty().contains(query) }
+
+    override fun observeSearch(query: String): Flow<List<Bookmark>> = flow {
+        searchCount++
+        if (failSearch) error("search failed")
+        val needle = query.trim()
+        emitAll(
+            bookmarkState.map { list ->
+                list.filter { bookmark ->
+                    listOf(bookmark.title, bookmark.url, bookmark.rawUrl, bookmark.desc)
+                        .any { it.orEmpty().contains(needle, ignoreCase = true) }
+                }.sortedByDescending { it.creationDate }
+            }
+        )
+    }
 
     override fun countBookmarks(): Flow<Int> = bookmarkState.map { it.size }.distinctUntilChanged()
 
@@ -119,9 +146,40 @@ class FakeRepository(
 
     override fun getSmartCollectionBookmarks(
         collection: SmartCollection
-    ): Flow<PagingData<Bookmark>> = flowOf(PagingData.empty())
+    ): Flow<PagingData<Bookmark>> = bookmarkState.map { list ->
+        PagingData.from(inCollection(list, collection), sourceLoadStates = loaded)
+    }
 
-    override fun getSmartCollectionCount(collection: SmartCollection): Flow<Int> = flowOf(0)
+    override fun getSmartCollectionCount(collection: SmartCollection): Flow<Int> =
+        bookmarkState.map { inCollection(it, collection).size }.distinctUntilChanged()
+
+    /** The bookmarks of [list] that [collection] shows, in its order, by the rules of the DAO. */
+    private fun inCollection(list: List<Bookmark>, collection: SmartCollection): List<Bookmark> {
+        val newest = list.sortedByDescending { it.creationDate }
+        return when (collection) {
+            SmartCollection.ReadLater -> newest.filter { !it.isRead }
+
+            SmartCollection.RecentlyAdded -> newest.filter {
+                it.creationDate > now() - TimeUnit.DAYS.toMillis(7)
+            }
+
+            SmartCollection.Favorites -> newest.filter { it.isFavorite }
+
+            SmartCollection.MostVisited -> list.filter { it.openCount > 0 }
+                .sortedWith(
+                    compareByDescending<Bookmark> { it.openCount }
+                        .thenByDescending { it.lastOpened ?: 0 }
+                ).take(50)
+
+            SmartCollection.Videos -> newest.filter {
+                it.mediaType.orEmpty().contains("video", ignoreCase = true)
+            }
+
+            SmartCollection.RecentlyViewed -> list.filter {
+                (it.lastOpened ?: 0) > now() - TimeUnit.DAYS.toMillis(1)
+            }.sortedByDescending { it.lastOpened }
+        }
+    }
 
     override fun getSmartCollectionsWithCounts(): Flow<List<SmartCollectionWithCount>> =
         flowOf(emptyList())
@@ -229,6 +287,12 @@ class FakeRepository(
     /** The folder that bookmark [id] is in now. */
     fun folderOf(id: Long): Long? = storedBookmarks.first { it.id == id }.folderId
 }
+
+private val loaded = LoadStates(
+    refresh = LoadState.NotLoading(endOfPaginationReached = true),
+    prepend = LoadState.NotLoading(endOfPaginationReached = true),
+    append = LoadState.NotLoading(endOfPaginationReached = true)
+)
 
 object BoolAsStringSerializer : KSerializer<Boolean> {
     override val descriptor: SerialDescriptor =

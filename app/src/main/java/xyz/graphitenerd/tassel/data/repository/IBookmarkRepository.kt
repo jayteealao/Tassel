@@ -11,6 +11,12 @@ interface IBookmarkRepository {
     fun getAllBookmarks(): Flow<List<Bookmark>>
     suspend fun getAllBookmarkIds(): List<Long>
     suspend fun searchBookmarks(query: String): List<Bookmark>
+
+    /**
+     * The bookmarks whose url, title, description or link contains [query] (any case), newest
+     * first, again after each change. A blank query matches every bookmark.
+     */
+    fun observeSearch(query: String): Flow<List<Bookmark>>
     fun countBookmarks(): Flow<Int>
     suspend fun addBookmark(bookmark: Bookmark): Long
     fun getRecentBookmarks(): Flow<List<Bookmark>>

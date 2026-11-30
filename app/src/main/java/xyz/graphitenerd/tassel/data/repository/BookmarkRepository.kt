@@ -36,6 +36,9 @@ class BookmarkRepository @Inject constructor(
     override suspend fun searchBookmarks(query: String): List<Bookmark> =
         bookmarkDao.searchBookmarks(query)
 
+    override fun observeSearch(query: String): Flow<List<Bookmark>> =
+        bookmarkDao.observeSearch("%" + escapeLike(query.trim()) + "%")
+
     override fun countBookmarks() = bookmarkDao.countBookmarks()
 
     override suspend fun addBookmark(bookmark: Bookmark) = bookmarkDao.addBookmark(bookmark)
@@ -241,3 +244,7 @@ class BookmarkRepository @Inject constructor(
     override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int =
         bookmarkDao.moveBookmarks(ids, folderId)
 }
+
+/** [text] with the `LIKE` wildcards `%` and `_` and the escape `\` taken literally. */
+internal fun escapeLike(text: String): String =
+    text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
