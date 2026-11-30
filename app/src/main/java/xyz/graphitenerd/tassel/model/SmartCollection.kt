@@ -68,7 +68,7 @@ sealed class SmartCollection(
         countLabel = "Starred",
         countSuffix = "starred",
         emptyTitle = "No favorites yet",
-        emptyBody = "Star a bookmark to keep it here."
+        emptyBody = "Favorites will collect here once you can star a bookmark."
     )
 
     /**
