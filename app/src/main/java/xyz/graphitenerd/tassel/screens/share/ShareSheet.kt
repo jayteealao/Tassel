@@ -292,7 +292,8 @@ private fun ShareCard(
 @Composable
 private fun StatusLine(text: String, failed: Boolean) {
     val colors = tasselColors()
-    val color = if (failed) colors.error else colors.success
+    // Saved is said in ink, with the check icon; red marks a failure only.
+    val color = if (failed) colors.error else colors.text
     Row(
         modifier = Modifier.semantics(mergeDescendants = true) {
             liveRegion = if (failed) LiveRegionMode.Assertive else LiveRegionMode.Polite

@@ -43,7 +43,8 @@ fun Notice(
     onAction: (() -> Unit)? = null
 ) {
     val colors = tasselColors()
-    val toneColor = if (tone == NoticeTone.Error) colors.error else colors.info
+    // Red is the one hue of the system and marks errors only; every other notice is ink.
+    val toneColor = if (tone == NoticeTone.Error) colors.error else colors.text
     Column(
         modifier = modifier
             .padding(horizontal = DesignTokens.Space.gutter)

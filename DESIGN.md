@@ -24,9 +24,9 @@ Monochrome, built off the current app: black ink on a white ground, with 1 dp in
 | hairline | | #141414 | #4E4E49 | the 1 dp ink rule under rows and bars, as the current app |
 | focus | | #141414 | #ECECE7 | focus ring |
 | error | | #B3261E | #FF8A80 | state color: error |
-| warning | | #8A5300 | #F2C14E | state color: warning |
-| success | | #2E6B34 | #86CF8F | state color: success |
-| info | | #0B6385 | #7CC4E4 | state color: info |
+| warning | | #8A5300 | #F2C14E | reserved; not used: the app shows no warning state |
+| success | | #2E6B34 | #86CF8F | reserved; not used: a success is said in ink with a check icon |
+| info | | #0B6385 | #7CC4E4 | reserved; not used: an info notice is drawn in ink |
 | scrim | | #14141466 | #00000099 | the dim behind sheets and dialogs |
 
 ## Typography

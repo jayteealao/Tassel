@@ -176,7 +176,7 @@
 /* ---------- share-card ---------- */
 .share-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--surface-raised); color: var(--text); border: var(--border-width) solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-raised); }
 .share-card__status { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-bold); }
-.share-card[data-variant~="status=saved"] .share-card__status { color: var(--success); }
+.share-card[data-variant~="status=saved"] .share-card__status { color: var(--text); }
 .share-card[data-variant~="status=failed"] .share-card__status { color: var(--error); }
 .share-card__title { font-size: var(--text-md); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .share-card__url { font-size: var(--text-sm); color: var(--text-secondary); overflow-wrap: anywhere; }
@@ -246,8 +246,8 @@
 .another-app { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-4); min-block-size: 100vh; background: var(--surface-sunken); color: var(--text-secondary); font-size: var(--text-sm); }
 
 /* ---------- notice ---------- */
-.notice { display: flex; align-items: flex-start; gap: var(--space-3); margin-inline: var(--gutter); padding: var(--space-3) var(--space-4); background: var(--surface); border-block: var(--hairline-width) solid var(--hairline); color: var(--text); border-inline-start: var(--border-width) solid var(--info); font-size: var(--text-sm); }
-.notice .icon { color: var(--info); }
+.notice { display: flex; align-items: flex-start; gap: var(--space-3); margin-inline: var(--gutter); padding: var(--space-3) var(--space-4); background: var(--surface); border-block: var(--hairline-width) solid var(--hairline); color: var(--text); border-inline-start: var(--border-width) solid var(--text); font-size: var(--text-sm); }
+.notice .icon { color: var(--text); }
 .notice[data-variant~="tone=error"] { border-inline-start-color: var(--error); }
 .notice[data-variant~="tone=error"] .icon { color: var(--error); }
 .notice__text { flex: 1 1 0; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-1); }
