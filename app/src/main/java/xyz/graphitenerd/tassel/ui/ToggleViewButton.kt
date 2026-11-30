@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -194,7 +195,9 @@ fun NavRail(
     val colors = tasselColors()
     val hairline = colors.hairline
     NavigationRail(
-        modifier = modifier.drawBehind {
+        // The rail's surface paints its own ground, so the end hairline is drawn over it.
+        modifier = modifier.drawWithContent {
+            drawContent()
             val width = DesignTokens.Radius.hairlineWidth.toPx()
             val x = if (layoutDirection == LayoutDirection.Ltr) {
                 size.width - width / 2
