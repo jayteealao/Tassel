@@ -29,19 +29,6 @@ class RecentsScrollBenchmark {
         measureScroll()
     }
 
-    private fun seedBookmarks() {
-        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-        SEED_URLS.forEach { url ->
-            device.executeShellCommand(
-                "am start -a android.intent.action.SEND -t text/plain " +
-                    "--es android.intent.extra.TEXT $url -n $TARGET_PACKAGE/.IntentActivity",
-            )
-            Thread.sleep(SEED_PAUSE_MS)
-        }
-        // The share sheet closes itself a few seconds after the last save.
-        Thread.sleep(SHARE_SHEET_CLOSE_MS)
-    }
-
     private fun measureScroll() = benchmarkRule.measureRepeated(
         packageName = TARGET_PACKAGE,
         metrics = listOf(FrameTimingMetric()),
@@ -62,6 +49,23 @@ class RecentsScrollBenchmark {
             device.waitForIdle()
         }
     }
+}
+
+/**
+ * Saves [SEED_URLS] through the app's own share entry, so Recents is longer than the screen. Also
+ * used by the baseline profile generator.
+ */
+internal fun seedBookmarks() {
+    val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+    SEED_URLS.forEach { url ->
+        device.executeShellCommand(
+            "am start -a android.intent.action.SEND -t text/plain " +
+                "--es android.intent.extra.TEXT $url -n $TARGET_PACKAGE/.IntentActivity",
+        )
+        Thread.sleep(SEED_PAUSE_MS)
+    }
+    // The share sheet closes itself a few seconds after the last save.
+    Thread.sleep(SHARE_SHEET_CLOSE_MS)
 }
 
 private const val FLINGS = 5
@@ -90,4 +94,4 @@ private val SEED_URLS = listOf(
 )
 
 // Few steps make a fast swipe, which the list turns into a fling.
-private const val SWIPE_STEPS = 5
+internal const val SWIPE_STEPS = 5
