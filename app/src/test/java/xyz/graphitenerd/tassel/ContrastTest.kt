@@ -53,6 +53,7 @@ class ContrastTest {
         }
         text("textOnAccent on accent", c.textOnAccent, c.accent)
         for ((bgName, bg) in grounds.take(4)) text("error on $bgName", c.error, bg)
+        text("share status on surfaceRaised", c.success, c.surfaceRaised)
 
         text("onPrimary on primary", s.onPrimary, s.primary)
         text("onPrimaryContainer on primaryContainer", s.onPrimaryContainer, s.primaryContainer)

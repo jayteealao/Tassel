@@ -34,6 +34,8 @@ data class TasselColors(
     val focus: Color,
     val error: Color,
     val info: Color,
+    /** The status line of a completed save. */
+    val success: Color,
     val scrim: Color,
     /** The hard offset shadow under raised buttons. */
     val shadow: Color
@@ -54,6 +56,7 @@ val LightTasselColors = TasselColors(
     focus = DesignTokens.ColorsLight.focus,
     error = DesignTokens.ColorsLight.error,
     info = DesignTokens.ColorsLight.info,
+    success = DesignTokens.ColorsLight.success,
     scrim = DesignTokens.ColorsLight.scrim,
     shadow = ElevationTokens.shadowRaisedLight
 )
@@ -73,6 +76,7 @@ val DarkTasselColors = TasselColors(
     focus = DesignTokens.ColorsDark.focus,
     error = DesignTokens.ColorsDark.error,
     info = DesignTokens.ColorsDark.info,
+    success = DesignTokens.ColorsDark.success,
     scrim = DesignTokens.ColorsDark.scrim,
     shadow = ElevationTokens.shadowRaisedDark
 )
