@@ -2,6 +2,7 @@ package xyz.graphitenerd.tassel.model
 
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
+import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
 
@@ -11,7 +12,8 @@ import androidx.room3.PrimaryKey
         entity = BookmarkFolder::class,
         parentColumns = arrayOf("id"),
         childColumns = arrayOf("parentId")
-    )]
+    )],
+    indices = [Index(value = ["parentId"])]
 )
 data class BookmarkFolder(
     @PrimaryKey(autoGenerate = true) var id: Long = 0,
