@@ -1,128 +1,75 @@
 package xyz.graphitenerd.tassel.ui
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import xyz.graphitenerd.tassel.R
+import xyz.graphitenerd.tassel.ui.components.TasselListItem
 import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
+/**
+ * The content of the navigation drawer: the name of the app, Settings, and, while someone is
+ * [signedIn], Sign out. Each destination closes the drawer before it acts.
+ */
 @Composable
 fun NavDrawerContent(
-    modifier: Modifier = Modifier,
-    onSettingsClick: () -> Unit = {},
-    onAboutClick: () -> Unit = {},
-    onCloseDrawer: () -> Unit = {}
+    signedIn: Boolean,
+    onSettingsClick: () -> Unit,
+    onSignOutClick: () -> Unit,
+    onCloseDrawer: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
+    val colors = tasselColors()
     Column(
         modifier = modifier
             .fillMaxHeight()
-            .width(280.dp)
-            .background(tasselColors().surfaceRaised)
+            .widthIn(max = DRAWER_MAX_WIDTH)
     ) {
-        // Header with logo
-        Column(
+        Text(
+            text = "Tassel",
+            color = colors.text,
+            fontSize = DesignTokens.Type.textXl,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.tassel_app_icon),
-                contentDescription = "Tassel Logo",
-                modifier = Modifier.size(64.dp),
-                // The logo is drawn in ink, so it takes the text colour of the theme.
-                colorFilter = ColorFilter.tint(tasselColors().text)
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = "Tassels",
-                style = MaterialTheme.typography.h5,
-                fontWeight = FontWeight.Bold,
-                color = tasselColors().text
-            )
-        }
-
-        Divider(color = tasselColors().hairline, thickness = 1.dp)
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Menu items
-        DrawerMenuItem(
-            icon = Icons.Outlined.Settings,
-            label = "Settings",
+                .padding(
+                    horizontal = DesignTokens.Space.gutter,
+                    vertical = DesignTokens.Space.space4
+                )
+                .semantics { heading() }
+        )
+        TasselListItem(
+            headline = "Settings",
+            supporting = "Appearance, account",
+            leadingIcon = Icons.Filled.Settings,
             onClick = {
                 onCloseDrawer()
                 onSettingsClick()
             }
         )
-
-        DrawerMenuItem(
-            icon = Icons.Outlined.Info,
-            label = "About",
-            onClick = {
-                onCloseDrawer()
-                onAboutClick()
-            }
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        // Footer
-        Divider(color = tasselColors().hairline, thickness = 1.dp)
-        Text(
-            text = "Version 1.0.0",
-            style = MaterialTheme.typography.caption,
-            color = tasselColors().textSecondary,
-            modifier = Modifier.padding(24.dp)
-        )
+        if (signedIn) {
+            TasselListItem(
+                headline = "Sign out",
+                supporting = "Bookmarks stay on this phone",
+                leadingIcon = Icons.AutoMirrored.Outlined.Logout,
+                onClick = {
+                    onCloseDrawer()
+                    onSignOutClick()
+                }
+            )
+        }
     }
 }
 
-@Composable
-private fun DrawerMenuItem(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = tasselColors().text,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.width(16.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.body1,
-            color = tasselColors().text
-        )
-    }
-}
+/** The drawer is at most this wide, inside the Material drawer sheet's own limits. */
+private val DRAWER_MAX_WIDTH = 336.dp

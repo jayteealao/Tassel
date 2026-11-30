@@ -78,14 +78,13 @@ class MainActivity : ComponentActivity() {
                                     WindowInsetsSides.Vertical + WindowInsetsSides.Start
                                 )
                             ),
+                            signedIn = false,
                             onSettingsClick = {
                                 if (backStack.lastOrNull() != TasselRoute.Settings) {
                                     backStack.add(TasselRoute.Settings)
                                 }
                             },
-                            onAboutClick = {
-                                // TODO: Navigate to About screen
-                            },
+                            onSignOutClick = {},
                             onCloseDrawer = {
                                 scope.launch { drawerState.close() }
                             }
