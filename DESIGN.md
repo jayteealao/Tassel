@@ -76,7 +76,7 @@ The kept signature is the index card: a 2 px border with a hard offset shadow, n
 | Role | Token | Light (light) | Dark (dark) | Used for |
 |---|---|---|---|---|
 | shadow-raised | | 3px 3px 0 0 #141414 | 3px 3px 0 0 #4A4A45 | the hard offset of the bottom bar buttons and the primary button |
-| shadow-pressed | | 1px 1px 0 0 #141414 | 1px 1px 0 0 #4A4A45 | a pressed card |
+| shadow-pressed | | 1px 1px 0 0 #141414 | 1px 1px 0 0 #4A4A45 | a raised button or bar button while pressed |
 | shadow-overlay | | 0 8px 24px 0 #14141429 | 0 8px 24px 0 #00000066 | menus, sheets and dialogs |
 
 ## Shapes

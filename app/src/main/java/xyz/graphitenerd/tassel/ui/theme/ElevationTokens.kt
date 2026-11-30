@@ -14,4 +14,7 @@ object ElevationTokens {
 
     /** How far the shadow-raised offset falls, right and down. */
     val shadowRaisedOffset = 3.dp
+
+    /** How far the offset falls while a raised control is pressed: it sinks toward the ground. */
+    val shadowPressedOffset = 1.dp
 }

@@ -28,9 +28,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.dp
 import xyz.graphitenerd.tassel.ui.theme.ClearColor
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.ElevationTokens
 import xyz.graphitenerd.tassel.ui.theme.focusOutline
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
@@ -90,7 +90,7 @@ fun TasselButton(
         hovered -> content.copy(alpha = HOVER_WASH)
         else -> ClearColor
     }
-    val shadowOffset = if (pressed) SHADOW_PRESSED else SHADOW_RAISED
+    val shadowOffset = if (pressed) ElevationTokens.shadowPressedOffset else ElevationTokens.shadowRaisedOffset
     val shadowColor = colors.shadow
     val radius = DesignTokens.Radius.radiusSm
 
@@ -162,7 +162,5 @@ fun TasselButton(
     }
 }
 
-private val SHADOW_RAISED = 3.dp
-private val SHADOW_PRESSED = 1.dp
 private const val PRESSED_WASH = 0.16f
 private const val HOVER_WASH = 0.08f

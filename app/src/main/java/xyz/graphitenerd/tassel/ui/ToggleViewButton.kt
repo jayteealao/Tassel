@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import xyz.graphitenerd.tassel.ui.theme.ClearColor
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.ElevationTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 import xyz.graphitenerd.tassel.ui.theme.focusOutline
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
@@ -119,7 +120,7 @@ private fun NavBarItem(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val shape = RoundedCornerShape(DesignTokens.Radius.radiusSm)
-    val shadowOffset = if (pressed) SHADOW_PRESSED else SHADOW_RAISED
+    val shadowOffset = if (pressed) ElevationTokens.shadowPressedOffset else ElevationTokens.shadowRaisedOffset
     val shadowColor = colors.shadow
     val radius = DesignTokens.Radius.radiusSm
     val content = if (selected) colors.textOnAccent else colors.text
@@ -267,8 +268,6 @@ private fun NavRailItem(label: String, icon: ImageVector, selected: Boolean, onC
 
 /** The widest a bar button grows on a wide phone. */
 private val NAV_ITEM_MAX_WIDTH = 156.dp
-private val SHADOW_RAISED = 3.dp
-private val SHADOW_PRESSED = 1.dp
 private const val PRESSED_WASH = 0.16f
 
 @Preview
