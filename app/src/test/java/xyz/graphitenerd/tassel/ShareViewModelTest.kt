@@ -76,14 +76,18 @@ class ShareViewModelTest {
         handle: SavedStateHandle = SavedStateHandle()
     ): ShareViewModel {
         val factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST") // sdlc-debt: the factory builds only ShareViewModel; a typed factory would add a type for one test
+            // sdlc-debt: the factory builds only ShareViewModel, so the cast is unchecked; the
+            // viewModelFactory { initializer { } } builder of lifecycle would type it if more tests need one.
+            @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
                 ShareViewModel(bookmarks, folders, previewer, dispatcher, appScope, handle) as T
         }
         return ViewModelProvider(store, factory)["share${built++}", ShareViewModel::class.java]
     }
 
-    @Suppress("UNCHECKED_CAST") // sdlc-debt: the fake keeps its rows in a StateFlow behind the Flow type
+    // sdlc-debt: the fake keeps its rows in a StateFlow behind the Flow type, so this cast relies on
+    // its inside; a FakeRepository.rows accessor would let the tests read them without the cast.
+    @Suppress("UNCHECKED_CAST")
     private fun rows(repo: FakeRepository): List<Bookmark> =
         (repo.getAllBookmarks() as StateFlow<List<Bookmark>>).value
 
