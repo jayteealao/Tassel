@@ -110,8 +110,8 @@ class RecentsScreenTest {
         compose.setContent {
             Screen(PagingData.empty(states(LoadState.Error(IllegalStateException("disk")))))
         }
-        awaitText("Couldn't load your bookmarks")
-        compose.onNodeWithText("Couldn't load your bookmarks").assertExists()
+        awaitText("Couldn’t load your bookmarks")
+        compose.onNodeWithText("Couldn’t load your bookmarks").assertExists()
         compose.onAllNodesWithText("No bookmarks yet").assertCountEquals(0)
     }
 

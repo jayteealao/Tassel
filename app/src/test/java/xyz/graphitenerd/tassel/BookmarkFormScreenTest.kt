@@ -193,7 +193,7 @@ class BookmarkFormScreenTest {
         compose.setContent {
             Form(
                 form = BookmarkFormState(address = "https://ardia.dev/", editId = 5),
-                ui = AddBookmarkUiState(saveError = "Couldn't save bookmark. Try again.")
+                ui = AddBookmarkUiState(saveError = "Couldn’t save bookmark. Try again.")
             )
         }
 

@@ -198,7 +198,7 @@ class SmartCollectionScreenTest {
                 SmartCollectionUiState()
             )
         }
-        awaitText("Couldn't load this collection")
+        awaitText("Couldn’t load this collection")
         compose.onNodeWithText("Try again").assertExists()
         compose.onAllNodesWithText("Nothing saved this week").assertCountEquals(0)
     }
