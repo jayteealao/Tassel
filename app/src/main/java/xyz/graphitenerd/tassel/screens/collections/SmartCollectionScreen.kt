@@ -31,6 +31,7 @@ import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
@@ -72,7 +73,7 @@ fun SmartCollectionScreen(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 78.dp)
+            contentPadding = PaddingValues(horizontal = DesignTokens.Space.gutter)
         ) {
             item {
                 Divider(color = tasselColors().hairline)
