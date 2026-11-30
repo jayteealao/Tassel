@@ -52,6 +52,10 @@ class SmartCollectionScreenTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
+    /** The ViewModels run their work at once, whatever an earlier test left as the main thread. */
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule(UnconfinedTestDispatcher())
+
     private val now = 1_800_000_000_000L
 
     /** Twelve bookmarks saved this week, the newest first. */

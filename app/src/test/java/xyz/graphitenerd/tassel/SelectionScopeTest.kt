@@ -51,6 +51,10 @@ class SelectionScopeTest {
     @get:Rule
     val compose = createComposeRule()
 
+    /** The ViewModels run their work at once, whatever an earlier test left as the main thread. */
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule(UnconfinedTestDispatcher())
+
     private val repo = FakeRepository(rustBookmarks, rustFolders)
     private val dispatcher = UnconfinedTestDispatcher()
     private val readLater = TasselRoute.SmartCollection(SmartCollection.ReadLater.id)
