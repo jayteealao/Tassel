@@ -227,6 +227,10 @@ object FolderSheetCopy {
         return "Moved $what to $targetLabel"
     }
 
+    /** The snackbar words of [record]. */
+    fun moved(record: MoveRecord): String =
+        moved(record.bookmarkCount, record.folderCount, record.targetLabel)
+
     /** "1 bookmark went to Home: its folder is gone." after an undo whose folder was deleted. */
     fun undoFellBack(count: Int): String = if (count == 1) {
         "1 bookmark went to Home: its folder is gone."
