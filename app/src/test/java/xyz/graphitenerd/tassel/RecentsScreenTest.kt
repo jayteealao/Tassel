@@ -25,7 +25,7 @@ import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -58,6 +58,10 @@ class RecentsScreenTest {
 
     private val loaded = states(LoadState.NotLoading(endOfPaginationReached = true))
 
+    /**
+     * Recents over [data]. A state flow keeps the page cached, so the list shows it on the first
+     * frame instead of waiting for the main dispatcher to hand it over.
+     */
     @Composable
     private fun Screen(
         data: PagingData<Bookmark>,
@@ -66,7 +70,7 @@ class RecentsScreenTest {
         onUndo: (List<Bookmark>) -> Unit = {}
     ) {
         TasselTheme(darkTheme = false) {
-            val items = remember { flowOf(data) }.collectAsLazyPagingItems()
+            val items = remember { MutableStateFlow(data) }.collectAsLazyPagingItems()
             RecentScreen(
                 bookmarks = items,
                 recentScreenState = state,
