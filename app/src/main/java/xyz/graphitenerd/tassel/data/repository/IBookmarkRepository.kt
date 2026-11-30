@@ -10,7 +10,6 @@ import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 interface IBookmarkRepository {
     fun getAllBookmarks(): Flow<List<Bookmark>>
     suspend fun getAllBookmarkIds(): List<Long>
-    suspend fun searchBookmarks(query: String): List<Bookmark>
 
     /**
      * The bookmarks whose url, title, description or link contains [query], newest first, again

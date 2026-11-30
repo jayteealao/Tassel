@@ -35,9 +35,6 @@ class BookmarkRepository @Inject constructor(
 
     override suspend fun getAllBookmarkIds(): List<Long> = bookmarkDao.getAllBookmarkIds()
 
-    override suspend fun searchBookmarks(query: String): List<Bookmark> =
-        bookmarkDao.searchBookmarks(query)
-
     override fun observeSearch(query: String, limit: Int): Flow<List<Bookmark>> =
         bookmarkDao.observeSearch("%" + escapeLike(query.trim()) + "%", limit)
 

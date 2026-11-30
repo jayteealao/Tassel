@@ -48,17 +48,6 @@ interface BookmarkDao {
     @Query("SELECT * FROM bookmark WHERE id IN (:ids)")
     suspend fun getBookmarksById(ids: List<Long>): List<Bookmark>
 
-    @Query(
-        """
-        SELECT * FROM bookmark
-        WHERE url LIKE '%' || :search || '%'
-        OR title LIKE '%' || :search || '%'
-        OR `desc` LIKE '%' || :search || '%'
-        OR rawUrl LIKE '%' || :search || '%'
-    """
-    )
-    suspend fun searchBookmarks(search: String): List<Bookmark>
-
     /**
      * Every bookmark whose url, title, description or link matches [pattern], newest first.
      * [pattern] is a `LIKE` pattern whose literal `%`, `_` and `\` are escaped with `\`.

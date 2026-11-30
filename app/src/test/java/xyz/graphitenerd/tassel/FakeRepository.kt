@@ -70,9 +70,6 @@ class FakeRepository(
 
     override suspend fun getAllBookmarkIds(): List<Long> = storedBookmarks.map { it.id }
 
-    override suspend fun searchBookmarks(query: String): List<Bookmark> =
-        storedBookmarks.filter { it.rawUrl.contains(query) || it.title.orEmpty().contains(query) }
-
     override fun observeSearch(query: String, limit: Int): Flow<List<Bookmark>> = flow {
         searchCount++
         if (failSearch) error("search failed")
