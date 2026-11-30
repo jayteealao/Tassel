@@ -107,8 +107,8 @@ fun SettingsContent(
                 color = colors.textSecondary,
                 fontSize = DesignTokens.Type.textSm,
                 modifier = Modifier.padding(
-                    start = DesignTokens.Space.space4,
-                    end = DesignTokens.Space.space4,
+                    start = DesignTokens.Space.gutter,
+                    end = DesignTokens.Space.gutter,
                     top = DesignTokens.Space.space2
                 )
             )
