@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
 
 @Singleton
 open class StorageServiceImpl @Inject constructor(
@@ -228,20 +229,34 @@ open class StorageServiceImpl @Inject constructor(
     }
 }
 
-fun QuerySnapshot.toBookmarks(): List<Bookmark> = this.documents.map {
-    val data = it.data
-    Bookmark(
-        id = it.id.toLong(),
-        rawUrl = data?.get("rawUrl").toString(),
-        url = data?.get("url").toString(),
-        title = data?.get("title").toString(),
-        desc = data?.get("desc").toString(),
-        imageUrl = data?.get("imageUrl").toString(),
-        name = data?.get("name").toString(),
-        mediaType = data?.get("mediaType").toString(),
-        favIcon = data?.get("favIcon").toString(),
-        folderId = data?.get("folderId").toString().toLong(),
-        creationDate = data?.get("creationDate").toString().toLong()
+fun QuerySnapshot.toBookmarks(): List<Bookmark> =
+    documents.mapNotNull { bookmarkFromCloud(it.id, it.data) }
+
+/**
+ * The bookmark that cloud document [id] with fields [data] holds, or null when it has no link.
+ * An absent or blank text field stays null (never the text "null"), an absent folder is Home, and
+ * an absent creation date is now.
+ */
+internal fun bookmarkFromCloud(id: String, data: Map<String, Any?>?): Bookmark? {
+    fun text(key: String) = (data?.get(key) as? String)?.takeIf { it.isNotBlank() }
+    fun number(key: String) = when (val value = data?.get(key)) {
+        is Number -> value.toLong()
+        is String -> value.toLongOrNull()
+        else -> null
+    }
+    val rawUrl = text("rawUrl") ?: return null
+    return Bookmark(
+        id = id.toLongOrNull() ?: return null,
+        rawUrl = rawUrl,
+        url = text("url"),
+        title = text("title"),
+        desc = text("desc"),
+        imageUrl = text("imageUrl"),
+        name = text("name"),
+        mediaType = text("mediaType"),
+        favIcon = text("favIcon"),
+        folderId = number("folderId") ?: HOME_FOLDER_ID,
+        creationDate = number("creationDate") ?: System.currentTimeMillis()
     )
 }
 
