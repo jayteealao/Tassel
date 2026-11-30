@@ -100,11 +100,7 @@ fun NavDrawerContent(
 }
 
 @Composable
-private fun DrawerMenuItem(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit
-) {
+private fun DrawerMenuItem(icon: ImageVector, label: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

@@ -45,9 +45,9 @@ import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SmartCollectionsSection
 import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.TasselSearchBar
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter", "UnusedBoxWithConstraintsScope")
 @Composable

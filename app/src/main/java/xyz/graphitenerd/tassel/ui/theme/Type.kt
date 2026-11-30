@@ -1,12 +1,12 @@
 package xyz.graphitenerd.tassel.ui.theme
 
+import androidx.compose.material.Typography as M2Typography
+import androidx.compose.material3.Typography as M3Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import androidx.compose.material.Typography as M2Typography
-import androidx.compose.material3.Typography as M3Typography
 
 // The fixed Operate scale of DESIGN.md: Roboto at 12 / 14 / 16 / 19 / 23 sp, in sp so that it
 // follows the font scale. Titles lead at 1.25, body and labels at 1.45.

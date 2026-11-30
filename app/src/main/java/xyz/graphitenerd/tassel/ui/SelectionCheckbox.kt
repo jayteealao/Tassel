@@ -29,10 +29,7 @@ import xyz.graphitenerd.tassel.ui.components.tasselColors
  * @param modifier Modifier to be applied to the checkbox
  */
 @Composable
-fun SelectionCheckbox(
-    isSelected: Boolean,
-    modifier: Modifier = Modifier
-) {
+fun SelectionCheckbox(isSelected: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(24.dp)

@@ -38,10 +38,15 @@ enum class TagButtonParts {
     TEXT,
     SHADOW
 }
+
 @OptIn(ExperimentalTextApi::class)
 @Composable
-fun TB2(value: String, selected: Boolean = false, onSelected: (Boolean) -> Unit = {}, offset: Dp = 2.dp) {
-
+fun TB2(
+    value: String,
+    selected: Boolean = false,
+    onSelected: (Boolean) -> Unit = {},
+    offset: Dp = 2.dp
+) {
     val offset = animateDpAsState(
         targetValue = if (selected) offset + 2.dp else offset,
         animationSpec = spring(
@@ -62,7 +67,6 @@ fun TB2(value: String, selected: Boolean = false, onSelected: (Boolean) -> Unit 
 
     Layout(
         content = {
-
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -76,7 +80,7 @@ fun TB2(value: String, selected: Boolean = false, onSelected: (Boolean) -> Unit 
                     .border(width = 2.dp, color = tasselColors().border)
                     .background(color = tasselColors().surface)
                     .padding(horizontal = 8.dp, vertical = 2.dp)
-                    .layoutId(TagButtonParts.TEXT),
+                    .layoutId(TagButtonParts.TEXT)
             )
         },
         modifier = Modifier
@@ -86,13 +90,11 @@ fun TB2(value: String, selected: Boolean = false, onSelected: (Boolean) -> Unit 
 
         val offset = offset.value.roundToPx()
 
-        val textPlaceable = measurables.first {
-                measurable ->
+        val textPlaceable = measurables.first { measurable ->
             measurable.layoutId == TagButtonParts.TEXT
         }.measure(constraints)
 
-        val shadowPlaceable = measurables.first {
-                measurable ->
+        val shadowPlaceable = measurables.first { measurable ->
             measurable.layoutId == TagButtonParts.SHADOW
         }.measure(Constraints.fixed(textPlaceable.width, textPlaceable.height))
 
@@ -106,7 +108,6 @@ fun TB2(value: String, selected: Boolean = false, onSelected: (Boolean) -> Unit 
 @Preview
 @Composable
 fun previewTB2() {
-
     var selected by remember {
         mutableStateOf(false)
     }

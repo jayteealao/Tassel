@@ -40,21 +40,21 @@ fun SwipeBox(
     onEdit: () -> Unit,
     content: @Composable BoxScope.() -> Unit
 ) {
-
-
 //     Creates a [SwipeToDismissBoxState] that is remembered across compositions.
 //     It sets the positional threshold to 75% of the width, ensuring the swipe action
 //     is triggered onlywhen the user swipes 75% of the box's width.
 //    width is set inside the BoxWithConstraints scope
     var width by remember { mutableStateOf(0.dp) }
     val swipeState = rememberSwipeToDismissBoxState(
-        positionalThreshold = with(LocalDensity.current) { {
-            if (width == 0.dp) {
-                56.dp.toPx()
-            } else {
-                width.toPx() / 0.75f
+        positionalThreshold = with(LocalDensity.current) {
+            {
+                if (width == 0.dp) {
+                    56.dp.toPx()
+                } else {
+                    width.toPx() / 0.75f
+                }
             }
-        } },
+        }
     )
     val haptic = LocalHapticFeedback.current
     var icon = remember { mutableStateOf(Icons.Outlined.Delete) }
@@ -86,7 +86,7 @@ fun SwipeBox(
         SwipeToDismissBoxValue.EndToStart -> {
             Log.d("SwipeBox", "${swipeState.progress}")
 
-            if(swipeState.progress > 0.95f) {
+            if (swipeState.progress > 0.95f) {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onDelete()
             }
@@ -128,7 +128,7 @@ fun SwipeBox(
     ) {
         BoxWithConstraints(
             Modifier.wrapContentHeight()
-        ){
+        ) {
             width = maxWidth
             content()
         }

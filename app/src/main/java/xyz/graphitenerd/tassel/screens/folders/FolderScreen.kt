@@ -38,8 +38,8 @@ import xyz.graphitenerd.tassel.ui.FolderCard
 import xyz.graphitenerd.tassel.ui.HomeAppBar
 import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SwipeBox
-import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable

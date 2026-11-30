@@ -9,9 +9,8 @@ import xyz.graphitenerd.tassel.data.appstate.ThemeSettings
 
 /** Settings → Appearance: the theme the person chose, applied at once when they change it. */
 @HiltViewModel
-class SettingsViewModel @Inject constructor(
-    private val themeSettings: ThemeSettings
-) : ViewModel() {
+class SettingsViewModel @Inject constructor(private val themeSettings: ThemeSettings) :
+    ViewModel() {
 
     val themeChoice: State<ThemeChoice> = themeSettings.choice
 

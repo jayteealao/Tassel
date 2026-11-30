@@ -23,8 +23,10 @@ class ContrastTest {
 
     private class Notices(val info: Color, val warning: Color, val success: Color, val error: Color)
 
-    private val lightNotices = with(DesignTokens.ColorsLight) { Notices(info, warning, success, error) }
-    private val darkNotices = with(DesignTokens.ColorsDark) { Notices(info, warning, success, error) }
+    private val lightNotices =
+        with(DesignTokens.ColorsLight) { Notices(info, warning, success, error) }
+    private val darkNotices =
+        with(DesignTokens.ColorsDark) { Notices(info, warning, success, error) }
 
     private fun ratio(fg: Color, bg: Color): Double {
         // A translucent colour is seen over what it is drawn on.
@@ -39,8 +41,11 @@ class ContrastTest {
         fun control(name: String, fg: Color, bg: Color) = list.add(Pair(name, fg, bg, CONTROL))
 
         val grounds = listOf(
-            "ground" to c.ground, "surface" to c.surface, "surfaceRaised" to c.surfaceRaised,
-            "surfaceSunken" to c.surfaceSunken, "accentSoft" to c.accentSoft
+            "ground" to c.ground,
+            "surface" to c.surface,
+            "surfaceRaised" to c.surfaceRaised,
+            "surfaceSunken" to c.surfaceSunken,
+            "accentSoft" to c.accentSoft
         )
         for ((bgName, bg) in grounds) {
             text("text on $bgName", c.text, bg)
@@ -52,7 +57,11 @@ class ContrastTest {
         text("onPrimary on primary", s.onPrimary, s.primary)
         text("onPrimaryContainer on primaryContainer", s.onPrimaryContainer, s.primaryContainer)
         text("onSecondary on secondary", s.onSecondary, s.secondary)
-        text("onSecondaryContainer on secondaryContainer", s.onSecondaryContainer, s.secondaryContainer)
+        text(
+            "onSecondaryContainer on secondaryContainer",
+            s.onSecondaryContainer,
+            s.secondaryContainer
+        )
         text("onTertiary on tertiary", s.onTertiary, s.tertiary)
         text("onTertiaryContainer on tertiaryContainer", s.onTertiaryContainer, s.tertiaryContainer)
         text("onSurface on surface", s.onSurface, s.surface)
@@ -64,9 +73,17 @@ class ContrastTest {
         text("onPrimaryFixed on primaryFixed", s.onPrimaryFixed, s.primaryFixed)
         text("onPrimaryFixedVariant on primaryFixedDim", s.onPrimaryFixedVariant, s.primaryFixedDim)
         text("onSecondaryFixed on secondaryFixed", s.onSecondaryFixed, s.secondaryFixed)
-        text("onSecondaryFixedVariant on secondaryFixedDim", s.onSecondaryFixedVariant, s.secondaryFixedDim)
+        text(
+            "onSecondaryFixedVariant on secondaryFixedDim",
+            s.onSecondaryFixedVariant,
+            s.secondaryFixedDim
+        )
         text("onTertiaryFixed on tertiaryFixed", s.onTertiaryFixed, s.tertiaryFixed)
-        text("onTertiaryFixedVariant on tertiaryFixedDim", s.onTertiaryFixedVariant, s.tertiaryFixedDim)
+        text(
+            "onTertiaryFixedVariant on tertiaryFixedDim",
+            s.onTertiaryFixedVariant,
+            s.tertiaryFixedDim
+        )
 
         for ((bgName, bg) in grounds.take(3)) {
             control("border on $bgName", c.border, bg)

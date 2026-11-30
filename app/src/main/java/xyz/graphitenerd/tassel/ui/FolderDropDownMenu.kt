@@ -49,7 +49,7 @@ data class FileTree(
     val folderName: String = "home",
     val folderId: Long = 1,
     val parent: FileTree? = null,
-    val children: List<FileTree> = listOf(),
+    val children: List<FileTree> = listOf()
 ) {
 
     fun withChildren(childrenProvider: (FileTree) -> List<FileTree>): FileTree {
@@ -58,11 +58,11 @@ data class FileTree(
     }
 }
 
-//TODO: design to use box, expand like a modal e.t.c
+// TODO: design to use box, expand like a modal e.t.c
 @Composable
 fun FolderDropDownMenu(
     modifier: Modifier = Modifier,
-    fileTree: FileTree = FileTree(), //current file tree should be passed down
+    fileTree: FileTree = FileTree(), // current file tree should be passed down
     selectedFolder: FileTree? = null,
     isExpanded: Boolean = false,
     onExpand: () -> Unit = {},
@@ -70,7 +70,6 @@ fun FolderDropDownMenu(
     onDismissRequest: () -> Unit = {},
     onFolderSelected: (FileTree) -> Unit = {}
 ) {
-
     val borderModifier = Modifier
         .fillMaxWidth()
         .border(
@@ -80,8 +79,6 @@ fun FolderDropDownMenu(
         )
         .clip(RoundedCornerShape(DesignTokens.Radius.radiusLg))
 
-
-
     AnimatedContent(
         targetState = isExpanded,
         modifier = modifier.wrapContentHeight() // should this be the container, probably
@@ -90,13 +87,15 @@ fun FolderDropDownMenu(
         val scrollState = rememberScrollState()
 
         if (!isExpanded) {
-            FolderPreviewCard(modifier = borderModifier, fileTree = selectedFolder ?: fileTree) { onExpand() }
+            FolderPreviewCard(modifier = borderModifier, fileTree = selectedFolder ?: fileTree) {
+                onExpand()
+            }
         } else {
-            Dialog (
+            Dialog(
                 onDismissRequest = onDismissRequest,
                 properties = DialogProperties(
                     dismissOnBackPress = true,
-                    dismissOnClickOutside = true,
+                    dismissOnClickOutside = true
                 )
             ) {
                 Column(
@@ -105,16 +104,20 @@ fun FolderDropDownMenu(
                         .verticalScroll(scrollState)
                         .background(tasselColors().surfaceRaised)
                 ) {
-                    FolderSelectorCard(fileTree, isHeader = true,
-                        onNavigate = onNavigate //hopefully, this should navigate back up
-                    ) //header, should have a back button
+                    FolderSelectorCard(
+                        fileTree,
+                        isHeader = true,
+                        onNavigate = onNavigate // hopefully, this should navigate back up
+                    ) // header, should have a back button
                     HorizontalDivider()
                     fileTree.children.forEach { child ->
-                        FolderSelectorCard(child,
-                            isSelected = child.folderId == selectedFolder?.folderId, //wrong logic, selected isnt always current file
-                            onNavigate = { onNavigate(it) },
+                        // wrong logic, selected isnt always current file
+                        FolderSelectorCard(
+                            child,
+                            isSelected = child.folderId == selectedFolder?.folderId,
+                            onNavigate = { onNavigate(it) }
                         ) {
-                             onFolderSelected(child) // should this be child or fileTree?
+                            onFolderSelected(child) // should this be child or fileTree?
                         }
                     }
                 }
@@ -132,8 +135,7 @@ fun FolderSelectorCard(
     onNavigate: (FileTree) -> Unit = {},
     onSelect: (FileTree) -> Unit = {}
 ) {
-
-    Card (
+    Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = 0.dp,
         onClick = {
@@ -141,13 +143,21 @@ fun FolderSelectorCard(
                 onSelect(fileTree)
             } else if (fileTree.parent != null) {
 //                Log.d("folder", "header clicked parent is ${fileTree.parent.folderName}")
-                    onNavigate(fileTree.parent)
-                }
+                onNavigate(fileTree.parent)
             }
+        }
     ) {
         Row(
             modifier = Modifier
-                .then(if (isSelected && !isHeader) Modifier.background(tasselColors().accentSoft) else Modifier)
+                .then(
+                    if (isSelected &&
+                        !isHeader
+                    ) {
+                        Modifier.background(tasselColors().accentSoft)
+                    } else {
+                        Modifier
+                    }
+                )
                 .padding(start = 8.dp, bottom = 4.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start
@@ -165,16 +175,12 @@ fun FolderSelectorCard(
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
-fun FolderPreviewCard(
-    modifier: Modifier = Modifier,
-    fileTree: FileTree,
-    onClick: () -> Unit
-) {
-    Card (
+fun FolderPreviewCard(modifier: Modifier = Modifier, fileTree: FileTree, onClick: () -> Unit) {
+    Card(
         modifier = modifier.wrapContentHeight(),
         elevation = 0.dp,
         onClick = { onClick() }
-    ){
+    ) {
         Row(
             modifier = Modifier
                 .padding(start = 8.dp, bottom = 4.dp, top = 8.dp),
@@ -212,22 +218,20 @@ private fun TrailingIcon(hasChildren: Boolean, isHeader: Boolean, onClick: () ->
 }
 
 @Composable
-private fun RowScope.FolderSelectorText(fileTree: FileTree, isHeader: Boolean, ) {
-        Text(
-            text = fileTree.folderName,
-            color = if (isHeader) tasselColors().textSecondary else tasselColors().text,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .padding(start = 8.dp)
-                .weight(0.8f)
-        )
+private fun RowScope.FolderSelectorText(fileTree: FileTree, isHeader: Boolean) {
+    Text(
+        text = fileTree.folderName,
+        color = if (isHeader) tasselColors().textSecondary else tasselColors().text,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier
+            .padding(start = 8.dp)
+            .weight(0.8f)
+    )
 }
 
 @Composable
-private fun LeadingIcon(
-    isHeader: Boolean = false,
-) {
+private fun LeadingIcon(isHeader: Boolean = false) {
     val leadingIcon = if (isHeader) {
         FontAwesomeIcons.Solid.ArrowLeft
     } else {
@@ -252,14 +256,22 @@ private fun PrevClosed() {
             val data = selectedFolder.withChildren {
                 if (it.folderId == 1L) {
                     listOf(
-                        FileTree(folderName = "folder2", folderId = 2, children = listOf(
-                            FileTree(folderName = "folder6", folderId = 6),
-                            FileTree(folderName = "folder7", folderId = 7),
-                            FileTree(folderName = "folder8", folderId = 8))),
+                        FileTree(
+                            folderName = "folder2",
+                            folderId = 2,
+                            children = listOf(
+                                FileTree(folderName = "folder6", folderId = 6),
+                                FileTree(folderName = "folder7", folderId = 7),
+                                FileTree(folderName = "folder8", folderId = 8)
+                            )
+                        ),
                         FileTree(folderName = "folder3", folderId = 3),
                         FileTree(folderName = "folder4", folderId = 4),
-                        FileTree(folderName = "folder5", folderId = 5))
-                } else listOf()
+                        FileTree(folderName = "folder5", folderId = 5)
+                    )
+                } else {
+                    listOf()
+                }
             }
             selectedFolder
         }
@@ -278,10 +290,8 @@ private fun PrevClosed() {
                 if (expand) {
                     selectedFolder = it
                 }
-
-
             },
-            onDismissRequest = { expand = false },
+            onDismissRequest = { expand = false }
         )
         Text(text = currentFolder.folderName)
         if (selectedFolder.children.isNotEmpty()) {
@@ -289,6 +299,5 @@ private fun PrevClosed() {
                 Text(text = it.folderName)
             }
         }
-
     }
 }

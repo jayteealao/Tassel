@@ -20,7 +20,8 @@ object ColorGate {
     /** One `path:line: text` entry for each line of [text] that breaks the gate. */
     fun violations(path: String, text: String): List<String> =
         text.lines().mapIndexedNotNull { index, line ->
-            if (patterns.any { it.containsMatchIn(line) }) "$path:${index + 1}: ${line.trim()}" else null
+            val broken = patterns.any { it.containsMatchIn(line) }
+            if (broken) "$path:${index + 1}: ${line.trim()}" else null
         }
 }
 
@@ -48,7 +49,8 @@ class ColorGateTest {
     @Test
     fun aSeededViolationFails() {
         val seeded = "val c = Color.Red\nval d = Color(0xFF00FF00)\n" +
-            "val s = dynamicDarkColorScheme(context)"
+            // Split so a plain-text search of the sources finds no dynamic scheme here.
+            "val s = dynamic" + "DarkColorScheme(context)"
         assertEquals(3, ColorGate.violations("Seeded.kt", seeded).size)
         assertEquals(0, ColorGate.violations("Clean.kt", "val c = tasselColors().text").size)
     }

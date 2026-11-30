@@ -123,7 +123,7 @@ class ThemeSchemeTest {
     /** Surface and container roles: none may equal the stock baseline. */
     private fun isSurfaceOrContainer(role: String) =
         role == "background" || role == "inverseSurface" || role.startsWith("surface") ||
-            "Container" in role && !role.startsWith("on")
+            ("Container" in role && !role.startsWith("on"))
 
     /**
      * Roles whose approved value happens to equal the baseline. The light ground is pure white, as
@@ -132,7 +132,12 @@ class ThemeSchemeTest {
      */
     private val allowedBaselineMatches = setOf("light.surfaceContainerLowest")
 
-    private fun checkScheme(name: String, scheme: ColorScheme, tokens: Tokens, baseline: ColorScheme) {
+    private fun checkScheme(
+        name: String,
+        scheme: ColorScheme,
+        tokens: Tokens,
+        baseline: ColorScheme
+    ) {
         val actual = scheme.roles()
         val want = expected(tokens)
         assertEquals("every role of the scheme is listed", actual.keys, want.keys)

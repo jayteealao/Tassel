@@ -148,9 +148,7 @@ fun LoginScreen(
 }
 
 @Composable
-private fun SignInButtons(
-    onSignIn: () -> Unit
-) {
+private fun SignInButtons(onSignIn: () -> Unit) {
     Button(
         onClick = onSignIn,
         modifier = Modifier
@@ -201,11 +199,7 @@ private fun SignInButtons(
 }
 
 @Composable
-private fun SignedInContent(
-    displayName: String,
-    email: String,
-    onSignOut: () -> Unit
-) {
+private fun SignedInContent(displayName: String, email: String, onSignOut: () -> Unit) {
     Text(
         text = "Signed in as",
         style = MaterialTheme.typography.body2,

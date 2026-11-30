@@ -33,7 +33,13 @@ class FolderSheetScreenshotTest {
         folderId = 4,
         path = listOf(FolderCrumb(1, "Home"), FolderCrumb(4, "Programming")),
         rows = listOf(
-            FolderRowUi(id = 7, label = "Kotlin", untitled = false, countLine = "Empty", hasSubfolders = false),
+            FolderRowUi(
+                id = 7,
+                label = "Kotlin",
+                untitled = false,
+                countLine = "Empty",
+                hasSubfolders = false
+            ),
             FolderRowUi(
                 id = 8,
                 label = "Rust",
