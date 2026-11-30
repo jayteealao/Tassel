@@ -1,6 +1,7 @@
 package xyz.graphitenerd.tassel.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -13,41 +14,45 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Card
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
+import java.net.URI
 import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.ui.components.focusOutline
 import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
-@OptIn(ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
+/**
+ * A bookmark in a list: a flat row with the site tile, a title of up to two lines, the host under
+ * it and an ink rule below. The list around it supplies the gutter. Tapping opens, a long press
+ * starts selection; in selection mode a check shows and a selected row takes the soft ink ground.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun BookmarkCard(
     modifier: Modifier = Modifier,
@@ -57,130 +62,165 @@ fun BookmarkCard(
     onClick: () -> Unit = {},
     onLongPress: () -> Unit = {}
 ) {
-    Card(
+    val colors = tasselColors()
+    val title = bookmarkRowTitle(bookmark)
+    val host = bookmarkHost(bookmark)
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .wrapContentHeight()
-            .background(tasselColors().surface)
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongPress
-            ),
-        elevation = 0.dp,
-        shape = RectangleShape
+            .background(if (selectionEnabled && isSelected) colors.accentSoft else colors.surface)
     ) {
-        Box(
+        Row(
             modifier = Modifier
-                .background(tasselColors().surface)
-                .padding(vertical = 12.dp, horizontal = 8.dp)
+                .fillMaxWidth()
+                .focusOutline()
+                .combinedClickable(onClick = onClick, onLongClick = onLongPress)
+                .semantics { if (selectionEnabled) selected = isSelected }
+                .heightIn(min = ROW_MIN_HEIGHT)
+                .padding(vertical = DesignTokens.Space.space3),
+            horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space3),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
+            AnimatedVisibility(
+                visible = selectionEnabled,
+                enter = fadeIn(tween(DesignTokens.Motion.durationFast)) +
+                    scaleIn(tween(DesignTokens.Motion.durationFast)),
+                exit = fadeOut(tween(DesignTokens.Motion.durationFast)) +
+                    scaleOut(tween(DesignTokens.Motion.durationFast))
             ) {
-                // Selection checkbox - visible only in selection mode
-                AnimatedVisibility(
-                    visible = selectionEnabled,
-                    enter = fadeIn() + scaleIn(),
-                    exit = fadeOut() + scaleOut()
-                ) {
-                    SelectionCheckbox(
-                        isSelected = isSelected,
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                }
-
-                // Bookmark thumbnail
-                BookmarkThumbnail(
-                    url = bookmark.imageUrl,
-                    contentDescription = "thumbnail",
-                    modifier = Modifier
-                        .clip(RectangleShape)
-                        .size(72.dp)
-                        .padding(4.dp)
+                SelectionCheckbox(isSelected = isSelected)
+            }
+            SiteTile(host = host, favIcon = bookmark.favIcon)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = title.text,
+                    color = if (title.isFallback) colors.textSecondary else colors.text,
+                    fontSize = DesignTokens.Type.textMd,
+                    fontWeight = if (title.isFallback) FontWeight.Normal else FontWeight.Medium,
+                    fontStyle = if (title.isFallback) FontStyle.Italic else FontStyle.Normal,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
-
-                Spacer(modifier = Modifier.width(4.dp))
-
-                // Content
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .wrapContentHeight()
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        bookmark.title?.let {
-                            Text(
-                                text = it,
-                                maxLines = 2,
-                                modifier = Modifier.weight(1f),
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        BookmarkThumbnail(
-                            url = bookmark.favIcon,
-                            contentDescription = "favicon",
-                            modifier = Modifier
-                                .clip(RectangleShape)
-                                .size(24.dp)
-                        )
-                    }
-
-                    Spacer(Modifier.height(2.dp))
-
-                    Text(
-                        text = bookmark.rawUrl,
-                        style = MaterialTheme.typography.subtitle2,
-                        color = tasselColors().textSecondary,
-                        fontSize = 12.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                Text(
+                    text = host,
+                    color = colors.textSecondary,
+                    fontSize = DesignTokens.Type.textSm,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(DesignTokens.Radius.hairlineWidth)
+                .background(colors.hairline)
+        )
     }
 }
 
 /**
+ * The 48 dp tile with the site's first letter. A stored favicon draws over the letter; while it
+ * loads, or when it fails, the letter stays. The tile is decorative: the row's text names the site.
+ */
+@Composable
+private fun SiteTile(host: String, favIcon: String?) {
+    val colors = tasselColors()
+    val shape = RoundedCornerShape(DesignTokens.Radius.radiusSm)
+    Box(
+        modifier = Modifier
+            .clearAndSetSemantics { }
+            .size(DesignTokens.Size.sizeTarget)
+            .clip(shape)
+            .background(colors.surface)
+            .border(DesignTokens.Radius.hairlineWidth, colors.border, shape),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = siteLetter(host),
+            color = colors.text,
+            fontSize = DesignTokens.Type.textLg,
+            fontWeight = FontWeight.Black
+        )
+        if (!favIcon.isNullOrBlank()) {
+            BookmarkThumbnail(
+                url = favIcon,
+                contentDescription = null,
+                showPlaceholder = false,
+                modifier = Modifier
+                    .size(DesignTokens.Size.sizeFavicon)
+            )
+        }
+    }
+}
+
+/** The title a row shows, and whether it is the host standing in for a missing title. */
+internal data class RowTitle(val text: String, val isFallback: Boolean)
+
+/** The bookmark's title, or its host when the title is missing or blank. */
+internal fun bookmarkRowTitle(bookmark: Bookmark): RowTitle {
+    val title = bookmark.title
+    return if (title.isNullOrBlank()) {
+        RowTitle(bookmarkHost(bookmark), isFallback = true)
+    } else {
+        RowTitle(title, isFallback = false)
+    }
+}
+
+/**
+ * The host of the bookmark's link without a leading `www.`, for example `example.com`. A link
+ * with no scheme is read as https; text that is no link at all comes back as it is.
+ */
+internal fun bookmarkHost(bookmark: Bookmark): String {
+    val raw = (bookmark.url?.takeIf { it.isNotBlank() } ?: bookmark.rawUrl).trim()
+    val withScheme = if ("://" in raw) raw else "https://$raw"
+    val host = runCatching { URI(withScheme).host }.getOrNull()
+    return host?.removePrefix("www.")?.takeIf { it.isNotBlank() } ?: raw
+}
+
+private fun siteLetter(host: String): String =
+    host.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "#"
+
+/**
  * A bookmark's image. The request carries no fixed size, so Coil decodes it at the size of the
- * box it is drawn in, not larger.
+ * box it is drawn in, not larger. A decorative image passes a null [contentDescription]; with
+ * [showPlaceholder] false nothing draws until the image loads, so what is under it shows.
  */
 @Composable
 internal fun BookmarkThumbnail(
     url: String?,
-    contentDescription: String,
+    contentDescription: String?,
     modifier: Modifier,
+    showPlaceholder: Boolean = true,
     imageLoader: ImageLoader = SingletonImageLoader.get(LocalPlatformContext.current)
 ) {
+    val placeholder = if (showPlaceholder) painterResource(R.drawable.placeholder) else null
     AsyncImage(
         model = url,
         contentDescription = contentDescription,
         imageLoader = imageLoader,
         modifier = modifier,
-        placeholder = painterResource(R.drawable.placeholder),
-        fallback = painterResource(R.drawable.placeholder),
+        placeholder = placeholder,
+        fallback = placeholder,
         contentScale = ContentScale.Fit
     )
 }
 
-@Composable
-fun BookmarkCardOptions() {
-    Card {
-    }
-}
+/** The minimum height of a row; it grows with the text at large font sizes. */
+private val ROW_MIN_HEIGHT = 72.dp
 
 @Preview(showBackground = true)
 @Composable
 fun BookmarkCardPreview() {
-    val sampleBookmark = Bookmark(
-        title = "Compose layout basics  |  Jetpack Compose  |  Android Developers",
-        rawUrl = "https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier",
-        favIcon = "https://www.gstatic.com/devrel-devsite/prod/v84e6f6a61298bbae5bb110" +
-            "c196e834c7f21fe3fb34e722925433ddb936d280c9/android/images/favicon.png"
-    )
-
-    BookmarkCard(bookmark = sampleBookmark)
+    TasselTheme(darkTheme = false) {
+        Column(Modifier.padding(horizontal = DesignTokens.Space.gutter)) {
+            BookmarkCard(
+                bookmark = Bookmark(
+                    title = "Compose layout basics | Jetpack Compose | Android Developers",
+                    rawUrl = "https://developer.android.com/develop/ui/compose/layouts/basics"
+                )
+            )
+            BookmarkCard(bookmark = Bookmark(rawUrl = "https://www.example.com/a"))
+        }
+    }
 }
