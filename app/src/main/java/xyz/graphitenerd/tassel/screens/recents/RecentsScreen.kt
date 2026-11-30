@@ -20,14 +20,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.Divider
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.Scaffold
 import androidx.compose.material.ScaffoldState
 import androidx.compose.material.Snackbar
 import androidx.compose.material.SnackbarHost
 import androidx.compose.material.SnackbarResult
-import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,10 +43,8 @@ import kotlinx.coroutines.withContext
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
-import xyz.graphitenerd.tassel.screens.folders.FolderSelectionState
 import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
-import xyz.graphitenerd.tassel.ui.FileTree
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.HomeAppBar
 import xyz.graphitenerd.tassel.ui.SearchContent
@@ -57,14 +52,18 @@ import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SmartCollectionsSection
 import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.TasselSearchBar
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 
-@OptIn(ExperimentalMaterialApi::class)
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter", "UnusedBoxWithConstraintsScope")
 @Composable
 fun RecentScreen(
     bookmarks: LazyPagingItems<Bookmark>,
     recentScreenState: RecentScreenState,
-    folderSelectionState: FolderSelectionState,
+    folderSheetState: FolderSheetUiState = FolderSheetUiState(),
+    folderSheetEvents: FolderSheetEvents = FolderSheetEvents(),
+    onMoveSelected: (List<Long>) -> Unit = {},
+    onConfirmMove: (List<Long>) -> Unit = {},
     searchScreenState: SearchScreenState = SearchScreenState(),
     smartCollections: List<SmartCollectionWithCount> = emptyList(),
     onCollectionClick: (SmartCollection) -> Unit = {},
@@ -73,117 +72,69 @@ fun RecentScreen(
     onOpenDrawer: () -> Unit = {},
     onNavigateToAddNew: () -> Unit = {},
 ) {
-    val scope = rememberCoroutineScope()
-    val bottomSheetState = rememberModalBottomSheetState(
-        initialValue = ModalBottomSheetValue.Hidden,
-        skipHalfExpanded = true
-    )
-
-    // Sync bottom sheet state with folder selection state
-    LaunchedEffect(folderSelectionState.showFolderSelector) {
-        if (folderSelectionState.showFolderSelector) {
-            bottomSheetState.show()
-        } else {
-            bottomSheetState.hide()
-        }
-    }
-
-    // Handle back press to close bottom sheet
-    BackHandler(enabled = bottomSheetState.isVisible) {
-        scope.launch {
-            bottomSheetState.hide()
-            folderSelectionState.toggleFolderSelection()
-        }
-    }
-
+    val selected = recentScreenState.selectedBookmarks
     FolderBottomSheet(
-        sheetState = bottomSheetState,
-        currentFolder = folderSelectionState.currentFolder,
-        selectedFolder = folderSelectionState.selectedFolder,
-        onNavigateToFolder = { folderSelectionState.onClick(it) },
-        onFolderSelected = { folder ->
-            if (folder.folderId == folderSelectionState.selectedFolder?.folderId) {
-                folderSelectionState.onFolderSelected(FileTree())
+        state = folderSheetState,
+        events = folderSheetEvents,
+        onConfirm = { onConfirmMove(selected) },
+    )
+    Scaffold(
+        scaffoldState = scaffoldState,
+        topBar = {
+            if (recentScreenState.isSelectionMode) {
+                SelectionTopBar(
+                    selectedCount = recentScreenState.selectedBookmarks.size,
+                    onCloseSelection = { recentScreenState.clearSelectedBookmarks() },
+                    onDelete = { recentScreenState.deleteBookmarks(recentScreenState.selectedBookmarks) },
+                    onMoveToFolder = { onMoveSelected(selected) },
+                    onSelectAll = { recentScreenState.selectAllBookmarks() }
+                )
             } else {
-                folderSelectionState.onFolderSelected(folder)
+                HomeAppBar(
+                    onClickMenuButton = onOpenDrawer,
+                    onClickActionButton = onNavigateToAddNew
+                )
             }
         },
-        onCreateFolder = { name ->
-            folderSelectionState.createFolder(name)
-        },
-        onDismiss = {
-            scope.launch {
-                bottomSheetState.hide()
-                folderSelectionState.toggleFolderSelection()
-                folderSelectionState.onFolderSelected(FileTree())
-            }
-        },
-        onConfirm = {
-            folderSelectionState.updateBookmarkFolders(recentScreenState.selectedBookmarks)
-            scope.launch {
-                bottomSheetState.hide()
+        snackbarHost = { snackbarHostState ->
+            SnackbarHost(hostState = snackbarHostState) {
+                Snackbar(
+                    modifier = Modifier.padding(bottom = 96.dp),
+                    snackbarData = it
+                )
             }
         }
     ) {
-        Scaffold(
-            scaffoldState = scaffoldState,
-            topBar = {
-                if (recentScreenState.isSelectionMode) {
-                    SelectionTopBar(
-                        selectedCount = recentScreenState.selectedBookmarks.size,
-                        onCloseSelection = { recentScreenState.clearSelectedBookmarks() },
-                        onDelete = { recentScreenState.deleteBookmarks(recentScreenState.selectedBookmarks) },
-                        onMoveToFolder = { folderSelectionState.toggleFolderSelection() },
-                        onSelectAll = { recentScreenState.selectAllBookmarks() }
-                    )
-                } else {
-                    HomeAppBar(
-                        onClickMenuButton = onOpenDrawer,
-                        onClickActionButton = onNavigateToAddNew
-                    )
-                }
-            },
-            snackbarHost = { snackbarHostState ->
-                SnackbarHost(hostState = snackbarHostState) {
-                    Snackbar(
-                        modifier = Modifier.padding(bottom = 96.dp),
-                        snackbarData = it
-                    )
-                }
+        BackHandler(enabled = recentScreenState.isSelectionMode || searchScreenState.showSearchResults) {
+            if (searchScreenState.showSearchResults) {
+                searchScreenState.toggleShowSearchResults(false)
             }
-        ) {
-            BackHandler(enabled = recentScreenState.isSelectionMode || searchScreenState.showSearchResults) {
-                if (searchScreenState.showSearchResults) {
-                    searchScreenState.toggleShowSearchResults(false)
-                }
-                if (recentScreenState.isSelectionMode) {
-                    recentScreenState.clearSelectedBookmarks()
-                }
+            if (recentScreenState.isSelectionMode) {
+                recentScreenState.clearSelectedBookmarks()
             }
-
-            LaunchedEffect(recentScreenState.deletedBookmarks) {
-                var result: SnackbarResult? = null
-                if (recentScreenState.deletedBookmarks.isNotEmpty()) {
-                    result = scaffoldState.snackbarHostState.showSnackbar("Bookmark Deleted", "UNDO")
-                }
-                if (result == SnackbarResult.ActionPerformed) {
-                    withContext(Dispatchers.IO) {
-                        recentScreenState.addBookmarks(recentScreenState.deletedBookmarks)
-                    }
-                }
-            }
-
-            RecentScreenContent(
-                bookmarks = bookmarks,
-                deleteAction = { recentScreenState.deleteBookmarks(listOf(it.id)) },
-                recentScreenState = recentScreenState,
-                folderSelectionState = folderSelectionState,
-                searchScreenState = searchScreenState,
-                smartCollections = smartCollections,
-                onCollectionClick = onCollectionClick,
-                onBookmarkOpen = onBookmarkOpen
-            )
         }
+
+        LaunchedEffect(recentScreenState.deletedBookmarks) {
+            var result: SnackbarResult? = null
+            if (recentScreenState.deletedBookmarks.isNotEmpty()) {
+                result = scaffoldState.snackbarHostState.showSnackbar("Bookmark Deleted", "UNDO")
+            }
+            if (result == SnackbarResult.ActionPerformed) {
+                withContext(Dispatchers.IO) {
+                    recentScreenState.addBookmarks(recentScreenState.deletedBookmarks)
+                }
+            }
+        }
+
+        RecentScreenContent(
+            bookmarks = bookmarks,
+            deleteAction = { recentScreenState.deleteBookmarks(listOf(it.id)) },
+            recentScreenState = recentScreenState,
+            searchScreenState = searchScreenState,
+            smartCollections = smartCollections,
+            onCollectionClick = onCollectionClick,
+            onBookmarkOpen = onBookmarkOpen
+        )
     }
 }
 
@@ -192,7 +143,6 @@ fun RecentScreenContent(
     bookmarks: LazyPagingItems<Bookmark>,
     deleteAction: (Bookmark) -> Unit = {},
     recentScreenState: RecentScreenState = RecentScreenState(),
-    folderSelectionState: FolderSelectionState = FolderSelectionState(),
     searchScreenState: SearchScreenState = SearchScreenState(),
     smartCollections: List<SmartCollectionWithCount> = emptyList(),
     onCollectionClick: (SmartCollection) -> Unit = {},
@@ -211,7 +161,7 @@ fun RecentScreenContent(
     ) { targetState ->
         when (targetState) {
             ScreenState.EMPTY -> EmptyBookmarkFolder()
-            ScreenState.RECENT -> RecentBookmarks(bookmarks, deleteAction, recentScreenState, folderSelectionState, searchScreenState, smartCollections, onCollectionClick, onBookmarkOpen)
+            ScreenState.RECENT -> RecentBookmarks(bookmarks, deleteAction, recentScreenState, searchScreenState, smartCollections, onCollectionClick, onBookmarkOpen)
             ScreenState.SEARCH -> SearchContent(modifier = Modifier.fillMaxSize(), searchScreenState = searchScreenState, bookmarks = searchScreenState.searchResults)
         }
     }
@@ -223,7 +173,6 @@ private fun RecentBookmarks(
     bookmarks: LazyPagingItems<Bookmark>,
     deleteAction: (Bookmark) -> Unit = {},
     recentScreenState: RecentScreenState,
-    folderSelectionState: FolderSelectionState,
     searchScreenState: SearchScreenState,
     smartCollections: List<SmartCollectionWithCount> = emptyList(),
     onCollectionClick: (SmartCollection) -> Unit = {},

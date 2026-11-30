@@ -35,6 +35,17 @@ class FolderSheetController(
 
     private var loadJob: Job? = null
 
+    /** The sheet's own events, wired to this controller. */
+    val events = FolderSheetEvents(
+        onDismiss = ::dismiss,
+        onBrowse = { browse(it) },
+        onPick = ::pick,
+        onStartCreate = ::startCreate,
+        onNameChange = ::onNameChange,
+        onSubmitCreate = ::submitCreate,
+        onCancelCreate = ::cancelCreate,
+    )
+
     /** Opens the sheet in [mode] at [startFolderId]. */
     fun open(mode: FolderSheetMode, startFolderId: Long = HOME_FOLDER_ID) {
         loadJob?.cancel()

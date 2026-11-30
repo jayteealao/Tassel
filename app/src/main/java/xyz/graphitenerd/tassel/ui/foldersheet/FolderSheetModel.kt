@@ -174,3 +174,14 @@ object FolderSheetCopy {
 
     private fun plural(count: Int, noun: String): String = if (count == 1) "1 $noun" else "$count ${noun}s"
 }
+
+/** What the person does inside the folder sheet, apart from confirming, which each screen owns. */
+data class FolderSheetEvents(
+    val onDismiss: () -> Unit = {},
+    val onBrowse: (Long) -> Unit = {},
+    val onPick: (Long) -> Unit = {},
+    val onStartCreate: () -> Unit = {},
+    val onNameChange: (String) -> Unit = {},
+    val onSubmitCreate: () -> Unit = {},
+    val onCancelCreate: () -> Unit = {},
+)

@@ -36,7 +36,7 @@ fun TasselNavHost(
 ) {
     val recentScreenState = bookmarkViewModel.recentScreenStateFlow.collectAsStateWithLifecycle(
         LocalLifecycleOwner.current)
-    val folderSelectionState = folderViewModel.folderSelectionStateFlow.collectAsStateWithLifecycle(
+    val folderSheetState = folderViewModel.folderSheet.state.collectAsStateWithLifecycle(
         LocalLifecycleOwner.current)
 
     val bookmarks = bookmarkViewModel.bookmarksPagingData.collectAsLazyPagingItems()
@@ -54,7 +54,14 @@ fun TasselNavHost(
             RecentScreen(
                 bookmarks = bookmarks,
                 recentScreenState = recentScreenState.value,
-                folderSelectionState = folderSelectionState.value,
+                folderSheetState = folderSheetState.value,
+                folderSheetEvents = folderViewModel.folderSheet.events,
+                onMoveSelected = { ids -> folderViewModel.openMoveSheet(ids, "Recents") },
+                onConfirmMove = { ids ->
+                    folderViewModel.confirmMove(ids, emptyList()) {
+                        recentScreenState.value.clearSelectedBookmarks()
+                    }
+                },
                 searchScreenState = searchScreenState.value,
                 smartCollections = smartCollections.value,
                 onCollectionClick = { collection ->

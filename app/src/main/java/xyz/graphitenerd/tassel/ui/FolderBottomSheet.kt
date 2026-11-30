@@ -66,6 +66,7 @@ import xyz.graphitenerd.tassel.ui.components.TasselListItem
 import xyz.graphitenerd.tassel.ui.components.focusOutline
 import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.foldersheet.CreateForm
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
@@ -141,6 +142,28 @@ fun FolderBottomSheet(
             onRetry = onRetry,
         )
     }
+}
+
+/** The folder sheet with its events in one [events] bundle; [onConfirm] and [onRetry] are the screen's. */
+@Composable
+fun FolderBottomSheet(
+    state: FolderSheetUiState,
+    events: FolderSheetEvents,
+    onConfirm: () -> Unit,
+    onRetry: () -> Unit = onConfirm,
+) {
+    FolderBottomSheet(
+        state = state,
+        onDismiss = events.onDismiss,
+        onBrowse = events.onBrowse,
+        onPick = events.onPick,
+        onStartCreate = events.onStartCreate,
+        onNameChange = events.onNameChange,
+        onSubmitCreate = events.onSubmitCreate,
+        onCancelCreate = events.onCancelCreate,
+        onConfirm = onConfirm,
+        onRetry = onRetry,
+    )
 }
 
 /** The inside of the folder sheet, without the sheet itself, so tests and previews can draw it. */
