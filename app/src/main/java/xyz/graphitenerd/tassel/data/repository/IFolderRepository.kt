@@ -7,7 +7,6 @@ import xyz.graphitenerd.tassel.model.FolderSummary
 interface IFolderRepository {
     suspend fun getFolderById(id: Long): BookmarkFolder
     suspend fun getFoldersByParentId(id: Long?): List<BookmarkFolder>
-    suspend fun getFolderByName(name: String): BookmarkFolder
     suspend fun insertFolder(folder: BookmarkFolder)
     suspend fun updateFolders(folders: List<BookmarkFolder>)
     suspend fun deleteFolder(folder: BookmarkFolder)

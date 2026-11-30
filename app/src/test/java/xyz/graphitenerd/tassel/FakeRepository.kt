@@ -214,9 +214,6 @@ class FakeRepository(
     override suspend fun getFoldersByParentId(id: Long?): List<BookmarkFolder> =
         storedFolders.filter { it.parentId == id }
 
-    override suspend fun getFolderByName(name: String): BookmarkFolder =
-        storedFolders.first { it.name == name }
-
     override suspend fun insertFolder(folder: BookmarkFolder) {
         folderState.update { list -> list.filterNot { it.id == folder.id } + folder }
     }

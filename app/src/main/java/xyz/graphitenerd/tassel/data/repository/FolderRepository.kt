@@ -30,8 +30,6 @@ class FolderRepository @Inject constructor(
 
     override suspend fun getFoldersByParentId(id: Long?) = folderDao.getFolderChildren(id)
 
-    override suspend fun getFolderByName(name: String) = folderDao.getFolderByName(name)
-
     override suspend fun insertFolder(folder: BookmarkFolder) = folderDao.insertFolder(folder)
 
     override suspend fun updateFolders(folders: List<BookmarkFolder>) =

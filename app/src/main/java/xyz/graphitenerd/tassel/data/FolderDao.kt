@@ -41,9 +41,6 @@ interface FolderDao {
     @Query("SELECT * FROM bookmark_folder WHERE parentId = :parentId ORDER BY name COLLATE NOCASE")
     fun observeChildFolders(parentId: Long): Flow<List<BookmarkFolder>>
 
-    @Query("SELECT * FROM bookmark_folder WHERE name = :name")
-    suspend fun getFolderByName(name: String): BookmarkFolder
-
     @Query("SELECT * FROM bookmark_folder WHERE id = :id")
     suspend fun getFolderById(id: Long): BookmarkFolder
 
