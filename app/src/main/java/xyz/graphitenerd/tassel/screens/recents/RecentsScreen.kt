@@ -1,40 +1,41 @@
 package xyz.graphitenerd.tassel.screens.recents
 
-import android.annotation.SuppressLint
 import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.Divider
-import androidx.compose.material.Scaffold
-import androidx.compose.material.ScaffoldState
-import androidx.compose.material.Snackbar
-import androidx.compose.material.SnackbarHost
-import androidx.compose.material.SnackbarResult
-import androidx.compose.material.rememberScaffoldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.core.net.toUri
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
@@ -47,11 +48,19 @@ import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SmartCollectionsSection
 import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.TasselSearchBar
+import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
+import xyz.graphitenerd.tassel.ui.components.Notice
+import xyz.graphitenerd.tassel.ui.components.SkeletonRow
+import xyz.graphitenerd.tassel.ui.components.TasselSnackbar
 import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
-@SuppressLint("UnusedMaterialScaffoldPaddingParameter", "UnusedBoxWithConstraintsScope")
+/**
+ * Recents: the search pill and the collection chips above one ink rule, then the newest bookmarks.
+ * Skeleton rows show while the list loads; an empty list says how to add the first bookmark.
+ */
 @Composable
 fun RecentScreen(
     bookmarks: LazyPagingItems<Bookmark>,
@@ -67,18 +76,20 @@ fun RecentScreen(
     smartCollections: List<SmartCollectionWithCount> = emptyList(),
     onCollectionClick: (SmartCollection) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {},
-    scaffoldState: ScaffoldState = rememberScaffoldState(),
     onOpenDrawer: () -> Unit = {},
     onNavigateToAddNew: () -> Unit = {}
 ) {
     val selected = recentScreenState.selectedBookmarks
+    val snackbarHostState = remember { SnackbarHostState() }
     FolderBottomSheet(
         state = folderSheetState,
         events = folderSheetEvents,
         onConfirm = { onConfirmMove(selected) }
     )
     Scaffold(
-        scaffoldState = scaffoldState,
+        containerColor = tasselColors().ground,
+        // The app frame keeps the content clear of the system bars already.
+        contentWindowInsets = WindowInsets(0),
         topBar = {
             if (recentScreenState.isSelectionMode) {
                 SelectionTopBar(
@@ -98,18 +109,13 @@ fun RecentScreen(
                 )
             }
         },
-        snackbarHost = { snackbarHostState ->
-            SnackbarHost(hostState = snackbarHostState) {
-                Snackbar(
-                    modifier = Modifier.padding(bottom = 96.dp),
-                    snackbarData = it
-                )
-            }
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState) { TasselSnackbar(it) }
         }
-    ) {
+    ) { padding ->
         BackHandler(
             enabled =
-                recentScreenState.isSelectionMode || searchScreenState.showSearchResults
+            recentScreenState.isSelectionMode || searchScreenState.showSearchResults
         ) {
             if (searchScreenState.showSearchResults) {
                 onEvent(RecentsEvent.ShowSearchResults(false))
@@ -119,19 +125,25 @@ fun RecentScreen(
             }
         }
 
-        LaunchedEffect(recentScreenState.deletedBookmarks) {
-            var result: SnackbarResult? = null
-            if (recentScreenState.deletedBookmarks.isNotEmpty()) {
-                result = scaffoldState.snackbarHostState.showSnackbar("Bookmark Deleted", "UNDO")
+        val deleted = recentScreenState.deletedBookmarks
+        // Keyed on the ids, so one deletion shows one snackbar however often the screen recomposes.
+        LaunchedEffect(deleted.map { it.id }) {
+            if (deleted.isEmpty()) return@LaunchedEffect
+            val message = if (deleted.size == 1) {
+                "Deleted “${bookmarkRowTitle(deleted.first()).text}”"
+            } else {
+                "Deleted ${deleted.size} bookmarks"
             }
-            if (result == SnackbarResult.ActionPerformed) {
-                withContext(Dispatchers.IO) {
-                    onUndoDelete(recentScreenState.deletedBookmarks)
-                }
-            }
+            val result = snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = "Undo",
+                duration = SnackbarDuration.Long
+            )
+            if (result == SnackbarResult.ActionPerformed) onUndoDelete(deleted)
         }
 
         RecentScreenContent(
+            modifier = Modifier.padding(padding),
             bookmarks = bookmarks,
             deleteAction = { onDeleteBookmarks(listOf(it.id)) },
             recentScreenState = recentScreenState,
@@ -139,7 +151,8 @@ fun RecentScreen(
             onEvent = onEvent,
             smartCollections = smartCollections,
             onCollectionClick = onCollectionClick,
-            onBookmarkOpen = onBookmarkOpen
+            onBookmarkOpen = onBookmarkOpen,
+            onAddBookmark = onNavigateToAddNew
         )
     }
 }
@@ -147,16 +160,19 @@ fun RecentScreen(
 @Composable
 fun RecentScreenContent(
     bookmarks: LazyPagingItems<Bookmark>,
+    modifier: Modifier = Modifier,
     deleteAction: (Bookmark) -> Unit = {},
     recentScreenState: RecentScreenState = RecentScreenState(),
     searchScreenState: SearchScreenState = SearchScreenState(),
     onEvent: (RecentsEvent) -> Unit = {},
     smartCollections: List<SmartCollectionWithCount> = emptyList(),
     onCollectionClick: (SmartCollection) -> Unit = {},
-    onBookmarkOpen: (Bookmark) -> Unit = {}
+    onBookmarkOpen: (Bookmark) -> Unit = {},
+    onAddBookmark: () -> Unit = {}
 ) {
     AnimatedContent(
-        targetState = recentScreenState.screenState
+        targetState = recentScreenState.screenState,
+        modifier = modifier
     ) { targetState ->
         when (targetState) {
             ScreenState.RECENT -> RecentBookmarks(
@@ -167,7 +183,8 @@ fun RecentScreenContent(
                 onEvent,
                 smartCollections,
                 onCollectionClick,
-                onBookmarkOpen
+                onBookmarkOpen,
+                onAddBookmark
             )
 
             ScreenState.SEARCH -> SearchContent(
@@ -180,105 +197,129 @@ fun RecentScreenContent(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun RecentBookmarks(
     bookmarks: LazyPagingItems<Bookmark>,
-    deleteAction: (Bookmark) -> Unit = {},
+    deleteAction: (Bookmark) -> Unit,
     recentScreenState: RecentScreenState,
     searchScreenState: SearchScreenState,
     onEvent: (RecentsEvent) -> Unit,
-    smartCollections: List<SmartCollectionWithCount> = emptyList(),
-    onCollectionClick: (SmartCollection) -> Unit = {},
-    onBookmarkOpen: (Bookmark) -> Unit = {}
+    smartCollections: List<SmartCollectionWithCount>,
+    onCollectionClick: (SmartCollection) -> Unit,
+    onBookmarkOpen: (Bookmark) -> Unit,
+    onAddBookmark: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    LazyColumn(
-        contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 78.dp)
-    ) {
-        item {
-            Divider(
-                color = tasselColors().hairline
-            )
-            Spacer(modifier = Modifier.height(20.dp))
-            TasselSearchBar(searchScreenState, onEvent)
-            Spacer(modifier = Modifier.height(20.dp))
-            Divider(
-                color = tasselColors().hairline
-            )
+    val refresh = bookmarks.loadState.refresh
+    val gutter = Modifier.padding(horizontal = DesignTokens.Space.gutter)
+
+    LazyColumn(Modifier.fillMaxSize()) {
+        item(key = "search", contentType = "search") {
+            SearchBlock(searchScreenState, onEvent, smartCollections, onCollectionClick)
         }
 
-        // Smart Collections Section - always show if we have bookmarks
-        item {
-            SmartCollectionsSection(
-                collections = smartCollections,
-                onCollectionClick = onCollectionClick,
-                compactMode = true
-            )
+        if (refresh is LoadState.Error) {
+            item(key = "error", contentType = "notice") {
+                Notice(
+                    title = "Couldn't load your bookmarks",
+                    body = "The bookmarks on this phone are safe.",
+                    actionLabel = "Try again",
+                    onAction = { bookmarks.retry() },
+                    modifier = Modifier.padding(top = DesignTokens.Space.space4)
+                )
+            }
         }
 
-        items(
-            count = bookmarks.itemCount,
-            key = bookmarks.itemKey { it.id },
-            contentType = { "bookmark" }
-        ) { index ->
-
-            val bookmark = bookmarks[index]!!
-            val isSelected = recentScreenState.selectedBookmarks.contains(bookmark.id)
-
-            SwipeBox(
-                modifier = Modifier
-                    .wrapContentHeight(),
-                onDelete = {
-                    scope.launch(Dispatchers.IO) {
-                        deleteAction(bookmark)
-                    }
-                },
-                onEdit = {}
-            ) {
-                BookmarkCard(
-                    bookmark = bookmark,
-                    isSelected = isSelected,
-                    selectionEnabled = recentScreenState.isSelectionMode,
-                    onClick = {
-                        if (recentScreenState.isSelectionMode) {
-                            onEvent(RecentsEvent.SelectBookmark(bookmark.id, isSelected))
-                        } else {
-                            onBookmarkOpen(bookmark)
-                            val intent = Intent(Intent.ACTION_VIEW).apply {
-                                data = Uri.parse(bookmark.rawUrl)
+        when {
+            bookmarks.itemCount > 0 -> items(
+                count = bookmarks.itemCount,
+                key = bookmarks.itemKey { it.id },
+                contentType = bookmarks.itemContentType { "bookmark" }
+            ) { index ->
+                val bookmark = bookmarks[index]
+                if (bookmark == null) {
+                    SkeletonRow(gutter)
+                    return@items
+                }
+                val isSelected = recentScreenState.selectedBookmarks.contains(bookmark.id)
+                SwipeBox(
+                    modifier = gutter,
+                    onDelete = { scope.launch(Dispatchers.IO) { deleteAction(bookmark) } },
+                    onEdit = {}
+                ) {
+                    BookmarkCard(
+                        bookmark = bookmark,
+                        isSelected = isSelected,
+                        selectionEnabled = recentScreenState.isSelectionMode,
+                        onClick = {
+                            if (recentScreenState.isSelectionMode) {
+                                onEvent(RecentsEvent.SelectBookmark(bookmark.id, isSelected))
+                            } else {
+                                onBookmarkOpen(bookmark)
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, bookmark.rawUrl.toUri())
+                                )
                             }
-                            context.startActivity(intent)
+                        },
+                        onLongPress = {
+                            if (!recentScreenState.isSelectionMode) {
+                                onEvent(RecentsEvent.ToggleSelectionMode)
+                                onEvent(RecentsEvent.SelectBookmark(bookmark.id, false))
+                            }
                         }
-                    },
-                    onLongPress = {
-                        if (!recentScreenState.isSelectionMode) {
-                            onEvent(RecentsEvent.ToggleSelectionMode)
-                            onEvent(RecentsEvent.SelectBookmark(bookmark.id, false))
-                        }
-                    }
-                )
-                Divider(
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                    color = tasselColors().hairline
-                )
+                    )
+                }
+            }
+
+            refresh is LoadState.Loading -> item(key = "loading", contentType = "loading") {
+                Column(gutter.semantics { contentDescription = "Loading" }) {
+                    repeat(LOADING_ROWS) { SkeletonRow() }
+                }
+            }
+
+            else -> item(key = "empty", contentType = "empty") {
+                EmptyBookmarkFolder(modifier = gutter, onAddBookmark = onAddBookmark)
             }
         }
     }
 }
 
-@Preview
+/** The search pill and the collection chips, over one ink rule inside the gutter. */
 @Composable
-fun previewBS() {
-    val sampleBookmark = MutableList(10) {
-        Bookmark(
-            title = "Compose layout basics  |  Jetpack Compose  |  Android Developers",
-            rawUrl = "https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier",
-            favIcon = "https://www.gstatic.com/devrel-devsite/prod/v84e6f6a61298bbae5bb110" +
-                "c196e834c7f21fe3fb34e722925433ddb936d280c9/android/images/favicon.png"
+private fun SearchBlock(
+    searchScreenState: SearchScreenState,
+    onEvent: (RecentsEvent) -> Unit,
+    smartCollections: List<SmartCollectionWithCount>,
+    onCollectionClick: (SmartCollection) -> Unit
+) {
+    val gutter = PaddingValues(horizontal = DesignTokens.Space.gutter)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = DesignTokens.Space.space5),
+        verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space4)
+    ) {
+        TasselSearchBar(
+            searchScreenState = searchScreenState,
+            onEvent = onEvent,
+            modifier = Modifier.padding(gutter)
+        )
+        // The chips scroll under the gutter to the screen's edge.
+        SmartCollectionsSection(
+            collections = smartCollections,
+            onCollectionClick = onCollectionClick,
+            contentPadding = gutter
+        )
+        Box(
+            Modifier
+                .padding(gutter)
+                .fillMaxWidth()
+                .height(DesignTokens.Radius.hairlineWidth)
+                .background(tasselColors().hairline)
         )
     }
-//    val uiState = BookmarkUiState(isEmpty = false, bookmarks = MutableStateFlow(PagingData.from(sampleBookmark)))
-//    RecentsScreen(uiState)
 }
+
+/** How many skeleton rows fill the first screen while Recents loads. */
+private const val LOADING_ROWS = 8

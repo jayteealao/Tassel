@@ -2,7 +2,9 @@ package xyz.graphitenerd.tassel.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -20,13 +22,15 @@ fun SmartCollectionsSection(
     collections: List<SmartCollectionWithCount>,
     onCollectionClick: (SmartCollection) -> Unit,
     modifier: Modifier = Modifier,
-    compactMode: Boolean = true
+    compactMode: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues()
 ) {
     if (collections.isEmpty()) return
 
     if (compactMode) {
         LazyRow(
             modifier = modifier.fillMaxWidth(),
+            contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2)
         ) {
             items(collections, key = { it.collection.id }) { collectionWithCount ->
@@ -38,7 +42,7 @@ fun SmartCollectionsSection(
         }
     } else {
         Column(
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth().padding(contentPadding),
             verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2)
         ) {
             collections.forEach { collectionWithCount ->
