@@ -7,7 +7,6 @@ import com.firebase.ui.auth.data.model.FirebaseAuthUIAuthenticationResult
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.boguszpawlowski.chassis.Field
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import xyz.graphitenerd.tassel.R
@@ -85,8 +84,3 @@ class AuthViewModel @Inject constructor(
     // [END auth_fui_create_intent]
 
 }
-
-data class SignInForm(
-    val email: Field<SignInForm, String>,
-    val password: Field<SignInForm, String>,
-)
