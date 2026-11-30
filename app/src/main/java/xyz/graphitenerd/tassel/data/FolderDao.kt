@@ -51,7 +51,7 @@ interface FolderDao {
             "FROM bookmark_folder AS folder, bookmark_folder as child_folder, bookmark " +
             "WHERE folder.id = child_folder.id AND folder.id = bookmark.folderId"
     )
-    fun getFoldersAndBookmarks(): Map<BookmarkFolder, List<folderWithContents>>
+    fun getFoldersAndBookmarks(): Map<BookmarkFolder, List<FolderWithContents>>
 
     @Query(
         "SELECT * FROM bookmark_folder " +
@@ -61,7 +61,7 @@ interface FolderDao {
 
 //    fun foldersPagingSource(): PagingSource<Int, BookmarkFolder>
 
-    data class folderWithContents(
+    data class FolderWithContents(
         val id: Long,
         val name: String,
         val parentFolderId: Long,

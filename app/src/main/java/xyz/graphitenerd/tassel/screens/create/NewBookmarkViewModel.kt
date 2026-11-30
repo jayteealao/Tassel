@@ -244,14 +244,14 @@ class NewBookmarkViewModel @Inject constructor(
 
     fun loadBookmark(id: Long) {
         viewModelScope.launch(coroutineDispatcher) {
-            val _bookmark = bookmarkRepository.getBookmarkById(id)
-            val _folder = folderRepository.getFolderById(_bookmark.folderId ?: HOME_FOLDER_ID)
-            _bookmarkStateFlow.value = _bookmark
-            bookmarkForm.update(BookMarkForm::title, _bookmark.title)
-            bookmarkForm.update(BookMarkForm::address, _bookmark.rawUrl)
+            val loaded = bookmarkRepository.getBookmarkById(id)
+            val folder = folderRepository.getFolderById(loaded.folderId ?: HOME_FOLDER_ID)
+            _bookmarkStateFlow.value = loaded
+            bookmarkForm.update(BookMarkForm::title, loaded.title)
+            bookmarkForm.update(BookMarkForm::address, loaded.rawUrl)
             bookmarkForm.update(
                 BookMarkForm::folderTree,
-                FileTree(FolderSheetCopy.displayName(_folder.id, _folder.name), _folder.id)
+                FileTree(FolderSheetCopy.displayName(folder.id, folder.name), folder.id)
             )
         }
         isEdit = true
