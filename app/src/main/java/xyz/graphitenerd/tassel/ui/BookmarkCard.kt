@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,13 +74,15 @@ fun BookmarkCard(
     accessibilityActions: List<CustomAccessibilityAction> = emptyList()
 ) {
     val colors = tasselColors()
-    val title = bookmarkRowTitle(bookmark)
-    val host = bookmarkHost(bookmark)
+    val title = remember(bookmark) { bookmarkRowTitle(bookmark) }
+    val host = remember(bookmark) { bookmarkHost(bookmark) }
     // The whole title is marked and the text then cut, so a match is never split by the ellipsis.
-    val titleText = highlightMatches(title.text, query)
-    val hostText = buildAnnotatedString {
-        append(highlightMatches(host, query))
-        if (folderLabel != null) append(" · in $folderLabel")
+    val titleText = remember(title, query) { highlightMatches(title.text, query) }
+    val hostText = remember(host, query, folderLabel) {
+        buildAnnotatedString {
+            append(highlightMatches(host, query))
+            if (folderLabel != null) append(" · in $folderLabel")
+        }
     }
     Column(
         modifier = modifier

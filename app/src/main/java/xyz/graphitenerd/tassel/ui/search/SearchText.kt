@@ -12,7 +12,9 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 
 /** The words of [query], split on white space, with no blank ones. */
 internal fun searchTerms(query: String): List<String> =
-    query.split(Regex("\\s+")).filter { it.isNotBlank() }
+    query.split(WHITESPACE).filter { it.isNotBlank() }
+
+private val WHITESPACE = Regex("\\s+")
 
 /**
  * Where each term of [query] occurs in [text], in any case, sorted, with overlapping and
