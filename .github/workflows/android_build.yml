@@ -47,6 +47,9 @@ jobs:
       - name: Run unit tests
         run: ./gradlew test --stacktrace
 
+      - name: Check for retired libraries
+        run: ./gradlew :app:checkDependencyGate --stacktrace
+
       - name: Upload apk
         uses: actions/upload-artifact@v4
         with:

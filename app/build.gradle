@@ -238,3 +238,6 @@ tasks.withType(Test).configureEach {
         showStandardStreams = true
     }
 }
+
+// Fails the build when a retired library comes back onto a runtime classpath.
+apply from: "../buildscripts/dependency-gate.gradle"
