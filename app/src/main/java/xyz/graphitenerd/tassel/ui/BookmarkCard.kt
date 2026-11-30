@@ -27,7 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
@@ -54,7 +56,8 @@ import xyz.graphitenerd.tassel.ui.theme.TasselTheme
  * it and an ink rule below. The list around it supplies the gutter. Tapping opens, a long press
  * starts selection; in selection mode a check shows and a selected row takes the soft ink ground.
  * In search results, the words of [query] are marked in the title and the host, and
- * [folderLabel] names the folder after the host ("· in Rust / Articles").
+ * [folderLabel] names the folder after the host ("· in Rust / Articles"). A list whose rows swipe
+ * passes the same actions as [accessibilityActions], so TalkBack offers them on the row.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -66,7 +69,8 @@ fun BookmarkCard(
     onClick: () -> Unit = {},
     onLongPress: () -> Unit = {},
     query: String = "",
-    folderLabel: String? = null
+    folderLabel: String? = null,
+    accessibilityActions: List<CustomAccessibilityAction> = emptyList()
 ) {
     val colors = tasselColors()
     val title = bookmarkRowTitle(bookmark)
@@ -87,7 +91,10 @@ fun BookmarkCard(
                 .fillMaxWidth()
                 .focusOutline()
                 .combinedClickable(onClick = onClick, onLongClick = onLongPress)
-                .semantics { if (selectionEnabled) selected = isSelected }
+                .semantics {
+                    if (selectionEnabled) selected = isSelected
+                    if (accessibilityActions.isNotEmpty()) customActions = accessibilityActions
+                }
                 .heightIn(min = ROW_MIN_HEIGHT)
                 .padding(vertical = DesignTokens.Space.space3),
             horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space3),
