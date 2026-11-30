@@ -9,8 +9,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.BookmarkAdd
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -118,7 +118,7 @@ fun SettingsContent(
                     TasselListItem(
                         headline = "Signed in with Google",
                         supporting = "Bookmarks sync through your Google account",
-                        leadingIcon = Icons.Outlined.Settings
+                        leadingIcon = Icons.Outlined.AccountCircle
                     )
                     TasselListItem(
                         headline = "Sign out",
@@ -139,7 +139,7 @@ fun SettingsContent(
             TasselListItem(
                 headline = "Tassel",
                 supporting = "Version ${state.version}",
-                leadingIcon = Icons.Outlined.BookmarkAdd
+                leadingIcon = Icons.Outlined.Info
             )
         }
     }
