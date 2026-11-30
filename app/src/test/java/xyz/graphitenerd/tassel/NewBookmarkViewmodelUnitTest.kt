@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -28,6 +29,7 @@ import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
+import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.service.AccountServiceImpl
@@ -211,6 +213,37 @@ class NewBookmarkViewModelTest {
                 it.name.equals("work", ignoreCase = true)
             }
         )
+    }
+
+    @Test(timeout = 10_000)
+    fun opening_reads_no_folder_and_shared_links_save_at_home() {
+        val fake = FakeRepository()
+        val stalled = object : IFolderRepository by fake {
+            override suspend fun getFolderById(id: Long): BookmarkFolder = awaitCancellation()
+
+            override suspend fun getFoldersByParentId(id: Long?): List<BookmarkFolder> =
+                awaitCancellation()
+
+            override suspend fun getFolders(): List<BookmarkFolder> = awaitCancellation()
+        }
+
+        val vm = NewBookmarkViewModel(fake, stalled, mainDispatcherRule.testDispatcher)
+
+        assertEquals(1L, vm.currentFolder.value.folderId)
+        assertTrue(vm.currentFolder.value.children.isEmpty())
+    }
+
+    @Test
+    fun editing_a_bookmark_saves_it_in_its_own_folder() = runTest {
+        folderRepository.insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
+        val bookmark = repository.getBookmarkById(5327466503284867000)
+        repository.addBookmark(bookmark.copy(folderId = 20))
+
+        viewModel!!.loadBookmark(bookmark.id)
+
+        assertEquals(20L, formFolder()?.folderId)
+        assertEquals("Work", formFolder()?.folderName)
+        assertEquals(1L, viewModel!!.currentFolder.value.folderId)
     }
 
     @Test

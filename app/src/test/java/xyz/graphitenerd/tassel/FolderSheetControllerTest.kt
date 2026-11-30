@@ -2,6 +2,7 @@ package xyz.graphitenerd.tassel
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -208,5 +209,74 @@ class FolderSheetControllerTest {
         assertEquals("Untitled folder", FolderSheetCopy.displayName(7, ""))
         assertEquals("Untitled folder", FolderSheetCopy.displayName(7, "undefined"))
         assertEquals("Rust", FolderSheetCopy.displayName(7, "Rust"))
+    }
+
+    @Test
+    fun a_folder_added_under_the_shown_folder_appears_without_browsing_again() = runTest {
+        controller.open(FolderSheetMode.Choose("Home"), 2)
+        assertEquals(listOf(3L), state.rows.map { it.id })
+
+        repository.insertFolder(BookmarkFolder(id = 7, name = "Archive", parentId = 2))
+
+        assertEquals(listOf("Archive", "Reading"), state.rows.map { it.label })
+        assertEquals(2L, state.folderId)
+    }
+
+    @Test
+    fun deleting_the_shown_folder_moves_the_sheet_to_the_crumb_before_it() = runTest {
+        controller.open(FolderSheetMode.Choose("Home"), 1)
+        controller.browse(2)
+        controller.browse(3)
+        assertEquals(listOf("Home", "Work", "Reading"), state.path.map { it.label })
+
+        repository.deleteFolderById(3)
+
+        assertEquals(2L, state.folderId)
+        assertEquals(listOf("Home", "Work"), state.path.map { it.label })
+        assertEquals(emptyList<Long>(), state.rows.map { it.id })
+        assertFalse(state.loading)
+    }
+
+    @Test
+    fun deleting_the_shown_folder_and_its_parent_falls_back_to_home() = runTest {
+        controller.open(FolderSheetMode.Choose("Home"), 1)
+        controller.browse(2)
+        controller.browse(3)
+
+        repository.deleteFolderById(2)
+        repository.deleteFolderById(3)
+
+        assertEquals(1L, state.folderId)
+        assertEquals(listOf("Home"), state.path.map { it.label })
+        assertEquals(listOf(6L, 4L, 5L), state.rows.map { it.id })
+    }
+
+    @Test
+    fun a_pick_that_is_deleted_is_cleared() = runTest {
+        controller.open(FolderSheetMode.Choose("Home"), 1)
+        controller.pick(4)
+
+        repository.deleteFolderById(4)
+
+        assertNull(state.pickedId)
+    }
+
+    @Test
+    fun rows_are_built_on_the_background_dispatcher() {
+        val background = StandardTestDispatcher()
+        val sheet = FolderSheetController(
+            repository,
+            TestScope(UnconfinedTestDispatcher()),
+            background
+        )
+
+        sheet.open(FolderSheetMode.Choose("Home"), 1)
+        assertTrue(sheet.state.value.loading)
+        assertTrue(sheet.state.value.rows.isEmpty())
+
+        background.scheduler.advanceUntilIdle()
+
+        assertFalse(sheet.state.value.loading)
+        assertEquals(4, sheet.state.value.rows.size)
     }
 }

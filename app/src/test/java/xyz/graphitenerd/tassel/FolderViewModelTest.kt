@@ -3,6 +3,7 @@ package xyz.graphitenerd.tassel
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -13,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.screens.folders.FolderViewModel
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
@@ -136,5 +138,37 @@ class FolderViewModelTest {
         viewModel.confirmMove(emptyList(), listOf(5L)) {}
 
         assertEquals(4L, repository.foldersNow().single { it.id == 5L }.parentId)
+    }
+
+    @Test
+    fun the_folder_list_shows_a_new_subfolder_without_a_refresh() {
+        viewModel.refreshScreen(2)
+        assertEquals(listOf(3L), viewModel.folders.value.map { it.id })
+
+        viewModel.insertFolder(BookmarkFolder(id = 9, name = "Archive", parentId = 2))
+
+        assertEquals(listOf("Archive", "Reading"), viewModel.folders.value.map { it.name })
+    }
+
+    @Test
+    fun the_bookmark_list_follows_moves() = runTest {
+        viewModel.refreshScreen(2)
+        assertEquals(listOf(104L, 105L), viewModel.bookmarks.value.map { it.id })
+
+        repository.moveBookmarks(listOf(101), 2)
+
+        assertEquals(setOf(101L, 104L, 105L), viewModel.bookmarks.value.map { it.id }.toSet())
+    }
+
+    @Test
+    fun deleting_the_folder_on_screen_goes_back_to_its_parent() = runTest {
+        viewModel.refreshScreen(3)
+        assertEquals(3L, viewModel.currentFolder.value?.id)
+
+        repository.deleteFolderById(3)
+
+        assertEquals(2L, viewModel.currentFolderId)
+        assertEquals(2L, viewModel.currentFolder.value?.id)
+        assertEquals(emptyList<Long>(), viewModel.folders.value.map { it.id })
     }
 }
