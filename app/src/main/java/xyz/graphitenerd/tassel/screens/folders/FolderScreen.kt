@@ -5,10 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.Divider
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Snackbar
 import androidx.compose.material.SnackbarHost
@@ -21,10 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
@@ -36,8 +32,8 @@ import xyz.graphitenerd.tassel.ui.FolderCard
 import xyz.graphitenerd.tassel.ui.HomeAppBar
 import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SwipeBox
-import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
@@ -138,10 +134,7 @@ fun FolderScreen(
         },
         snackbarHost = { snackbarHostState ->
             SnackbarHost(hostState = snackbarHostState) {
-                Snackbar(
-                    modifier = Modifier.padding(bottom = 96.dp),
-                    snackbarData = it
-                )
+                Snackbar(snackbarData = it)
             }
         }
     ) {
@@ -170,7 +163,7 @@ fun FolderScreen(
 
         LazyColumn(
             state = lazyListState,
-            contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 78.dp)
+            contentPadding = PaddingValues(horizontal = DesignTokens.Space.gutter)
         ) {
             // Folders with multiselect support
             items(
@@ -231,10 +224,6 @@ fun FolderScreen(
                             VM.enterSelectionMode()
                             VM.toggleMultiSelectBookmark(bookmark.id)
                         }
-                    )
-                    Divider(
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                        color = tasselColors().hairline
                     )
                 }
             }

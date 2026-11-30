@@ -8,12 +8,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -22,9 +20,7 @@ import androidx.compose.material.ModalDrawer
 import androidx.compose.material.rememberDrawerState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.rememberNavBackStack
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -97,16 +93,18 @@ class MainActivity : ComponentActivity() {
                     }
                 ) {
                     // The frame paints the ground behind the system bars and keeps the content
-                    // clear of them, of the display cutout and of the keyboard.
-                    Box(
+                    // clear of them, of the display cutout and of the keyboard. The bottom bar
+                    // sits below the screen, so no screen pads for it, and sheets and the drawer
+                    // draw their scrims over it.
+                    Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(tasselColors().ground)
-                            .windowInsetsPadding(WindowInsets.safeDrawing),
-                        contentAlignment = Alignment.BottomCenter
+                            .windowInsetsPadding(WindowInsets.safeDrawing)
                     ) {
                         TasselNavDisplay(
                             backStack = backStack,
+                            modifier = Modifier.weight(1f),
                             onOpenDrawer = {
                                 scope.launch { drawerState.open() }
                             }
@@ -116,40 +114,30 @@ class MainActivity : ComponentActivity() {
                         val showBottomNav = top is TasselRoute.Recents || top is TasselRoute.Folders
 
                         AnimatedVisibility(visible = showBottomNav) {
-                            Box(
-                                modifier = Modifier
-                                    .background(color = tasselColors().ground)
-                                    .fillMaxWidth()
-                                    .height(72.dp),
-                                contentAlignment = Alignment.TopCenter
-                            ) {
-                                BottomNavButton(
-                                    current = if (top is TasselRoute.Folders) {
-                                        ToggleButtonState.FOLDERS
+                            BottomNavButton(
+                                current = if (top is TasselRoute.Folders) {
+                                    ToggleButtonState.FOLDERS
+                                } else {
+                                    ToggleButtonState.RECENTS
+                                },
+                                // Recents is the root of the stack.
+                                onRecents = {
+                                    while (backStack.size > 1) backStack.removeLastOrNull()
+                                },
+                                // Back to the first folder level when one is open, else open Home.
+                                onFolders = {
+                                    val first = backStack.indexOfFirst {
+                                        it is TasselRoute.Folders
+                                    }
+                                    if (first < 0) {
+                                        backStack.add(TasselRoute.Folders())
                                     } else {
-                                        ToggleButtonState.RECENTS
-                                    },
-                                    // Recents is the root of the stack.
-                                    onRecents = {
-                                        while (backStack.size > 1) backStack.removeLastOrNull()
-                                    },
-                                    // Back to the first folder level when one is open, else open Home.
-                                    onFolders = {
-                                        val first = backStack.indexOfFirst {
-                                            it is TasselRoute.Folders
-                                        }
-                                        if (first < 0) {
-                                            backStack.add(TasselRoute.Folders())
-                                        } else {
-                                            while (backStack.size >
-                                                first + 1
-                                            ) {
-                                                backStack.removeLastOrNull()
-                                            }
+                                        while (backStack.size > first + 1) {
+                                            backStack.removeLastOrNull()
                                         }
                                     }
-                                )
-                            }
+                                }
+                            )
                         }
                     }
                 }
