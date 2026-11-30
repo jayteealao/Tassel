@@ -387,6 +387,8 @@ private fun NameField(
         focused -> colors.focus
         else -> colors.border
     }
+    // Focus doubles the edge, so a name that shows an error still shows where focus is.
+    val edgeWidth = DesignTokens.Radius.borderWidth * (if (focused && !form.saving) 2 else 1)
     Column(
         modifier = Modifier.padding(
             horizontal = DesignTokens.Space.gutter,
@@ -428,7 +430,7 @@ private fun NameField(
                         .fillMaxWidth()
                         .heightIn(min = DesignTokens.Size.sizeControl)
                         .border(
-                            DesignTokens.Radius.borderWidth,
+                            edgeWidth,
                             edge,
                             RoundedCornerShape(DesignTokens.Radius.radiusSm)
                         )

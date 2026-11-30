@@ -86,6 +86,8 @@ fun FormTextField(
         focused -> colors.focus
         else -> colors.border
     }
+    // Focus doubles the edge, so a field that shows an error still shows where focus is.
+    val edgeWidth = DesignTokens.Radius.borderWidth * (if (focused && enabled) 2 else 1)
     val ground = when {
         !enabled -> colors.surfaceSunken
         focused -> colors.surfaceRaised
@@ -124,7 +126,7 @@ fun FormTextField(
                             .heightIn(min = DesignTokens.Size.sizeControl)
                             .clip(shape)
                             .background(ground)
-                            .border(DesignTokens.Radius.borderWidth, borderColor, shape)
+                            .border(edgeWidth, borderColor, shape)
                             .padding(horizontal = DesignTokens.Space.space3),
                         horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2),
                         verticalAlignment = if (multiLine) Alignment.Top else Alignment.CenterVertically
