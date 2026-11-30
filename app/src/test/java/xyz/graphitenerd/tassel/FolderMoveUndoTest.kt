@@ -18,6 +18,7 @@ import org.mockito.Mockito.mock
 import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
 import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
@@ -26,7 +27,6 @@ import xyz.graphitenerd.tassel.service.StorageServiceImpl
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
-import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
 
 /** Home, Work and Reading inside Work, and an empty Archive: the folders of the move tests. */

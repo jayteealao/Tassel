@@ -4,7 +4,6 @@ import androidx.appstate.statestore.StateStore
 import androidx.compose.runtime.State
 import javax.inject.Inject
 import javax.inject.Singleton
-import xyz.graphitenerd.tassel.ui.theme.NightModeApplier
 
 /** The theme the person chose in Settings → Appearance, kept in the app-wide store. */
 @Singleton

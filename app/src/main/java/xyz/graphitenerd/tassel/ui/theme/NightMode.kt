@@ -3,6 +3,7 @@ package xyz.graphitenerd.tassel.ui.theme
 import android.app.UiModeManager
 import android.content.Context
 import android.os.Build
+import xyz.graphitenerd.tassel.data.appstate.NightModeApplier
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoice
 
 /** Whether the app draws dark for the person's [choice], when the system is [systemDark]. */
@@ -10,11 +11,6 @@ fun resolveDarkTheme(choice: ThemeChoice, systemDark: Boolean): Boolean = when (
     ThemeChoice.SYSTEM -> systemDark
     ThemeChoice.LIGHT -> false
     ThemeChoice.DARK -> true
-}
-
-/** Tells the platform which night mode the app uses, so windows the system draws follow it. */
-fun interface NightModeApplier {
-    fun apply(choice: ThemeChoice)
 }
 
 /**

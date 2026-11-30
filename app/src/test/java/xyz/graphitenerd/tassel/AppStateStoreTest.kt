@@ -28,7 +28,7 @@ import xyz.graphitenerd.tassel.data.appstate.ThemeChoice
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoiceKey
 import xyz.graphitenerd.tassel.data.appstate.WideNavForm
 import xyz.graphitenerd.tassel.data.appstate.WideNavFormKey
-import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 /** Settings written to the app state file come back in a new process; others start fresh. */
 @RunWith(AndroidJUnit4::class)

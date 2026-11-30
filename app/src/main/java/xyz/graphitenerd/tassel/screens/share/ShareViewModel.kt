@@ -21,11 +21,11 @@ import xyz.graphitenerd.tassel.data.BookmarkId
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.ui.bookmarkHost
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
-import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
 
 /** How long the share card waits for a page's preview before it shows "Preview unavailable". */
 const val PREVIEW_TIMEOUT_MS = 10_000L

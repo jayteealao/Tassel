@@ -11,7 +11,7 @@ import java.io.File
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import xyz.graphitenerd.tassel.data.appstate.AppStateSync
-import xyz.graphitenerd.tassel.ui.theme.NightModeApplier
+import xyz.graphitenerd.tassel.data.appstate.NightModeApplier
 import xyz.graphitenerd.tassel.ui.theme.PlatformNightMode
 
 @InstallIn(SingletonComponent::class)

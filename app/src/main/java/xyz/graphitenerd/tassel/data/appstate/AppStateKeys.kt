@@ -4,7 +4,7 @@ import androidx.appstate.datastore.PersistToDataStore
 import androidx.appstate.statestore.StateStoreKey
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.serializer
-import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 /** How the app picks light or dark colours. */
 @Serializable

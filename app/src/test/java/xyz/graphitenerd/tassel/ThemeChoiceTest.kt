@@ -24,11 +24,11 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.data.appstate.AppStateSync
 import xyz.graphitenerd.tassel.data.appstate.NavigationSettings
+import xyz.graphitenerd.tassel.data.appstate.NightModeApplier
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoice
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoiceKey
 import xyz.graphitenerd.tassel.data.appstate.ThemeSettings
 import xyz.graphitenerd.tassel.screens.settings.SettingsViewModel
-import xyz.graphitenerd.tassel.ui.theme.NightModeApplier
 import xyz.graphitenerd.tassel.ui.theme.PlatformNightMode
 import xyz.graphitenerd.tassel.ui.theme.resolveDarkTheme
 

@@ -5,7 +5,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
-import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 /** Every place the app can show. Each entry of the back stack is one of these. */
 @Serializable

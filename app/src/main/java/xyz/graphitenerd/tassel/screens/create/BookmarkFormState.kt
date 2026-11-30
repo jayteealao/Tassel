@@ -1,7 +1,7 @@
 package xyz.graphitenerd.tassel.screens.create
 
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
-import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
 
 /**
  * The fields of Add and Edit Bookmark. [editId] is the bookmark being edited, or 0 for a new one;

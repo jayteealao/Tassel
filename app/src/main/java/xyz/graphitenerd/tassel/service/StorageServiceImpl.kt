@@ -16,7 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
-import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 @Singleton
 open class StorageServiceImpl @Inject constructor(

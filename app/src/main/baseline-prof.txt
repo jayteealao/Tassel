@@ -34084,7 +34084,7 @@ SPLxyz/graphitenerd/tassel/DaggerMainApplication_HiltComponents_SingletonC$Singl
 SPLxyz/graphitenerd/tassel/DaggerMainApplication_HiltComponents_SingletonC$SingletonCImpl;->initialize(Ldagger/hilt/android/internal/modules/ApplicationContextModule;Lxyz/graphitenerd/tassel/di/DatabaseModule;)V
 SPLxyz/graphitenerd/tassel/DaggerMainApplication_HiltComponents_SingletonC$SingletonCImpl;->injectMainApplication(Lxyz/graphitenerd/tassel/MainApplication;)V
 SPLxyz/graphitenerd/tassel/DaggerMainApplication_HiltComponents_SingletonC$SingletonCImpl;->injectMainApplication2(Lxyz/graphitenerd/tassel/MainApplication;)Lxyz/graphitenerd/tassel/MainApplication;
-SPLxyz/graphitenerd/tassel/DaggerMainApplication_HiltComponents_SingletonC$SingletonCImpl;->nightModeApplier()Lxyz/graphitenerd/tassel/ui/theme/NightModeApplier;
+SPLxyz/graphitenerd/tassel/DaggerMainApplication_HiltComponents_SingletonC$SingletonCImpl;->nightModeApplier()Lxyz/graphitenerd/tassel/data/appstate/NightModeApplier;
 SPLxyz/graphitenerd/tassel/DaggerMainApplication_HiltComponents_SingletonC$SingletonCImpl;->retainedComponentBuilder()Ldagger/hilt/android/internal/builders/ActivityRetainedComponentBuilder;
 Lxyz/graphitenerd/tassel/DaggerMainApplication_HiltComponents_SingletonC$SingletonCImpl$SwitchingProvider;
 SPLxyz/graphitenerd/tassel/DaggerMainApplication_HiltComponents_SingletonC$SingletonCImpl$SwitchingProvider;-><init>(Lxyz/graphitenerd/tassel/DaggerMainApplication_HiltComponents_SingletonC$SingletonCImpl;I)V
@@ -34432,7 +34432,7 @@ Lxyz/graphitenerd/tassel/data/appstate/ThemeChoiceKey$$ExternalSyntheticLambda0;
 SPLxyz/graphitenerd/tassel/data/appstate/ThemeChoiceKey$$ExternalSyntheticLambda0;-><init>()V
 Lxyz/graphitenerd/tassel/data/appstate/ThemeSettings;
 SPLxyz/graphitenerd/tassel/data/appstate/ThemeSettings;-><clinit>()V
-SPLxyz/graphitenerd/tassel/data/appstate/ThemeSettings;-><init>(Landroidx/appstate/statestore/StateStore;Lxyz/graphitenerd/tassel/ui/theme/NightModeApplier;)V
+SPLxyz/graphitenerd/tassel/data/appstate/ThemeSettings;-><init>(Landroidx/appstate/statestore/StateStore;Lxyz/graphitenerd/tassel/data/appstate/NightModeApplier;)V
 SPLxyz/graphitenerd/tassel/data/appstate/ThemeSettings;->applyStoredNightMode()V
 SPLxyz/graphitenerd/tassel/data/appstate/ThemeSettings;->getChoice()Landroidx/compose/runtime/State;
 Lxyz/graphitenerd/tassel/data/appstate/WideNavForm;
@@ -34494,12 +34494,12 @@ Lxyz/graphitenerd/tassel/di/AppStateModule;
 SPLxyz/graphitenerd/tassel/di/AppStateModule;-><clinit>()V
 SPLxyz/graphitenerd/tassel/di/AppStateModule;-><init>()V
 SPLxyz/graphitenerd/tassel/di/AppStateModule;->provideAppStateSync(Landroidx/appstate/statestore/StateStore;Landroid/content/Context;Lkotlinx/coroutines/CoroutineScope;)Lxyz/graphitenerd/tassel/data/appstate/AppStateSync;
-SPLxyz/graphitenerd/tassel/di/AppStateModule;->provideNightModeApplier(Landroid/content/Context;)Lxyz/graphitenerd/tassel/ui/theme/NightModeApplier;
+SPLxyz/graphitenerd/tassel/di/AppStateModule;->provideNightModeApplier(Landroid/content/Context;)Lxyz/graphitenerd/tassel/data/appstate/NightModeApplier;
 SPLxyz/graphitenerd/tassel/di/AppStateModule;->provideStateStore()Landroidx/appstate/statestore/StateStore;
 Lxyz/graphitenerd/tassel/di/AppStateModule_ProvideAppStateSyncFactory;
 SPLxyz/graphitenerd/tassel/di/AppStateModule_ProvideAppStateSyncFactory;->provideAppStateSync(Landroidx/appstate/statestore/StateStore;Landroid/content/Context;Lkotlinx/coroutines/CoroutineScope;)Lxyz/graphitenerd/tassel/data/appstate/AppStateSync;
 Lxyz/graphitenerd/tassel/di/AppStateModule_ProvideNightModeApplierFactory;
-SPLxyz/graphitenerd/tassel/di/AppStateModule_ProvideNightModeApplierFactory;->provideNightModeApplier(Landroid/content/Context;)Lxyz/graphitenerd/tassel/ui/theme/NightModeApplier;
+SPLxyz/graphitenerd/tassel/di/AppStateModule_ProvideNightModeApplierFactory;->provideNightModeApplier(Landroid/content/Context;)Lxyz/graphitenerd/tassel/data/appstate/NightModeApplier;
 Lxyz/graphitenerd/tassel/di/AppStateModule_ProvideStateStoreFactory;
 SPLxyz/graphitenerd/tassel/di/AppStateModule_ProvideStateStoreFactory;->provideStateStore()Landroidx/appstate/statestore/StateStore;
 Lxyz/graphitenerd/tassel/di/CoroutineModule;
@@ -35904,7 +35904,7 @@ SPLxyz/graphitenerd/tassel/ui/theme/ElevationTokens;-><clinit>()V
 SPLxyz/graphitenerd/tassel/ui/theme/ElevationTokens;-><init>()V
 SPLxyz/graphitenerd/tassel/ui/theme/ElevationTokens;->getShadowRaisedDark-0d7_KjU()J
 SPLxyz/graphitenerd/tassel/ui/theme/ElevationTokens;->getShadowRaisedLight-0d7_KjU()J
-Lxyz/graphitenerd/tassel/ui/theme/NightModeApplier;
+Lxyz/graphitenerd/tassel/data/appstate/NightModeApplier;
 Lxyz/graphitenerd/tassel/ui/theme/NightModeKt;
 SPLxyz/graphitenerd/tassel/ui/theme/NightModeKt;->resolveDarkTheme(Lxyz/graphitenerd/tassel/data/appstate/ThemeChoice;Z)Z
 Lxyz/graphitenerd/tassel/ui/theme/NightModeKt$WhenMappings;

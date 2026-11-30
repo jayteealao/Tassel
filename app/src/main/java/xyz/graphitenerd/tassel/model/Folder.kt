@@ -5,6 +5,9 @@ import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
+/** The id of the root folder, which every screen calls Home. */
+const val HOME_FOLDER_ID = 1L
+
 @Entity(
     tableName = "bookmark_folder",
     foreignKeys = [

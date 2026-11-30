@@ -3,9 +3,7 @@ package xyz.graphitenerd.tassel.ui.foldersheet
 import kotlinx.coroutines.CancellationException
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.FolderSummary
-
-/** The id of the root folder, which every screen calls Home. */
-const val HOME_FOLDER_ID = 1L
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 /** The deepest folder path that is walked; a deeper chain (or a loop) stops here. */
 private const val MAX_FOLDER_DEPTH = 64

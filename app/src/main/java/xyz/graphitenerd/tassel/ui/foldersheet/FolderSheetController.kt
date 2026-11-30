@@ -18,6 +18,7 @@ import kotlinx.coroutines.withContext
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.FolderSummary
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 /**
  * Holds the state of the folder sheet: which folder it shows, what is picked, and the create form.

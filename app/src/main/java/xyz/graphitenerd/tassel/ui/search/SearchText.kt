@@ -7,8 +7,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import xyz.graphitenerd.tassel.data.repository.SEARCH_RESULT_LIMIT
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
-import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
 
 /** The words of [query], split on white space, with no blank ones. */
 internal fun searchTerms(query: String): List<String> =
