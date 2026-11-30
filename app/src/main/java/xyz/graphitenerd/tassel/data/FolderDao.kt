@@ -2,15 +2,29 @@ package xyz.graphitenerd.tassel.data
 
 import androidx.room.Dao
 import androidx.room.Delete
+import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Upsert
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.model.FolderSummary
 
 @Dao
 interface FolderDao {
     @Upsert
     fun insertFolder(folder: BookmarkFolder)
+
+    /** Inserts a new folder and returns the id that the database gave it. */
+    @Insert
+    fun insertNewFolder(folder: BookmarkFolder): Long
+
+    @Query(
+        "SELECT f.id, f.name, f.parentId, " +
+            "(SELECT COUNT(*) FROM bookmark b WHERE b.folderId = f.id) AS bookmarkCount, " +
+            "(SELECT COUNT(*) FROM bookmark_folder c WHERE c.parentId = f.id) AS folderCount " +
+            "FROM bookmark_folder f WHERE f.parentId = :parentId ORDER BY f.name COLLATE NOCASE"
+    )
+    fun getFolderSummaries(parentId: Long): List<FolderSummary>
 
     @Upsert
     fun updateFolders(folders: List<BookmarkFolder>)

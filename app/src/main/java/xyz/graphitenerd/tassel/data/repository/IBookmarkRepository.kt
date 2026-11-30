@@ -30,6 +30,9 @@ interface IBookmarkRepository {
     fun addBookmarks(bookmarks: List<Bookmark>)
     suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long)
 
+    /** Moves the bookmarks [ids] into [folderId] in one statement and returns how many moved. */
+    suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int
+
     // Smart Collections
     fun getSmartCollectionBookmarks(collection: SmartCollection): Flow<PagingData<Bookmark>>
     fun getSmartCollectionCount(collection: SmartCollection): Flow<Int>

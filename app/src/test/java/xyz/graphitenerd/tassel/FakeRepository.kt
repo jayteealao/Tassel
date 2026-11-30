@@ -17,16 +17,25 @@ import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.model.FolderSummary
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 
-/** An in-memory stand-in for the bookmark and folder repositories, seeded with [bookmarks] and [folders]. */
-class FakeRepository :
-    IBookmarkRepository,
+/**
+ * An in-memory stand-in for the bookmark and folder repositories, seeded with [seedBookmarks]
+ * and [seedFolders] ([bookmarks] and [folders] by default).
+ */
+class FakeRepository(
+    seedBookmarks: List<Bookmark> = bookmarks,
+    seedFolders: List<BookmarkFolder> = folders,
+) : IBookmarkRepository,
     IFolderRepository {
 
-    private val storedBookmarks = bookmarks.toMutableList()
-    private val storedFolders = folders.toMutableList()
+    private val storedBookmarks = seedBookmarks.toMutableList()
+    private val storedFolders = seedFolders.toMutableList()
+
+    /** When true, [moveBookmarks] throws and moves nothing, as a failed database write would. */
+    var failMoves = false
 
     override fun getAllBookmarks(): Flow<List<Bookmark>> = flowOf(storedBookmarks.toList())
 
@@ -158,6 +167,36 @@ class FakeRepository :
     override suspend fun deleteFolderById(folderId: Long) {
         storedFolders.removeAll { it.id == folderId }
     }
+
+    override fun getFolderSummaries(parentId: Long): List<FolderSummary> = storedFolders
+        .filter { it.parentId == parentId }
+        .sortedBy { it.name.lowercase() }
+        .map { folder ->
+            FolderSummary(
+                id = folder.id,
+                name = folder.name,
+                parentId = folder.parentId,
+                bookmarkCount = storedBookmarks.count { it.folderId == folder.id },
+                folderCount = storedFolders.count { it.parentId == folder.id },
+            )
+        }
+
+    override suspend fun createFolder(name: String, parentId: Long): BookmarkFolder {
+        val id = (storedFolders.maxOfOrNull { it.id } ?: 0) + 1
+        val folder = BookmarkFolder(id = id, name = name, parentId = parentId)
+        storedFolders.add(folder)
+        return folder
+    }
+
+    override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int {
+        if (failMoves) error("move failed")
+        val moving = storedBookmarks.filter { it.id in ids }
+        moving.forEach { it.folderId = folderId }
+        return moving.size
+    }
+
+    /** The folder that bookmark [id] is in now. */
+    fun folderOf(id: Long): Long? = storedBookmarks.first { it.id == id }.folderId
 }
 
 object BoolAsStringSerializer : KSerializer<Boolean> {

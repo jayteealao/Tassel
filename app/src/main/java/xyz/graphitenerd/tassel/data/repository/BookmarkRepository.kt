@@ -226,4 +226,8 @@ class BookmarkRepository @Inject constructor(
         val bookmark = bookmarkDao.getBookmarkById(bookmarkId)
         bookmarkDao.addBookmark(bookmark.copy(folderId = folderId))
     }
+
+    override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int =
+        bookmarkDao.moveBookmarks(ids, folderId)
 }
+

@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.data.FolderDao
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.model.FolderSummary
 import xyz.graphitenerd.tassel.service.AccountService
 import xyz.graphitenerd.tassel.service.StorageService
 import javax.inject.Inject
@@ -77,5 +78,15 @@ class FolderRepository @Inject constructor(
     override suspend fun deleteFolderById(folderId: Long) {
         val folder = folderDao.getFolderById(folderId)
         folderDao.deleteFolder(folder)
+    }
+
+    override fun getFolderSummaries(parentId: Long): List<FolderSummary> =
+        folderDao.getFolderSummaries(parentId)
+
+    override suspend fun createFolder(name: String, parentId: Long): BookmarkFolder {
+        val folder = BookmarkFolder(name = name, parentId = parentId)
+        val created = folder.copy(id = folderDao.insertNewFolder(folder))
+        storageService.saveFolder(created)
+        return created
     }
 }
