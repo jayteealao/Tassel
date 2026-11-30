@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.firebase.perf)
     alias(libs.plugins.google.services)
     alias(libs.plugins.androidx.room3)
+    alias(libs.plugins.roborazzi)
 }
 
 // Release signing comes from the user-level ~/.gradle/gradle.properties, or from TASSEL_*
@@ -111,6 +112,11 @@ room3 {
     schemaDirectory("$projectDir/schemas")
 }
 
+// Screenshot goldens live beside the unit tests that draw them.
+roborazzi {
+    outputDir = file("src/test/screenshots")
+}
+
 composeCompiler {
     if (providers.gradleProperty("myapp.enableComposeCompilerReports").getOrElse("false") == "true") {
         reportsDestination = layout.buildDirectory.dir("compose_metrics")
@@ -212,6 +218,9 @@ dependencies {
     testImplementation libs.appstate.transform.testing
     testImplementation platform(libs.compose.bom)
     testImplementation libs.compose.ui.test.junit4
+    testImplementation libs.roborazzi
+    testImplementation libs.roborazzi.compose
+    testImplementation libs.roborazzi.junit.rule
 
     androidTestImplementation libs.androidx.test.ext.junit
     androidTestImplementation libs.androidx.test.espresso.core
