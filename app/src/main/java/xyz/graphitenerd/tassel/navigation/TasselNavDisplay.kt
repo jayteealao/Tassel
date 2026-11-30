@@ -78,7 +78,9 @@ fun TasselNavDisplay(
                 FolderScreen(
                     VM = vm,
                     onOpenFolder = { backStack.add(TasselRoute.Folders(it)) },
-                    onAddBookmark = { backStack.add(TasselRoute.AddBookmark(it)) }
+                    onAddBookmark = { backStack.add(TasselRoute.AddBookmark(it)) },
+                    onNavigateToFolder = { path, target -> backStack.popToFolder(path, target) },
+                    onOpenDrawer = onOpenDrawer
                 )
             }
             entry<TasselRoute.SmartCollection> { key ->
