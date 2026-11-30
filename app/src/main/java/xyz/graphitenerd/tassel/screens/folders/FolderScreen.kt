@@ -10,14 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.Divider
-import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Snackbar
 import androidx.compose.material.SnackbarHost
 import androidx.compose.material.SnackbarResult
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CreateNewFolder
-import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,12 +33,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import xyz.graphitenerd.tassel.ui.BookmarkCard
-import xyz.graphitenerd.tassel.ui.FileTree
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.FolderCard
 import xyz.graphitenerd.tassel.ui.HomeAppBar
 import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SwipeBox
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
@@ -59,21 +57,12 @@ fun FolderScreen(
     val deletedFolders by VM.deletedFolders.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
     val deletedBookmarks by VM.deletedBookmarks.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
 
-    val showCreateFolderSheet by VM.showCreateFolderSheet.collectAsStateWithLifecycle()
+    val folderSheetState by VM.folderSheet.state.collectAsStateWithLifecycle()
     val snackbarMessage by VM.snackbarMessage.collectAsStateWithLifecycle()
 
     val scope = rememberCoroutineScope()
     val scaffoldState = rememberScaffoldState()
     val context = LocalContext.current
-    val bottomSheetState = rememberModalBottomSheetState(
-        initialValue = ModalBottomSheetValue.Hidden,
-        skipHalfExpanded = true
-    )
-
-    // Collect folder selection state
-    val folderSelectionState by VM.folderSelectionStateFlow.collectAsStateWithLifecycle(
-        lifecycle = LocalLifecycleOwner.current.lifecycle
-    )
 
     val snackbarState by VM.deletedBookmark.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
 
@@ -87,37 +76,6 @@ fun FolderScreen(
         VM.clearAllSelections()
     }
 
-    // Sync bottom sheet state with folder selection state
-    LaunchedEffect(folderSelectionState.showFolderSelector) {
-        if (folderSelectionState.showFolderSelector) {
-            bottomSheetState.show()
-        } else {
-            bottomSheetState.hide()
-        }
-    }
-
-    // Handle back press to close bottom sheet
-    BackHandler(enabled = bottomSheetState.isVisible && !showCreateFolderSheet) {
-        scope.launch {
-            bottomSheetState.hide()
-            folderSelectionState.toggleFolderSelection()
-        }
-    }
-
-    // Sync create folder sheet state
-    LaunchedEffect(showCreateFolderSheet) {
-        if (showCreateFolderSheet) {
-            bottomSheetState.show()
-        } else {
-            bottomSheetState.hide()
-        }
-    }
-
-    // Handle back press to close create folder sheet
-    BackHandler(enabled = bottomSheetState.isVisible && showCreateFolderSheet) {
-        VM.hideCreateFolderSheet()
-    }
-
     // Handle snackbar for folder creation
     LaunchedEffect(snackbarMessage) {
         if (snackbarMessage != null) {
@@ -127,84 +85,51 @@ fun FolderScreen(
     }
 
     FolderBottomSheet(
-        sheetState = bottomSheetState,
-        currentFolder = folderSelectionState.currentFolder,
-        selectedFolder = if (showCreateFolderSheet) null else folderSelectionState.selectedFolder,
-        onNavigateToFolder = { folderSelectionState.onClick(it) },
-        onFolderSelected = { folder ->
-            if (showCreateFolderSheet) {
-                // In create mode, navigation selects the parent folder
+        state = folderSheetState,
+        events = VM.folderSheet.events,
+        onConfirm = { VM.moveSelectedItems() },
+    )
+    Scaffold(
+        scaffoldState = scaffoldState,
+        topBar = {
+            if (isSelectionMode) {
+                SelectionTopBar(
+                    selectedCount = selectedFolders.size + selectedBookmarks.size,
+                    onCloseSelection = { VM.clearAllSelections() },
+                    onDelete = { VM.deleteSelectedItems() },
+                    onMoveToFolder = {
+                        VM.openMoveSheet(
+                            bookmarkIds = selectedBookmarks,
+                            fromLabel = FolderSheetCopy.displayName(currentFolder?.id ?: 1L, currentFolder?.name.orEmpty()),
+                            folderIds = selectedFolders.toSet(),
+                        )
+                    },
+                    onSelectAll = { VM.selectAllInCurrentFolder() }
+                )
             } else {
-                if (folder.folderId == folderSelectionState.selectedFolder?.folderId) {
-                    folderSelectionState.onFolderSelected(FileTree())
-                } else {
-                    folderSelectionState.onFolderSelected(folder)
+                Column() {
+                    HomeAppBar(
+                        actionIcon = rememberVectorPainter(image = Icons.Outlined.CreateNewFolder),
+                        onClickActionButton = {
+                            VM.openCreateSheet()
+                        }
+                    )
+                    Divider(
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        color = Color.Black
+                    )
                 }
             }
         },
-        onCreateFolder = { name ->
-            if (showCreateFolderSheet) {
-                VM.createFolder(name)
-            } else {
-                folderSelectionState.createFolder(name)
+        snackbarHost = { snackbarHostState ->
+            SnackbarHost(hostState = snackbarHostState) {
+                Snackbar(
+                    modifier = Modifier.padding(bottom = 96.dp),
+                    snackbarData = it
+                )
             }
-        },
-        onDismiss = {
-            if (showCreateFolderSheet) {
-                VM.hideCreateFolderSheet()
-            } else {
-                scope.launch {
-                    bottomSheetState.hide()
-                    folderSelectionState.toggleFolderSelection()
-                    folderSelectionState.onFolderSelected(FileTree())
-                }
-            }
-        },
-        onConfirm = {
-            if (!showCreateFolderSheet) {
-                VM.moveSelectedItems()
-                scope.launch {
-                    bottomSheetState.hide()
-                }
-            }
-        },
-        showCreateFolderExpanded = showCreateFolderSheet
+        }
     ) {
-        Scaffold(
-            scaffoldState = scaffoldState,
-            topBar = {
-                if (isSelectionMode) {
-                    SelectionTopBar(
-                        selectedCount = selectedFolders.size + selectedBookmarks.size,
-                        onCloseSelection = { VM.clearAllSelections() },
-                        onDelete = { VM.deleteSelectedItems() },
-                        onMoveToFolder = { folderSelectionState.toggleFolderSelection() },
-                        onSelectAll = { VM.selectAllInCurrentFolder() }
-                    )
-                } else {
-                    Column() {
-                        HomeAppBar(
-                            actionIcon = rememberVectorPainter(image = Icons.Outlined.CreateNewFolder),
-                            onClickActionButton = {
-                                VM.showCreateFolderSheet()
-                            }
-                        )
-                        Divider(
-                            modifier = Modifier.padding(horizontal = 20.dp),
-                            color = Color.Black
-                        )
-                    }
-                }
-            },
-            snackbarHost = { snackbarHostState ->
-                SnackbarHost(hostState = snackbarHostState) {
-                    Snackbar(
-                        modifier = Modifier.padding(bottom = 96.dp),
-                        snackbarData = it
-                    )
-                }
-            }
-        ) {
         LaunchedEffect(snackbarState) {
             var result: SnackbarResult? = null
             if (snackbarState != null) {
@@ -302,6 +227,5 @@ fun FolderScreen(
                 }
             }
         }
-    }
     }
 }

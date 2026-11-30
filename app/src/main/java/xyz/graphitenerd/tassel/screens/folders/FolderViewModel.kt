@@ -6,17 +6,12 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
@@ -24,7 +19,6 @@ import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.DeletedFolderWithBookmarks
 import xyz.graphitenerd.tassel.model.MovedFolderState
-import xyz.graphitenerd.tassel.ui.FileTree
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
@@ -66,7 +60,19 @@ class FolderViewModel @Inject constructor(
     val deletedFolders: StateFlow<List<DeletedFolderWithBookmarks>> = _deletedFolders.asStateFlow()
     val deletedBookmarks: StateFlow<List<Bookmark>> = _deletedBookmarksForUndo.asStateFlow()
 
+    private val _snackbarMessage = MutableStateFlow<String?>(null)
+    val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
+
+    /** The folder sheet that Recents and Folders share; only one of them shows it at a time. */
+    val folderSheet = FolderSheetController(folderRepository, viewModelScope, coroutineDispatcher)
+
     init {
+        viewModelScope.launch {
+            folderSheet.created.collect {
+                _snackbarMessage.value = "Folder created"
+                refreshScreen(currentFolderId)
+            }
+        }
         viewModelScope.launch(coroutineDispatcher) {
             currentFolder.value = getFolderById(currentFolderId)
         }
@@ -136,81 +142,6 @@ class FolderViewModel @Inject constructor(
     fun saveAndSync(folder: BookmarkFolder) {
         viewModelScope.launch(coroutineDispatcher) {
             folderRepository.saveAndSyncFolder(folder)
-        }
-    }
-
-    //folder selection state
-    private fun getFolderChildren(fileTree: FileTree): List<FileTree> {
-        return runBlocking {
-            viewModelScope.async(coroutineDispatcher) {
-                folderRepository.getFoldersByParentId(fileTree.folderId).map { folder ->
-                    FileTree(
-                        folder.name,
-                        folder.id,
-                        fileTree,
-                    ).run { withChildren { getFolderChildren(this) } }
-                }.toMutableList()
-            }.await()
-        }
-    }
-
-    private var _currentFolderDisplayed: MutableStateFlow<FileTree> = MutableStateFlow(FileTree().run { withChildren { getFolderChildren(this) } })
-    private val currentFolderDisplayed: StateFlow<FileTree> = _currentFolderDisplayed.asStateFlow()
-
-    private val selectedFolder: MutableStateFlow<FileTree?> = MutableStateFlow(null)
-    private val showFolderSelection: MutableStateFlow<Boolean> = MutableStateFlow(false)
-
-    private fun selectFolder(fileTree: FileTree) {
-        Log.d("FolderViewModel, ", "selected folder: ${fileTree.folderName}")
-        selectedFolder.value = fileTree
-    }
-
-    private fun toggleFolderSelection() {
-        showFolderSelection.value = !showFolderSelection.value
-        if (!showFolderSelection.value) {
-            selectedFolder.value = null
-            refreshCurrentFolder(FileTree())
-        }
-    }
-
-    private fun refreshCurrentFolder(fileTree: FileTree) {
-        _currentFolderDisplayed.value =
-            fileTree.run { withChildren { getFolderChildren(this) } }
-    }
-
-    private fun updateBookmarkFolders(bookmarksId: List<Long>) {
-        viewModelScope.launch(Dispatchers.IO){
-            bookmarkRepository.getBookmarksById(bookmarksId).map { bookmark ->
-                bookmark.copy(folderId = selectedFolder.value!!.folderId)
-            }
-                .let { bookmarkRepository.addBookmarks(it) }
-            toggleFolderSelection()
-        }
-    }
-
-    private fun createFolderInCurrent(name: String) {
-        if (name.isBlank()) return
-        val currentFolderId = _currentFolderDisplayed.value.folderId
-        val currentFolderName = _currentFolderDisplayed.value.folderName
-        val currentFolderParent = _currentFolderDisplayed.value.parent
-
-        viewModelScope.launch(Dispatchers.IO) {
-            val newFolder = BookmarkFolder(
-                name = name,
-                parentId = currentFolderId
-            )
-            // Save and wait for completion
-            folderRepository.saveAndSyncFolder(newFolder)
-
-            // Refresh on main thread after insert completes
-            withContext(Dispatchers.Main) {
-                val freshFileTree = FileTree(
-                    folderName = currentFolderName,
-                    folderId = currentFolderId,
-                    parent = currentFolderParent
-                )
-                refreshCurrentFolder(freshFileTree)
-            }
         }
     }
 
@@ -355,65 +286,19 @@ class FolderViewModel @Inject constructor(
     }
 
     /**
-     * Move selected folders and bookmarks to the selected folder.
-     * Folders are moved by updating their parentId.
-     * Bookmarks are moved by updating their folderId.
+     * Moves the selected folders and bookmarks into the folder the sheet confirms, then clears the
+     * selection and reloads the folder on screen.
      */
     fun moveSelectedItems() {
-        viewModelScope.launch(coroutineDispatcher) {
-            val targetFolderId = selectedFolder.value!!.folderId
-
-            // Move folders by updating their parentId
-            _selectedFolders.value.forEach { folderId ->
-                if (folderId == 1L) return@forEach // Skip HOME folder
-
-                val folder = folderRepository.getFolderById(folderId)
-                folderRepository.insertFolder(folder.copy(parentId = targetFolderId))
-            }
-
-            // Move bookmarks by updating their folderId
-            _selectedBookmarks.value.forEach { bookmarkId ->
-                bookmarkRepository.updateBookmarkFolder(bookmarkId, targetFolderId)
-            }
-
+        confirmMove(_selectedBookmarks.value, _selectedFolders.value) {
             clearAllSelections()
-            refreshScreen(currentFolderId) // Refresh to show updated state
+            refreshScreen(currentFolderId)
         }
     }
 
-    // Create folder bottom sheet state
-    private val _showCreateFolderSheet = MutableStateFlow(false)
-    val showCreateFolderSheet: StateFlow<Boolean> = _showCreateFolderSheet.asStateFlow()
-
-    private val _createFolderParentId = MutableStateFlow(1L)
-    val createFolderParentId: StateFlow<Long> = _createFolderParentId.asStateFlow()
-
-    private val _snackbarMessage = MutableStateFlow<String?>(null)
-    val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
-
-    fun showCreateFolderSheet() {
-        _createFolderParentId.value = currentFolderId
-        _showCreateFolderSheet.value = true
-    }
-
-    fun hideCreateFolderSheet() {
-        _showCreateFolderSheet.value = false
-    }
-
-    fun createFolder(name: String) {
-        if (name.isBlank()) return
-        viewModelScope.launch(coroutineDispatcher) {
-            val folder = BookmarkFolder(
-                name = name.trim(),
-                parentId = _createFolderParentId.value
-            )
-            folderRepository.saveAndSyncFolder(folder)
-            withContext(Dispatchers.Main) {
-                hideCreateFolderSheet()
-                _snackbarMessage.value = "Folder created"
-                refreshScreen(currentFolderId)
-            }
-        }
+    /** Opens the folder sheet to make a folder inside the folder on screen. */
+    fun openCreateSheet() {
+        folderSheet.open(FolderSheetMode.Create(standalone = true), currentFolderId)
     }
 
     fun clearSnackbarMessage() {
@@ -421,9 +306,6 @@ class FolderViewModel @Inject constructor(
     }
 
     // ========== End Multiselect Functions ==========
-
-    /** The folder sheet that Recents and Folders share; only one of them shows it at a time. */
-    val folderSheet = FolderSheetController(folderRepository, viewModelScope, coroutineDispatcher)
 
     private var moveJob: Job? = null
 
@@ -484,31 +366,4 @@ class FolderViewModel @Inject constructor(
         }
         return false
     }
-
-     val folderSelectionStateFlow: StateFlow<FolderSelectionState> = combine(
-        currentFolderDisplayed,
-        selectedFolder,
-        showFolderSelection
-    ) { currentFolderDisplayed, selectedFolder, showFolderSelection -> FolderSelectionState(
-        currentFolder = currentFolderDisplayed,
-        selectedFolder = selectedFolder,
-        showFolderSelector = showFolderSelection,
-        toggleFolderSelection = { toggleFolderSelection() },
-        onClick = ::refreshCurrentFolder,
-        onFolderSelected = ::selectFolder,
-        updateBookmarkFolders = ::updateBookmarkFolders,
-        createFolder = ::createFolderInCurrent
-    ) }.stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5000), FolderSelectionState())
 }
-
-data class FolderSelectionState(
-    val currentFolder: FileTree = FileTree(),
-    val selectedFolder: FileTree? = null,
-    val showFolderSelector: Boolean = false,
-    val toggleFolderSelection: () -> Unit = {},
-    val onClick: (FileTree) -> Unit = {},
-    val onFolderSelected: (FileTree) -> Unit = {},
-    val updateBookmarkFolders: (List<Long>) -> Unit = {},
-    val createFolder: (String) -> Unit = {}
-)
