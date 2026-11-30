@@ -1,6 +1,7 @@
 package xyz.graphitenerd.tassel.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 /**
  * The colour of the hard offset shadow under raised controls (the bottom bar buttons and the
@@ -10,4 +11,7 @@ import androidx.compose.ui.graphics.Color
 object ElevationTokens {
     val shadowRaisedLight = Color(0xFF141414)
     val shadowRaisedDark = Color(0xFF4A4A45)
+
+    /** How far the shadow-raised offset falls, right and down. */
+    val shadowRaisedOffset = 3.dp
 }
