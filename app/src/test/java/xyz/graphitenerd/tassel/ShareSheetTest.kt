@@ -2,6 +2,10 @@ package xyz.graphitenerd.tassel
 
 import android.os.Build
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -66,13 +70,24 @@ class ShareSheetTest {
     private var retries = 0
     private var idles = 0
 
+    private val shown = mutableStateOf<ShareUiState?>(null)
+    private var fontScale by mutableFloatStateOf(1f)
+
+    /** Shows [state]; a second call in a test changes what is shown, as a new state would. */
     private fun show(state: ShareUiState, fontScale: Float = 1f) {
+        this.fontScale = fontScale
+        val first = shown.value == null
+        shown.value = state
+        if (!first) {
+            compose.waitForIdle()
+            return
+        }
         compose.setContent {
             val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+            CompositionLocalProvider(LocalDensity provides Density(density.density, this.fontScale)) {
                 TasselTheme(darkTheme = false) {
                     ShareSheetContent(
-                        state = state,
+                        state = shown.value ?: return@TasselTheme,
                         onChangeFolder = { changes++ },
                         onUndo = { undos++ },
                         onClose = { closes++ },

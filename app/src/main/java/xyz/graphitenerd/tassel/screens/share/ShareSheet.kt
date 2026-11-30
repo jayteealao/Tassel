@@ -149,35 +149,43 @@ fun ShareSheetContent(
 ) {
     val colors = tasselColors()
     val scrimTaps = remember { MutableInteractionSource() }
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.scrim)
-            .clickable(
-                interactionSource = scrimTaps,
-                indication = null,
-                onClickLabel = ShareCopy.CLOSE,
-                onClick = onClose
-            )
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-        verticalArrangement = Arrangement.Bottom
-    ) {
-        // Bounded by the window, so a card taller than the screen (font scale 2) scrolls.
-        Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            if (state.phase != SharePhase.Starting) {
-                ShareCard(
-                    state = state,
-                    onChangeFolder = onChangeFolder,
-                    onUndo = onUndo,
-                    onClose = onClose,
-                    onRetry = onRetry,
-                    modifier = Modifier.padding(
-                        top = DesignTokens.Space.space2,
-                        start = DesignTokens.Space.gutter,
-                        end = DesignTokens.Space.gutter,
-                        bottom = DesignTokens.Space.space4
-                    )
+    Box(modifier.fillMaxSize()) {
+        // The scrim sits behind the card, not around it: a clickable parent would merge the
+        // card's pane, status and buttons into one spoken node.
+        Box(
+            Modifier
+                .matchParentSize()
+                .background(colors.scrim)
+                .clickable(
+                    interactionSource = scrimTaps,
+                    indication = null,
+                    onClickLabel = ShareCopy.CLOSE,
+                    onClick = onClose
                 )
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+            verticalArrangement = Arrangement.Bottom
+        ) {
+            // Bounded by the window, so a card taller than the screen (font scale 2) scrolls.
+            Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                if (state.phase != SharePhase.Starting) {
+                    ShareCard(
+                        state = state,
+                        onChangeFolder = onChangeFolder,
+                        onUndo = onUndo,
+                        onClose = onClose,
+                        onRetry = onRetry,
+                        modifier = Modifier.padding(
+                            top = DesignTokens.Space.space2,
+                            start = DesignTokens.Space.gutter,
+                            end = DesignTokens.Space.gutter,
+                            bottom = DesignTokens.Space.space4
+                        )
+                    )
+                }
             }
         }
     }
