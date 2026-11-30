@@ -92,72 +92,74 @@ fun FormTextField(
         else -> colors.surface
     }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1)) {
-        // The field itself carries the label as its name, so it is not read twice.
-        Text(
-            text = label,
-            color = colors.text,
-            fontSize = DesignTokens.Type.textSm,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.clearAndSetSemantics { }
-        )
-        Row(
+        BasicTextField(
+            state = state,
+            enabled = enabled,
+            lineLimits = if (multiLine) {
+                TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 3)
+            } else {
+                TextFieldLineLimits.SingleLine
+            },
+            textStyle = TextStyle(
+                color = if (enabled) colors.text else colors.textSecondary,
+                fontSize = DesignTokens.Type.textMd,
+                lineHeight = DesignTokens.Type.textMd * BODY_LEADING
+            ),
+            cursorBrush = SolidColor(colors.text),
+            interactionSource = interaction,
+            // The label is drawn inside the field's decorator, so a screen reader reads it as the
+            // field's name together with the text typed in it, and a tap on it focuses the field.
+            // The padding sits inside the field, so the whole box height is its touch target.
+            decorator = TextFieldDecorator { innerTextField ->
+                Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1)) {
+                    Text(
+                        text = label,
+                        color = colors.text,
+                        fontSize = DesignTokens.Type.textSm,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = DesignTokens.Size.sizeControl)
+                            .clip(shape)
+                            .background(ground)
+                            .border(DesignTokens.Radius.borderWidth, borderColor, shape)
+                            .padding(horizontal = DesignTokens.Space.space3),
+                        horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2),
+                        verticalAlignment = if (multiLine) Alignment.Top else Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = if (enabled) colors.text else colors.textSecondary,
+                            modifier = Modifier
+                                .then(if (multiLine) Modifier.padding(top = DesignTokens.Space.space3) else Modifier)
+                                .size(DesignTokens.Size.sizeIcon)
+                        )
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = DesignTokens.Size.sizeControl)
+                                .padding(vertical = DesignTokens.Space.space3)) {
+                            if (state.text.isEmpty() && placeholder != null) {
+                                Text(
+                                    text = placeholder,
+                                    color = colors.textSecondary,
+                                    fontSize = DesignTokens.Type.textMd,
+                                    maxLines = if (multiLine) 3 else 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            innerTextField()
+                        }
+                    }
+                }
+            },
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = DesignTokens.Size.sizeControl)
-                .clip(shape)
-                .background(ground)
-                .border(DesignTokens.Radius.borderWidth, borderColor, shape)
-                .padding(horizontal = DesignTokens.Space.space3),
-            horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2),
-            verticalAlignment = if (multiLine) Alignment.Top else Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (enabled) colors.text else colors.textSecondary,
-                modifier = Modifier
-                    .then(if (multiLine) Modifier.padding(top = DesignTokens.Space.space3) else Modifier)
-                    .size(DesignTokens.Size.sizeIcon)
-            )
-            BasicTextField(
-                state = state,
-                enabled = enabled,
-                lineLimits = if (multiLine) {
-                    TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 3)
-                } else {
-                    TextFieldLineLimits.SingleLine
-                },
-                textStyle = TextStyle(
-                    color = if (enabled) colors.text else colors.textSecondary,
-                    fontSize = DesignTokens.Type.textMd,
-                    lineHeight = DesignTokens.Type.textMd * BODY_LEADING
-                ),
-                cursorBrush = SolidColor(colors.text),
-                interactionSource = interaction,
-                // The padding sits inside the field, so the whole box height is its touch target.
-                decorator = TextFieldDecorator { innerTextField ->
-                    Box(Modifier.padding(vertical = DesignTokens.Space.space3)) {
-                        if (state.text.isEmpty() && placeholder != null) {
-                            Text(
-                                text = placeholder,
-                                color = colors.textSecondary,
-                                fontSize = DesignTokens.Type.textMd,
-                                maxLines = if (multiLine) 3 else 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        innerTextField()
-                    }
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = DesignTokens.Size.sizeControl)
-                    .semantics {
-                        contentDescription = label
-                        if (error != null) error(error)
-                    }
-            )
-        }
+                .semantics { if (error != null) error(error) }
+        )
         if (error != null) {
             Text(
                 text = error,

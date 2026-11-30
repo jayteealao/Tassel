@@ -393,12 +393,6 @@ private fun NameField(
         ),
         verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1)
     ) {
-        Text(
-            text = FolderSheetCopy.NAME,
-            color = colors.text,
-            fontSize = DesignTokens.Type.textSm,
-            fontWeight = FontWeight.Medium
-        )
         BasicTextField(
             state = field,
             enabled = !form.saving,
@@ -416,12 +410,18 @@ private fun NameField(
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focusRequester)
-                .semantics {
-                    contentDescription = FolderSheetCopy.NAME
-                    form.error?.let { error(it) }
-                }
+                .semantics { form.error?.let { error(it) } }
                 .onFocusChanged { focused = it.isFocused },
+            // The label is drawn inside the decorator, so a screen reader reads it as the field's
+            // name together with the name typed in it.
             decorator = { inner ->
+                Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1)) {
+                Text(
+                    text = FolderSheetCopy.NAME,
+                    color = colors.text,
+                    fontSize = DesignTokens.Type.textSm,
+                    fontWeight = FontWeight.Medium
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -446,6 +446,7 @@ private fun NameField(
                         modifier = Modifier.size(DesignTokens.Size.sizeIcon)
                     )
                     Box(Modifier.weight(1f)) { inner() }
+                }
                 }
             }
         )

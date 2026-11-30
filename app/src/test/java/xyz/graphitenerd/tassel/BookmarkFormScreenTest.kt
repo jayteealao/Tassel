@@ -17,7 +17,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -89,7 +89,8 @@ class BookmarkFormScreenTest {
     }
 
     /** A text field by the label it is read with; the label above it is not read separately. */
-    private fun field(name: String) = compose.onNode(hasContentDescription(name))
+    private fun field(name: String) =
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText) and hasText(name))
 
     @Test
     fun anEmptyAddOffersTheClipboardLink() {
@@ -247,5 +248,8 @@ class BookmarkFormScreenTest {
             Thread.sleep(5)
         }
         assertEquals("ardia.dev", vm.form.value.address)
+        // A screen reader reads the field by its label together with the text typed in it.
+        field("Link").assert(hasText("ardia.dev"))
+        field("Link").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
     }
 }
