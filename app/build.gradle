@@ -64,13 +64,13 @@ android {
             profileable = false
         }
         debug {
-            // The same key as release when it is available, so installs keep the app's data.
-            signingConfig = hasReleaseSigning ? signingConfigs.release : signingConfigs.debug
+            // The Android debug key, so debug builds never depend on the release secrets.
+            signingConfig = signingConfigs.debug
             debuggable = true
         }
         benchmark {
             initWith buildTypes.release
-            signingConfig = hasReleaseSigning ? signingConfigs.release : signingConfigs.debug
+            signingConfig = signingConfigs.debug
             matchingFallbacks = ['release']
             debuggable = false
             profileable = true

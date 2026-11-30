@@ -2,19 +2,6 @@ plugins {
     alias(libs.plugins.android.test)
 }
 
-// The same signing values as the app (see app/build.gradle); the debug key when they are absent.
-def signingValue = { String name ->
-    providers.gradleProperty(name)
-        .orElse(providers.environmentVariable("TASSEL_" + name))
-        .getOrNull()
-}
-def keystoreFile = signingValue("KEYSTORE_FILE")
-def keystorePassword = signingValue("KEYSTORE_PASSWORD")
-def signingKeyAlias = signingValue("SIGNING_KEY_ALIAS")
-def signingKeyPassword = signingValue("SIGNING_KEY_PASSWORD")
-def hasReleaseSigning = [keystoreFile, keystorePassword, signingKeyAlias, signingKeyPassword]
-    .every { it != null && !it.isEmpty() }
-
 android {
     namespace = "com.github.jayteealao.benchmark"
     compileSdk = 37
@@ -34,22 +21,11 @@ android {
         testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"
     }
 
-    signingConfigs {
-        if (hasReleaseSigning) {
-            release {
-                storeFile = file(keystoreFile)
-                storePassword = keystorePassword
-                keyAlias = signingKeyAlias
-                keyPassword = signingKeyPassword
-            }
-        }
-    }
-
     buildTypes {
         // Benchmarks the app's minified "benchmark" build type, which behaves like release.
         benchmark {
             debuggable = true
-            signingConfig = hasReleaseSigning ? signingConfigs.release : signingConfigs.debug
+            signingConfig = signingConfigs.debug
             matchingFallbacks = ["release"]
         }
     }
