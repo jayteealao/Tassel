@@ -73,6 +73,8 @@ class MainActivity : ComponentActivity() {
                 ModalDrawer(
                     drawerState = drawerState,
                     gesturesEnabled = drawerState.isOpen,
+                    // The whole sheet, under the system bars too, is one raised surface.
+                    drawerBackgroundColor = tasselColors().surfaceRaised,
                     drawerContent = {
                         NavDrawerContent(
                             modifier = Modifier.windowInsetsPadding(
