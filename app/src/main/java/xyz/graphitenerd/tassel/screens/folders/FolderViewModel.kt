@@ -21,10 +21,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
@@ -32,10 +35,17 @@ import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.DeletedFolderWithBookmarks
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderRowUi
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
+import xyz.graphitenerd.tassel.ui.foldersheet.HOME_CRUMB
 import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
+import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
+import xyz.graphitenerd.tassel.ui.foldersheet.UndoFallback
+import xyz.graphitenerd.tassel.ui.foldersheet.folderPath
+import xyz.graphitenerd.tassel.ui.foldersheet.folderRows
 import xyz.graphitenerd.tassel.ui.state.LongListSaver
 import xyz.graphitenerd.tassel.ui.state.transformContainer
 
@@ -91,6 +101,35 @@ class FolderViewModel @AssistedInject constructor(
         }
         .map { (_, folder) -> folder }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Grows with each retry, so a retry subscribes to the lists again. */
+    private val retryTrigger = MutableStateFlow(0)
+
+    /** The last path shown, kept while the next folder loads or when its path cannot be read. */
+    @Volatile
+    private var lastPath: List<FolderCrumb> = listOf(HOME_CRUMB)
+
+    /**
+     * Everything the Folders list draws: the path from Home, the subfolder rows with their counts,
+     * the folder's bookmarks, and whether they are still loading or failed to load.
+     */
+    val listState: StateFlow<FolderListUi> = combine(currentFolderIdFlow, retryTrigger) { id, _ ->
+        id
+    }
+        .flatMapLatest { id ->
+            combine(
+                folderRepository.observeFolderSummaries(id).map { folderRows(it) },
+                bookmarkRepository.getBookmarksByFolders(id),
+                folderRepository.observeFolder(id).map { folderPath(folderRepository, id) }
+            ) { rows, marks, path ->
+                FolderListUi(path = path ?: lastPath, rows = rows, bookmarks = marks)
+            }
+                .onEach { lastPath = it.path }
+                .onStart { emit(FolderListUi(path = lastPath, loading = true)) }
+                .catch { emit(FolderListUi(path = lastPath, error = true)) }
+        }
+        .flowOn(coroutineDispatcher)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, FolderListUi(loading = true))
 
     private val selectionEvents = Channel<FolderEvent>(Channel.UNLIMITED)
 
@@ -379,6 +418,44 @@ class FolderViewModel @AssistedInject constructor(
      */
     fun confirmMove(bookmarkIds: List<Long>, folderIds: List<Long>, onDone: () -> Unit) =
         mover.confirm(bookmarkIds, folderIds, onDone)
+
+    /** The last move, shown in a snackbar with Undo until it closes. */
+    val lastMove: StateFlow<MoveRecord?> = mover.lastMove
+
+    /** The last undo that sent bookmarks to Home because their folder is gone. */
+    val undoFallback: StateFlow<UndoFallback?> = mover.undoFallback
+
+    /** Puts each item of [record] back where it was. */
+    fun undoMove(record: MoveRecord) = mover.undo(record)
+
+    /** The move snackbar closed without an undo. */
+    fun moveSnackbarDone() = mover.clearLastMove()
+
+    /** Loads the folder's lists again after they failed to load. */
+    fun retry() {
+        retryTrigger.value++
+    }
+}
+
+/**
+ * The Folders list of one folder: the [path] from Home to it, its subfolder [rows], its
+ * [bookmarks], and whether they are [loading] or failed to load ([error]).
+ */
+data class FolderListUi(
+    val path: List<FolderCrumb> = listOf(HOME_CRUMB),
+    val rows: List<FolderRowUi> = emptyList(),
+    val bookmarks: List<Bookmark> = emptyList(),
+    val loading: Boolean = false,
+    val error: Boolean = false
+) {
+    /** The folder on screen. */
+    val here: FolderCrumb get() = path.lastOrNull() ?: HOME_CRUMB
+
+    /** The folder above the one on screen, where Up goes; null at Home. */
+    val parent: FolderCrumb? get() = path.getOrNull(path.size - 2)
+
+    /** Loaded, with no subfolder and no bookmark. */
+    val isEmpty: Boolean get() = !loading && !error && rows.isEmpty() && bookmarks.isEmpty()
 }
 
 /** What a person does with the selection in Folders. */
