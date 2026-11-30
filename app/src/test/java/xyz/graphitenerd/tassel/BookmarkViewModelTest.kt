@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -29,12 +30,11 @@ import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.service.AccountServiceImpl
 import xyz.graphitenerd.tassel.service.StorageServiceImpl
-import java.io.IOException
 
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)
 @Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
-//@RunWith(RobolectricTestRunner::class)
+// @RunWith(RobolectricTestRunner::class)
 open class BookmarkViewModelTest {
 
     @get:Rule
@@ -55,7 +55,8 @@ open class BookmarkViewModelTest {
     fun createDb() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(
-            context, AppDatabase::class.java
+            context,
+            AppDatabase::class.java
         ).allowMainThreadQueries()
             .build()
         bookmarkDao = db.bookmarkDao()
@@ -76,26 +77,26 @@ open class BookmarkViewModelTest {
             bookmarkRepository = repository as BookmarkRepository,
             folderRepository = folderRepository,
             storageService = storageService,
-            accountService = accountService,
+            accountService = accountService
 //            coroutineDispatcher = testDispatcher
         )
 
         runTest {
 //            launch(Dispatchers.IO) {
-                db.folderDao().insertFolder(
-                    BookmarkFolder(
-                        id = 1,
-                        name = "HOME",
-                        parentId = null
-                    )
+            db.folderDao().insertFolder(
+                BookmarkFolder(
+                    id = 1,
+                    name = "HOME",
+                    parentId = null
                 )
-                folders.forEach {
-                    db.folderDao().insertFolder(it)
-                }
+            )
+            folders.forEach {
+                db.folderDao().insertFolder(it)
+            }
 //            }
 //            advanceUntilIdle()
 //            bookmarks.forEach {
-////                this.launch(Dispatchers.IO) {
+// //                this.launch(Dispatchers.IO) {
 //                    bookmarkDao.insertBookmark(it)
 //                }
             advanceUntilIdle()

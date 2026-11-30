@@ -1,3 +1,6 @@
+// The bookmark fixtures below keep their real URLs, titles and descriptions on one line each.
+@file:Suppress("ktlint:standard:max-line-length")
+
 package xyz.graphitenerd.tassel
 
 import androidx.paging.PagingData
@@ -18,7 +21,9 @@ import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 
 /** An in-memory stand-in for the bookmark and folder repositories, seeded with [bookmarks] and [folders]. */
-class FakeRepository : IBookmarkRepository, IFolderRepository {
+class FakeRepository :
+    IBookmarkRepository,
+    IFolderRepository {
 
     private val storedBookmarks = bookmarks.toMutableList()
     private val storedFolders = folders.toMutableList()
@@ -47,11 +52,18 @@ class FakeRepository : IBookmarkRepository, IFolderRepository {
 
     override fun getBookmarkById(id: Long): Bookmark = storedBookmarks.first { it.id == id }
 
-    override fun getBookmarksById(ids: List<Long>): List<Bookmark> = storedBookmarks.filter { it.id in ids }
+    override fun getBookmarksById(ids: List<Long>): List<Bookmark> = storedBookmarks.filter {
+        it.id in
+            ids
+    }
 
-    override fun getLastSavedBookmark(time: Long): List<Bookmark> = storedBookmarks.filter { it.creationDate > time }
+    override fun getLastSavedBookmark(time: Long): List<Bookmark> = storedBookmarks.filter {
+        it.creationDate >
+            time
+    }
 
-    override fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>> = flowOf(getBookmarksByFolderId(id))
+    override fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>> =
+        flowOf(getBookmarksByFolderId(id))
 
     override fun getBookmarksByFolderId(folderId: Long): List<Bookmark> =
         storedBookmarks.filter { it.folderId == folderId }
@@ -68,7 +80,8 @@ class FakeRepository : IBookmarkRepository, IFolderRepository {
 
     override fun syncBookmarksFromCloud(onComplete: () -> Unit) = onComplete()
 
-    override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> = flowOf(PagingData.from(storedBookmarks.toList()))
+    override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> =
+        flowOf(PagingData.from(storedBookmarks.toList()))
 
     override fun deleteBookmark(bookmarks: List<Bookmark>) {
         storedBookmarks.removeAll { stored -> bookmarks.any { it.rawUrl == stored.rawUrl } }
@@ -83,12 +96,14 @@ class FakeRepository : IBookmarkRepository, IFolderRepository {
         storedBookmarks.filter { it.id == bookmarkId }.forEach { it.folderId = folderId }
     }
 
-    override fun getSmartCollectionBookmarks(collection: SmartCollection): Flow<PagingData<Bookmark>> =
-        flowOf(PagingData.empty())
+    override fun getSmartCollectionBookmarks(
+        collection: SmartCollection
+    ): Flow<PagingData<Bookmark>> = flowOf(PagingData.empty())
 
     override fun getSmartCollectionCount(collection: SmartCollection): Flow<Int> = flowOf(0)
 
-    override fun getSmartCollectionsWithCounts(): Flow<List<SmartCollectionWithCount>> = flowOf(emptyList())
+    override fun getSmartCollectionsWithCounts(): Flow<List<SmartCollectionWithCount>> =
+        flowOf(emptyList())
 
     override fun updateReadStatus(url: String, isRead: Boolean) {
         storedBookmarks.filter { it.rawUrl == url }.forEach { it.isRead = isRead }
@@ -107,9 +122,15 @@ class FakeRepository : IBookmarkRepository, IFolderRepository {
 
     override fun getFolderById(id: Long): BookmarkFolder = storedFolders.first { it.id == id }
 
-    override fun getFoldersByParentId(id: Long?): List<BookmarkFolder> = storedFolders.filter { it.parentId == id }
+    override fun getFoldersByParentId(id: Long?): List<BookmarkFolder> = storedFolders.filter {
+        it.parentId ==
+            id
+    }
 
-    override fun getFolderByName(name: String): BookmarkFolder = storedFolders.first { it.name == name }
+    override fun getFolderByName(name: String): BookmarkFolder = storedFolders.first {
+        it.name ==
+            name
+    }
 
     override fun insertFolder(folder: BookmarkFolder) {
         storedFolders.removeAll { it.id == folder.id }
@@ -139,8 +160,9 @@ class FakeRepository : IBookmarkRepository, IFolderRepository {
     }
 }
 
-object BoolAsStringSerializer: KSerializer<Boolean> {
-    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("synced", PrimitiveKind.STRING)
+object BoolAsStringSerializer : KSerializer<Boolean> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("synced", PrimitiveKind.STRING)
 
     override fun deserialize(decoder: Decoder): Boolean {
         val string = decoder.decodeString()
@@ -151,7 +173,6 @@ object BoolAsStringSerializer: KSerializer<Boolean> {
         val string = if (value) 1 else 0
         encoder.encodeString(string.toString())
     }
-
 }
 
 val bookmarks = listOf(
@@ -238,7 +259,7 @@ val bookmarks = listOf(
         folderId = 5,
         creationDate = 1664828069362,
         synced = true
-    ),
+    )
 )
 
 val folders: List<BookmarkFolder> = listOf(
