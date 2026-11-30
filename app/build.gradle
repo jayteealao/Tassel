@@ -144,6 +144,7 @@ dependencies {
     implementation libs.compose.ui.tooling.preview
     implementation libs.compose.runtime.tracing
     implementation libs.compose.material3
+    implementation libs.compose.material3.adaptive
 
 //    compose interop
     implementation libs.androidx.activity.compose
