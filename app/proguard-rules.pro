@@ -68,9 +68,16 @@
 -keep class com.squareup.okhttp.** { *; }
 -keep interface com.squareup.okhttp.** { *; }
 
--keepattributes Signature
--keepattributes *Annotation*
+-keepattributes Signature,*Annotation*
 
-#// You can specify any path and filename.
--printconfiguration ./tmp/full-r8-config.txt
--printusage ./tmp/usage.txt
+# Firestore maps documents to these classes by reflection (toObject/set): keep their
+# no-argument constructors, fields and accessors under R8 full mode.
+-keep class xyz.graphitenerd.tassel.model.** {
+    <init>();
+    <fields>;
+    public <methods>;
+}
+
+# Diagnostic output of the shrinker.
+-printconfiguration build/outputs/r8/full-r8-config.txt
+-printusage build/outputs/r8/usage.txt
