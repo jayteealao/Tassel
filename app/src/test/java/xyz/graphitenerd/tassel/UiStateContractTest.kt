@@ -13,6 +13,7 @@ import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.folders.FolderSelection
 import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
+import xyz.graphitenerd.tassel.screens.settings.SettingsUiState
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 
 /**
@@ -28,7 +29,8 @@ class UiStateContractTest {
         SmartCollectionUiState::class.java,
         BookmarkFormState::class.java,
         AddBookmarkUiState::class.java,
-        FolderSheetUiState::class.java
+        FolderSheetUiState::class.java,
+        SettingsUiState::class.java
     )
 
     @Test
