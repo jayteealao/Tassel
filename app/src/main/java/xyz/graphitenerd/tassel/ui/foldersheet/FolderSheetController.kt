@@ -10,11 +10,14 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.model.FolderSummary
 
 /**
  * Holds the state of the folder sheet: which folder it shows, what is picked, and the create form.
@@ -58,7 +61,11 @@ class FolderSheetController(
         browse(startFolderId)
     }
 
-    /** Shows [folderId] and its subfolders; [pick] is picked once they load. */
+    /**
+     * Shows [folderId] and its subfolders; [pick] is picked once they load. The rows follow the
+     * database: a folder added, renamed or deleted under this one shows at once, and when the
+     * folder itself is deleted (by sync, say) the sheet moves to the crumb before it, or Home.
+     */
     fun browse(folderId: Long, pick: Long? = null) {
         loadJob?.cancel()
         val previousPath = _state.value.path
@@ -67,10 +74,28 @@ class FolderSheetController(
         }
         loadJob = scope.launch {
             try {
-                val (path, rows) = withContext(dispatcher) { load(folderId, previousPath) }
-                _state.update {
-                    it.copy(folderId = path.last().id, path = path, rows = rows, loading = false)
-                }
+                val path = withContext(dispatcher) { resolvePath(folderId, previousPath) }
+                val shownId = path.last().id
+                _state.update { it.copy(folderId = shownId, path = path) }
+                combine(
+                    folders.observeFolder(shownId),
+                    folders.observeFolderSummaries(shownId)
+                ) { folder, summaries -> (folder != null) to toRows(summaries) }
+                    .flowOn(dispatcher)
+                    .collect { (exists, rows) ->
+                        if (!exists && shownId != HOME_FOLDER_ID) {
+                            val back = path.dropLast(1).lastOrNull()?.id ?: HOME_FOLDER_ID
+                            browse(back, _state.value.pickedId)
+                            return@collect
+                        }
+                        _state.update { current ->
+                            current.copy(
+                                rows = rows,
+                                loading = false,
+                                pickedId = current.pickedId?.takeIf { id -> rows.any { it.id == id } }
+                            )
+                        }
+                    }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -189,19 +214,21 @@ class FolderSheetController(
         _state.update { it.copy(create = form) }
     }
 
-    /** The path from Home to [folderId] and its rows. A folder that no longer exists falls back to its parent, then Home. */
-    private suspend fun load(
+    /** The path from Home to [folderId]. A folder that no longer exists falls back to its parent, then Home. */
+    private suspend fun resolvePath(
         folderId: Long,
         previousPath: List<FolderCrumb>
-    ): Pair<List<FolderCrumb>, List<FolderRowUi>> {
-        val path = pathTo(folderId)
-            ?: previousPath.takeWhile { it.id != folderId }.lastOrNull()?.let { pathTo(it.id) }
-            ?: pathTo(HOME_FOLDER_ID)
-            ?: listOf(FolderCrumb(HOME_FOLDER_ID, FolderSheetCopy.HOME))
+    ): List<FolderCrumb> = pathTo(folderId)
+        ?: previousPath.takeWhile { it.id != folderId }.lastOrNull()?.let { pathTo(it.id) }
+        ?: pathTo(HOME_FOLDER_ID)
+        ?: listOf(FolderCrumb(HOME_FOLDER_ID, FolderSheetCopy.HOME))
+
+    /** The rows of [summaries], without the folders that the sheet's move excludes. */
+    private fun toRows(summaries: List<FolderSummary>): List<FolderRowUi> {
         val excluded = (_state.value.mode as? FolderSheetMode.Move)?.excludedFolderIds
             ?: (_state.value.returnMode as? FolderSheetMode.Move)?.excludedFolderIds
             ?: emptySet()
-        val rows = folders.getFolderSummaries(path.last().id)
+        return summaries
             .filterNot { it.id in excluded }
             .map { summary ->
                 FolderRowUi(
@@ -215,7 +242,6 @@ class FolderSheetController(
                     hasSubfolders = summary.folderCount > 0
                 )
             }
-        return path to rows
     }
 
     /** The crumbs from Home down to [folderId], or null when that folder does not exist. */
@@ -223,7 +249,13 @@ class FolderSheetController(
         val crumbs = ArrayDeque<FolderCrumb>()
         var id: Long? = folderId
         while (id != null && crumbs.size < MAX_DEPTH) {
-            val folder = runCatching { folders.getFolderById(id) }.getOrNull() ?: return null
+            val folder = try {
+                folders.getFolderById(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                return null
+            }
             crumbs.addFirst(
                 FolderCrumb(folder.id, FolderSheetCopy.displayName(folder.id, folder.name))
             )
