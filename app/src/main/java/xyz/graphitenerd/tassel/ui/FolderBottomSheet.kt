@@ -1,361 +1,406 @@
 package xyz.graphitenerd.tassel.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Divider
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.ModalBottomSheetLayout
-import androidx.compose.material.ModalBottomSheetState
-import androidx.compose.material.OutlinedTextField
-import androidx.compose.material.Text
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.outlined.CreateNewFolder
-import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import xyz.graphitenerd.tassel.ui.components.ButtonTone
+import xyz.graphitenerd.tassel.ui.components.Breadcrumb
+import xyz.graphitenerd.tassel.ui.components.Notice
+import xyz.graphitenerd.tassel.ui.components.NoticeTone
+import xyz.graphitenerd.tassel.ui.components.TasselButton
+import xyz.graphitenerd.tassel.ui.components.TasselColors
+import xyz.graphitenerd.tassel.ui.components.TasselListItem
+import xyz.graphitenerd.tassel.ui.components.focusOutline
+import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.foldersheet.CreateForm
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
+import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
-@OptIn(ExperimentalMaterialApi::class)
+/**
+ * The folder sheet: one modal sheet that moves bookmarks, chooses where a bookmark is saved, and
+ * creates folders. [state] says which job and what to show; the callbacks report what the person
+ * did. It shows while [FolderSheetUiState.visible] is true and slides away when it turns false.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FolderBottomSheet(
-    sheetState: ModalBottomSheetState,
-    currentFolder: FileTree,
-    selectedFolder: FileTree?,
-    onNavigateToFolder: (FileTree) -> Unit,
-    onFolderSelected: (FileTree) -> Unit,
-    onCreateFolder: (String) -> Unit,
+    state: FolderSheetUiState,
     onDismiss: () -> Unit,
+    onBrowse: (Long) -> Unit,
+    onPick: (Long) -> Unit,
+    onStartCreate: () -> Unit,
+    onNameChange: (String) -> Unit,
+    onSubmitCreate: () -> Unit,
+    onCancelCreate: () -> Unit,
     onConfirm: () -> Unit,
-    showCreateFolderExpanded: Boolean = false,
-    content: @Composable () -> Unit
+    onRetry: () -> Unit,
 ) {
-    ModalBottomSheetLayout(
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+    val scope = rememberCoroutineScope()
+    var open by remember { mutableStateOf(state.visible) }
+    LaunchedEffect(state.visible) {
+        if (state.visible) {
+            open = true
+        } else if (open) {
+            sheetState.hide()
+            open = false
+        }
+    }
+    if (!open && !state.visible) return
+
+    val colors = tasselColors()
+    val close: () -> Unit = {
+        scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
+    }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
         sheetState = sheetState,
-        sheetShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-        sheetBackgroundColor = Color.White,
-        sheetContent = {
-            FolderBottomSheetContent(
-                currentFolder = currentFolder,
-                selectedFolder = selectedFolder,
-                onNavigateToFolder = onNavigateToFolder,
-                onFolderSelected = onFolderSelected,
-                onCreateFolder = onCreateFolder,
-                onDismiss = onDismiss,
-                onConfirm = onConfirm,
-                showCreateFolderExpanded = showCreateFolderExpanded
+        shape = RoundedCornerShape(topStart = DesignTokens.Radius.radiusLg, topEnd = DesignTokens.Radius.radiusLg),
+        containerColor = colors.surfaceRaised,
+        contentColor = colors.text,
+        tonalElevation = 0.dp,
+        scrimColor = colors.scrim,
+        dragHandle = {
+            BottomSheetDefaults.DragHandle(
+                width = DesignTokens.Size.sizeControl,
+                height = DesignTokens.Space.space1,
+                color = colors.border,
             )
         },
-        content = content
-    )
+    ) {
+        FolderSheetContent(
+            state = state,
+            colors = colors,
+            onClose = close,
+            onBrowse = onBrowse,
+            onPick = onPick,
+            onStartCreate = onStartCreate,
+            onNameChange = onNameChange,
+            onSubmitCreate = onSubmitCreate,
+            onCancelCreate = onCancelCreate,
+            onConfirm = onConfirm,
+            onRetry = onRetry,
+        )
+    }
 }
 
+/** The inside of the folder sheet, without the sheet itself, so tests and previews can draw it. */
 @Composable
-fun FolderBottomSheetContent(
-    currentFolder: FileTree,
-    selectedFolder: FileTree?,
-    onNavigateToFolder: (FileTree) -> Unit,
-    onFolderSelected: (FileTree) -> Unit,
-    onCreateFolder: (String) -> Unit,
-    onDismiss: () -> Unit,
+fun FolderSheetContent(
+    state: FolderSheetUiState,
+    onClose: () -> Unit,
+    onBrowse: (Long) -> Unit,
+    onPick: (Long) -> Unit,
+    onStartCreate: () -> Unit,
+    onNameChange: (String) -> Unit,
+    onSubmitCreate: () -> Unit,
+    onCancelCreate: () -> Unit,
     onConfirm: () -> Unit,
-    showCreateFolderExpanded: Boolean = false
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    colors: TasselColors = tasselColors(),
 ) {
-    var showCreateFolder by remember { mutableStateOf(showCreateFolderExpanded) }
-    var newFolderName by remember { mutableStateOf("") }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
-    ) {
-        // Header with close button and title
+    val title = FolderSheetCopy.title(state.mode)
+    val create = state.create
+    Column(modifier.fillMaxWidth().semantics { paneTitle = title }) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = DesignTokens.Space.space1, end = DesignTokens.Space.space4),
+            horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onDismiss) {
-                Icon(
-                    imageVector = Icons.Filled.Close,
-                    contentDescription = "Close",
-                    tint = Color.Black
-                )
+            IconButton(
+                onClick = onClose,
+                modifier = Modifier.focusOutline().size(DesignTokens.Size.sizeTarget),
+            ) {
+                Icon(Icons.Filled.Close, contentDescription = FolderSheetCopy.CLOSE, tint = colors.text)
             }
             Text(
-                text = "Move to folder",
-                fontSize = 18.sp,
+                text = title,
+                color = colors.text,
+                fontSize = DesignTokens.Type.textLg,
+                lineHeight = DesignTokens.Type.textLg * 1.25f,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
+                modifier = Modifier.weight(1f).semantics { heading() },
             )
-            Spacer(modifier = Modifier.width(48.dp))
         }
-
-        Divider(color = Color.Black, modifier = Modifier.padding(vertical = 8.dp))
-
-        // Create New Folder section
-        if (showCreateFolder) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = newFolderName,
-                    onValueChange = { newFolderName = it },
-                    placeholder = { Text("Folder name") },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    colors = TextFieldDefaults.outlinedTextFieldColors(
-                        focusedBorderColor = Color.Black,
-                        cursorColor = Color.Black
-                    ),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            if (newFolderName.isNotBlank()) {
-                                onCreateFolder(newFolderName)
-                                newFolderName = ""
-                                showCreateFolder = false
-                            }
-                        }
-                    )
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                IconButton(
-                    onClick = {
-                        if (newFolderName.isNotBlank()) {
-                            onCreateFolder(newFolderName)
-                            newFolderName = ""
-                            showCreateFolder = false
-                        }
-                    }
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Check,
-                        contentDescription = "Create",
-                        tint = Color.Black
-                    )
-                }
-                IconButton(
-                    onClick = {
-                        newFolderName = ""
-                        showCreateFolder = false
-                    }
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = "Cancel",
-                        tint = Color.Gray
-                    )
-                }
-            }
-        } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { showCreateFolder = true }
-                    .padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.CreateNewFolder,
-                    contentDescription = "Create new folder",
-                    tint = Color.Black,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = "Create new folder",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.Black
-                )
-            }
-        }
-        
-        Divider(color = Color.LightGray)
-
-        // Breadcrumb / current location
-        if (currentFolder.parent != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onNavigateToFolder(currentFolder.parent)  }
-                    .padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "Back",
-                    tint = Color.Gray,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .padding(end = 4.dp)
-                )
-                Text(
-                    text = "Back to ${currentFolder.parent.folderName}",
-                    color = Color.Gray,
-                    fontSize = 14.sp
-                )
-            }
-            Divider(color = Color.LightGray)
-        }
-
-        // Folder list
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 250.dp)
-        ) {
-            items(currentFolder.children) { folder ->
-                val isSelected = folder.folderId == selectedFolder?.folderId
-                FolderListItem(
-                    folder = folder,
-                    isSelected = isSelected,
-                    onSelect = { onFolderSelected(folder) },
-                    onNavigate = { onNavigateToFolder(folder) }
-                )
-                Divider(color = Color.LightGray)
-            }
-        }
-
-        if (currentFolder.children.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(80.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "No folders here",
-                    color = Color.Gray,
-                    fontSize = 14.sp
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Confirm button
-        Button(
-            onClick = onConfirm,
-            enabled = selectedFolder != null,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            colors = ButtonDefaults.buttonColors(
-                backgroundColor = Color.Black,
-                contentColor = Color.White,
-                disabledBackgroundColor = Color.LightGray,
-                disabledContentColor = Color.DarkGray
+        Text(
+            text = FolderSheetCopy.subtitle(state.mode, state.path),
+            color = colors.textSecondary,
+            fontSize = DesignTokens.Type.textSm,
+            modifier = Modifier.padding(
+                start = DesignTokens.Space.gutter,
+                end = DesignTokens.Space.gutter,
+                bottom = DesignTokens.Space.space2,
             ),
-            shape = RoundedCornerShape(24.dp)
+        )
+
+        Column(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
         ) {
-            Text(
-                text = if (selectedFolder != null) {
-                    "Move to ${selectedFolder.folderName}"
-                } else {
-                    "Select a folder"
-                },
-                fontWeight = FontWeight.Medium
-            )
+            if (create == null) {
+                BrowseBody(state, colors, onBrowse, onPick, onStartCreate, onRetry)
+            } else {
+                NameField(create, colors, onNameChange, onSubmitCreate)
+            }
         }
 
-        Spacer(modifier = Modifier.height(100.dp))
+        Box(Modifier.fillMaxWidth().height(DesignTokens.Radius.hairlineWidth).background(colors.hairline))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = DesignTokens.Space.space4,
+                    end = DesignTokens.Space.space4,
+                    top = DesignTokens.Space.space3,
+                    bottom = DesignTokens.Space.space4,
+                ),
+            horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (create == null) {
+                TasselButton(
+                    text = FolderSheetCopy.NEW_FOLDER,
+                    onClick = onStartCreate,
+                    tone = ButtonTone.Outlined,
+                    icon = Icons.Outlined.CreateNewFolder,
+                    enabled = !state.loading,
+                )
+                TasselButton(
+                    text = FolderSheetCopy.confirmLabel(state),
+                    onClick = onConfirm,
+                    enabled = state.confirmTarget != null,
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
+                TasselButton(text = FolderSheetCopy.CANCEL, onClick = onCancelCreate, tone = ButtonTone.Text)
+                TasselButton(
+                    text = FolderSheetCopy.confirmLabel(state),
+                    onClick = onSubmitCreate,
+                    enabled = !create.saving && create.name.isNotBlank(),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun FolderListItem(
-    folder: FileTree,
-    isSelected: Boolean,
-    onSelect: () -> Unit,
-    onNavigate: () -> Unit
+private fun BrowseBody(
+    state: FolderSheetUiState,
+    colors: TasselColors,
+    onBrowse: (Long) -> Unit,
+    onPick: (Long) -> Unit,
+    onStartCreate: () -> Unit,
+    onRetry: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onSelect)
-            .then(
-                if (isSelected) {
-                    Modifier.border(2.dp, Color.Black, RoundedCornerShape(8.dp))
-                } else {
-                    Modifier
-                }
-            )
-            .padding(vertical = 12.dp, horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Folder,
-            contentDescription = "Folder",
-            tint = Color.Black,
-            modifier = Modifier.size(24.dp)
+    Breadcrumb(crumbs = state.path, onCrumb = onBrowse)
+    when (state.error) {
+        SheetError.MoveFailed -> Notice(
+            title = FolderSheetCopy.moveFailedTitle((state.mode as? FolderSheetMode.Move)?.count ?: 0),
+            body = FolderSheetCopy.MOVE_FAILED_BODY,
+            tone = NoticeTone.Error,
+            actionLabel = FolderSheetCopy.TRY_AGAIN,
+            onAction = onRetry,
+            modifier = Modifier.padding(vertical = DesignTokens.Space.space2),
         )
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Text(
-            text = folder.folderName,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color.Black,
-            modifier = Modifier.weight(1f)
+        SheetError.LoadFailed -> Notice(
+            title = FolderSheetCopy.LOAD_FAILED_TITLE,
+            body = FolderSheetCopy.loadFailedBody(state),
+            tone = NoticeTone.Error,
+            actionLabel = FolderSheetCopy.TRY_AGAIN,
+            onAction = { onBrowse(state.folderId) },
+            modifier = Modifier.padding(vertical = DesignTokens.Space.space2),
         )
-
-        if (isSelected) {
-            Icon(
-                imageVector = Icons.Filled.Check,
-                contentDescription = "Selected",
-                tint = Color.Black,
-                modifier = Modifier.size(20.dp)
+        null -> Unit
+    }
+    when {
+        state.loading || state.error == SheetError.LoadFailed -> Unit
+        state.rows.isEmpty() -> {
+            Column(
+                modifier = Modifier.padding(
+                    horizontal = DesignTokens.Space.gutter,
+                    vertical = DesignTokens.Space.space4,
+                ),
+                verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1),
+            ) {
+                Text(
+                    text = FolderSheetCopy.emptyTitle(state),
+                    color = colors.text,
+                    fontSize = DesignTokens.Type.textMd,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = FolderSheetCopy.emptyBody(state),
+                    color = colors.textSecondary,
+                    fontSize = DesignTokens.Type.textSm,
+                )
+            }
+            TasselListItem(
+                headline = FolderSheetCopy.NEW_FOLDER_HERE,
+                supporting = FolderSheetCopy.createIn(state.path),
+                leadingIcon = Icons.Outlined.CreateNewFolder,
+                onClick = onStartCreate,
             )
-            Spacer(modifier = Modifier.width(8.dp))
         }
+        else -> Column(Modifier.selectableGroup()) {
+            state.rows.forEach { row ->
+                FolderSheetRow(
+                    row = row,
+                    selected = row.id == state.pickedId,
+                    onSelect = { onPick(row.id) },
+                    onOpen = { onBrowse(row.id) },
+                )
+            }
+        }
+    }
+}
 
-        IconButton(
-            onClick = onNavigate,
-            modifier = Modifier.size(32.dp)
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = "Enter folder",
-                tint = Color.Gray
-            )
+@Composable
+private fun NameField(
+    form: CreateForm,
+    colors: TasselColors,
+    onNameChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+) {
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    val field = rememberTextFieldState(form.name)
+    LaunchedEffect(field) { snapshotFlow { field.text.toString() }.collect { onNameChange(it) } }
+    var focused by remember { mutableStateOf(false) }
+    val edge = when {
+        form.error != null -> colors.error
+        form.saving -> colors.hairline
+        focused -> colors.focus
+        else -> colors.border
+    }
+    Column(
+        modifier = Modifier.padding(
+            horizontal = DesignTokens.Space.gutter,
+            vertical = DesignTokens.Space.space3,
+        ),
+        verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1),
+    ) {
+        Text(
+            text = FolderSheetCopy.NAME,
+            color = colors.text,
+            fontSize = DesignTokens.Type.textSm,
+            fontWeight = FontWeight.Medium,
+        )
+        BasicTextField(
+            state = field,
+            enabled = !form.saving,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            textStyle = TextStyle(
+                color = if (form.saving) colors.textSecondary else colors.text,
+                fontSize = DesignTokens.Type.textMd,
+            ),
+            cursorBrush = SolidColor(colors.text),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Done,
+            ),
+            onKeyboardAction = { onSubmit() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester)
+                .semantics {
+                    contentDescription = FolderSheetCopy.NAME
+                    form.error?.let { error(it) }
+                }
+                .onFocusChanged { focused = it.isFocused },
+            decorator = { inner ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = DesignTokens.Size.sizeControl)
+                        .border(
+                            DesignTokens.Radius.borderWidth,
+                            edge,
+                            RoundedCornerShape(DesignTokens.Radius.radiusSm),
+                        )
+                        .background(
+                            if (form.saving) colors.surfaceSunken else colors.surface,
+                            RoundedCornerShape(DesignTokens.Radius.radiusSm),
+                        )
+                        .padding(horizontal = DesignTokens.Space.space3),
+                    horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Folder,
+                        contentDescription = null,
+                        tint = colors.text,
+                        modifier = Modifier.size(DesignTokens.Size.sizeIcon),
+                    )
+                    Box(Modifier.weight(1f)) { inner() }
+                }
+            },
+        )
+        if (form.error != null) {
+            Text(text = form.error, color = colors.error, fontSize = DesignTokens.Type.textSm)
         }
     }
 }
