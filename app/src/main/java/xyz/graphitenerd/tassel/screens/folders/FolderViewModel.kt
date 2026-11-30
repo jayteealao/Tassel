@@ -14,6 +14,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -318,27 +319,32 @@ class FolderViewModel @AssistedInject constructor(
             val deletedFoldersList = mutableListOf<DeletedFolderWithBookmarks>()
             val deletedBookmarksList = mutableListOf<Bookmark>()
 
-            // Delete folders (with validation - skip HOME folder)
+            // Delete folders (with validation - skip HOME folder). Each folder's bookmarks and
+            // subfolders move up to its parent first, and the move is awaited, so the delete
+            // never breaks a foreign key. A failure leaves that folder as it was.
             val selected = selection.value
             selected.folders.forEach { folderId ->
                 if (folderId == 1L) return@forEach // Skip HOME folder
-
-                val folder = folderRepository.getFolderById(folderId)
-                val bookmarks = bookmarkRepository.getBookmarksByFolderId(folderId)
-
-                // Move bookmarks to parent folder (skip if parent is null)
-                folder.parentId?.let { parentId ->
-                    bookmarks.forEach { bookmark ->
-                        launch(coroutineDispatcher) {
-                            bookmarkRepository.updateBookmarkFolder(bookmark.id, parentId)
-                        }
+                try {
+                    val folder = folderRepository.getFolderById(folderId)
+                    val bookmarks = bookmarkRepository.getBookmarksByFolderId(folderId)
+                    val subfolders = folderRepository.getFoldersByParentId(folderId)
+                    val target = folder.parentId ?: HOME_FOLDER_ID
+                    if (bookmarks.isNotEmpty()) {
+                        bookmarkRepository.moveBookmarks(bookmarks.map { it.id }, target)
                     }
+                    if (subfolders.isNotEmpty()) {
+                        folderRepository.updateFolders(subfolders.map { it.copy(parentId = target) })
+                    }
+                    folderRepository.deleteFolderById(folderId)
+                    deletedFoldersList.add(
+                        DeletedFolderWithBookmarks(folder, bookmarks, folder.parentId, subfolders)
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    _snackbarMessage.value = DELETE_FAILED
                 }
-
-                folderRepository.deleteFolderById(folderId)
-                deletedFoldersList.add(
-                    DeletedFolderWithBookmarks(folder, bookmarks, folder.parentId)
-                )
             }
 
             // Delete bookmarks
@@ -370,6 +376,11 @@ class FolderViewModel @AssistedInject constructor(
                 )
                 val ids = deleted.bookmarks.map { it.id }
                 if (ids.isNotEmpty()) bookmarkRepository.moveBookmarks(ids, restored.id)
+                if (deleted.subfolders.isNotEmpty()) {
+                    folderRepository.updateFolders(
+                        deleted.subfolders.map { it.copy(parentId = restored.id) }
+                    )
+                }
             }
 
             // Restore bookmarks
@@ -474,3 +485,6 @@ data class FolderSelection(
     val bookmarks: List<Long> = emptyList(),
     val isSelectionMode: Boolean = false
 )
+
+/** The snackbar text when a folder could not be deleted; the folder stays as it was. */
+private const val DELETE_FAILED = "Couldn’t delete the folder. Nothing was changed. Try again."

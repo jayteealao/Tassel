@@ -281,6 +281,26 @@ class FolderViewModelTest {
     }
 
     @Test
+    fun deleting_a_folder_moves_its_bookmarks_and_subfolders_up_and_undo_puts_them_back() {
+        // Work (2) holds bookmarks 104 and 105 and the subfolder Reading (3).
+        selectFolder(2)
+        viewModel.deleteSelectedItems()
+        settle()
+        assertTrue(repository.foldersNow().none { it.id == 2L })
+        assertEquals(1L, repository.foldersNow().single { it.id == 3L }.parentId)
+        assertEquals(listOf(1L, 1L), listOf(104L, 105L).map { repository.folderOf(it) })
+        val afterDelete = repository.foldersNow().map { it.id }.toSet()
+
+        viewModel.undoDelete()
+        settle()
+
+        val restored = repository.foldersNow().single { it.id !in afterDelete }
+        assertEquals("Work", restored.name)
+        assertEquals(restored.id, repository.foldersNow().single { it.id == 3L }.parentId)
+        assertEquals(listOf(restored.id, restored.id), listOf(104L, 105L).map { repository.folderOf(it) })
+    }
+
+    @Test
     fun undoing_the_delete_of_an_empty_folder_changes_no_other_folder() {
         val others = repository.foldersNow().filterNot { it.id == 3L }
         val placement = sheetTreeBookmarks().associate { it.id to it.folderId }
