@@ -20,14 +20,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation3.runtime.rememberNavBackStack
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import xyz.graphitenerd.tassel.screens.Screens
-import xyz.graphitenerd.tassel.screens.TasselNavHost
+import xyz.graphitenerd.tassel.navigation.TasselNavDisplay
+import xyz.graphitenerd.tassel.navigation.TasselRoute
+import xyz.graphitenerd.tassel.navigation.tasselSavedStateConfiguration
 import xyz.graphitenerd.tassel.ui.BottomNavButton
+import xyz.graphitenerd.tassel.ui.ToggleButtonState
 import xyz.graphitenerd.tassel.ui.NavDrawerContent
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
@@ -42,7 +43,7 @@ class MainActivity : ComponentActivity() {
             // Remember a SystemUiController
             val systemUiController = rememberSystemUiController()
             val useDarkIcons = !isSystemInDarkTheme()
-            val navController = rememberNavController()
+            val backStack = rememberNavBackStack(tasselSavedStateConfiguration, TasselRoute.Recents)
             val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
             val scope = rememberCoroutineScope()
 
@@ -60,7 +61,9 @@ class MainActivity : ComponentActivity() {
                     drawerContent = {
                         NavDrawerContent(
                             onSettingsClick = {
-                                navController.navigate(Screens.SETTINGS.name)
+                                if (backStack.lastOrNull() != TasselRoute.Settings) {
+                                    backStack.add(TasselRoute.Settings)
+                                }
                             },
                             onAboutClick = {
                                 // TODO: Navigate to About screen
@@ -78,21 +81,16 @@ class MainActivity : ComponentActivity() {
                         contentAlignment = Alignment.BottomCenter
                     ) {
 
-                        TasselNavHost(
-                            navController = navController,
+                        TasselNavDisplay(
+                            backStack = backStack,
                             onOpenDrawer = {
                                 scope.launch { drawerState.open() }
                             }
                         )
 
-                        val currentRoute = navController
-                            .currentBackStackEntryAsState()
-                            .value?.destination?.route
-                        
-                        val showBottomNav = currentRoute != null && 
-                            (currentRoute == Screens.RECENTS.name || 
-                             currentRoute == Screens.FOLDERS.name)
-                        
+                        val top = backStack.lastOrNull()
+                        val showBottomNav = top is TasselRoute.Recents || top is TasselRoute.Folders
+
                         AnimatedVisibility(visible = showBottomNav) {
                             Box(
                                 modifier = Modifier
@@ -102,7 +100,24 @@ class MainActivity : ComponentActivity() {
                                 contentAlignment = Alignment.TopCenter
                             ) {
                                 BottomNavButton(
-                                    navController
+                                    current = if (top is TasselRoute.Folders) {
+                                        ToggleButtonState.FOLDERS
+                                    } else {
+                                        ToggleButtonState.RECENTS
+                                    },
+                                    // Recents is the root of the stack.
+                                    onRecents = {
+                                        while (backStack.size > 1) backStack.removeLastOrNull()
+                                    },
+                                    // Back to the first folder level when one is open, else open Home.
+                                    onFolders = {
+                                        val first = backStack.indexOfFirst { it is TasselRoute.Folders }
+                                        if (first < 0) {
+                                            backStack.add(TasselRoute.Folders())
+                                        } else {
+                                            while (backStack.size > first + 1) backStack.removeLastOrNull()
+                                        }
+                                    }
                                 )
                             }
                         }

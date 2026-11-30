@@ -25,13 +25,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
-import androidx.navigation.compose.currentBackStackEntryAsState
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Folder
 import compose.icons.fontawesomeicons.solid.History
-import xyz.graphitenerd.tassel.screens.Screens
 
 @Composable
 fun IconButton(icon: ImageVector, onClick: () -> Unit) {
@@ -132,40 +129,24 @@ fun BottomNavButton(state: ToggleButtonState, onClick: (state: ToggleButtonState
     }
 }
 
+/** The bottom bar of Recents and Folders; [current] is the one on screen. */
 @Composable
-fun BottomNavButton(controller: NavController) {
-
-    val navBackStackEntry by controller.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
+fun BottomNavButton(current: ToggleButtonState, onRecents: () -> Unit, onFolders: () -> Unit) {
 
     Row(modifier = Modifier.wrapContentSize()) {
 
         ToggleButton(
             icon = FontAwesomeIcons.Solid.History,
             text = "Recents",
-            onClick = {
-                if (currentRoute != Screens.RECENTS.name) {
-                    controller.navigate(Screens.RECENTS.name) {
-                        popUpTo(Screens.RECENTS.name) { inclusive = true }
-                        launchSingleTop = true
-                    }
-                }
-            },
-            selected = currentRoute == Screens.RECENTS.name
+            onClick = onRecents,
+            selected = current == ToggleButtonState.RECENTS
         )
 
         ToggleButton(
             icon = FontAwesomeIcons.Solid.Folder,
             text = "Folders",
-            onClick = {
-                if (currentRoute != Screens.FOLDERS.name) {
-                    controller.navigate(Screens.FOLDERS.name) {
-                        popUpTo(Screens.RECENTS.name)
-                        launchSingleTop = true
-                    }
-                }
-            },
-            selected = currentRoute == Screens.FOLDERS.name
+            onClick = onFolders,
+            selected = current == ToggleButtonState.FOLDERS
         )
     }
 }
