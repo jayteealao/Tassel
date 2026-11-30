@@ -94,6 +94,7 @@ fun TasselNavHost(
                 addNewVM = addNewBookmarkViewModel,
                 bookmarkViewModel = bookmarkViewModel,
                 bookmarkId = backStackEntry.arguments?.getString("id")?.toLong(),
+                folderId = backStackEntry.arguments?.getString("folderId")?.toLongOrNull() ?: 1L,
                 onBack = { navController.popBackStack() }
             )
         }

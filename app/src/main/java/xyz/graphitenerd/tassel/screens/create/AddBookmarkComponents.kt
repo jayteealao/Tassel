@@ -2,6 +2,20 @@ package xyz.graphitenerd.tassel.screens.create
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import xyz.graphitenerd.tassel.ui.components.focusOutline
+import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -119,43 +133,60 @@ fun TitleFieldSection(
     )
 }
 
-@OptIn(ExperimentalMaterialApi::class)
+/**
+ * The folder field: "Save in" over the folder the bookmark saves in. Tapping it opens the folder
+ * sheet; a screen reader hears it as one button, "Save in: <folder>".
+ */
 @Composable
 fun FolderSelectorRow(
     selectedFolder: FileTree?,
     onClick: () -> Unit
 ) {
-    Card(
+    val colors = tasselColors()
+    val label = selectedFolder?.folderName ?: FolderSheetCopy.HOME
+    val shape = RoundedCornerShape(DesignTokens.Radius.radiusSm)
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp),
-        elevation = 0.dp,
-        shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, Color.Black),
-        backgroundColor = Color.White,
-        onClick = onClick
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = FontAwesomeIcons.Solid.Folder,
-                    contentDescription = "Folder",
-                    tint = Color.Black,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = selectedFolder?.folderName ?: "Choose folder",
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 14.sp,
-                    color = Color.Black
-                )
+            .heightIn(min = DesignTokens.Size.sizeTarget)
+            .clip(shape)
+            .border(DesignTokens.Radius.borderWidth, colors.border, shape)
+            .background(colors.surface, shape)
+            .focusOutline(shape)
+            .clickable(onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = FolderSheetCopy.saveInSpoken(label)
+                role = Role.Button
             }
+            .padding(horizontal = DesignTokens.Space.space3, vertical = DesignTokens.Space.space2),
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space3),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = FontAwesomeIcons.Solid.Folder,
+            contentDescription = null,
+            tint = colors.text,
+            modifier = Modifier.size(DesignTokens.Size.sizeIcon - DesignTokens.Space.space1),
+        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = FolderSheetCopy.SAVE_IN,
+                fontSize = DesignTokens.Type.textSm,
+                color = colors.textSecondary,
+            )
+            Text(
+                text = label,
+                fontWeight = FontWeight.Medium,
+                fontSize = DesignTokens.Type.textMd,
+                color = colors.text,
+            )
         }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = colors.text,
+            modifier = Modifier.size(DesignTokens.Size.sizeIcon),
+        )
     }
 }
 

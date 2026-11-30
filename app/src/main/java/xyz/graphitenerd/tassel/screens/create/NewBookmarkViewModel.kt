@@ -8,6 +8,7 @@ import io.github.boguszpawlowski.chassis.chassis
 import io.github.boguszpawlowski.chassis.field
 import io.github.boguszpawlowski.chassis.longerThan
 import io.github.boguszpawlowski.chassis.reduce
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -25,6 +26,10 @@ import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkMarker
 import xyz.graphitenerd.tassel.model.EmptyBookmark
 import xyz.graphitenerd.tassel.ui.FileTree
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
+import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.utils.OpenGraphunfurlExtension
 import xyz.graphitenerd.tassel.utils.ogExtra
 import javax.inject.Inject
@@ -238,20 +243,57 @@ class NewBookmarkViewModel @Inject constructor(
     fun loadBookmark(id: Long) {
         viewModelScope.launch(coroutineDispatcher) {
             val _bookmark= bookmarkRepository.getBookmarkById(id)
-            val _folder = folderRepository.getFolderById(_bookmark.folderId!!)
+            val _folder = folderRepository.getFolderById(_bookmark.folderId ?: HOME_FOLDER_ID)
             _bookmarkStateFlow.value = _bookmark
             bookmarkForm.update(BookMarkForm::title, _bookmark.title)
             bookmarkForm.update(BookMarkForm::address, _bookmark.rawUrl)
             bookmarkForm.update(
                 BookMarkForm::folderTree,
-                FileTree(
-                    _folder.name,
-                    _folder.id,
-                    //TODO: add parent getter function here
-                ).run { withChildren { getFolderChildren(this) } }
+                FileTree(FolderSheetCopy.displayName(_folder.id, _folder.name), _folder.id)
             )
         }
         isEdit = true
+    }
+
+    /** The folder sheet that picks where the bookmark is saved, and can make a folder for it. */
+    val folderSheet = FolderSheetController(folderRepository, viewModelScope, coroutineDispatcher)
+
+    /** Starts a new bookmark saved in [folderId]; a folder that no longer exists means Home. */
+    fun startNew(folderId: Long) {
+        viewModelScope.launch {
+            val folder = withContext(coroutineDispatcher) {
+                try {
+                    folderRepository.getFolderById(folderId)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+            }
+            val tree = if (folder == null) {
+                FileTree(FolderSheetCopy.HOME, HOME_FOLDER_ID)
+            } else {
+                FileTree(FolderSheetCopy.displayName(folder.id, folder.name), folder.id)
+            }
+            bookmarkForm.update(BookMarkForm::folderTree, tree)
+        }
+    }
+
+    /** The name of the folder the bookmark saves in. */
+    fun saveInLabel(): String =
+        bookmarkForm.state.value.folderTree.value?.folderName ?: FolderSheetCopy.HOME
+
+    /** Opens the folder sheet to choose where the bookmark is saved. */
+    fun openChooseSheet() {
+        val folderId = bookmarkForm.state.value.folderTree.value?.folderId ?: HOME_FOLDER_ID
+        folderSheet.open(FolderSheetMode.Choose(nowLabel = saveInLabel()), folderId)
+    }
+
+    /** Saves the bookmark in the folder the sheet confirms and closes the sheet. */
+    fun confirmChoose() {
+        val target = folderSheet.confirmTarget() ?: return
+        bookmarkForm.update(BookMarkForm::folderTree, FileTree(target.label, target.id))
+        folderSheet.dismiss()
     }
 
     fun resetForm() {
