@@ -186,7 +186,7 @@ fun TasselSearchBar(
         value = searchScreenState.searchQuery,
         onValueChange = { onEvent(RecentsEvent.QueryChanged(it)) },
         placeholder = {
-            Text(text = "Search", fontSize = DesignTokens.Type.textMd)
+            Text(text = "Search bookmarks", fontSize = DesignTokens.Type.textMd)
         },
         trailingIcon = {
             IconButton(
