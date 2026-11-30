@@ -12,6 +12,7 @@ import xyz.graphitenerd.tassel.screens.create.AddBookmarkUiState
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.folders.FolderListUi
 import xyz.graphitenerd.tassel.screens.folders.FolderSelection
+import xyz.graphitenerd.tassel.screens.login.LoginUiState
 import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
 import xyz.graphitenerd.tassel.screens.settings.SettingsUiState
@@ -38,7 +39,8 @@ class UiStateContractTest {
         FolderListUi::class.java,
         MoveRecord::class.java,
         UndoFallback::class.java,
-        ShareUiState::class.java
+        ShareUiState::class.java,
+        LoginUiState::class.java
     )
 
     @Test
