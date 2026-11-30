@@ -73,7 +73,7 @@ class FakeRepository(
     override suspend fun searchBookmarks(query: String): List<Bookmark> =
         storedBookmarks.filter { it.rawUrl.contains(query) || it.title.orEmpty().contains(query) }
 
-    override fun observeSearch(query: String): Flow<List<Bookmark>> = flow {
+    override fun observeSearch(query: String, limit: Int): Flow<List<Bookmark>> = flow {
         searchCount++
         if (failSearch) error("search failed")
         val needle = query.trim()
@@ -82,7 +82,7 @@ class FakeRepository(
                 list.filter { bookmark ->
                     listOf(bookmark.title, bookmark.url, bookmark.rawUrl, bookmark.desc)
                         .any { it.orEmpty().contains(needle, ignoreCase = true) }
-                }.sortedByDescending { it.creationDate }
+                }.sortedByDescending { it.creationDate }.take(limit)
             }
         )
     }

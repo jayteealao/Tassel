@@ -15,9 +15,10 @@ interface IBookmarkRepository {
     /**
      * The bookmarks whose url, title, description or link contains [query], newest first, again
      * after each change. A blank query matches every bookmark. The database folds case for the
-     * letters A to Z only: "rust" finds "Rust", but "zürich" does not find "ZÜRICH".
+     * letters A to Z only: "rust" finds "Rust", but "zürich" does not find "ZÜRICH". At most
+     * [limit] bookmarks come back, so a broad query never loads the whole table.
      */
-    fun observeSearch(query: String): Flow<List<Bookmark>>
+    fun observeSearch(query: String, limit: Int = SEARCH_RESULT_LIMIT): Flow<List<Bookmark>>
     fun countBookmarks(): Flow<Int>
     suspend fun addBookmark(bookmark: Bookmark): Long
     fun getRecentBookmarks(): Flow<List<Bookmark>>
@@ -51,3 +52,6 @@ interface IBookmarkRepository {
     fun updateFavoriteStatus(url: String, isFavorite: Boolean)
     fun incrementOpenCount(url: String, timestamp: Long = System.currentTimeMillis())
 }
+
+/** The most bookmarks one search shows; the count line says when a search reached it. */
+const val SEARCH_RESULT_LIMIT = 200

@@ -63,7 +63,8 @@ interface BookmarkDao {
      * Every bookmark whose url, title, description or link matches [pattern], newest first.
      * [pattern] is a `LIKE` pattern whose literal `%`, `_` and `\` are escaped with `\`.
      * SQLite's `LIKE` ignores case for the ASCII letters only, so other letters match only in the
-     * case typed. The Flow emits again after each change of the table.
+     * case typed. At most [limit] rows come back. The Flow emits again after each change of the
+     * table.
      */
     @Query(
         """
@@ -73,9 +74,10 @@ interface BookmarkDao {
         OR `desc` LIKE :pattern ESCAPE '\'
         OR rawUrl LIKE :pattern ESCAPE '\'
         ORDER BY creation_date DESC
+        LIMIT :limit
     """
     )
-    fun observeSearch(pattern: String): Flow<List<Bookmark>>
+    fun observeSearch(pattern: String, limit: Int): Flow<List<Bookmark>>
 
     @Query("SELECT * FROM bookmark WHERE folderId = :folderId ORDER BY creation_date DESC")
     fun getBookmarksByFolder(folderId: Long): Flow<List<Bookmark>>

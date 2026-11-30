@@ -90,5 +90,6 @@ class SearchTextTest {
     fun the_count_line_says_one_or_many() {
         assertEquals("1 bookmark · titles and sites", resultCountLine(1))
         assertEquals("14 bookmarks · titles and sites", resultCountLine(14))
+        assertEquals("The first 200 bookmarks · titles and sites", resultCountLine(200))
     }
 }

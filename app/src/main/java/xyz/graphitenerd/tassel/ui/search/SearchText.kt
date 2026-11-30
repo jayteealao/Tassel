@@ -5,6 +5,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import xyz.graphitenerd.tassel.data.repository.SEARCH_RESULT_LIMIT
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
@@ -74,5 +75,8 @@ internal fun folderPathLabels(folders: List<BookmarkFolder>): Map<Long, String> 
 }
 
 /** The line above the results: "1 bookmark · titles and sites", "14 bookmarks · titles and sites". */
-internal fun resultCountLine(count: Int): String =
-    (if (count == 1) "1 bookmark" else "$count bookmarks") + " · titles and sites"
+internal fun resultCountLine(count: Int): String = when {
+    count >= SEARCH_RESULT_LIMIT -> "The first $SEARCH_RESULT_LIMIT bookmarks"
+    count == 1 -> "1 bookmark"
+    else -> "$count bookmarks"
+} + " · titles and sites"

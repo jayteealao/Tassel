@@ -88,7 +88,7 @@ class BookmarkViewModel @Inject constructor(
                 flowOf(SearchOutcome.Idle)
             } else {
                 combine(
-                    bookmarkRepository.observeSearch(request.query),
+                    bookmarkRepository.observeSearch(request.query).distinctUntilChanged(),
                     flow { emit(folderPathLabels(folderRepository.getFolders())) }
                 ) { found, paths ->
                     val results = found.map {
