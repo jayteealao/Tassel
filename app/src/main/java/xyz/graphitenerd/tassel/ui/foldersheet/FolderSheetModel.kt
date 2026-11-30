@@ -213,6 +213,7 @@ object FolderSheetCopy {
     fun saveInSpoken(label: String): String = "$SAVE_IN: $label"
 
     const val UNDO = "Undo"
+    const val OPEN = "Open"
     const val LOAD_FAILED_BODY = "Your bookmarks on this phone are safe."
     const val FOLDER_PATH = "Folder path"
     const val LOADING = "Loading"

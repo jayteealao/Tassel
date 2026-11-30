@@ -43,9 +43,7 @@ fun FolderScreen(
     onAddBookmark: (Long) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
-    val folders by VM.folders.collectAsStateWithLifecycle(
-        lifecycle = LocalLifecycleOwner.current.lifecycle
-    )
+    val listState by VM.listState.collectAsStateWithLifecycle()
     val bookmarks by VM.bookmarks.collectAsStateWithLifecycle(
         lifecycle = LocalLifecycleOwner.current.lifecycle,
         initialValue = emptyList()
@@ -167,15 +165,15 @@ fun FolderScreen(
         ) {
             // Folders with multiselect support
             items(
-                count = folders.size,
-                key = { folders[it].id },
+                count = listState.rows.size,
+                key = { listState.rows[it].id },
                 contentType = { "folder" }
             ) { index ->
-                val folder = folders[index]
+                val folder = listState.rows[index]
                 val isSelected = folder.id in selectedFolders
 
                 FolderCard(
-                    folder = folder,
+                    row = folder,
                     isSelected = isSelected,
                     selectionEnabled = isSelectionMode,
                     onClick = {
