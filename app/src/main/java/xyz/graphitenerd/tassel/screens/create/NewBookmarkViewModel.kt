@@ -2,12 +2,16 @@ package xyz.graphitenerd.tassel.screens.create
 
 import android.util.Log
 import androidx.appstate.transform.transform
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -72,6 +76,12 @@ class NewBookmarkViewModel @AssistedInject constructor(
 
     private val events = Channel<FormEvent>(Channel.UNLIMITED)
 
+    /** The Link field. Its text is saved with the form, so it comes back after process death. */
+    val addressField = TextFieldState()
+
+    /** The Title field, saved with the form like [addressField]. */
+    val titleField = TextFieldState()
+
     /** The folder sheet that picks where the bookmark is saved, and can make a folder for it. */
     val folderSheet = FolderSheetController(folderRepository, viewModelScope, coroutineDispatcher)
 
@@ -87,21 +97,42 @@ class NewBookmarkViewModel @AssistedInject constructor(
         var folderLabel by rememberSaveable { mutableStateOf(FolderSheetCopy.HOME) }
         var editId by rememberSaveable { mutableStateOf(0L) }
         var started by rememberSaveable { mutableStateOf(false) }
+        var loading by rememberSaveable { mutableStateOf(false) }
 
         LaunchedEffect(Unit) {
             if (!started) {
                 started = true
                 when (formRoute) {
                     is TasselRoute.AddBookmark -> startNew(formRoute.folderId)
-                    is TasselRoute.EditBookmark -> loadBookmark(formRoute.bookmarkId)
+                    is TasselRoute.EditBookmark -> {
+                        loading = true
+                        loadBookmark(formRoute.bookmarkId)
+                    }
                     else -> Unit
                 }
+            } else {
+                // A restored form: its saved text goes back into the fields.
+                addressField.setTextAndPlaceCursorAtEnd(address)
+                titleField.setTextAndPlaceCursorAtEnd(title)
+                // The process died while the bookmark loaded; nothing was typed, so load it again.
+                if (loading && formRoute is TasselRoute.EditBookmark) {
+                    loadBookmark(formRoute.bookmarkId)
+                }
+            }
+            // The fields' text is copied into the saved form as it changes.
+            launch {
+                snapshotFlow { addressField.text.toString() to titleField.text.toString() }
+                    .collect { (typedAddress, typedTitle) ->
+                        address = typedAddress
+                        title = typedTitle
+                    }
             }
             for (event in events) {
                 when (event) {
-                    is FormEvent.AddressChanged -> address = event.address
+                    is FormEvent.AddressChanged ->
+                        addressField.setTextAndPlaceCursorAtEnd(event.address)
 
-                    is FormEvent.TitleChanged -> title = event.title
+                    is FormEvent.TitleChanged -> titleField.setTextAndPlaceCursorAtEnd(event.title)
 
                     is FormEvent.FolderChosen -> {
                         folderId = event.folderId
@@ -110,15 +141,21 @@ class NewBookmarkViewModel @AssistedInject constructor(
 
                     is FormEvent.Loaded -> {
                         editId = event.editId
+                        addressField.setTextAndPlaceCursorAtEnd(event.address)
+                        titleField.setTextAndPlaceCursorAtEnd(event.title)
                         address = event.address
                         title = event.title
                         folderId = event.folderId
                         folderLabel = event.folderLabel
+                        loading = false
                     }
 
                     FormEvent.Reset -> {
+                        addressField.clearText()
+                        titleField.clearText()
                         address = ""
                         title = ""
+                        loading = false
                         folderId = HOME_FOLDER_ID
                         folderLabel = FolderSheetCopy.HOME
                         editId = 0L
@@ -127,7 +164,7 @@ class NewBookmarkViewModel @AssistedInject constructor(
             }
         }
 
-        BookmarkFormState(address, title, folderId, folderLabel, editId)
+        BookmarkFormState(address, title, folderId, folderLabel, editId, loading)
     }
 
     fun onEvent(event: FormEvent) {

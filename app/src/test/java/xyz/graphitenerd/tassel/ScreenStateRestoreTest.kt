@@ -2,6 +2,7 @@ package xyz.graphitenerd.tassel
 
 import android.content.Context
 import android.os.Build
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.State
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.SavedStateHandle
@@ -109,8 +110,9 @@ class ScreenStateRestoreTest {
         val handle = SavedStateHandle()
         val first = NewBookmarkViewModel(repo, repo, dispatcher, handle, route)
         settle()
-        first.onEvent(FormEvent.AddressChanged("https://example.com/rust"))
-        first.onEvent(FormEvent.TitleChanged("Rust notes"))
+        // Typed into the fields, as a person does.
+        first.addressField.setTextAndPlaceCursorAtEnd("https://example.com/rust")
+        first.titleField.setTextAndPlaceCursorAtEnd("Rust notes")
         first.onEvent(FormEvent.FolderChosen(20L, "Work"))
         val expected = BookmarkFormState(
             address = "https://example.com/rust",
@@ -126,6 +128,8 @@ class ScreenStateRestoreTest {
         settle()
 
         assertEquals(expected, second.form.value)
+        assertEquals("https://example.com/rust", second.addressField.text.toString())
+        assertEquals("Rust notes", second.titleField.text.toString())
     }
 
     private fun settle() {
