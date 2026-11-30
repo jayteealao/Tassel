@@ -161,8 +161,6 @@ class BookmarkViewModel @Inject constructor(
         }
     }
 
-    fun getFolderChildren(id: Long? = null) = folderRepository.getFoldersByParentId(id)
-
     fun log(message: String) = Log.d(this.javaClass.name, message)
 
     fun deleteBookmark(bookmarkIds: List<Long>) {

@@ -130,7 +130,9 @@ class FolderViewModel @Inject constructor(
     }
 
     fun insertFolder(folder: BookmarkFolder) {
-        folderRepository.insertFolder(folder)
+        viewModelScope.launch(coroutineDispatcher) {
+            folderRepository.insertFolder(folder)
+        }
     }
 
     var deletedBookmark: MutableStateFlow<Bookmark?> = MutableStateFlow(null)
@@ -138,10 +140,16 @@ class FolderViewModel @Inject constructor(
 
     fun deleteBookmark(bookmark: Bookmark) {
         deletedBookmark.value = bookmark
-        bookmarkRepository.deleteBookmark(listOf(bookmark))
+        viewModelScope.launch(coroutineDispatcher) {
+            bookmarkRepository.deleteBookmark(listOf(bookmark))
+        }
     }
 
-    fun addBookmark(bookmark: Bookmark) = bookmarkRepository.addBookmark(bookmark)
+    fun addBookmark(bookmark: Bookmark) {
+        viewModelScope.launch(coroutineDispatcher) {
+            bookmarkRepository.addBookmark(bookmark)
+        }
+    }
 
     fun syncFoldersToCloud() = folderRepository.syncFoldersToCloud()
 

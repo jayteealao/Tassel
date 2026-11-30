@@ -12,11 +12,9 @@ import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import me.saket.unfurl.UnfurlResult
 import me.saket.unfurl.Unfurler
@@ -304,27 +302,8 @@ class NewBookmarkViewModel @Inject constructor(
         isEdit = false
     }
 
-    private fun getFolderChildren(fileTree: FileTree): List<FileTree> = runBlocking {
-        viewModelScope.async(coroutineDispatcher) {
-            folderRepository.getFoldersByParentId(fileTree.folderId).map { folder ->
-                FileTree(
-                    folder.name,
-                    folder.id,
-                    fileTree
-                ).run { withChildren { getFolderChildren(this) } }
-            }.toMutableList()
-        }.await()
-    }
-// TODO: add folder cache, map id to list of children, to avoid calling database on click
-
-    private var _currentFolder: MutableStateFlow<FileTree> =
-        MutableStateFlow(FileTree().run { withChildren { getFolderChildren(this) } })
-    val currentFolder = _currentFolder.asStateFlow()
-
-    fun refreshCurrentFolder(fileTree: FileTree) {
-        _currentFolder.value =
-            fileTree.run { withChildren { getFolderChildren(this) } }
-    }
+    /** The folder a bookmark shared into the app saves in: Home. */
+    val currentFolder = MutableStateFlow(FileTree()).asStateFlow()
 }
 
 private fun UnfurlResult.toBookmarkMapper(rawUrl: String): Bookmark = Bookmark(
