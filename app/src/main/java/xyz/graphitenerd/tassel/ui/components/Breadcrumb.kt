@@ -1,6 +1,8 @@
 package xyz.graphitenerd.tassel.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -24,10 +26,17 @@ import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 /**
  * The path to the folder on show, as "Home / Programming / Rust". Each earlier crumb is a 48 dp
  * target that goes back to it; the last crumb is the current location. The row scrolls sideways
- * and keeps the current location in view.
+ * and keeps the current location in view. With [onPickCurrent], the current location is a radio
+ * target too, so the folder on show can itself be picked; [currentPicked] marks it picked.
  */
 @Composable
-fun Breadcrumb(crumbs: List<FolderCrumb>, onCrumb: (Long) -> Unit, modifier: Modifier = Modifier) {
+fun Breadcrumb(
+    crumbs: List<FolderCrumb>,
+    onCrumb: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+    onPickCurrent: (() -> Unit)? = null,
+    currentPicked: Boolean = false
+) {
     val colors = tasselColors()
     val scroll = rememberScrollState()
     LaunchedEffect(crumbs) { scroll.scrollTo(scroll.maxValue) }
@@ -53,7 +62,19 @@ fun Breadcrumb(crumbs: List<FolderCrumb>, onCrumb: (Long) -> Unit, modifier: Mod
                 minHeight = DesignTokens.Size.sizeTarget
             )
             Box(
-                modifier = if (current) {
+                modifier = if (current && onPickCurrent != null) {
+                    target
+                        .focusOutline()
+                        .then(
+                            if (currentPicked) Modifier.background(colors.accentSoft) else Modifier
+                        )
+                        .selectable(
+                            selected = currentPicked,
+                            role = Role.RadioButton,
+                            onClick = onPickCurrent
+                        )
+                        .semantics { stateDescription = CURRENT_LOCATION }
+                } else if (current) {
                     target.semantics { stateDescription = CURRENT_LOCATION }
                 } else {
                     target

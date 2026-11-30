@@ -157,6 +157,15 @@ class FolderBottomSheetTest {
         show(browse(FolderSheetMode.Move(3, "Home")))
 
         compose.onNodeWithText("Pick a folder").assertIsNotEnabled()
+        compose.onNodeWithText("Programming").assertIsNotSelected()
+    }
+
+    @Test
+    fun the_folder_on_show_can_itself_be_picked_from_its_crumb() {
+        show(browse(FolderSheetMode.Move(3, "Recents"), pickedId = programming.id))
+
+        compose.onNodeWithText("Programming").assertIsSelected()
+        compose.onNodeWithText("Move to Programming").assertIsEnabled()
     }
 
     @Test
@@ -166,7 +175,8 @@ class FolderBottomSheetTest {
         val radios = compose.onAllNodes(
             SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
         ).fetchSemanticsNodes()
-        assertEquals(3, radios.size)
+        // The three rows, and the crumb of the folder on show.
+        assertEquals(4, radios.size)
         val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
         compose.onNode(radio and hasContentDescription("Rust")).assertIsSelected()
         compose.onNode(radio and hasContentDescription("Kotlin")).assertIsNotSelected()

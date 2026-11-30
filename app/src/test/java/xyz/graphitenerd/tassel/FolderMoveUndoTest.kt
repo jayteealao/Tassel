@@ -26,6 +26,7 @@ import xyz.graphitenerd.tassel.service.StorageServiceImpl
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
+import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
 
 /** Home, Work and Reading inside Work, and an empty Archive: the folders of the move tests. */
@@ -78,6 +79,25 @@ class FolderMoveUndoTest {
         assertEquals(mapOf(101L to 5L, 102L to 7L), record!!.bookmarkFolders)
         assertEquals("Moved 2 bookmarks to Archive", FolderSheetCopy.moved(record))
         assertFalse(sheet.state.value.visible)
+    }
+
+    @Test
+    fun picking_the_sheets_own_folder_moves_to_home_and_undo_puts_each_back() {
+        mover.open(listOf(101, 102), "Recents")
+        assertNull(sheet.state.value.confirmTarget)
+
+        sheet.pick(HOME_FOLDER_ID)
+        assertEquals("Move to Home", FolderSheetCopy.confirmLabel(sheet.state.value))
+        mover.confirm(listOf(101, 102), emptyList()) {}
+
+        assertEquals(listOf(1L, 1L), listOf(101L, 102L).map { repository.folderOf(it) })
+        val record = mover.lastMove.value!!
+        assertEquals("Moved 2 bookmarks to Home", FolderSheetCopy.moved(record))
+
+        mover.undo(record)
+
+        assertEquals(5L, repository.folderOf(101))
+        assertEquals(7L, repository.folderOf(102))
     }
 
     @Test

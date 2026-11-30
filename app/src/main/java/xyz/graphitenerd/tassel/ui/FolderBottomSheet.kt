@@ -294,7 +294,13 @@ private fun BrowseBody(
     onStartCreate: () -> Unit,
     onRetry: () -> Unit
 ) {
-    Breadcrumb(crumbs = state.path, onCrumb = onBrowse)
+    // The folder on show is a target too, so Home (or any level with subfolders) can be picked.
+    Breadcrumb(
+        crumbs = state.path,
+        onCrumb = onBrowse,
+        onPickCurrent = { onPick(state.here.id) },
+        currentPicked = state.pickedId == state.here.id
+    )
     when (state.error) {
         SheetError.MoveFailed -> Notice(
             title = FolderSheetCopy.moveFailedTitle(

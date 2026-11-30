@@ -97,12 +97,14 @@ data class FolderSheetUiState(
     val here: FolderCrumb get() = path.lastOrNull() ?: FolderCrumb(folderId, FolderSheetCopy.HOME)
 
     /**
-     * The folder that confirm acts on: the picked row; else the sheet's own folder when it has
-     * no subfolders to pick from (or they could not load); else none, and confirm is disabled.
+     * The folder that confirm acts on: the picked row, or the sheet's own folder when its crumb is
+     * picked; else the sheet's own folder when it has no subfolders to pick from (or they could
+     * not load); else none, and confirm is disabled.
      */
     val confirmTarget: FolderCrumb?
         get() {
             rows.firstOrNull { it.id == pickedId }?.let { return FolderCrumb(it.id, it.label) }
+            if (pickedId != null && pickedId == here.id) return here
             if (loading) return null
             return if (rows.isEmpty() || error == SheetError.LoadFailed) here else null
         }
