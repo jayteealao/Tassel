@@ -266,7 +266,7 @@ private fun RecentBookmarks(
         if (refresh is LoadState.Error) {
             item(key = "error", contentType = "notice") {
                 Notice(
-                    title = "Couldn't load your bookmarks",
+                    title = "Couldn’t load your bookmarks",
                     body = "The bookmarks on this phone are safe.",
                     actionLabel = "Try again",
                     onAction = { bookmarks.retry() },

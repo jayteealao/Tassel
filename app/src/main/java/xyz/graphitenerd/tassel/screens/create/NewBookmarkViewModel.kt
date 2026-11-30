@@ -320,7 +320,7 @@ class NewBookmarkViewModel @AssistedInject constructor(
                 Log.e("tassel", "Error saving bookmark", e)
                 _uiState.value = _uiState.value.copy(
                     isSaving = false,
-                    saveError = "Couldn't save bookmark. Try again."
+                    saveError = "Couldn’t save bookmark. Try again."
                 )
             }
         }
