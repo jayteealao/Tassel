@@ -84,6 +84,15 @@ android {
         }
     }
 
+    // The migration tests read the exported schemas as assets. Room's Gradle plugin adds them
+    // only to the device tests, and local tests see only the assets of the variant they test, so
+    // debug builds carry them (a few KB); release builds do not.
+    sourceSets {
+        debug {
+            assets.srcDirs += files("$projectDir/schemas")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
