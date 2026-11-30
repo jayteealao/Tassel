@@ -4,7 +4,11 @@ import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -27,6 +31,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -67,7 +72,8 @@ class RecentsScreenTest {
         data: PagingData<Bookmark>,
         state: RecentScreenState = RecentScreenState(),
         onAdd: () -> Unit = {},
-        onUndo: (List<Bookmark>) -> Unit = {}
+        onUndo: (List<Bookmark>) -> Unit = {},
+        onEdit: (Long) -> Unit = {}
     ) {
         TasselTheme(darkTheme = false) {
             val items = remember { MutableStateFlow(data) }.collectAsLazyPagingItems()
@@ -75,7 +81,8 @@ class RecentsScreenTest {
                 bookmarks = items,
                 recentScreenState = state,
                 onNavigateToAddNew = onAdd,
-                onUndoDelete = onUndo
+                onUndoDelete = onUndo,
+                onEditBookmark = onEdit
             )
         }
     }
@@ -162,6 +169,50 @@ class RecentsScreenTest {
         compose.onNodeWithText("Undo").performClick()
         compose.waitForIdle()
         assertEquals(listOf(titled), undone)
+    }
+
+    @Test
+    fun aSlowSwipeRightPastTheThresholdEditsTheRow() {
+        val edited = mutableListOf<Long>()
+        compose.setContent {
+            Screen(PagingData.from(listOf(titled, untitled), loaded), onEdit = { edited += it })
+        }
+        awaitText("A page")
+
+        compose.onNodeWithText("A page").slowSwipe(0.85f)
+
+        assertEquals(listOf(titled.id), edited)
+    }
+
+    @Test
+    fun inSelectionModeARowNeitherSwipesNorOffersItsActions() {
+        val edited = mutableListOf<Long>()
+        compose.setContent {
+            Screen(
+                PagingData.from(listOf(titled, untitled), loaded),
+                state = RecentScreenState(isSelectionMode = true),
+                onEdit = { edited += it }
+            )
+        }
+        awaitText("A page")
+
+        compose.onNodeWithText("A page").slowSwipe(0.85f)
+
+        assertTrue(edited.isEmpty())
+        val config = compose.onNodeWithText("A page").fetchSemanticsNode().config
+        assertNull(config.getOrNull(SemanticsActions.CustomActions))
+    }
+
+    /** A slow drag of [fraction] of the row's width, held still before letting go. */
+    private fun SemanticsNodeInteraction.slowSwipe(fraction: Float) {
+        performTouchInput {
+            val distance = width * fraction
+            down(center)
+            repeat(20) { moveBy(Offset(distance / 20, 0f), delayMillis = 100) }
+            moveBy(Offset.Zero, delayMillis = 300)
+            up()
+        }
+        compose.waitForIdle()
     }
 
     /**
