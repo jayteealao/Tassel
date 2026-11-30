@@ -4,6 +4,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.data.FolderDao
 import xyz.graphitenerd.tassel.model.BookmarkFolder
@@ -25,19 +26,19 @@ class FolderRepository @Inject constructor(
         }
     }
 
-    override fun getFolderById(id: Long) = folderDao.getFolderById(id)
+    override suspend fun getFolderById(id: Long) = folderDao.getFolderById(id)
 
-    override fun getFoldersByParentId(id: Long?) = folderDao.getFolderChildren(id)
+    override suspend fun getFoldersByParentId(id: Long?) = folderDao.getFolderChildren(id)
 
-    override fun getFolderByName(name: String) = folderDao.getFolderByName(name)
+    override suspend fun getFolderByName(name: String) = folderDao.getFolderByName(name)
 
-    override fun insertFolder(folder: BookmarkFolder) = folderDao.insertFolder(folder)
+    override suspend fun insertFolder(folder: BookmarkFolder) = folderDao.insertFolder(folder)
 
-    override fun updateFolders(folders: List<BookmarkFolder>) = folderDao.updateFolders(folders)
+    override suspend fun updateFolders(folders: List<BookmarkFolder>) = folderDao.updateFolders(folders)
 
-    override fun deleteFolder(folder: BookmarkFolder) = folderDao.deleteFolder(folder)
+    override suspend fun deleteFolder(folder: BookmarkFolder) = folderDao.deleteFolder(folder)
 
-    override fun getFolders() = folderDao.getFolders()
+    override suspend fun getFolders() = folderDao.getFolders()
 
     override fun syncFoldersToCloud() {
         if (!accountService.hasUser()) return
@@ -80,8 +81,16 @@ class FolderRepository @Inject constructor(
         folderDao.deleteFolder(folder)
     }
 
-    override fun getFolderSummaries(parentId: Long): List<FolderSummary> =
+    override suspend fun getFolderSummaries(parentId: Long): List<FolderSummary> =
         folderDao.getFolderSummaries(parentId)
+
+    override fun observeFolder(id: Long): Flow<BookmarkFolder?> = folderDao.observeFolder(id)
+
+    override fun observeChildFolders(parentId: Long): Flow<List<BookmarkFolder>> =
+        folderDao.observeChildFolders(parentId)
+
+    override fun observeFolderSummaries(parentId: Long): Flow<List<FolderSummary>> =
+        folderDao.observeFolderSummaries(parentId)
 
     override suspend fun createFolder(name: String, parentId: Long): BookmarkFolder {
         val folder = BookmarkFolder(name = name, parentId = parentId)

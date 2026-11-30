@@ -111,7 +111,7 @@ class FolderSheetControllerTest {
         controller.submitCreate()
 
         assertEquals("Name the folder.", state.create?.error)
-        assertEquals(sheetTreeFolders.size, repository.getFolders().size)
+        assertEquals(sheetTreeFolders.size, repository.foldersNow().size)
     }
 
     @Test
@@ -125,7 +125,7 @@ class FolderSheetControllerTest {
             "Home already has a folder named work. Pick another name.",
             state.create?.error
         )
-        assertEquals(sheetTreeFolders.size, repository.getFolders().size)
+        assertEquals(sheetTreeFolders.size, repository.foldersNow().size)
     }
 
     @Test
@@ -142,7 +142,7 @@ class FolderSheetControllerTest {
             controller.onNameChange("Later")
             controller.submitCreate()
 
-            val later = repository.getFolders().single { it.name == "Later" }
+            val later = repository.foldersNow().single { it.name == "Later" }
             assertEquals(2L, later.parentId)
             assertEquals(listOf(later), created)
             assertTrue(state.mode is FolderSheetMode.Choose)
@@ -173,7 +173,7 @@ class FolderSheetControllerTest {
         controller.submitCreate()
 
         assertFalse(state.visible)
-        assertEquals(2L, repository.getFolders().single { it.name == "Ideas" }.parentId)
+        assertEquals(2L, repository.foldersNow().single { it.name == "Ideas" }.parentId)
     }
 
     @Test

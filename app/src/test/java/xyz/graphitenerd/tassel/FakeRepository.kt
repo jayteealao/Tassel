@@ -5,7 +5,12 @@ package xyz.graphitenerd.tassel
 
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
@@ -23,7 +28,8 @@ import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 
 /**
  * An in-memory stand-in for the bookmark and folder repositories, seeded with [seedBookmarks]
- * and [seedFolders] ([bookmarks] and [folders] by default).
+ * and [seedFolders] ([bookmarks] and [folders] by default). Like Room, every Flow it returns
+ * emits again after each change.
  */
 class FakeRepository(
     seedBookmarks: List<Bookmark> = bookmarks,
@@ -31,24 +37,30 @@ class FakeRepository(
 ) : IBookmarkRepository,
     IFolderRepository {
 
-    private val storedBookmarks = seedBookmarks.toMutableList()
-    private val storedFolders = seedFolders.toMutableList()
+    private val bookmarkState = MutableStateFlow(seedBookmarks.toList())
+    private val folderState = MutableStateFlow(seedFolders.toList())
+
+    private val storedBookmarks: List<Bookmark> get() = bookmarkState.value
+    private val storedFolders: List<BookmarkFolder> get() = folderState.value
 
     /** When true, [moveBookmarks] throws and moves nothing, as a failed database write would. */
     var failMoves = false
 
-    override fun getAllBookmarks(): Flow<List<Bookmark>> = flowOf(storedBookmarks.toList())
+    private fun updateBookmarksByUrl(url: String, change: (Bookmark) -> Bookmark) {
+        bookmarkState.update { list -> list.map { if (it.rawUrl == url) change(it) else it } }
+    }
+
+    override fun getAllBookmarks(): Flow<List<Bookmark>> = bookmarkState
 
     override suspend fun getAllBookmarkIds(): List<Long> = storedBookmarks.map { it.id }
 
     override suspend fun searchBookmarks(query: String): List<Bookmark> =
         storedBookmarks.filter { it.rawUrl.contains(query) || it.title.orEmpty().contains(query) }
 
-    override fun countBookmarks(): Flow<Int> = flowOf(storedBookmarks.size)
+    override fun countBookmarks(): Flow<Int> = bookmarkState.map { it.size }.distinctUntilChanged()
 
     override suspend fun addBookmark(bookmark: Bookmark): Long {
-        storedBookmarks.removeAll { it.rawUrl == bookmark.rawUrl }
-        storedBookmarks.add(bookmark)
+        bookmarkState.update { list -> list.filterNot { it.rawUrl == bookmark.rawUrl } + bookmark }
         return bookmark.id
     }
 
@@ -57,22 +69,18 @@ class FakeRepository(
     }
 
     override fun getRecentBookmarks(): Flow<List<Bookmark>> =
-        flowOf(storedBookmarks.sortedByDescending { it.creationDate }.take(20))
+        bookmarkState.map { list -> list.sortedByDescending { it.creationDate }.take(20) }
 
     override suspend fun getBookmarkById(id: Long): Bookmark = storedBookmarks.first { it.id == id }
 
-    override suspend fun getBookmarksById(ids: List<Long>): List<Bookmark> = storedBookmarks.filter {
-        it.id in
-            ids
-    }
+    override suspend fun getBookmarksById(ids: List<Long>): List<Bookmark> =
+        storedBookmarks.filter { it.id in ids }
 
-    override suspend fun getLastSavedBookmark(time: Long): List<Bookmark> = storedBookmarks.filter {
-        it.creationDate >
-            time
-    }
+    override suspend fun getLastSavedBookmark(time: Long): List<Bookmark> =
+        storedBookmarks.filter { it.creationDate > time }
 
     override fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>> =
-        flowOf(storedBookmarks.filter { it.folderId == id })
+        bookmarkState.map { list -> list.filter { it.folderId == id } }.distinctUntilChanged()
 
     override suspend fun getBookmarksByFolderId(folderId: Long): List<Bookmark> =
         storedBookmarks.filter { it.folderId == folderId }
@@ -90,19 +98,23 @@ class FakeRepository(
     override fun syncBookmarksFromCloud(onComplete: () -> Unit) = onComplete()
 
     override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> =
-        flowOf(PagingData.from(storedBookmarks.toList()))
+        bookmarkState.map { PagingData.from(it) }
 
     override suspend fun deleteBookmark(bookmarks: List<Bookmark>) {
-        storedBookmarks.removeAll { stored -> bookmarks.any { it.rawUrl == stored.rawUrl } }
+        bookmarkState.update { list ->
+            list.filterNot { stored -> bookmarks.any { it.rawUrl == stored.rawUrl } }
+        }
     }
 
     override suspend fun deleteBookmark(bookmarkIds: Array<BookmarkId>) {
         val ids = bookmarkIds.map { it.id }
-        storedBookmarks.removeAll { it.id in ids }
+        bookmarkState.update { list -> list.filterNot { it.id in ids } }
     }
 
     override suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long) {
-        storedBookmarks.filter { it.id == bookmarkId }.forEach { it.folderId = folderId }
+        bookmarkState.update { list ->
+            list.map { if (it.id == bookmarkId) it.copy(folderId = folderId) else it }
+        }
     }
 
     override fun getSmartCollectionBookmarks(
@@ -115,46 +127,38 @@ class FakeRepository(
         flowOf(emptyList())
 
     override fun updateReadStatus(url: String, isRead: Boolean) {
-        storedBookmarks.filter { it.rawUrl == url }.forEach { it.isRead = isRead }
+        updateBookmarksByUrl(url) { it.copy(isRead = isRead) }
     }
 
     override fun updateFavoriteStatus(url: String, isFavorite: Boolean) {
-        storedBookmarks.filter { it.rawUrl == url }.forEach { it.isFavorite = isFavorite }
+        updateBookmarksByUrl(url) { it.copy(isFavorite = isFavorite) }
     }
 
     override fun incrementOpenCount(url: String, timestamp: Long) {
-        storedBookmarks.filter { it.rawUrl == url }.forEach {
-            it.openCount += 1
-            it.lastOpened = timestamp
-        }
+        updateBookmarksByUrl(url) { it.copy(openCount = it.openCount + 1, lastOpened = timestamp) }
     }
 
-    override fun getFolderById(id: Long): BookmarkFolder = storedFolders.first { it.id == id }
+    override suspend fun getFolderById(id: Long): BookmarkFolder = storedFolders.first { it.id == id }
 
-    override fun getFoldersByParentId(id: Long?): List<BookmarkFolder> = storedFolders.filter {
-        it.parentId ==
-            id
+    override suspend fun getFoldersByParentId(id: Long?): List<BookmarkFolder> =
+        storedFolders.filter { it.parentId == id }
+
+    override suspend fun getFolderByName(name: String): BookmarkFolder =
+        storedFolders.first { it.name == name }
+
+    override suspend fun insertFolder(folder: BookmarkFolder) {
+        folderState.update { list -> list.filterNot { it.id == folder.id } + folder }
     }
 
-    override fun getFolderByName(name: String): BookmarkFolder = storedFolders.first {
-        it.name ==
-            name
-    }
-
-    override fun insertFolder(folder: BookmarkFolder) {
-        storedFolders.removeAll { it.id == folder.id }
-        storedFolders.add(folder)
-    }
-
-    override fun updateFolders(folders: List<BookmarkFolder>) {
+    override suspend fun updateFolders(folders: List<BookmarkFolder>) {
         folders.forEach { insertFolder(it) }
     }
 
-    override fun deleteFolder(folder: BookmarkFolder) {
-        storedFolders.removeAll { it.id == folder.id }
+    override suspend fun deleteFolder(folder: BookmarkFolder) {
+        deleteFolderById(folder.id)
     }
 
-    override fun getFolders(): List<BookmarkFolder> = storedFolders.toList()
+    override suspend fun getFolders(): List<BookmarkFolder> = storedFolders
 
     override fun syncFoldersToCloud() = Unit
 
@@ -165,10 +169,30 @@ class FakeRepository(
     }
 
     override suspend fun deleteFolderById(folderId: Long) {
-        storedFolders.removeAll { it.id == folderId }
+        folderState.update { list -> list.filterNot { it.id == folderId } }
     }
 
-    override fun getFolderSummaries(parentId: Long): List<FolderSummary> = storedFolders
+    override suspend fun getFolderSummaries(parentId: Long): List<FolderSummary> =
+        summaries(storedFolders, storedBookmarks, parentId)
+
+    override fun observeFolder(id: Long): Flow<BookmarkFolder?> =
+        folderState.map { list -> list.firstOrNull { it.id == id } }.distinctUntilChanged()
+
+    override fun observeChildFolders(parentId: Long): Flow<List<BookmarkFolder>> =
+        folderState.map { list ->
+            list.filter { it.parentId == parentId }.sortedBy { it.name.lowercase() }
+        }.distinctUntilChanged()
+
+    override fun observeFolderSummaries(parentId: Long): Flow<List<FolderSummary>> =
+        combine(folderState, bookmarkState) { folders, bookmarks ->
+            summaries(folders, bookmarks, parentId)
+        }.distinctUntilChanged()
+
+    private fun summaries(
+        folders: List<BookmarkFolder>,
+        bookmarks: List<Bookmark>,
+        parentId: Long
+    ): List<FolderSummary> = folders
         .filter { it.parentId == parentId }
         .sortedBy { it.name.lowercase() }
         .map { folder ->
@@ -176,24 +200,29 @@ class FakeRepository(
                 id = folder.id,
                 name = folder.name,
                 parentId = folder.parentId,
-                bookmarkCount = storedBookmarks.count { it.folderId == folder.id },
-                folderCount = storedFolders.count { it.parentId == folder.id }
+                bookmarkCount = bookmarks.count { it.folderId == folder.id },
+                folderCount = folders.count { it.parentId == folder.id }
             )
         }
 
     override suspend fun createFolder(name: String, parentId: Long): BookmarkFolder {
         val id = (storedFolders.maxOfOrNull { it.id } ?: 0) + 1
         val folder = BookmarkFolder(id = id, name = name, parentId = parentId)
-        storedFolders.add(folder)
+        folderState.update { it + folder }
         return folder
     }
 
     override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int {
         if (failMoves) error("move failed")
-        val moving = storedBookmarks.filter { it.id in ids }
-        moving.forEach { it.folderId = folderId }
-        return moving.size
+        val moving = storedBookmarks.count { it.id in ids }
+        bookmarkState.update { list ->
+            list.map { if (it.id in ids) it.copy(folderId = folderId) else it }
+        }
+        return moving
     }
+
+    /** Every folder stored now, read without a coroutine. */
+    fun foldersNow(): List<BookmarkFolder> = storedFolders
 
     /** The folder that bookmark [id] is in now. */
     fun folderOf(id: Long): Long? = storedBookmarks.first { it.id == id }.folderId

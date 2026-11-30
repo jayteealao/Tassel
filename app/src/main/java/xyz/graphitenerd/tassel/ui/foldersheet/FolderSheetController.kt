@@ -190,7 +190,7 @@ class FolderSheetController(
     }
 
     /** The path from Home to [folderId] and its rows. A folder that no longer exists falls back to its parent, then Home. */
-    private fun load(
+    private suspend fun load(
         folderId: Long,
         previousPath: List<FolderCrumb>
     ): Pair<List<FolderCrumb>, List<FolderRowUi>> {
@@ -219,7 +219,7 @@ class FolderSheetController(
     }
 
     /** The crumbs from Home down to [folderId], or null when that folder does not exist. */
-    private fun pathTo(folderId: Long): List<FolderCrumb>? {
+    private suspend fun pathTo(folderId: Long): List<FolderCrumb>? {
         val crumbs = ArrayDeque<FolderCrumb>()
         var id: Long? = folderId
         while (id != null && crumbs.size < MAX_DEPTH) {

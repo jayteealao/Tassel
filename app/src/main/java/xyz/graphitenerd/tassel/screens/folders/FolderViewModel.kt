@@ -101,9 +101,9 @@ class FolderViewModel @Inject constructor(
         }
     }
 
-    private fun getFoldersByParentId(id: Long? = null) = folderRepository.getFoldersByParentId(id)
+    private suspend fun getFoldersByParentId(id: Long? = null) = folderRepository.getFoldersByParentId(id)
 
-    private fun getFolderById(id: Long) = folderRepository.getFolderById(id)
+    private suspend fun getFolderById(id: Long) = folderRepository.getFolderById(id)
 
     private fun refreshFolders(id: Long? = null) {
         _folders.value = emptyList()
@@ -387,7 +387,7 @@ class FolderViewModel @Inject constructor(
     }
 
     /** True when [targetId] is one of [folderIds] or inside one of them, where a folder cannot move. */
-    private fun isInsideMovedFolders(targetId: Long, folderIds: List<Long>): Boolean {
+    private suspend fun isInsideMovedFolders(targetId: Long, folderIds: List<Long>): Boolean {
         if (folderIds.isEmpty()) return false
         var id: Long? = targetId
         var depth = 0

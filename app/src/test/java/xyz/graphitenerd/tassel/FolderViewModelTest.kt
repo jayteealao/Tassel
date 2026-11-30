@@ -114,7 +114,7 @@ class FolderViewModelTest {
         viewModel.folderSheet.onNameChange("Rust")
         viewModel.folderSheet.submitCreate()
 
-        val rust = repository.getFoldersByParentId(2).single { it.name == "Rust" }
+        val rust = repository.foldersNow().single { it.parentId == 2L && it.name == "Rust" }
         assertEquals(2L, rust.parentId)
         assertFalse(sheet.visible)
         assertEquals("Folder created", viewModel.snackbarMessage.value)
@@ -135,6 +135,6 @@ class FolderViewModelTest {
 
         viewModel.confirmMove(emptyList(), listOf(5L)) {}
 
-        assertEquals(4L, repository.getFolderById(5).parentId)
+        assertEquals(4L, repository.foldersNow().single { it.id == 5L }.parentId)
     }
 }
