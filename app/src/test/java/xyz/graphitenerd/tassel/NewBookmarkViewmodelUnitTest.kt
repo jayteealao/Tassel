@@ -2,6 +2,7 @@ package xyz.graphitenerd.tassel
 
 import android.content.Context
 import android.os.Build
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -31,6 +32,7 @@ import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.service.AccountServiceImpl
 import xyz.graphitenerd.tassel.service.StorageServiceImpl
@@ -98,19 +100,20 @@ class NewBookmarkViewModelTest {
     @Test
     fun testLoadingBookmarksForEditing() = runTest {
         viewModel?.loadBookmark(5327466503284867000)
+        formWhen { it.isEdit }
 
         assertEquals(
-            viewModel?.bookmarkForm?.state?.value?.address?.value,
+            form()?.address,
             repository.getBookmarkById(5327466503284867000).rawUrl
         )
 
         assertEquals(
-            viewModel?.bookmarkForm?.state?.value?.title?.value,
+            form()?.title,
             repository.getBookmarkById(5327466503284867000).title
         )
 
         assertEquals(
-            viewModel?.bookmarkForm?.state?.value?.folderTree?.value?.folderId,
+            form()?.folderId,
             repository.getBookmarkById(5327466503284867000).folderId
         )
     }
@@ -118,21 +121,46 @@ class NewBookmarkViewModelTest {
     @Test
     fun testResettingFormStateafterLoading() = runTest {
         viewModel?.loadBookmark(5327466503284867000)
+        formWhen { it.isEdit }
 
         assertEquals(
-            viewModel?.bookmarkForm?.state?.value?.address?.value,
+            form()?.address,
             repository.getBookmarkById(5327466503284867000).rawUrl
         )
 
         viewModel?.resetForm()
+        formWhen { !it.isEdit }
 
         assertEquals(
-            viewModel?.bookmarkForm?.state?.value?.address?.value,
-            null
+            form()?.address,
+            ""
         )
     }
 
-    private fun formFolder() = viewModel?.bookmarkForm?.state?.value?.folderTree?.value
+    /** The form as the screen reads it, once pending state changes are applied. */
+    private fun form(): BookmarkFormState? {
+        repeat(3) {
+            Snapshot.sendApplyNotifications()
+            mainDispatcherRule.testDispatcher.scheduler.advanceUntilIdle()
+        }
+        return viewModel?.form?.value
+    }
+
+    /**
+     * The form once [ready] holds. A stored bookmark is read on the database's own thread, so the
+     * form fills in a moment after [NewBookmarkViewModel.loadBookmark] returns.
+     */
+    private fun formWhen(ready: (BookmarkFormState) -> Boolean): BookmarkFormState? {
+        val deadline = System.nanoTime() + 5_000_000_000L
+        var state = form()
+        while (state != null && !ready(state) && System.nanoTime() < deadline) {
+            Thread.sleep(5)
+            state = form()
+        }
+        return state
+    }
+
+    private fun formFolder() = form()
 
     @Test
     fun startNew_in_a_folder_saves_there() = runTest {
@@ -140,6 +168,7 @@ class NewBookmarkViewModelTest {
         val vm = viewModel!!
 
         vm.startNew(20)
+        formWhen { it.folderId == 20L }
 
         assertEquals(20L, formFolder()?.folderId)
         assertEquals("Save in: Work", FolderSheetCopy.saveInSpoken(vm.saveInLabel()))
@@ -186,6 +215,7 @@ class NewBookmarkViewModelTest {
         assertEquals(rust.id, state.pickedId)
 
         vm.confirmChoose()
+        formWhen { it.folderId == rust.id }
 
         assertEquals(rust.id, formFolder()?.folderId)
         assertFalse(vm.folderSheet.state.value.visible)
@@ -242,9 +272,10 @@ class NewBookmarkViewModelTest {
         repository.addBookmark(bookmark.copy(folderId = 20))
 
         viewModel!!.loadBookmark(bookmark.id)
+        formWhen { it.isEdit }
 
         assertEquals(20L, formFolder()?.folderId)
-        assertEquals("Work", formFolder()?.folderName)
+        assertEquals("Work", formFolder()?.folderLabel)
         assertEquals(1L, viewModel!!.currentFolder.value.folderId)
     }
 
