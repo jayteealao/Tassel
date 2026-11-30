@@ -34,7 +34,11 @@ import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
 @Composable
 fun HomeAppBar(
     actionIcon: Painter = painterResource(id = R.drawable.tassel_app_icon),
+    actionLabel: String = "Add bookmark",
     onClickMenuButton: () -> Unit = {},
+    secondaryIcon: Painter? = null,
+    secondaryLabel: String = "",
+    onClickSecondary: () -> Unit = {},
     onClickActionButton: () -> Unit,
 ) {
 
@@ -52,7 +56,7 @@ fun HomeAppBar(
             IconButton(onClick = onClickMenuButton) {
                 Icon(
                     imageVector = Icons.Default.Menu,
-                    contentDescription = "",
+                    contentDescription = "Open menu",
                     tint = Color.Black,
                     modifier = Modifier.size(33.dp)
                 )
@@ -64,14 +68,25 @@ fun HomeAppBar(
                 style = MaterialTheme.typography.h4
             )
 
-            IconButton(onClick = onClickActionButton) {
-                Icon(
-                    painter = actionIcon,
-//                    painter = painterResource(id = R.drawable.tassel_app_icon),
-                    contentDescription = "",
-                    tint = Color.Black,
-                    modifier = Modifier.size(33.dp)
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (secondaryIcon != null) {
+                    IconButton(onClick = onClickSecondary) {
+                        Icon(
+                            painter = secondaryIcon,
+                            contentDescription = secondaryLabel,
+                            tint = Color.Black,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                }
+                IconButton(onClick = onClickActionButton) {
+                    Icon(
+                        painter = actionIcon,
+                        contentDescription = actionLabel,
+                        tint = Color.Black,
+                        modifier = Modifier.size(if (secondaryIcon != null) 28.dp else 33.dp)
+                    )
+                }
             }
         }
     }

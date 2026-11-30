@@ -72,17 +72,21 @@ fun TasselNavHost(
                 },
                 onOpenDrawer = onOpenDrawer,
                 onNavigateToAddNew = {
-                    navController.navigate(Screens.ADDNEW.name)
+                    navController.navigate("${Screens.ADDNEW.name}?folderId=1")
                 }
             )
         }
 
         composable(
-            "${Screens.ADDNEW.name}?id={id}",
+            "${Screens.ADDNEW.name}?id={id}&folderId={folderId}",
             arguments = listOf(
                 navArgument("id") {
                     type = NavType.StringType
                     defaultValue = "0"
+                },
+                navArgument("folderId") {
+                    type = NavType.StringType
+                    defaultValue = "1"
                 }
             )
         ) { backStackEntry ->
@@ -96,6 +100,9 @@ fun TasselNavHost(
         composable(Screens.FOLDERS.name) {
             FolderScreen(
                 VM = folderViewModel,
+                onAddBookmark = { folderId ->
+                    navController.navigate("${Screens.ADDNEW.name}?folderId=$folderId")
+                },
 //                navController = navController
             )
         }

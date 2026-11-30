@@ -15,6 +15,7 @@ import androidx.compose.material.Snackbar
 import androidx.compose.material.SnackbarHost
 import androidx.compose.material.SnackbarResult
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
@@ -44,6 +45,7 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 @Composable
 fun FolderScreen(
     VM: FolderViewModel,
+    onAddBookmark: (Long) -> Unit = {},
 ) {
     val lazyListState = rememberLazyListState()
     val folders by VM.folders.collectAsStateWithLifecycle(lifecycle = LocalLifecycleOwner.current.lifecycle)
@@ -110,6 +112,13 @@ fun FolderScreen(
                 Column() {
                     HomeAppBar(
                         actionIcon = rememberVectorPainter(image = Icons.Outlined.CreateNewFolder),
+                        actionLabel = "New folder in " + FolderSheetCopy.displayName(
+                            currentFolder?.id ?: 1L,
+                            currentFolder?.name.orEmpty(),
+                        ),
+                        secondaryIcon = rememberVectorPainter(image = Icons.Outlined.BookmarkAdd),
+                        secondaryLabel = "Add bookmark",
+                        onClickSecondary = { onAddBookmark(VM.currentFolderId) },
                         onClickActionButton = {
                             VM.openCreateSheet()
                         }
