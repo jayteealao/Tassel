@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.BookmarkAdd
@@ -36,7 +37,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -168,45 +173,53 @@ fun NestedTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifie
 }
 
 /**
- * The search pill: an ink-outlined field with a named search button at its end. Typing updates
- * the query; the button or the keyboard's search key shows the results.
+ * The search pill: an ink-outlined field. Results follow the typing, so nothing submits: the
+ * keyboard's search key only closes the keyboard.
+ *
+ * On the search screen [onClear] is given, and the button at the end is × "Clear search", shown
+ * while there is a query. Elsewhere the button is the glass "Search bookmarks", which opens search.
+ * [onFocused] runs when the field takes the focus; [focusRequester] lets a screen give it the focus.
  */
 @Composable
 fun TasselSearchBar(
     searchScreenState: SearchScreenState = SearchScreenState(),
     onEvent: (RecentsEvent) -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClear: (() -> Unit)? = null,
+    focusRequester: FocusRequester? = null,
+    onFocused: (() -> Unit)? = null
 ) {
     val colors = tasselColors()
-    val search = {
-        onEvent(RecentsEvent.Search)
-        onEvent(RecentsEvent.ShowSearchResults(true))
-    }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val showClear = onClear != null && searchScreenState.searchQuery.isNotBlank()
     OutlinedTextField(
         value = searchScreenState.searchQuery,
         onValueChange = { onEvent(RecentsEvent.QueryChanged(it)) },
         placeholder = {
             Text(text = "Search bookmarks", fontSize = DesignTokens.Type.textMd)
         },
-        trailingIcon = {
-            IconButton(
-                onClick = search,
-                modifier = Modifier
-                    .size(DesignTokens.Size.sizeTarget)
-                    .focusOutline()
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Search,
-                    contentDescription = "Search bookmarks",
-                    modifier = Modifier.size(DesignTokens.Size.sizeIcon)
-                )
+        trailingIcon = when {
+            showClear -> {
+                { SearchBarButton(Icons.Filled.Close, "Clear search") { onClear?.invoke() } }
             }
+
+            onClear == null -> {
+                {
+                    SearchBarButton(Icons.Filled.Search, "Search bookmarks") {
+                        onEvent(RecentsEvent.ShowSearchResults(true))
+                    }
+                }
+            }
+
+            else -> null
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { search() }),
+        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = OutlinedTextFieldDefaults.MinHeight),
+            .heightIn(min = OutlinedTextFieldDefaults.MinHeight)
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .onFocusChanged { if (it.isFocused) onFocused?.invoke() },
         textStyle = LocalTextStyle.current.copy(fontSize = DesignTokens.Type.textMd),
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = colors.text,
@@ -224,6 +237,23 @@ fun TasselSearchBar(
         shape = RoundedCornerShape(DesignTokens.Radius.radiusFull),
         singleLine = true
     )
+}
+
+/** The 48 dp button at the end of the search pill; [label] is its spoken name. */
+@Composable
+private fun SearchBarButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .size(DesignTokens.Size.sizeTarget)
+            .focusOutline()
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            modifier = Modifier.size(DesignTokens.Size.sizeIcon)
+        )
+    }
 }
 
 @Composable
