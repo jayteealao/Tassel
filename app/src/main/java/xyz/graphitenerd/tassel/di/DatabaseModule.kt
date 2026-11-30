@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.BookmarkDao
 import xyz.graphitenerd.tassel.data.FolderDao
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 @InstallIn(SingletonComponent::class)
 @Module
@@ -36,7 +37,7 @@ class DatabaseModule {
         .addCallback(
             object : RoomDatabase.Callback() {
                 override suspend fun onCreate(connection: SQLiteConnection) {
-                    connection.execSQL("INSERT INTO bookmark_folder VALUES (1, 'home', NULL)")
+                    connection.execSQL("INSERT INTO bookmark_folder VALUES ($HOME_FOLDER_ID, 'home', NULL)")
                 }
             }
         ).build()

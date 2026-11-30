@@ -281,7 +281,7 @@ class FolderViewModel @AssistedInject constructor(
             // never breaks a foreign key. A failure leaves that folder as it was.
             val selected = selection.value
             selected.folders.forEach { folderId ->
-                if (folderId == 1L) return@forEach // Skip HOME folder
+                if (folderId == HOME_FOLDER_ID) return@forEach // Home is never deleted
                 try {
                     val folder = folderRepository.getFolderById(folderId)
                     val bookmarks = bookmarkRepository.getBookmarksByFolderId(folderId)
