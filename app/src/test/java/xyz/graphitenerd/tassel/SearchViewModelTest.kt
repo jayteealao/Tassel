@@ -18,6 +18,7 @@ import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
 import xyz.graphitenerd.tassel.screens.recents.SEARCH_DEBOUNCE_MS
+import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
 import xyz.graphitenerd.tassel.screens.recents.SearchStatus
 import xyz.graphitenerd.tassel.service.AccountServiceImpl
 import xyz.graphitenerd.tassel.service.StorageServiceImpl
@@ -52,8 +53,8 @@ class SearchViewModelTest {
         settle()
 
         vm.onEvent(RecentsEvent.QueryChanged("rust"))
-        pump()
-        assertEquals(SearchStatus.Searching, vm.searchScreenState.value.status)
+        awaitNow(vm) { it.searchQuery == "rust" && it.status == SearchStatus.Searching }
+        letTheFrameRun()
 
         advanceBy(SEARCH_DEBOUNCE_MS - 1)
         assertEquals(SearchStatus.Searching, vm.searchScreenState.value.status)
@@ -61,7 +62,7 @@ class SearchViewModelTest {
         assertEquals(0, repo.searchCount)
 
         advanceBy(2)
-        val state = vm.searchScreenState.value
+        val state = awaitNow(vm) { it.status == SearchStatus.Loaded }
         assertEquals(SearchStatus.Loaded, state.status)
         assertEquals("rust", state.resultsQuery)
         // Newest first, each with the folder it is in.
@@ -77,16 +78,17 @@ class SearchViewModelTest {
         val vm = build()
         settle()
 
-        listOf("r", "ru", "rus", "rust").forEach {
-            vm.onEvent(RecentsEvent.QueryChanged(it))
-            pump()
+        listOf("r", "ru", "rus", "rust").forEach { typed ->
+            vm.onEvent(RecentsEvent.QueryChanged(typed))
+            awaitNow(vm) { it.searchQuery == typed }
+            letTheFrameRun()
             advanceBy(SEARCH_DEBOUNCE_MS / 3)
         }
         assertEquals(0, repo.searchCount)
 
         advanceBy(SEARCH_DEBOUNCE_MS)
+        awaitNow(vm) { it.resultsQuery == "rust" }
         assertEquals(1, repo.searchCount)
-        assertEquals("rust", vm.searchScreenState.value.resultsQuery)
     }
 
     @Test
@@ -94,12 +96,10 @@ class SearchViewModelTest {
         val vm = build()
         settle()
         vm.onEvent(RecentsEvent.QueryChanged("rust"))
-        settle()
+        awaitSettled(vm) { it.resultsQuery == "rust" && it.status == SearchStatus.Loaded }
 
         vm.onEvent(RecentsEvent.ClearQuery)
-        settle()
-
-        val state = vm.searchScreenState.value
+        val state = awaitSettled(vm) { it.resultsQuery == "" && it.status == SearchStatus.Loaded }
         assertEquals("", state.searchQuery)
         assertEquals(SearchStatus.Loaded, state.status)
         assertEquals(rustBookmarks.size, state.results.size)
@@ -113,7 +113,7 @@ class SearchViewModelTest {
         settle()
 
         vm.onEvent(RecentsEvent.QueryChanged("zzzz"))
-        settle()
+        awaitSettled(vm) { it.resultsQuery == "zzzz" }
 
         assertEquals(SearchStatus.Loaded, vm.searchScreenState.value.status)
         assertTrue(vm.searchScreenState.value.results.isEmpty())
@@ -124,13 +124,11 @@ class SearchViewModelTest {
         val vm = build()
         settle()
         vm.onEvent(RecentsEvent.QueryChanged("rust"))
-        settle()
+        awaitSettled(vm) { it.resultsQuery == "rust" && it.status == SearchStatus.Loaded }
         val searches = repo.searchCount
 
         vm.deleteBookmark(listOf(12L))
-        settle()
-
-        val ids = vm.searchScreenState.value.results.map { it.bookmark.id }
+        val ids = awaitSettled(vm) { it.results.size == 3 }.results.map { it.bookmark.id }
         assertEquals(listOf(14L, 13L, 11L), ids)
         assertEquals(searches, repo.searchCount)
     }
@@ -142,12 +140,12 @@ class SearchViewModelTest {
         repo.failSearch = true
 
         vm.onEvent(RecentsEvent.QueryChanged("rust"))
-        settle()
+        awaitSettled(vm) { it.status == SearchStatus.Failed }
         assertEquals(SearchStatus.Failed, vm.searchScreenState.value.status)
 
         repo.failSearch = false
         vm.onEvent(RecentsEvent.RetrySearch)
-        settle()
+        awaitSettled(vm) { it.status == SearchStatus.Loaded }
         assertEquals(SearchStatus.Loaded, vm.searchScreenState.value.status)
         assertEquals(4, vm.searchScreenState.value.results.size)
     }
@@ -158,12 +156,10 @@ class SearchViewModelTest {
         val first = build(handle)
         settle()
         first.onEvent(RecentsEvent.QueryChanged("rust"))
-        settle()
+        awaitSettled(first) { it.resultsQuery == "rust" && it.status == SearchStatus.Loaded }
 
         val second = build(handle.recreated())
-        settle()
-
-        val state = second.searchScreenState.value
+        val state = awaitSettled(second) { it.results.isNotEmpty() }
         assertEquals("rust", state.searchQuery)
         assertTrue(state.showSearchResults)
         assertEquals(SearchStatus.Loaded, state.status)
@@ -182,6 +178,46 @@ class SearchViewModelTest {
     private fun advanceBy(millis: Long) {
         dispatcher.scheduler.advanceTimeBy(millis)
         pump()
+    }
+
+    /**
+     * The screen state once [ready] holds, running only what is due now on the test clock. The
+     * transform recomposes on a frame clock of its own, so the state can lag the events by a frame.
+     */
+    private fun awaitNow(
+        vm: BookmarkViewModel,
+        ready: (SearchScreenState) -> Boolean
+    ): SearchScreenState = await(vm, ready, ::pump)
+
+    /** The screen state once [ready] holds, running everything due, the debounce included. */
+    private fun awaitSettled(
+        vm: BookmarkViewModel,
+        ready: (SearchScreenState) -> Boolean
+    ): SearchScreenState = await(vm, ready, ::settle)
+
+    private fun await(
+        vm: BookmarkViewModel,
+        ready: (SearchScreenState) -> Boolean,
+        run: () -> Unit
+    ): SearchScreenState {
+        val deadline = System.nanoTime() + 5_000_000_000L
+        run()
+        while (!ready(vm.searchScreenState.value) && System.nanoTime() < deadline) {
+            Thread.sleep(5)
+            run()
+        }
+        return vm.searchScreenState.value
+    }
+
+    /**
+     * Lets the transform finish the frame that showed a new query, so the search request it sends
+     * is on the test clock before the clock moves. Real time passes; the test clock does not.
+     */
+    private fun letTheFrameRun() {
+        repeat(20) {
+            Thread.sleep(5)
+            pump()
+        }
     }
 
     /** Runs everything, the debounce included. */

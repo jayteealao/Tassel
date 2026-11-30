@@ -55,6 +55,9 @@ class SelectionScopeTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val readLater = TasselRoute.SmartCollection(SmartCollection.ReadLater.id)
 
+    /** A row on the first screen of Recents, and in Read later too. */
+    private val recentsRow = "Getting Started – Read Rust"
+
     private fun show(backStack: NavBackStack<NavKey>) {
         compose.setContent {
             TasselTheme(darkTheme = false) {
@@ -141,8 +144,8 @@ class SelectionScopeTest {
     fun aRecentsSelectionDoesNotShowInACollection() {
         val backStack = NavBackStack<NavKey>(TasselRoute.Recents)
         show(backStack)
-        awaitText("Serious Eats")
-        compose.onNodeWithText("Serious Eats").performTouchInput { longClick() }
+        awaitText(recentsRow)
+        compose.onNodeWithText(recentsRow).performTouchInput { longClick() }
         awaitText("1 selected")
 
         compose.runOnIdle { backStack.add(readLater) }

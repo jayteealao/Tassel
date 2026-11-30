@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -24,7 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Density
@@ -182,8 +183,14 @@ class SearchScreenTest {
         var deleted: Bookmark? = null
         compose.setContent { Content(loaded, onDelete = { deleted = it }) }
 
-        compose.onNodeWithText("Rust Language Cheat Sheet").performTouchInput { swipeLeft() }
-        compose.waitForIdle()
+        // A fast swipe past the left edge, as a person flings a row away.
+        compose.onNodeWithText("Rust Language Cheat Sheet").performTouchInput {
+            swipe(centerRight, Offset(-width.toFloat(), centerY), durationMillis = 120)
+        }
+        compose.waitUntil(timeoutMillis = 5_000) {
+            dispatcher.scheduler.runCurrent()
+            deleted != null
+        }
 
         assertEquals(rustBookmarks[1], deleted)
     }
