@@ -43,7 +43,7 @@ import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.HomeAppBar
-import xyz.graphitenerd.tassel.ui.SearchContent
+import xyz.graphitenerd.tassel.ui.NestedTopBar
 import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SmartCollectionsSection
 import xyz.graphitenerd.tassel.ui.SwipeBox
@@ -60,6 +60,8 @@ import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 /**
  * Recents: the search pill and the collection chips above one ink rule, then the newest bookmarks.
  * Skeleton rows show while the list loads; an empty list says how to add the first bookmark.
+ * A tap on the pill opens Search under a nested "Search" bar; Back leaves a selection first,
+ * then Search.
  */
 @Composable
 fun RecentScreen(
@@ -99,6 +101,11 @@ fun RecentScreen(
                     onMoveToFolder = { onMoveSelected(selected) },
                     onSelectAll = { onEvent(RecentsEvent.SelectAll) }
                 )
+            } else if (recentScreenState.screenState == ScreenState.SEARCH) {
+                NestedTopBar(
+                    title = "Search",
+                    onBack = { onEvent(RecentsEvent.ShowSearchResults(false)) }
+                )
             } else {
                 HomeAppBar(
                     title = "Recents",
@@ -117,11 +124,11 @@ fun RecentScreen(
             enabled =
                 recentScreenState.isSelectionMode || searchScreenState.showSearchResults
         ) {
-            if (searchScreenState.showSearchResults) {
-                onEvent(RecentsEvent.ShowSearchResults(false))
-            }
+            // One Back does one thing: it ends a selection first, then leaves Search.
             if (recentScreenState.isSelectionMode) {
                 onEvent(RecentsEvent.ClearSelection)
+            } else {
+                onEvent(RecentsEvent.ShowSearchResults(false))
             }
         }
 
@@ -187,11 +194,15 @@ fun RecentScreenContent(
                 onAddBookmark
             )
 
-            ScreenState.SEARCH -> SearchContent(
-                modifier = Modifier.fillMaxSize(),
-                searchScreenState = searchScreenState,
+            ScreenState.SEARCH -> SearchScreenContent(
+                state = searchScreenState,
+                selection = recentScreenState,
                 onEvent = onEvent,
-                bookmarks = searchScreenState.results.map { it.bookmark }
+                modifier = Modifier.fillMaxSize(),
+                smartCollections = smartCollections,
+                onCollectionClick = onCollectionClick,
+                onBookmarkOpen = onBookmarkOpen,
+                onDelete = deleteAction
             )
         }
     }
@@ -306,7 +317,8 @@ private fun SearchBlock(
         TasselSearchBar(
             searchScreenState = searchScreenState,
             onEvent = onEvent,
-            modifier = Modifier.padding(gutter)
+            modifier = Modifier.padding(gutter),
+            onFocused = { onEvent(RecentsEvent.ShowSearchResults(true)) }
         )
         // The chips scroll under the gutter to the screen's edge.
         SmartCollectionsSection(

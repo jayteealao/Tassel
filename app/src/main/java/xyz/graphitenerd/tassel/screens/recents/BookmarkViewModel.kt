@@ -172,8 +172,6 @@ class BookmarkViewModel @Inject constructor(
 
                     RecentsEvent.RetrySearch -> attempt++
 
-                    RecentsEvent.Search -> Unit
-
                     RecentsEvent.SelectAll -> Unit // resolved to SelectIds in onEvent
                 }
             }
@@ -273,7 +271,6 @@ sealed interface RecentsEvent {
     data class SelectIds(val ids: List<Long>) : RecentsEvent
     data class QueryChanged(val query: String) : RecentsEvent
     data class ShowSearchResults(val show: Boolean) : RecentsEvent
-    data object Search : RecentsEvent
 
     /** Taps the clear button of the search pill: the query empties and every bookmark shows. */
     data object ClearQuery : RecentsEvent

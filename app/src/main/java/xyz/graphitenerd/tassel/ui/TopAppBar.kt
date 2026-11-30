@@ -4,21 +4,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
@@ -46,8 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
 import xyz.graphitenerd.tassel.ui.components.focusOutline
@@ -253,37 +246,6 @@ private fun SearchBarButton(icon: ImageVector, label: String, onClick: () -> Uni
             contentDescription = label,
             modifier = Modifier.size(DesignTokens.Size.sizeIcon)
         )
-    }
-}
-
-@Composable
-fun SearchContent(
-    modifier: Modifier = Modifier,
-    searchScreenState: SearchScreenState,
-    onEvent: (RecentsEvent) -> Unit = {},
-    bookmarks: List<Bookmark>
-) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(horizontal = DesignTokens.Space.gutter)
-    ) {
-        item {
-            Divider(
-                color = tasselColors().hairline
-            )
-            Spacer(modifier = Modifier.height(20.dp))
-            TasselSearchBar(searchScreenState, onEvent) // TODO: shared content animation
-            Spacer(modifier = Modifier.height(20.dp))
-            Divider(
-                color = tasselColors().hairline
-            )
-        }
-        items(
-            items = bookmarks,
-            key = { it.id }
-        ) {
-            BookmarkCard(bookmark = it)
-        }
     }
 }
 
