@@ -51,8 +51,9 @@ class MigrationTest {
             db3.execSQL(
                 "INSERT INTO bookmark (id, rawUrl, url, title, folderId, creation_date, " +
                     "synced, isRead, isFavorite, openCount, last_opened) VALUES " +
-                    "(${b.id}, '${b.rawUrl}', '${b.rawUrl}', '${b.title}', ${b.folderId ?: "NULL"}, " +
-                    "${b.id * 1000}, ${b.synced}, 0, ${b.isFavorite}, ${b.openCount}, NULL)"
+                    "(${b.id}, '${b.rawUrl}', '${b.rawUrl}', '${b.title}', " +
+                    "${b.folderId ?: "NULL"}, ${b.id * 1000}, ${b.synced}, 0, " +
+                    "${b.isFavorite}, ${b.openCount}, NULL)"
             )
         }
         db3.close()
@@ -76,8 +77,8 @@ class MigrationTest {
         for (b in BOOKMARKS) {
             db1.execSQL(
                 "INSERT INTO bookmark (id, rawUrl, url, title, folderId, creation_date) VALUES " +
-                    "(${b.id}, '${b.rawUrl}', '${b.rawUrl}', '${b.title}', ${b.folderId ?: "NULL"}, " +
-                    "${b.id * 1000})"
+                    "(${b.id}, '${b.rawUrl}', '${b.rawUrl}', '${b.title}', " +
+                    "${b.folderId ?: "NULL"}, ${b.id * 1000})"
             )
         }
         db1.close()
