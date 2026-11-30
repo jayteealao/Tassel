@@ -26,8 +26,6 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.SmartCollection
-import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
-import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
 import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.SwipeBox
@@ -39,8 +37,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 fun SmartCollectionScreen(
     collection: SmartCollection,
     bookmarks: LazyPagingItems<Bookmark>,
-    recentScreenState: RecentScreenState,
-    onEvent: (RecentsEvent) -> Unit,
+    state: SmartCollectionUiState,
+    onEvent: (CollectionEvent) -> Unit,
     onBackClick: () -> Unit,
     deleteAction: (Bookmark) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {},
@@ -111,15 +109,15 @@ fun SmartCollectionScreen(
                         ) {
                             BookmarkCard(
                                 bookmark = it,
-                                selectionEnabled = recentScreenState.isSelectionMode,
-                                isSelected = recentScreenState.selectedBookmarks.contains(it.id),
-                                onLongPress = { onEvent(RecentsEvent.ToggleSelectionMode) },
+                                selectionEnabled = state.isSelectionMode,
+                                isSelected = state.selectedBookmarks.contains(it.id),
+                                onLongPress = { onEvent(CollectionEvent.ToggleSelectionMode) },
                                 onClick = {
-                                    if (recentScreenState.isSelectionMode) {
+                                    if (state.isSelectionMode) {
                                         onEvent(
-                                            RecentsEvent.SelectBookmark(
+                                            CollectionEvent.SelectBookmark(
                                                 it.id,
-                                                recentScreenState.selectedBookmarks.contains(it.id)
+                                                state.selectedBookmarks.contains(it.id)
                                             )
                                         )
                                     } else {

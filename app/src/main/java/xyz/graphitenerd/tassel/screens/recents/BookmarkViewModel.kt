@@ -29,7 +29,6 @@ import xyz.graphitenerd.tassel.data.BookmarkId
 import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
-import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 import xyz.graphitenerd.tassel.service.AccountService
 import xyz.graphitenerd.tassel.service.StorageService
@@ -193,11 +192,6 @@ class BookmarkViewModel @Inject constructor(
                 SharingStarted.WhileSubscribed(5000),
                 emptyList()
             )
-
-    fun getSmartCollectionBookmarks(collection: SmartCollection): StateFlow<PagingData<Bookmark>> =
-        bookmarkRepository.getSmartCollectionBookmarks(collection)
-            .cachedIn(viewModelScope)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PagingData.empty())
 
     fun toggleReadStatus(bookmark: Bookmark) {
         bookmarkRepository.updateReadStatus(bookmark.rawUrl, !bookmark.isRead)

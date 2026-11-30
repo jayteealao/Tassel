@@ -13,8 +13,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.paging.compose.collectAsLazyPagingItems
-import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.screens.collections.SmartCollectionScreen
+import xyz.graphitenerd.tassel.screens.collections.SmartCollectionViewModel
 import xyz.graphitenerd.tassel.screens.create.AddBookmarkScreen
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.screens.folders.FolderScreen
@@ -137,25 +137,22 @@ fun TasselNavHost(
                 }
             )
         ) { backStackEntry ->
-            val collectionId = backStackEntry.arguments?.getString("collectionId")
-            val collection = SmartCollection.getById(collectionId ?: "")
+            val collectionId = backStackEntry.arguments?.getString("collectionId") ?: ""
+            val collectionViewModel =
+                androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel<
+                    SmartCollectionViewModel,
+                    SmartCollectionViewModel.Factory
+                    >(key = collectionId) { it.create(collectionId) }
 
-            collection?.let {
-                val collectionBookmarks = bookmarkViewModel.getSmartCollectionBookmarks(it)
-                    .collectAsLazyPagingItems()
-
+            collectionViewModel.collection?.let {
                 SmartCollectionScreen(
                     collection = it,
-                    bookmarks = collectionBookmarks,
-                    recentScreenState = recentScreenState.value,
-                    onEvent = bookmarkViewModel::onEvent,
+                    bookmarks = collectionViewModel.bookmarks.collectAsLazyPagingItems(),
+                    state = collectionViewModel.uiState.value,
+                    onEvent = collectionViewModel::onEvent,
                     onBackClick = { navController.popBackStack() },
-                    deleteAction = { bookmark ->
-                        bookmarkViewModel.deleteBookmark(listOf(bookmark.id))
-                    },
-                    onBookmarkOpen = { bookmark ->
-                        bookmarkViewModel.trackBookmarkOpen(bookmark)
-                    }
+                    deleteAction = collectionViewModel::deleteBookmark,
+                    onBookmarkOpen = collectionViewModel::trackBookmarkOpen
                 )
             }
         }
