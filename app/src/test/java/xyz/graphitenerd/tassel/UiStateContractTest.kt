@@ -15,6 +15,7 @@ import xyz.graphitenerd.tassel.screens.folders.FolderSelection
 import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
 import xyz.graphitenerd.tassel.screens.settings.SettingsUiState
+import xyz.graphitenerd.tassel.screens.share.ShareUiState
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
 import xyz.graphitenerd.tassel.ui.foldersheet.UndoFallback
@@ -36,7 +37,8 @@ class UiStateContractTest {
         SettingsUiState::class.java,
         FolderListUi::class.java,
         MoveRecord::class.java,
-        UndoFallback::class.java
+        UndoFallback::class.java,
+        ShareUiState::class.java
     )
 
     @Test
