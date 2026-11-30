@@ -7,11 +7,18 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
@@ -25,6 +32,7 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class FolderViewModel @Inject constructor(
     private val bookmarkRepository: IBookmarkRepository,
@@ -32,23 +40,42 @@ class FolderViewModel @Inject constructor(
     private val coroutineDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
-    private val _folders: MutableStateFlow<List<BookmarkFolder>> = MutableStateFlow(
-        listOf(BookmarkFolder(id = 1, name = "HOME", parentId = null))
-    )
+    /** The folder on screen; the lists below follow it. */
+    private val currentFolderIdFlow = MutableStateFlow(HOME_FOLDER_ID)
 
-    val folders: StateFlow<List<BookmarkFolder>>
-        get() = _folders.asStateFlow()
+    val currentFolderId: Long
+        get() = currentFolderIdFlow.value
 
-    // Declared before init, which starts loading into it.
-    private val _bookmarks: MutableStateFlow<List<Bookmark>> = MutableStateFlow(emptyList())
-    val bookmarks: StateFlow<List<Bookmark>>
-        get() = _bookmarks
+    /** The subfolders of the folder on screen, again each time a folder changes. */
+    val folders: StateFlow<List<BookmarkFolder>> = currentFolderIdFlow
+        .flatMapLatest { folderRepository.observeChildFolders(it) }
+        .flowOn(coroutineDispatcher)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    var currentFolderId: Long = 1
-        private set
+    /** The bookmarks of the folder on screen, again each time a bookmark changes. */
+    val bookmarks: StateFlow<List<Bookmark>> = currentFolderIdFlow
+        .flatMapLatest { bookmarkRepository.getBookmarksByFolders(it) }
+        .flowOn(coroutineDispatcher)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    var currentFolder: MutableStateFlow<BookmarkFolder?> = MutableStateFlow(null)
-        private set
+    /** The last folder seen on screen, so a folder deleted under it can fall back to its parent. */
+    private var lastShownFolder: BookmarkFolder? = null
+
+    /** The folder on screen. When it is deleted (by sync, say) the screen moves to its parent, or Home. */
+    val currentFolder: StateFlow<BookmarkFolder?> = currentFolderIdFlow
+        .flatMapLatest { id -> folderRepository.observeFolder(id).map { id to it } }
+        .flowOn(coroutineDispatcher)
+        .onEach { (id, folder) ->
+            if (id != currentFolderIdFlow.value) return@onEach
+            if (folder != null) {
+                lastShownFolder = folder
+            } else if (id != HOME_FOLDER_ID) {
+                val parent = lastShownFolder?.takeIf { it.id == id }?.parentId
+                refreshScreen(parent ?: HOME_FOLDER_ID)
+            }
+        }
+        .map { (_, folder) -> folder }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     // Multiselect state - declared before init to ensure proper initialization order
     private val _isSelectionMode: MutableStateFlow<Boolean> = MutableStateFlow(false)
@@ -80,11 +107,6 @@ class FolderViewModel @Inject constructor(
                 refreshScreen(currentFolderId)
             }
         }
-        viewModelScope.launch(coroutineDispatcher) {
-            currentFolder.value = getFolderById(currentFolderId)
-        }
-        refreshFolders(1L)
-        refreshBookmarks(1)
 
         // Auto-exit selection mode when all items deselected
         viewModelScope.launch(coroutineDispatcher) {
@@ -101,32 +123,9 @@ class FolderViewModel @Inject constructor(
         }
     }
 
-    private suspend fun getFoldersByParentId(id: Long? = null) = folderRepository.getFoldersByParentId(id)
-
-    private suspend fun getFolderById(id: Long) = folderRepository.getFolderById(id)
-
-    private fun refreshFolders(id: Long? = null) {
-        _folders.value = emptyList()
-        viewModelScope.launch(coroutineDispatcher) {
-            _folders.value = getFoldersByParentId(id)
-        }
-    }
-
-    private fun refreshBookmarks(id: Long) {
-        viewModelScope.launch(coroutineDispatcher) {
-            bookmarkRepository.getBookmarksByFolders(id).collect { bookmarks ->
-                _bookmarks.value = bookmarks
-            }
-        }
-    }
-
+    /** Shows folder [id]; the lists and the folder follow it. */
     fun refreshScreen(id: Long) {
-        refreshFolders(id)
-        refreshBookmarks(id)
-        currentFolderId = id
-        viewModelScope.launch(coroutineDispatcher) {
-            currentFolder.value = getFolderById(id)
-        }
+        currentFolderIdFlow.value = id
     }
 
     fun insertFolder(folder: BookmarkFolder) {
