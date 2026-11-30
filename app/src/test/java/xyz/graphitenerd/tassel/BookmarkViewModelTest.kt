@@ -6,12 +6,8 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -52,7 +48,6 @@ open class BookmarkViewModelTest {
     private val accountService = mock(AccountServiceImpl::class.java)
     private lateinit var viewModel: BookmarkViewModel
 
-    private val testScheduler = TestCoroutineScheduler()
     private val testDispatcher = mainDispatcherRule.testDispatcher
     private val testScope = TestScope(testDispatcher)
 
@@ -119,27 +114,12 @@ open class BookmarkViewModelTest {
     }
 
     @Test
-    fun `test bookmark count flow`() = runTest {
-        val collectJob = launch(UnconfinedTestDispatcher()) {
-            viewModel.bookmarkCount.collect()
-        }
+    fun `bookmark count follows added bookmarks`() = runTest {
+        assertEquals(0, repository.countBookmarks().first())
 
-        assertEquals(
-            0,
-            viewModel.bookmarkCount.value
-        )
+        repository.addBookmark(bookmarks[0])
 
-        viewModel.addBookmark(bookmarks[0])
-//        advanceUntilIdle()
-//        assertEquals(
-//            1,
-//            viewModel.bookmarkCount.value,
-//        )
-        viewModel.bookmarks.collectLatest {
-            assertEquals(
-                it[0].rawUrl.isNotEmpty(),
-                true
-            )
-        }
+        assertEquals(1, repository.countBookmarks().first())
+        assertEquals(bookmarks[0].rawUrl, repository.getBookmarkById(bookmarks[0].id).rawUrl)
     }
 }

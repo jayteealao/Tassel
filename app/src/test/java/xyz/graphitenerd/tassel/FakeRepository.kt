@@ -1,100 +1,141 @@
 package xyz.graphitenerd.tassel
 
+import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-import xyz.graphitenerd.tassel.data.IRepository
+import xyz.graphitenerd.tassel.data.BookmarkId
+import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
+import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.model.SmartCollection
+import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 
+/** An in-memory stand-in for the bookmark and folder repositories, seeded with [bookmarks] and [folders]. */
+class FakeRepository : IBookmarkRepository, IFolderRepository {
 
+    private val storedBookmarks = bookmarks.toMutableList()
+    private val storedFolders = folders.toMutableList()
 
-class FakeRepository: IRepository {
+    override fun getAllBookmarks(): Flow<List<Bookmark>> = flowOf(storedBookmarks.toList())
 
-    override fun getAllBookmarks(): Flow<List<Bookmark>> {
-        TODO("Not yet implemented")
-    }
+    override suspend fun getAllBookmarkIds(): List<Long> = storedBookmarks.map { it.id }
 
-    override fun countBookmarks(): Flow<Int> {
-        TODO("Not yet implemented")
-    }
+    override fun searchBookmarks(query: String): List<Bookmark> =
+        storedBookmarks.filter { it.rawUrl.contains(query) || it.title.orEmpty().contains(query) }
+
+    override fun countBookmarks(): Flow<Int> = flowOf(storedBookmarks.size)
 
     override fun addBookmark(bookmark: Bookmark): Long {
-        TODO("Not yet implemented")
+        storedBookmarks.removeAll { it.rawUrl == bookmark.rawUrl }
+        storedBookmarks.add(bookmark)
+        return bookmark.id
     }
 
-    override fun getRecentBookmarks(): Flow<List<Bookmark>> {
-        TODO("Not yet implemented")
+    override fun addBookmarks(bookmarks: List<Bookmark>) {
+        bookmarks.forEach { addBookmark(it) }
     }
 
-    override fun getBookmarkById(id: Long): Bookmark {
-        return bookmarks.first { it.id == id } ?: Bookmark(
-            id = 0,
-            rawUrl = "https://"
-        )
-    }
+    override fun getRecentBookmarks(): Flow<List<Bookmark>> =
+        flowOf(storedBookmarks.sortedByDescending { it.creationDate }.take(20))
 
-    override fun getLastSavedBookmark(time: Long): List<Bookmark> {
-        TODO("Not yet implemented")
-    }
+    override fun getBookmarkById(id: Long): Bookmark = storedBookmarks.first { it.id == id }
 
-    override fun deleteBookmark(bookmark: Bookmark) {
-        TODO("Not yet implemented")
-    }
+    override fun getBookmarksById(ids: List<Long>): List<Bookmark> = storedBookmarks.filter { it.id in ids }
 
-    override fun getFolderById(id: Long): BookmarkFolder {
-        return folders.first { it.id == id } ?: BookmarkFolder(
-            name = "HOME",
-            parentId = null
-        )
-    }
+    override fun getLastSavedBookmark(time: Long): List<Bookmark> = storedBookmarks.filter { it.creationDate > time }
 
-    override fun getFoldersByParentId(id: Long?): List<BookmarkFolder> {
-        TODO("Not yet implemented")
-    }
+    override fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>> = flowOf(getBookmarksByFolderId(id))
 
-    override fun getFolderByName(name: String): BookmarkFolder {
-        TODO("Not yet implemented")
-    }
+    override fun getBookmarksByFolderId(folderId: Long): List<Bookmark> =
+        storedBookmarks.filter { it.folderId == folderId }
 
-    override fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>> {
-        TODO("Not yet implemented")
-    }
+    override fun syncBookmarksToCloud() = Unit
 
-    override fun insertFolder(folder: BookmarkFolder) {
-        TODO("Not yet implemented")
-    }
-
-    override fun getFolders(): List<BookmarkFolder> {
-        TODO("Not yet implemented")
-    }
-
-    override fun syncFoldersToCloud() {
-        TODO("Not yet implemented")
-    }
-
-    override fun syncBookmarksToCloud() {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun saveBookmarkToCloud(bookmark: Bookmark) {
-        TODO("Not yet implemented")
-    }
+    override suspend fun saveBookmarkToCloud(bookmark: Bookmark) = Unit
 
     override suspend fun saveAndSyncBookmark(bookmark: Bookmark) {
-        return
+        addBookmark(bookmark)
     }
+
+    override suspend fun syncUnsyncedBookmarks() = Unit
+
+    override fun syncBookmarksFromCloud(onComplete: () -> Unit) = onComplete()
+
+    override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> = flowOf(PagingData.from(storedBookmarks.toList()))
+
+    override fun deleteBookmark(bookmarks: List<Bookmark>) {
+        storedBookmarks.removeAll { stored -> bookmarks.any { it.rawUrl == stored.rawUrl } }
+    }
+
+    override fun deleteBookmark(bookmarkIds: Array<BookmarkId>) {
+        val ids = bookmarkIds.map { it.id }
+        storedBookmarks.removeAll { it.id in ids }
+    }
+
+    override suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long) {
+        storedBookmarks.filter { it.id == bookmarkId }.forEach { it.folderId = folderId }
+    }
+
+    override fun getSmartCollectionBookmarks(collection: SmartCollection): Flow<PagingData<Bookmark>> =
+        flowOf(PagingData.empty())
+
+    override fun getSmartCollectionCount(collection: SmartCollection): Flow<Int> = flowOf(0)
+
+    override fun getSmartCollectionsWithCounts(): Flow<List<SmartCollectionWithCount>> = flowOf(emptyList())
+
+    override fun updateReadStatus(url: String, isRead: Boolean) {
+        storedBookmarks.filter { it.rawUrl == url }.forEach { it.isRead = isRead }
+    }
+
+    override fun updateFavoriteStatus(url: String, isFavorite: Boolean) {
+        storedBookmarks.filter { it.rawUrl == url }.forEach { it.isFavorite = isFavorite }
+    }
+
+    override fun incrementOpenCount(url: String, timestamp: Long) {
+        storedBookmarks.filter { it.rawUrl == url }.forEach {
+            it.openCount += 1
+            it.lastOpened = timestamp
+        }
+    }
+
+    override fun getFolderById(id: Long): BookmarkFolder = storedFolders.first { it.id == id }
+
+    override fun getFoldersByParentId(id: Long?): List<BookmarkFolder> = storedFolders.filter { it.parentId == id }
+
+    override fun getFolderByName(name: String): BookmarkFolder = storedFolders.first { it.name == name }
+
+    override fun insertFolder(folder: BookmarkFolder) {
+        storedFolders.removeAll { it.id == folder.id }
+        storedFolders.add(folder)
+    }
+
+    override fun updateFolders(folders: List<BookmarkFolder>) {
+        folders.forEach { insertFolder(it) }
+    }
+
+    override fun deleteFolder(folder: BookmarkFolder) {
+        storedFolders.removeAll { it.id == folder.id }
+    }
+
+    override fun getFolders(): List<BookmarkFolder> = storedFolders.toList()
+
+    override fun syncFoldersToCloud() = Unit
+
+    override fun syncFoldersFromCloud(onComplete: () -> Unit) = onComplete()
 
     override suspend fun saveAndSyncFolder(folder: BookmarkFolder) {
-        TODO("Not yet implemented")
+        insertFolder(folder)
     }
 
-    override suspend fun syncUnsyncedBookmarks() {
-        TODO("Not yet implemented")
+    override suspend fun deleteFolderById(folderId: Long) {
+        storedFolders.removeAll { it.id == folderId }
     }
 }
 

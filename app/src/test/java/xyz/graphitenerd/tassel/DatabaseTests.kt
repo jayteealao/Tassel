@@ -5,22 +5,14 @@ import android.os.Build
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestCoroutineScheduler
-import kotlinx.coroutines.test.TestCoroutineScope
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.hamcrest.CoreMatchers.equalTo
 import org.hamcrest.MatcherAssert.assertThat
 import org.junit.After
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.BookmarkDao
@@ -35,15 +27,13 @@ class DatabaseEntityReadWriteTest {
     private lateinit var bookmarkDao: BookmarkDao
     private lateinit var db: AppDatabase
 
-    val testScheduler = TestCoroutineScheduler()
-    val testDispatcher = StandardTestDispatcher(testScheduler)
-    val testScope = TestScope(testDispatcher)
-
     @Before
     fun createDb() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(
-            context, AppDatabase::class.java).build()
+            context, AppDatabase::class.java
+        ).allowMainThreadQueries()
+            .build()
         bookmarkDao = db.bookmarkDao()
     }
 
@@ -55,14 +45,13 @@ class DatabaseEntityReadWriteTest {
 
     @Test
     @Throws(Exception::class)
-    fun writeUserAndReadInList() = testScope.runTest {
+    fun writeUserAndReadInList() = runTest {
         val bookmark: Bookmark = TestUtil.createBookmarks()
-        testScope.launch(Dispatchers.IO) {
-            bookmarkDao.addBookmark(bookmark)
-            val byRawUrl = bookmarkDao.getBookmark(bookmark.rawUrl)
-            assertThat(byRawUrl[0], equalTo(bookmark))
-        }
+        bookmarkDao.addBookmark(bookmark)
 
+        val byId = bookmarkDao.getBookmarkById(bookmark.id)
+
+        assertThat(byId, equalTo(bookmark))
     }
 }
 

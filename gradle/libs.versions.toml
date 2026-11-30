@@ -34,7 +34,6 @@ unfurl = "2.2.0"
 jsoup = "1.18.1"
 coroutinesOkhttp = "1.0"
 junit = "4.13.2"
-hamcrest = "2.2"
 mockito = "5.25.0"
 mockitoKotlin = "6.4.0"
 coroutinesTest = "1.11.0"
@@ -106,7 +105,6 @@ coroutines-okhttp = { module = "ru.gildor.coroutines:kotlin-coroutines-okhttp", 
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 
 junit = { module = "junit:junit", version.ref = "junit" }
-hamcrest = { module = "org.hamcrest:hamcrest", version.ref = "hamcrest" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
 mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "mockitoKotlin" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutinesTest" }
