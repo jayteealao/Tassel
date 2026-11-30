@@ -26,7 +26,6 @@ import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.DeletedFolderWithBookmarks
-import xyz.graphitenerd.tassel.model.MovedFolderState
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
@@ -83,16 +82,15 @@ class FolderViewModel @Inject constructor(
     private val _selectedBookmarks: MutableStateFlow<List<Long>> = MutableStateFlow(emptyList())
     private val _deletedFolders: MutableStateFlow<List<DeletedFolderWithBookmarks>> =
         MutableStateFlow(emptyList())
-    private val _deletedBookmarksForUndo: MutableStateFlow<List<Bookmark>> =
+    private val _deletedBookmarks: MutableStateFlow<List<Bookmark>> =
         MutableStateFlow(emptyList())
-    private val _movedFolders: MutableStateFlow<MovedFolderState?> = MutableStateFlow(null)
 
     // Public multiselect state exposure
     val selectedFolders: StateFlow<List<Long>> = _selectedFolders.asStateFlow()
     val selectedBookmarks: StateFlow<List<Long>> = _selectedBookmarks.asStateFlow()
     val isSelectionMode: StateFlow<Boolean> = _isSelectionMode.asStateFlow()
     val deletedFolders: StateFlow<List<DeletedFolderWithBookmarks>> = _deletedFolders.asStateFlow()
-    val deletedBookmarks: StateFlow<List<Bookmark>> = _deletedBookmarksForUndo.asStateFlow()
+    val deletedBookmarks: StateFlow<List<Bookmark>> = _deletedBookmarks.asStateFlow()
 
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
@@ -267,7 +265,7 @@ class FolderViewModel @Inject constructor(
             }
 
             _deletedFolders.value = deletedFoldersList
-            _deletedBookmarksForUndo.value = deletedBookmarksList
+            _deletedBookmarks.value = deletedBookmarksList
 
             clearAllSelections()
         }
@@ -291,12 +289,12 @@ class FolderViewModel @Inject constructor(
             }
 
             // Restore bookmarks
-            _deletedBookmarksForUndo.value.forEach { bookmark ->
+            _deletedBookmarks.value.forEach { bookmark ->
                 bookmarkRepository.addBookmark(bookmark)
             }
 
             _deletedFolders.value = emptyList()
-            _deletedBookmarksForUndo.value = emptyList()
+            _deletedBookmarks.value = emptyList()
         }
     }
 
