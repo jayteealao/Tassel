@@ -22,8 +22,26 @@ def keystoreFile = signingValue("KEYSTORE_FILE")
 def keystorePassword = signingValue("KEYSTORE_PASSWORD")
 def signingKeyAlias = signingValue("SIGNING_KEY_ALIAS")
 def signingKeyPassword = signingValue("SIGNING_KEY_PASSWORD")
-def hasReleaseSigning = [keystoreFile, keystorePassword, signingKeyAlias, signingKeyPassword]
-    .every { it != null && !it.isEmpty() }
+def signingValues = [
+    KEYSTORE_FILE: keystoreFile,
+    KEYSTORE_PASSWORD: keystorePassword,
+    SIGNING_KEY_ALIAS: signingKeyAlias,
+    SIGNING_KEY_PASSWORD: signingKeyPassword
+]
+def hasReleaseSigning = signingValues.values().every { it != null && !it.isEmpty() }
+def missingSigning = signingValues.findAll { it.value == null || it.value.isEmpty() }.keySet()
+
+// With no signing values at all a release builds unsigned, on purpose. With only some of them it
+// stops, so a typo in one name never ships an unsigned build that looks signed.
+gradle.taskGraph.whenReady { graph ->
+    def release = graph.allTasks.any { it.project == project && it.name ==~ /(assemble|bundle|package)Release/ }
+    if (release && !hasReleaseSigning && missingSigning.size() < signingValues.size()) {
+        throw new GradleException(
+            "Release signing is incomplete: set " + missingSigning.join(", ") +
+                " in ~/.gradle/gradle.properties or as TASSEL_<name> environment variables."
+        )
+    }
+}
 
 android {
     namespace = "xyz.graphitenerd.tassel"

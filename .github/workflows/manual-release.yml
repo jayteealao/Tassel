@@ -62,10 +62,10 @@ jobs:
         if: ${{ steps.has_signing.outputs.present == 'true' }}
         run: |
           {
-            echo "SIGNING_STORE_FILE=$(pwd)/keystore.jks"
-            echo "SIGNING_STORE_PASSWORD=${{ secrets.SIGNING_STORE_PASSWORD }}"
-            echo "SIGNING_KEY_ALIAS=${{ secrets.SIGNING_KEY_ALIAS }}"
-            echo "SIGNING_KEY_PASSWORD=${{ secrets.SIGNING_KEY_PASSWORD }}"
+            echo "TASSEL_KEYSTORE_FILE=$(pwd)/keystore.jks"
+            echo "TASSEL_KEYSTORE_PASSWORD=${{ secrets.SIGNING_STORE_PASSWORD }}"
+            echo "TASSEL_SIGNING_KEY_ALIAS=${{ secrets.SIGNING_KEY_ALIAS }}"
+            echo "TASSEL_SIGNING_KEY_PASSWORD=${{ secrets.SIGNING_KEY_PASSWORD }}"
           } >> $GITHUB_ENV
 
       - name: Decode google-services.json
