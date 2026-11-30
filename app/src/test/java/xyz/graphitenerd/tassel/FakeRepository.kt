@@ -55,6 +55,9 @@ class FakeRepository(
     /** When true, the next [observeSearch] fails, as a failed database read would. */
     var failSearch = false
 
+    /** When true, the next [observeFolderSummaries] fails, as a failed database read would. */
+    var failFolderList = false
+
     /** How many searches [observeSearch] started. */
     var searchCount = 0
         private set
@@ -243,10 +246,14 @@ class FakeRepository(
             list.filter { it.parentId == parentId }.sortedBy { it.name.lowercase() }
         }.distinctUntilChanged()
 
-    override fun observeFolderSummaries(parentId: Long): Flow<List<FolderSummary>> =
-        combine(folderState, bookmarkState) { folders, bookmarks ->
-            summaries(folders, bookmarks, parentId)
-        }.distinctUntilChanged()
+    override fun observeFolderSummaries(parentId: Long): Flow<List<FolderSummary>> = flow {
+        if (failFolderList) error("folder list failed")
+        emitAll(
+            combine(folderState, bookmarkState) { folders, bookmarks ->
+                summaries(folders, bookmarks, parentId)
+            }.distinctUntilChanged()
+        )
+    }
 
     private fun summaries(
         folders: List<BookmarkFolder>,

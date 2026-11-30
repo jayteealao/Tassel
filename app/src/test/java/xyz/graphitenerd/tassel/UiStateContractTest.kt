@@ -10,11 +10,14 @@ import org.junit.Test
 import xyz.graphitenerd.tassel.screens.collections.SmartCollectionUiState
 import xyz.graphitenerd.tassel.screens.create.AddBookmarkUiState
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
+import xyz.graphitenerd.tassel.screens.folders.FolderListUi
 import xyz.graphitenerd.tassel.screens.folders.FolderSelection
 import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
 import xyz.graphitenerd.tassel.screens.settings.SettingsUiState
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
+import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
+import xyz.graphitenerd.tassel.ui.foldersheet.UndoFallback
 
 /**
  * The state screens read is data only: no field holds a callback or a ViewModel, so it can be
@@ -30,7 +33,10 @@ class UiStateContractTest {
         BookmarkFormState::class.java,
         AddBookmarkUiState::class.java,
         FolderSheetUiState::class.java,
-        SettingsUiState::class.java
+        SettingsUiState::class.java,
+        FolderListUi::class.java,
+        MoveRecord::class.java,
+        UndoFallback::class.java
     )
 
     @Test

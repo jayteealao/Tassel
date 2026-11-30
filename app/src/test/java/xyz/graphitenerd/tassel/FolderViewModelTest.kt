@@ -16,6 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.screens.folders.FolderViewModel
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
@@ -170,5 +171,78 @@ class FolderViewModelTest {
         assertEquals(2L, viewModel.currentFolderId)
         assertEquals(2L, viewModel.currentFolder.value?.id)
         assertEquals(emptyList<Long>(), viewModel.folders.value.map { it.id })
+    }
+
+    @Test
+    fun home_lists_its_subfolders_and_bookmarks_with_no_way_up() {
+        val state = viewModel.listState.value
+
+        assertFalse(state.loading)
+        assertFalse(state.error)
+        assertEquals(listOf(FolderCrumb(1, "Home")), state.path)
+        assertNull(state.parent)
+        assertEquals(
+            listOf("Untitled folder", "Programming", "Untitled folder", "Work"),
+            state.rows.map { it.label }
+        )
+        assertEquals(listOf(101L, 102L, 103L), state.bookmarks.map { it.id })
+        assertTrue(state.rows.single { it.id == 2L }.hasSubfolders)
+    }
+
+    @Test
+    fun a_nested_folder_carries_its_path_from_home_and_its_parent() {
+        viewModel.refreshScreen(3)
+        val state = viewModel.listState.value
+
+        assertEquals(listOf("Home", "Work", "Reading"), state.path.map { it.label })
+        assertEquals(FolderCrumb(3, "Reading"), state.here)
+        assertEquals(FolderCrumb(2, "Work"), state.parent)
+        assertTrue(state.isEmpty)
+        assertEquals("Nothing in Reading yet", FolderSheetCopy.foldersEmptyTitle(state.here))
+    }
+
+    @Test
+    fun a_failed_read_shows_the_error_and_retry_loads_the_folder() {
+        repository.failFolderList = true
+        viewModel.refreshScreen(2)
+
+        val failed = viewModel.listState.value
+        assertTrue(failed.error)
+        assertFalse(failed.isEmpty)
+        assertTrue(failed.rows.isEmpty())
+
+        repository.failFolderList = false
+        viewModel.retry()
+
+        val loaded = viewModel.listState.value
+        assertFalse(loaded.error)
+        assertEquals(listOf(3L), loaded.rows.map { it.id })
+        assertEquals(listOf(104L, 105L), loaded.bookmarks.map { it.id })
+        assertEquals("Work", loaded.here.label)
+    }
+
+    @Test
+    fun the_list_state_follows_a_new_subfolder() {
+        viewModel.refreshScreen(2)
+
+        viewModel.insertFolder(BookmarkFolder(id = 9, name = "Archive", parentId = 2))
+
+        assertEquals(listOf("Archive", "Reading"), viewModel.listState.value.rows.map { it.label })
+    }
+
+    @Test
+    fun a_move_from_folders_can_be_undone() {
+        viewModel.openMoveSheet(listOf(101, 102), "Home")
+        viewModel.folderSheet.pick(4)
+        viewModel.confirmMove(listOf(101, 102), emptyList()) {}
+
+        val record = viewModel.lastMove.value!!
+        assertEquals("Moved 2 bookmarks to Programming", FolderSheetCopy.moved(record))
+        assertEquals(listOf(4L, 4L), listOf(101L, 102L).map { repository.folderOf(it) })
+
+        viewModel.undoMove(record)
+
+        assertEquals(listOf(1L, 1L), listOf(101L, 102L).map { repository.folderOf(it) })
+        assertNull(viewModel.lastMove.value)
     }
 }
