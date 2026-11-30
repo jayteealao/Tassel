@@ -25,7 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -227,29 +227,39 @@ class WideWindowTest {
         val models = mutableMapOf<Long, FolderViewModel>()
         val strategy = FolderPaneSceneStrategy(footer = {})
         var wide by mutableStateOf(true)
+        var shown by mutableStateOf(true)
         val restoration = StateRestorationTester(compose)
 
         restoration.setContent {
-            NavDisplay(
-                backStack = backStack,
-                entryDecorators = listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator()
-                ),
-                sceneStrategies = if (wide) listOf(strategy) else emptyList(),
-                entryProvider = entryProvider {
-                    entry<TasselRoute.Recents> { Text("Recents") }
-                    entry<TasselRoute.Folders>(
-                        metadata = { mapOf(FOLDER_ID_METADATA to it.folderId) }
-                    ) { key ->
-                        val vm = viewModel {
-                            FolderViewModel(repo, repo, dispatcher, SavedStateHandle(), key.folderId)
+            if (shown) {
+                NavDisplay(
+                    backStack = backStack,
+                    entryDecorators = listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        rememberViewModelStoreNavEntryDecorator()
+                    ),
+                    sceneStrategies = if (wide) listOf(strategy) else emptyList(),
+                    entryProvider = entryProvider {
+                        entry<TasselRoute.Recents> { Text("Recents") }
+                        entry<TasselRoute.Folders>(
+                            metadata = { mapOf(FOLDER_ID_METADATA to it.folderId) }
+                        ) { key ->
+                            // The entry's own saved state, as Hilt gives it in the app.
+                            val vm = viewModel {
+                                FolderViewModel(
+                                    repo,
+                                    repo,
+                                    dispatcher,
+                                    createSavedStateHandle(),
+                                    key.folderId
+                                )
+                            }
+                            models[key.folderId] = vm
+                            Text("Folder ${key.folderId}")
                         }
-                        models[key.folderId] = vm
-                        Text("Folder ${key.folderId}")
                     }
-                }
-            )
+                )
+            }
         }
         compose.waitUntil(timeoutMillis = 5_000) { READING in models }
 
@@ -279,6 +289,10 @@ class WideWindowTest {
 
         restoration.emulateSavedInstanceStateRestore()
         assertKept(sameModel = false)
+
+        // The entries end on the main thread, before the rule tears the window down.
+        compose.runOnIdle { shown = false }
+        compose.waitForIdle()
     }
 
     private companion object {
