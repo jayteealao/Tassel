@@ -155,20 +155,10 @@ fun RecentScreenContent(
     onCollectionClick: (SmartCollection) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {}
 ) {
-//    if (bookmarks.itemCount == 0) {
-//        EmptyBookmarkFolder()
-//    } else if (searchScreenState.showSearchResults){
-//        SearchContent(modifier = Modifier.fillMaxSize(), bookmarks = searchScreenState.searchResults)
-//    } else {
-//        RecentBookmarks(bookmarks, deleteAction, recentScreenState, folderSelectionState, searchScreenState)
-//    }
-
     AnimatedContent(
         targetState = recentScreenState.screenState
     ) { targetState ->
         when (targetState) {
-            ScreenState.EMPTY -> EmptyBookmarkFolder()
-
             ScreenState.RECENT -> RecentBookmarks(
                 bookmarks,
                 deleteAction,

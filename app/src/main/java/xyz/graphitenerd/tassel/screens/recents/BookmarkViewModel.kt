@@ -55,8 +55,6 @@ class BookmarkViewModel @Inject constructor(
 
     private val deletedBookmarks = MutableStateFlow<List<Bookmark>>(emptyList())
 
-    /** EMPTY until the list first loads, then RECENT. */
-    private val listState = MutableStateFlow(ScreenState.EMPTY)
     private val searchResults = MutableStateFlow<List<Bookmark>>(emptyList())
 
     private val events = Channel<RecentsEvent>(Channel.UNLIMITED)
@@ -87,7 +85,6 @@ class BookmarkViewModel @Inject constructor(
         var query by rememberSaveable { mutableStateOf("") }
         var searchOpen by rememberSaveable { mutableStateOf(false) }
         val deleted by deletedBookmarks.collectAsState()
-        val list by listState.collectAsState()
         val results by searchResults.collectAsState()
 
         LaunchedEffect(Unit) {
@@ -128,7 +125,7 @@ class BookmarkViewModel @Inject constructor(
                 selectedBookmarks = selected,
                 isSelectionMode = selectionMode,
                 deletedBookmarks = deleted,
-                screenState = if (searchOpen) ScreenState.SEARCH else list
+                screenState = if (searchOpen) ScreenState.SEARCH else ScreenState.RECENT
             ),
             search = SearchScreenState(
                 searchQuery = query,
@@ -143,11 +140,6 @@ class BookmarkViewModel @Inject constructor(
 
     init {
         initializeUserStorage()
-        viewModelScope.launch {
-            bookmarksPagingData.collect {
-                if (it != PagingData.empty<Bookmark>()) listState.value = ScreenState.RECENT
-            }
-        }
     }
 
     fun onEvent(event: RecentsEvent) {
@@ -244,7 +236,7 @@ data class RecentScreenState(
     val selectedBookmarks: List<Long> = emptyList(),
     val isSelectionMode: Boolean = false,
     val deletedBookmarks: List<Bookmark> = emptyList(),
-    val screenState: ScreenState = ScreenState.EMPTY
+    val screenState: ScreenState = ScreenState.RECENT
 )
 
 data class SearchScreenState(
@@ -253,8 +245,11 @@ data class SearchScreenState(
     val searchResults: List<Bookmark> = emptyList()
 )
 
+/**
+ * Whether Recents shows its list or the search results. Loading and an empty list are not states
+ * here: the screen reads them from the paging load state.
+ */
 enum class ScreenState {
     SEARCH,
-    RECENT,
-    EMPTY
+    RECENT
 }
