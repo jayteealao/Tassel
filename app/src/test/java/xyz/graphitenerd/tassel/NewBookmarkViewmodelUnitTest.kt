@@ -15,6 +15,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -28,6 +30,8 @@ import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.service.AccountServiceImpl
 import xyz.graphitenerd.tassel.service.StorageServiceImpl
 
@@ -120,6 +124,80 @@ class NewBookmarkViewModelTest {
             viewModel?.bookmarkForm?.state?.value?.address?.value,
             null
         )
+    }
+
+    private fun formFolder() = viewModel?.bookmarkForm?.state?.value?.folderTree?.value
+
+    @Test
+    fun startNew_in_a_folder_saves_there() = runTest {
+        folderRepository.insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
+        val vm = viewModel!!
+
+        vm.startNew(20)
+
+        assertEquals(20L, formFolder()?.folderId)
+        assertEquals("Save in: Work", FolderSheetCopy.saveInSpoken(vm.saveInLabel()))
+    }
+
+    @Test
+    fun startNew_at_home_reads_save_in_home() = runTest {
+        val vm = viewModel!!
+
+        vm.startNew(1)
+
+        assertEquals(1L, formFolder()?.folderId)
+        assertEquals("Save in: Home", FolderSheetCopy.saveInSpoken(vm.saveInLabel()))
+    }
+
+    @Test
+    fun startNew_with_a_missing_folder_saves_at_home() = runTest {
+        viewModel!!.startNew(999)
+
+        assertEquals(1L, formFolder()?.folderId)
+    }
+
+    @Test
+    fun a_folder_made_while_choosing_is_picked_and_saved_in() = runTest {
+        val vm = viewModel!!
+        vm.startNew(1)
+        vm.openChooseSheet()
+        assertEquals("Save in", FolderSheetCopy.title(vm.folderSheet.state.value.mode))
+        assertEquals("Now: Home", FolderSheetCopy.subtitle(vm.folderSheet.state.value.mode, vm.folderSheet.state.value.path))
+
+        vm.folderSheet.startCreate()
+        vm.folderSheet.onNameChange("Rust")
+        vm.folderSheet.submitCreate()
+
+        val rust = folderRepository.getFoldersByParentId(1).single { it.name == "Rust" }
+        val state = vm.folderSheet.state.value
+        assertTrue(state.mode is FolderSheetMode.Choose)
+        assertEquals(rust.id, state.pickedId)
+
+        vm.confirmChoose()
+
+        assertEquals(rust.id, formFolder()?.folderId)
+        assertFalse(vm.folderSheet.state.value.visible)
+    }
+
+    @Test
+    fun empty_and_duplicate_names_are_refused() = runTest {
+        folderRepository.insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
+        val vm = viewModel!!
+        vm.startNew(1)
+        vm.openChooseSheet()
+        vm.folderSheet.startCreate()
+
+        vm.folderSheet.onNameChange("  ")
+        vm.folderSheet.submitCreate()
+        assertEquals("Name the folder.", vm.folderSheet.state.value.create?.error)
+
+        vm.folderSheet.onNameChange("work")
+        vm.folderSheet.submitCreate()
+        assertEquals(
+            "Home already has a folder named work. Pick another name.",
+            vm.folderSheet.state.value.create?.error,
+        )
+        assertEquals(1, folderRepository.getFoldersByParentId(1).count { it.name.equals("work", ignoreCase = true) })
     }
 
     @Test
