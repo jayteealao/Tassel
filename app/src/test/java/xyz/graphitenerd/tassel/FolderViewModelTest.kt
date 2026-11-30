@@ -258,17 +258,17 @@ class FolderViewModelTest {
             sheetTreeFolders + BookmarkFolder(id = 7, name = "Work", parentId = 4)
         )
         viewModel = FolderViewModel(repository, repository, mainDispatcherRule.testDispatcher)
-        val before = repository.foldersNow().map { it.id }.toSet()
-
         selectFolder(7)
         viewModel.deleteSelectedItems()
         settle()
         assertTrue(repository.foldersNow().none { it.id == 7L })
+        // The restored folder is the one that was not there after the delete; its id may be reused.
+        val afterDelete = repository.foldersNow().map { it.id }.toSet()
 
         viewModel.undoDelete()
         settle()
 
-        val restored = repository.foldersNow().single { it.id !in before }
+        val restored = repository.foldersNow().single { it.id !in afterDelete }
         assertEquals("Work", restored.name)
         assertEquals(4L, restored.parentId)
         assertEquals(restored.id, repository.folderOf(106))
@@ -283,18 +283,18 @@ class FolderViewModelTest {
     @Test
     fun undoing_the_delete_of_an_empty_folder_changes_no_other_folder() {
         val others = repository.foldersNow().filterNot { it.id == 3L }
-        val before = repository.foldersNow().map { it.id }.toSet()
         val placement = sheetTreeBookmarks().associate { it.id to it.folderId }
 
         selectFolder(3)
         viewModel.deleteSelectedItems()
         settle()
         assertTrue(repository.foldersNow().none { it.name == "Reading" })
+        val afterDelete = repository.foldersNow().map { it.id }.toSet()
 
         viewModel.undoDelete()
         settle()
 
-        val restored = repository.foldersNow().single { it.id !in before }
+        val restored = repository.foldersNow().single { it.id !in afterDelete }
         assertEquals("Reading", restored.name)
         assertEquals(2L, restored.parentId)
         assertEquals(others, repository.foldersNow().filterNot { it.id == restored.id })
