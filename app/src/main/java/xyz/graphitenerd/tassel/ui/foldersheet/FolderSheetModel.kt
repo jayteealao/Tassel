@@ -124,7 +124,7 @@ object FolderSheetCopy {
     const val NAME_REQUIRED = "Name the folder."
     const val CURRENT_LOCATION = "Current location"
     const val SAVE_IN = "Save in"
-    const val MOVE_FAILED_BODY = "Nothing was moved. Check your connection, then try again."
+    const val MOVE_FAILED_BODY = "Nothing was moved. Your bookmarks are safe on this phone. Try again."
     const val LOAD_FAILED_TITLE = "Couldn’t load your folders"
 
     /** A folder with no real name: blank, or the "undefined" an old version of the app wrote. */
@@ -200,7 +200,7 @@ object FolderSheetCopy {
 
     fun loadFailedBody(state: FolderSheetUiState): String = when (state.mode) {
         is FolderSheetMode.Move ->
-            "Your bookmarks stay where they are. Check your connection, then try again."
+            "Your bookmarks stay where they are, safe on this phone. Try again."
 
         else -> "Your bookmark will save to ${state.here.label}. You can move it later."
     }
