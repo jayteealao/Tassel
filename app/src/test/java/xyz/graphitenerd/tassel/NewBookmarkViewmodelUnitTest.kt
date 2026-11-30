@@ -34,10 +34,12 @@ import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
+import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.create.LINK_ERROR
+import xyz.graphitenerd.tassel.screens.create.LINK_TAKEN
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.service.AccountServiceImpl
 import xyz.graphitenerd.tassel.service.StorageServiceImpl
@@ -377,6 +379,24 @@ class NewBookmarkViewModelTest {
         assertEquals("https://ardia.dev", saved.url)
         // The bookmark moved to its new link; no copy stays under the old one.
         assertEquals(1, repository.getBookmarksById(listOf(EDITED_ID)).size)
+    }
+
+    @Test
+    fun aLinkThatAnotherBookmarkHasIsRefusedAndNothingChanges() = runTest {
+        val other = Bookmark(id = 42, rawUrl = "https://ardia.dev", title = "Ardia", folderId = 1)
+        repository.addBookmark(other)
+        val stored = repository.getBookmarkById(EDITED_ID)
+        val vm = editForm(EDITED_ID)
+        formWhen { it.isEdit && !it.loading }
+
+        vm.addressField.setTextAndPlaceCursorAtEnd("ardia.dev")
+        formWhen { it.address == "ardia.dev" }
+        save(vm)
+
+        assertEquals(LINK_TAKEN, vm.uiState.value.saveError)
+        assertFalse(vm.uiState.value.bookmarkSaved)
+        assertEquals(stored, repository.getBookmarkById(EDITED_ID))
+        assertEquals(other, repository.getBookmarkById(42))
     }
 
     @Test

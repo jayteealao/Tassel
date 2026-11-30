@@ -269,10 +269,14 @@ class NewBookmarkViewModel @AssistedInject constructor(
                     val stored = bookmarkStateFlow.value as? Bookmark
                         ?: bookmarkRepository.getBookmarkById(formState.editId)
                     val linkChanged = formState.address.trim() != stored.rawUrl
-                    // A bookmark is stored under its link, so a new link replaces the old row.
-                    if (linkChanged && url != stored.rawUrl) {
-                        bookmarkRepository.deleteBookmark(listOf(stored))
+                    val moved = linkChanged && url != stored.rawUrl
+                    // A bookmark is stored under its link: a link that another bookmark already
+                    // has would overwrite that bookmark, so it is refused.
+                    if (moved && bookmarkRepository.getBookmarkByUrl(url) != null) {
+                        _uiState.value = _uiState.value.copy(isSaving = false, saveError = LINK_TAKEN)
+                        return@launch
                     }
+                    // The new row is saved before the old one goes, so a failed save loses nothing.
                     bookmarkRepository.saveAndSyncBookmark(
                         stored.copy(
                             rawUrl = if (linkChanged) url else stored.rawUrl,
@@ -281,6 +285,7 @@ class NewBookmarkViewModel @AssistedInject constructor(
                             folderId = currentFolderId
                         )
                     )
+                    if (moved) bookmarkRepository.deleteBookmark(listOf(stored))
                 } else {
                     val preview = _bookmarkStateFlow.value as? Bookmark
                     val bookmark = if (preview != null && preview.rawUrl == url) {
@@ -399,3 +404,6 @@ private fun UnfurlResult.toBookmarkMapper(rawUrl: String): Bookmark = Bookmark(
 )
 
 private const val CLIPBOARD_LINK_KEY = "clipboardLink"
+
+/** The save error of an edit whose new link is already saved as another bookmark. */
+internal const val LINK_TAKEN = "That link is already saved as another bookmark."
