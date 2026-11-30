@@ -39,6 +39,11 @@ class FolderViewModel @Inject constructor(
     val folders: StateFlow<List<BookmarkFolder>>
         get() = _folders.asStateFlow()
 
+    // Declared before init, which starts loading into it.
+    private val _bookmarks: MutableStateFlow<List<Bookmark>> = MutableStateFlow(emptyList())
+    val bookmarks: StateFlow<List<Bookmark>>
+        get() = _bookmarks
+
     var currentFolderId: Long = 1
         private set
 
@@ -101,10 +106,6 @@ class FolderViewModel @Inject constructor(
             _folders.value = getFoldersByParentId(id)
         }
     }
-
-    private val _bookmarks: MutableStateFlow<List<Bookmark>> = MutableStateFlow(emptyList())
-    val bookmarks: StateFlow<List<Bookmark>>
-        get() = _bookmarks
 
     private fun refreshBookmarks(id: Long) {
         viewModelScope.launch(coroutineDispatcher) {
