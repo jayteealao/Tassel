@@ -346,13 +346,3 @@ fun FormFoot(label: String, enabled: Boolean, onClick: () -> Unit, modifier: Mod
         }
     }
 }
-
-/** A saved bookmark's row, as the share sheet shows it. */
-@Composable
-fun BookmarkPreview(show: Boolean, bookmark: Bookmark?, modifier: Modifier = Modifier) {
-    if (show && bookmark != null) {
-        Column(modifier.background(tasselColors().surface)) {
-            BookmarkCard(bookmark = bookmark)
-        }
-    }
-}

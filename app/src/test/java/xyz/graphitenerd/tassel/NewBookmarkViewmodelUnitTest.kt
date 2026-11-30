@@ -253,7 +253,7 @@ class NewBookmarkViewModelTest {
     }
 
     @Test(timeout = 10_000)
-    fun opening_reads_no_folder_and_shared_links_save_at_home() {
+    fun opening_reads_no_folder_and_starts_at_home() {
         val fake = FakeRepository()
         val stalled = object : IFolderRepository by fake {
             override suspend fun getFolderById(id: Long): BookmarkFolder = awaitCancellation()
@@ -265,9 +265,12 @@ class NewBookmarkViewModelTest {
         }
 
         val vm = NewBookmarkViewModel(fake, stalled, mainDispatcherRule.testDispatcher)
+        Snapshot.sendApplyNotifications()
+        mainDispatcherRule.testDispatcher.scheduler.advanceUntilIdle()
 
-        assertEquals(1L, vm.currentFolder.value.folderId)
-        assertTrue(vm.currentFolder.value.children.isEmpty())
+        // The form is ready at Home although every folder read would hang.
+        assertEquals(1L, vm.form.value.folderId)
+        assertEquals("Home", vm.form.value.folderLabel)
     }
 
     @Test
@@ -281,7 +284,6 @@ class NewBookmarkViewModelTest {
 
         assertEquals(20L, formFolder()?.folderId)
         assertEquals("Work", formFolder()?.folderLabel)
-        assertEquals(1L, viewModel!!.currentFolder.value.folderId)
     }
 
     /** A form opened on the Edit route of [id], as the navigation opens it. */

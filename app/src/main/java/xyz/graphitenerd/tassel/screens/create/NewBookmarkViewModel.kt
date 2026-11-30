@@ -37,7 +37,6 @@ import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkMarker
 import xyz.graphitenerd.tassel.model.EmptyBookmark
 import xyz.graphitenerd.tassel.navigation.TasselRoute
-import xyz.graphitenerd.tassel.ui.FileTree
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
@@ -200,35 +199,6 @@ class NewBookmarkViewModel @AssistedInject constructor(
 
     fun onEvent(event: FormEvent) {
         events.trySend(event)
-    }
-
-    /** Saves a link shared into the app, in Home, and shows its preview meanwhile. */
-    fun saveSharedLink(url: String, onSuccess: () -> Unit = {}) {
-        onEvent(FormEvent.AddressChanged(url))
-        _uiState.value = _uiState.value.copy(isSaving = true, saveError = null)
-        viewModelScope.launch(coroutineDispatcher) {
-            try {
-                val unfurlResult = unfurler.unfurl(url)
-                val extra = unfurlResult?.ogExtra()
-                val bookmark = unfurlResult?.toBookmarkMapper(url)?.apply {
-                    name = extra?.name
-                    mediaType = extra?.mediaType
-                    folderId = currentFolder.value.folderId
-                } ?: Bookmark(rawUrl = url, url = url, folderId = currentFolder.value.folderId)
-                _bookmarkStateFlow.value = bookmark
-                bookmarkRepository.saveAndSyncBookmark(bookmark)
-                _uiState.value = _uiState.value.copy(isSaving = false, bookmarkSaved = true)
-                withContext(Dispatchers.Main) { onSuccess() }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e("tassel", "Error saving shared link", e)
-                _uiState.value = _uiState.value.copy(
-                    isSaving = false,
-                    saveError = "Couldn't save bookmark. Try again."
-                )
-            }
-        }
     }
 
     /**
@@ -417,8 +387,6 @@ class NewBookmarkViewModel @AssistedInject constructor(
         _bookmarkStateFlow.value = EmptyBookmark
     }
 
-    /** The folder a bookmark shared into the app saves in: Home. */
-    val currentFolder = MutableStateFlow(FileTree()).asStateFlow()
 }
 
 private fun UnfurlResult.toBookmarkMapper(rawUrl: String): Bookmark = Bookmark(

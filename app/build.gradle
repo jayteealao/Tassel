@@ -189,7 +189,6 @@ dependencies {
     implementation libs.androidx.paging.compose
 
 
-    implementation libs.compose.shimmer
 
     implementation libs.kotlinx.serialization.json
 
