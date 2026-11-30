@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.ElevationTokens
 
 /** The colour roles of the design system, as the shared components read them. */
 @Immutable
@@ -54,13 +55,31 @@ val LightTasselColors = TasselColors(
     error = DesignTokens.ColorsLight.error,
     info = DesignTokens.ColorsLight.info,
     scrim = DesignTokens.ColorsLight.scrim,
-    // The light shadow is the ink colour; DESIGN.md has no colour role for the shadow yet.
-    shadow = DesignTokens.ColorsLight.border
+    shadow = ElevationTokens.shadowRaisedLight
+)
+
+val DarkTasselColors = TasselColors(
+    ground = DesignTokens.ColorsDark.ground,
+    surface = DesignTokens.ColorsDark.surface,
+    surfaceRaised = DesignTokens.ColorsDark.surfaceRaised,
+    surfaceSunken = DesignTokens.ColorsDark.surfaceSunken,
+    text = DesignTokens.ColorsDark.text,
+    textSecondary = DesignTokens.ColorsDark.textSecondary,
+    textOnAccent = DesignTokens.ColorsDark.textOnAccent,
+    accent = DesignTokens.ColorsDark.accent,
+    accentSoft = DesignTokens.ColorsDark.accentSoft,
+    border = DesignTokens.ColorsDark.border,
+    hairline = DesignTokens.ColorsDark.hairline,
+    focus = DesignTokens.ColorsDark.focus,
+    error = DesignTokens.ColorsDark.error,
+    info = DesignTokens.ColorsDark.info,
+    scrim = DesignTokens.ColorsDark.scrim,
+    shadow = ElevationTokens.shadowRaisedDark
 )
 
 /**
- * The colour roles in use. The app shows the light set until the theme switch provides the dark
- * one through this local.
+ * The colour roles in use. `TasselTheme` provides the light or the dark set, from the theme the
+ * person chose; the light set is only the fallback outside the theme.
  */
 val LocalTasselColors = staticCompositionLocalOf { LightTasselColors }
 
