@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -69,6 +70,30 @@ class AppStateStoreTest {
         }
         assertEquals(0, storeB.getState(ScratchKey).value)
         second.coroutineContext.job.cancelAndJoin()
+    }
+
+    @Test
+    fun the_file_the_library_writes_is_read_back_at_once_before_any_library_restore() = runBlocking {
+        val path = File(tmp.root, "seed.json").path
+        val first = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val storeA = StateStore()
+        AppStateSync(storeA, path, first).start()
+        storeA.setState(ThemeChoiceKey, ThemeChoice.DARK)
+        storeA.setState(LastFolderKey, 9L)
+        awaitUntil {
+            val text = File(path).takeIf { it.exists() }?.readText().orEmpty()
+            "DARK" in text && "9" in text
+        }
+        first.coroutineContext.job.cancelAndJoin()
+
+        // A scope that is already cancelled never runs the library's own restore, so only the
+        // synchronous read of start() can put the stored values in the store.
+        val dead = CoroutineScope(Job().apply { cancel() })
+        val storeB = StateStore()
+        AppStateSync(storeB, path, dead).start()
+
+        assertEquals(ThemeChoice.DARK, storeB.getState(ThemeChoiceKey).value)
+        assertEquals(9L, storeB.getState(LastFolderKey).value)
     }
 
     @Test
