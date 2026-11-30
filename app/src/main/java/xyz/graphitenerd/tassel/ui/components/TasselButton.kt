@@ -23,7 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -31,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.ClearColor
 
 enum class ButtonTone {
     /** Solid ink with the hard offset shadow: the one primary action of a surface. */
@@ -67,13 +67,13 @@ fun TasselButton(
         !enabled && tone != ButtonTone.Text -> colors.surfaceSunken
         tone == ButtonTone.Filled -> colors.accent
         tone == ButtonTone.Outlined -> colors.surface
-        else -> Color.Transparent
+        else -> ClearColor
     }
     val edge = when {
         !enabled && tone != ButtonTone.Text -> colors.surfaceSunken
         tone == ButtonTone.Filled -> colors.accent
         tone == ButtonTone.Outlined -> colors.border
-        else -> Color.Transparent
+        else -> ClearColor
     }
     val content = when {
         !enabled -> colors.textSecondary
@@ -82,11 +82,11 @@ fun TasselButton(
     }
     // Pressed and hovered states darken the fill with a wash of the label colour over it.
     val wash = when {
-        !enabled -> Color.Transparent
+        !enabled -> ClearColor
         tone == ButtonTone.Text && (pressed || hovered) -> colors.accentSoft
         pressed -> content.copy(alpha = PRESSED_WASH)
         hovered -> content.copy(alpha = HOVER_WASH)
-        else -> Color.Transparent
+        else -> ClearColor
     }
     val shadowOffset = if (pressed) SHADOW_PRESSED else SHADOW_RAISED
     val shadowColor = colors.shadow

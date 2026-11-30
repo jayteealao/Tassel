@@ -16,8 +16,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 /**
  * A reusable checkbox component for multiselect functionality.
@@ -39,11 +39,11 @@ fun SelectionCheckbox(
             .then(
                 if (isSelected) {
                     Modifier
-                        .background(Color.Black, CircleShape)
+                        .background(tasselColors().accent, CircleShape)
                 } else {
                     Modifier
-                        .border(2.dp, Color.Black, CircleShape)
-                        .background(Color.White, CircleShape)
+                        .border(2.dp, tasselColors().border, CircleShape)
+                        .background(tasselColors().surface, CircleShape)
                 }
             ),
         contentAlignment = androidx.compose.ui.Alignment.Center
@@ -52,7 +52,7 @@ fun SelectionCheckbox(
             Icon(
                 imageVector = Icons.Filled.Check,
                 contentDescription = "Selected",
-                tint = Color.White,
+                tint = tasselColors().textOnAccent,
                 modifier = Modifier.size(16.dp)
             )
         }

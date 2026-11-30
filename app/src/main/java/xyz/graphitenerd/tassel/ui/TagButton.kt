@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -33,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 enum class TagButtonParts {
     TEXT,
@@ -66,15 +66,15 @@ fun TB2(value: String, selected: Boolean = false, onSelected: (Boolean) -> Unit 
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Red)
+                    .background(tasselColors().shadow)
                     .layoutId(TagButtonParts.SHADOW)
             )
             Text(
                 text = value,
                 style = LocalTextStyle.current.merge(textStyle),
                 modifier = Modifier
-                    .border(width = 2.dp, color = Color.Black)
-                    .background(color = Color.White)
+                    .border(width = 2.dp, color = tasselColors().border)
+                    .background(color = tasselColors().surface)
                     .padding(horizontal = 8.dp, vertical = 2.dp)
                     .layoutId(TagButtonParts.TEXT),
             )

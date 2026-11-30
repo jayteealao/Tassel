@@ -21,10 +21,10 @@ import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 @Composable
 fun SelectionTopBar(
@@ -39,7 +39,7 @@ fun SelectionTopBar(
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp)
-            .background(Color.White)
+            .background(tasselColors().surface)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -50,7 +50,7 @@ fun SelectionTopBar(
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = "Close selection",
-                    tint = Color.Black,
+                    tint = tasselColors().text,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -62,7 +62,7 @@ fun SelectionTopBar(
                 text = "$selectedCount selected",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Black
+                color = tasselColors().text
             )
         }
 
@@ -72,7 +72,7 @@ fun SelectionTopBar(
                 Icon(
                     imageVector = Icons.Outlined.SelectAll,
                     contentDescription = "Select all",
-                    tint = Color.Black,
+                    tint = tasselColors().text,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -81,7 +81,7 @@ fun SelectionTopBar(
                 Icon(
                     imageVector = Icons.Outlined.FolderOpen,
                     contentDescription = "Move to another folder",
-                    tint = Color.Black,
+                    tint = tasselColors().text,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -90,11 +90,11 @@ fun SelectionTopBar(
                 Icon(
                     imageVector = Icons.Outlined.Delete,
                     contentDescription = "Delete",
-                    tint = Color.Black,
+                    tint = tasselColors().text,
                     modifier = Modifier.size(24.dp)
                 )
             }
         }
     }
-    Divider(color = Color.Black)
+    Divider(color = tasselColors().hairline)
 }

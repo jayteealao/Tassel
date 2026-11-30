@@ -22,12 +22,12 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xyz.graphitenerd.tassel.R
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 @Composable
 fun NavDrawerContent(
@@ -40,7 +40,7 @@ fun NavDrawerContent(
         modifier = modifier
             .fillMaxHeight()
             .width(280.dp)
-            .background(Color.White)
+            .background(tasselColors().surfaceRaised)
     ) {
         // Header with logo
         Column(
@@ -59,11 +59,11 @@ fun NavDrawerContent(
                 text = "Tassels",
                 style = MaterialTheme.typography.h5,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
+                color = tasselColors().text
             )
         }
 
-        Divider(color = Color.Black, thickness = 1.dp)
+        Divider(color = tasselColors().hairline, thickness = 1.dp)
 
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -89,11 +89,11 @@ fun NavDrawerContent(
         Spacer(modifier = Modifier.weight(1f))
 
         // Footer
-        Divider(color = Color.Black, thickness = 1.dp)
+        Divider(color = tasselColors().hairline, thickness = 1.dp)
         Text(
             text = "Version 1.0.0",
             style = MaterialTheme.typography.caption,
-            color = Color.Gray,
+            color = tasselColors().textSecondary,
             modifier = Modifier.padding(24.dp)
         )
     }
@@ -116,14 +116,14 @@ private fun DrawerMenuItem(
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = Color.Black,
+            tint = tasselColors().text,
             modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.width(16.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.body1,
-            color = Color.Black
+            color = tasselColors().text
         )
     }
 }

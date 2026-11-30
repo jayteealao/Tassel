@@ -21,7 +21,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -29,6 +28,9 @@ import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Folder
 import compose.icons.fontawesomeicons.solid.History
+import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.theme.ClearColor
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
 @Composable
 fun IconButton(icon: ImageVector, onClick: () -> Unit) {
@@ -37,14 +39,17 @@ fun IconButton(icon: ImageVector, onClick: () -> Unit) {
         modifier = Modifier
             .width(150.dp)
             .height(48.dp)
-            .background(Color.Transparent),
-        shape = RoundedCornerShape(10.dp),
-        colors = buttonColors(backgroundColor = Color.Black)
+            .background(ClearColor),
+        shape = RoundedCornerShape(DesignTokens.Radius.radiusSm),
+        colors = buttonColors(
+            backgroundColor = tasselColors().accent,
+            contentColor = tasselColors().textOnAccent
+        )
     ) {
         Icon(
             imageVector = icon,
             contentDescription = "",
-            tint = Color.White,
+            tint = tasselColors().textOnAccent,
             modifier = Modifier.size(48.dp)
         )
     }
@@ -57,10 +62,13 @@ fun TextButton(onClick: () -> Unit, text: @Composable () -> Unit) {
         modifier = Modifier
             .width(150.dp)
             .height(48.dp)
-            .background(Color.Transparent),
-        shape = RoundedCornerShape(10.dp),
-        colors = buttonColors(backgroundColor = Color.White),
-        border = BorderStroke(2.dp, Color.Black)
+            .background(ClearColor),
+        shape = RoundedCornerShape(DesignTokens.Radius.radiusSm),
+        colors = buttonColors(
+            backgroundColor = tasselColors().surface,
+            contentColor = tasselColors().text
+        ),
+        border = BorderStroke(DesignTokens.Radius.borderWidth, tasselColors().border)
     ) {
         text()
     }
