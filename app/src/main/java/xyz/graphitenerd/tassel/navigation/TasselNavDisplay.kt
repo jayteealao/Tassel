@@ -12,6 +12,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.paging.compose.collectAsLazyPagingItems
+import xyz.graphitenerd.tassel.screens.AccountViewModel
 import xyz.graphitenerd.tassel.screens.AuthViewModel
 import xyz.graphitenerd.tassel.screens.collections.SmartCollectionScreen
 import xyz.graphitenerd.tassel.screens.collections.SmartCollectionViewModel
@@ -36,6 +37,7 @@ fun TasselNavDisplay(
 ) {
     // Settings and sign-in share one account state for the whole activity.
     val authViewModel: AuthViewModel = hiltViewModel()
+    val account: AccountViewModel = hiltViewModel()
     val goBack: () -> Unit = { if (backStack.size > 1) backStack.removeLastOrNull() }
 
     NavDisplay(
@@ -137,9 +139,9 @@ fun TasselNavDisplay(
             }
             entry<TasselRoute.Login> {
                 LoginScreen(
-                    authViewModel = authViewModel,
-                    onBackClick = goBack,
-                    onSignInSuccess = goBack
+                    account = account,
+                    // Signed in, the stack returns to its root, Recents.
+                    onSignedIn = { while (backStack.size > 1) backStack.removeLastOrNull() }
                 )
             }
         }
