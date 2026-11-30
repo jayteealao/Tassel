@@ -143,6 +143,15 @@ dependencies {
     implementation libs.androidx.activity.compose
     implementation libs.androidx.navigation.compose
     implementation libs.androidx.hilt.navigation.compose
+    implementation libs.androidx.navigation3.runtime
+    implementation libs.androidx.navigation3.ui
+    implementation libs.androidx.lifecycle.viewmodel.navigation3
+    implementation libs.androidx.hilt.lifecycle.viewmodel.compose
+
+//    app and screen state
+    implementation libs.appstate.statestore
+    implementation libs.appstate.statestore.datastore
+    implementation libs.appstate.transform
 
 //    coil
     implementation libs.coil.compose
@@ -202,6 +211,7 @@ dependencies {
     testImplementation libs.robolectric
     testImplementation libs.room3.testing
     testImplementation libs.coil.test
+    testImplementation libs.appstate.transform.testing
     testImplementation platform(libs.compose.bom)
     testImplementation libs.compose.ui.test.junit4
 
