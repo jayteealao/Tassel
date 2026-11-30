@@ -83,6 +83,8 @@ fun TasselNavDisplay(
                 val vm = hiltViewModel<SmartCollectionViewModel, SmartCollectionViewModel.Factory> {
                     it.create(key.collectionId)
                 }
+                val count = vm.count.collectAsStateWithLifecycle()
+                val sheetState = vm.folderSheet.state.collectAsStateWithLifecycle()
                 vm.collection?.let { collection ->
                     SmartCollectionScreen(
                         collection = collection,
@@ -90,8 +92,16 @@ fun TasselNavDisplay(
                         state = vm.uiState.value,
                         onEvent = vm::onEvent,
                         onBackClick = goBack,
+                        count = count.value,
                         deleteAction = vm::deleteBookmark,
-                        onBookmarkOpen = vm::trackBookmarkOpen
+                        onDeleteSelected = vm::deleteSelected,
+                        onUndoDelete = vm::undoDelete,
+                        folderSheetState = sheetState.value,
+                        folderSheetEvents = vm.folderSheet.events,
+                        onMoveSelected = vm::openMoveSheet,
+                        onConfirmMove = vm::confirmMove,
+                        onBookmarkOpen = vm::trackBookmarkOpen,
+                        onAddBookmark = { backStack.add(TasselRoute.AddBookmark()) }
                     )
                 }
             }
