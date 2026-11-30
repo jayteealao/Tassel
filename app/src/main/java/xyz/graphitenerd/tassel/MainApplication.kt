@@ -7,8 +7,8 @@ import coil3.SingletonImageLoader
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
 import dagger.hilt.android.HiltAndroidApp
-import xyz.graphitenerd.tassel.data.appstate.AppStateSync
 import javax.inject.Inject
+import xyz.graphitenerd.tassel.data.appstate.AppStateSync
 
 @HiltAndroidApp
 class MainApplication :

@@ -60,7 +60,8 @@ class IntentActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.setLayout(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT)
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
 
         val newBookmarkViewModel: NewBookmarkViewModel by viewModels(
             extrasProducer = {
@@ -73,7 +74,6 @@ class IntentActivity : ComponentActivity() {
         val receivedUrl: Uri? = intent?.data ?: intent.getStringExtra(Intent.EXTRA_TEXT)?.toUri()
 
         setContent {
-
             TasselTheme {
                 val scope = rememberCoroutineScope()
                 val previewBookmark = newBookmarkViewModel.bookmarkStateFlow.collectAsState()
@@ -95,8 +95,8 @@ class IntentActivity : ComponentActivity() {
                     color = Color.Transparent
 
                 ) {
-
-                    Dialog( onDismissRequest = {
+                    Dialog(
+                        onDismissRequest = {
                             scope.launch {
                                 delay(300)
                                 finish()
@@ -107,7 +107,6 @@ class IntentActivity : ComponentActivity() {
                             dismissOnClickOutside = true
                         )
                     ) {
-
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -154,9 +153,9 @@ val tasselShimmerTheme: ShimmerTheme = ShimmerTheme(
         animation = tween(
             800,
             easing = LinearEasing,
-            delayMillis = 1_500,
+            delayMillis = 1_500
         ),
-        repeatMode = RepeatMode.Restart,
+        repeatMode = RepeatMode.Restart
     ),
     blendMode = BlendMode.DstIn,
     rotation = 15.0f,
@@ -164,16 +163,17 @@ val tasselShimmerTheme: ShimmerTheme = ShimmerTheme(
         Color.White.copy(alpha = 0.25f),
         Color.LightGray.copy(alpha = 0.00f),
         Color.White.copy(alpha = 0.25f),
-        Color.LightGray.copy(alpha = 0.00f),
+        Color.LightGray.copy(alpha = 0.00f)
     ),
     shaderColorStops = listOf(
         0.0f,
         0.33f,
         0.66f,
-        1.0f,
+        1.0f
     ),
-    shimmerWidth = 400.dp,
+    shimmerWidth = 400.dp
 )
+
 @Composable
 fun Greeting2(name: String) {
     Text(text = "Hello $name!")

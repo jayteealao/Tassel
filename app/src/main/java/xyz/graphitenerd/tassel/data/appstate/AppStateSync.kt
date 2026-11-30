@@ -4,10 +4,10 @@ import android.util.Log
 import androidx.appstate.datastore.syncToDataStore
 import androidx.appstate.statestore.StateStore
 import androidx.appstate.statestore.StateStoreKey
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Keeps the app-wide [StateStore] in step with the app state file at [path]: each persisted key
@@ -20,7 +20,7 @@ class AppStateSync(
     private val stateStore: StateStore,
     private val path: String,
     private val scope: CoroutineScope,
-    private val keys: List<StateStoreKey<*>> = PERSISTED_APP_STATE_KEYS,
+    private val keys: List<StateStoreKey<*>> = PERSISTED_APP_STATE_KEYS
 ) {
     private val started = AtomicBoolean(false)
 

@@ -105,23 +105,38 @@ class FolderViewModel @AssistedInject constructor(
         dispatcher = coroutineDispatcher
     ) {
         var folders by rememberSaveable(stateSaver = LongListSaver) { mutableStateOf(emptyList()) }
-        var bookmarks by rememberSaveable(stateSaver = LongListSaver) { mutableStateOf(emptyList()) }
+        var bookmarks by rememberSaveable(stateSaver = LongListSaver) {
+            mutableStateOf(emptyList())
+        }
         var selectionMode by rememberSaveable { mutableStateOf(false) }
 
         LaunchedEffect(Unit) {
             for (event in selectionEvents) {
                 when (event) {
                     is FolderEvent.ToggleFolder ->
-                        folders = if (event.id in folders) folders - event.id else folders + event.id
+                        folders =
+                            if (event.id in folders) folders - event.id else folders + event.id
+
                     is FolderEvent.ToggleBookmark ->
-                        bookmarks = if (event.id in bookmarks) bookmarks - event.id else bookmarks + event.id
+                        bookmarks =
+                            if (event.id in
+                                bookmarks
+                            ) {
+                                bookmarks - event.id
+                            } else {
+                                bookmarks + event.id
+                            }
+
                     FolderEvent.ToggleSelectionMode -> selectionMode = !selectionMode
+
                     FolderEvent.EnterSelectionMode -> selectionMode = true
+
                     FolderEvent.ClearSelection -> {
                         folders = emptyList()
                         bookmarks = emptyList()
                         selectionMode = false
                     }
+
                     is FolderEvent.Select -> {
                         folders = event.folders
                         bookmarks = event.bookmarks
@@ -153,7 +168,13 @@ class FolderViewModel @AssistedInject constructor(
     val folderSheet = FolderSheetController(folderRepository, viewModelScope, coroutineDispatcher)
 
     private val mover =
-        FolderMoveController(bookmarkRepository, folderRepository, folderSheet, viewModelScope, coroutineDispatcher)
+        FolderMoveController(
+            bookmarkRepository,
+            folderRepository,
+            folderSheet,
+            viewModelScope,
+            coroutineDispatcher
+        )
 
     init {
         viewModelScope.launch {
@@ -209,7 +230,8 @@ class FolderViewModel @AssistedInject constructor(
     /**
      * Toggle the multiselect state of a bookmark.
      */
-    fun toggleMultiSelectBookmark(bookmarkId: Long) = onEvent(FolderEvent.ToggleBookmark(bookmarkId))
+    fun toggleMultiSelectBookmark(bookmarkId: Long) =
+        onEvent(FolderEvent.ToggleBookmark(bookmarkId))
 
     /**
      * Toggle selection mode on/off.
@@ -238,7 +260,14 @@ class FolderViewModel @AssistedInject constructor(
             val currentFolders = folderRepository.getFoldersByParentId(currentFolderId)
             val currentBookmarks = bookmarkRepository.getBookmarksByFolderId(currentFolderId)
 
-            onEvent(FolderEvent.Select(currentFolders.map { it.id }, currentBookmarks.map { it.id }))
+            onEvent(
+                FolderEvent.Select(
+                    currentFolders.map {
+                        it.id
+                    },
+                    currentBookmarks.map { it.id }
+                )
+            )
         }
     }
 

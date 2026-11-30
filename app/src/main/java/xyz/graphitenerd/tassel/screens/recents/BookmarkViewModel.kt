@@ -63,7 +63,14 @@ class BookmarkViewModel @Inject constructor(
 
     /** The folder sheet of Recents, for moving selected bookmarks. */
     val folderSheet = FolderSheetController(folderRepository, viewModelScope, dispatcher)
-    private val mover = FolderMoveController(bookmarkRepository, folderRepository, folderSheet, viewModelScope, dispatcher)
+    private val mover =
+        FolderMoveController(
+            bookmarkRepository,
+            folderRepository,
+            folderSheet,
+            viewModelScope,
+            dispatcher
+        )
 
     /**
      * Selection, selection mode, the search query and whether results show are saved with the
@@ -88,21 +95,29 @@ class BookmarkViewModel @Inject constructor(
             for (event in events) {
                 when (event) {
                     is RecentsEvent.SelectBookmark -> {
-                        selected = if (event.isSelected) selected - event.id else selected + event.id
+                        selected =
+                            if (event.isSelected) selected - event.id else selected + event.id
                         if (selected.isEmpty()) selectionMode = false
                     }
+
                     RecentsEvent.ToggleSelectionMode -> selectionMode = !selectionMode
+
                     RecentsEvent.ClearSelection -> {
                         selected = emptyList()
                         selectionMode = false
                     }
+
                     is RecentsEvent.SelectIds -> {
                         selected = event.ids
                         selectionMode = true
                     }
+
                     is RecentsEvent.QueryChanged -> query = event.query
+
                     is RecentsEvent.ShowSearchResults -> searchOpen = event.show
+
                     RecentsEvent.Search -> search(query)
+
                     RecentsEvent.SelectAll -> Unit // resolved to SelectIds in onEvent
                 }
             }
@@ -140,6 +155,7 @@ class BookmarkViewModel @Inject constructor(
             RecentsEvent.SelectAll -> viewModelScope.launch(dispatcher) {
                 events.send(RecentsEvent.SelectIds(bookmarkRepository.getAllBookmarkIds()))
             }
+
             else -> events.trySend(event)
         }
     }

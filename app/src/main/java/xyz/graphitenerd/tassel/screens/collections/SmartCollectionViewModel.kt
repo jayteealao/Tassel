@@ -62,10 +62,13 @@ class SmartCollectionViewModel @AssistedInject constructor(
             for (event in events) {
                 when (event) {
                     is CollectionEvent.SelectBookmark -> {
-                        selected = if (event.isSelected) selected - event.id else selected + event.id
+                        selected =
+                            if (event.isSelected) selected - event.id else selected + event.id
                         if (selected.isEmpty()) selectionMode = false
                     }
+
                     CollectionEvent.ToggleSelectionMode -> selectionMode = !selectionMode
+
                     CollectionEvent.ClearSelection -> {
                         selected = emptyList()
                         selectionMode = false

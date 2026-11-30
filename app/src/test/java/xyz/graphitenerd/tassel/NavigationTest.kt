@@ -47,7 +47,9 @@ class NavigationTest {
 
     @Test
     fun every_route_is_registered_for_saving() {
-        val names = TasselRoute.serializer().descriptor.getElementDescriptor(1).elementNames.toList()
+        val names = TasselRoute.serializer().descriptor.getElementDescriptor(
+            1
+        ).elementNames.toList()
         assertEquals(7, names.size)
         names.forEach { name ->
             assertNotNull(
@@ -95,7 +97,13 @@ class NavigationTest {
                     entry<TasselRoute.Recents> { Text("Recents") }
                     entry<TasselRoute.Folders> { key ->
                         val vm = viewModel {
-                            FolderViewModel(repo, repo, dispatcher, SavedStateHandle(), key.folderId)
+                            FolderViewModel(
+                                repo,
+                                repo,
+                                dispatcher,
+                                SavedStateHandle(),
+                                key.folderId
+                            )
                         }
                         models[key.folderId] = vm
                         Text("Folder ${key.folderId}")

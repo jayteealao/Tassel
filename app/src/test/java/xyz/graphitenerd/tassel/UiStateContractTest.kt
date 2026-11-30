@@ -41,14 +41,23 @@ class UiStateContractTest {
         assertTrue(seen.size > screenStates.size)
     }
 
-    private fun check(type: Class<*>, path: String, seen: MutableSet<Class<*>>, offenders: MutableList<String>) {
+    private fun check(
+        type: Class<*>,
+        path: String,
+        seen: MutableSet<Class<*>>,
+        offenders: MutableList<String>
+    ) {
         if (!type.name.startsWith("xyz.graphitenerd.tassel") || !seen.add(type)) return
         type.declaredFields
             .filter { !Modifier.isStatic(it.modifiers) && !it.isSynthetic }
             .forEach { field ->
                 val where = "$path.${field.name}"
                 rawTypes(field.genericType).forEach { raw ->
-                    if (isCallback(raw) || ViewModel::class.java.isAssignableFrom(raw)) offenders += where
+                    if (isCallback(raw) ||
+                        ViewModel::class.java.isAssignableFrom(raw)
+                    ) {
+                        offenders += where
+                    }
                     check(raw, where, seen, offenders)
                 }
             }
@@ -63,8 +72,12 @@ class UiStateContractTest {
 
     private fun rawTypes(type: Type): List<Class<*>> = when (type) {
         is Class<*> -> listOf(type)
-        is ParameterizedType -> rawTypes(type.rawType) + type.actualTypeArguments.flatMap { rawTypes(it) }
+
+        is ParameterizedType -> rawTypes(type.rawType) +
+            type.actualTypeArguments.flatMap { rawTypes(it) }
+
         is WildcardType -> type.upperBounds.flatMap { rawTypes(it) }
+
         else -> emptyList()
     }
 }

@@ -19,7 +19,7 @@ class FolderMoveController(
     private val folders: IFolderRepository,
     private val sheet: FolderSheetController,
     private val scope: CoroutineScope,
-    private val dispatcher: CoroutineDispatcher,
+    private val dispatcher: CoroutineDispatcher
 ) {
     private var moveJob: Job? = null
 

@@ -93,7 +93,8 @@ class ScreenStateRestoreTest {
         first.onEvent(FolderEvent.EnterSelectionMode)
         first.onEvent(FolderEvent.ToggleFolder(20L))
         first.onEvent(FolderEvent.ToggleBookmark(7L))
-        val expected = FolderSelection(folders = listOf(20L), bookmarks = listOf(7L), isSelectionMode = true)
+        val expected =
+            FolderSelection(folders = listOf(20L), bookmarks = listOf(7L), isSelectionMode = true)
         assertEquals(expected, awaitState(first.selection) { it == expected })
 
         val second = FolderViewModel(repo, repo, dispatcher, handle.recreated(), 1L)

@@ -32,7 +32,6 @@ import compose.icons.fontawesomeicons.solid.History
 
 @Composable
 fun IconButton(icon: ImageVector, onClick: () -> Unit) {
-
     Button(
         onClick = onClick,
         modifier = Modifier
@@ -42,7 +41,6 @@ fun IconButton(icon: ImageVector, onClick: () -> Unit) {
         shape = RoundedCornerShape(10.dp),
         colors = buttonColors(backgroundColor = Color.Black)
     ) {
-
         Icon(
             imageVector = icon,
             contentDescription = "",
@@ -54,7 +52,6 @@ fun IconButton(icon: ImageVector, onClick: () -> Unit) {
 
 @Composable
 fun TextButton(onClick: () -> Unit, text: @Composable () -> Unit) {
-
     Button(
         onClick = onClick,
         modifier = Modifier
@@ -70,12 +67,7 @@ fun TextButton(onClick: () -> Unit, text: @Composable () -> Unit) {
 }
 
 @Composable
-fun ToggleButton(
-    icon: ImageVector,
-    text: String,
-    onClick: () -> Unit,
-    selected: Boolean
-) {
+fun ToggleButton(icon: ImageVector, text: String, onClick: () -> Unit, selected: Boolean) {
 //    var toggle by remember { mutableStateOf(selected) }
 
     when (selected) {
@@ -85,6 +77,7 @@ fun ToggleButton(
                 onClick = {}
             )
         }
+
         false -> {
             TextButton(
                 onClick = onClick
@@ -102,11 +95,9 @@ enum class ToggleButtonState {
 
 @Composable
 fun BottomNavButton(state: ToggleButtonState, onClick: (state: ToggleButtonState) -> Unit = {}) {
-
     var toggleButtonState by remember { mutableStateOf(state) }
 
     Row(modifier = Modifier.wrapContentSize()) {
-
         ToggleButton(
             icon = FontAwesomeIcons.Solid.History,
             text = "Recents",
@@ -132,9 +123,7 @@ fun BottomNavButton(state: ToggleButtonState, onClick: (state: ToggleButtonState
 /** The bottom bar of Recents and Folders; [current] is the one on screen. */
 @Composable
 fun BottomNavButton(current: ToggleButtonState, onRecents: () -> Unit, onFolders: () -> Unit) {
-
     Row(modifier = Modifier.wrapContentSize()) {
-
         ToggleButton(
             icon = FontAwesomeIcons.Solid.History,
             text = "Recents",
@@ -160,7 +149,7 @@ fun prevIB() {
 @Preview
 @Composable
 fun prevTB() {
-    TextButton(onClick = {},) {
+    TextButton(onClick = {}) {
         Text(text = "Folders")
     }
 }
@@ -168,7 +157,6 @@ fun prevTB() {
 @Preview
 @Composable
 fun prevToggle() {
-
     var toggle by remember { mutableStateOf(false) }
 
     ToggleButton(

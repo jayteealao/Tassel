@@ -51,7 +51,10 @@ class TransformRestoreTest {
 
     // One block for every transform of a test, as one ViewModel class builds it: saved state is
     // keyed by the position of the state in the block.
-    private fun TransformTestScope.queryTransform(handle: SavedStateHandle, events: Channel<String>): State<String> =
+    private fun TransformTestScope.queryTransform(
+        handle: SavedStateHandle,
+        events: Channel<String>
+    ): State<String> =
         transform("unset", backgroundScope, handle.transformContainer("screen"), testDispatcher) {
             var query by rememberSaveable { mutableStateOf("") }
             LaunchedEffect(Unit) { for (e in events) query = e }

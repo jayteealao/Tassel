@@ -33,10 +33,7 @@ import xyz.graphitenerd.tassel.ui.FileTree
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 
 @Composable
-fun AddBookmarkScreen(
-    addNewVM: NewBookmarkViewModel,
-    onBack: () -> Unit = {}
-) {
+fun AddBookmarkScreen(addNewVM: NewBookmarkViewModel, onBack: () -> Unit = {}) {
     val formState by addNewVM.form
     val previewBookmark by addNewVM.bookmarkStateFlow.collectAsState()
     val uiState by addNewVM.uiState.collectAsState()

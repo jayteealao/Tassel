@@ -81,7 +81,7 @@ fun SettingsScreen(
 
         // Account Section
         SettingsSectionHeader(title = "ACCOUNT")
-        
+
         SettingsItem(
             icon = Icons.Outlined.Person,
             title = if (currentUser != null) {
@@ -102,7 +102,7 @@ fun SettingsScreen(
 
         // About Section
         SettingsSectionHeader(title = "ABOUT")
-        
+
         SettingsItem(
             icon = Icons.Outlined.Info,
             title = "Version",

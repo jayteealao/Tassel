@@ -100,11 +100,14 @@ class NewBookmarkViewModel @AssistedInject constructor(
             for (event in events) {
                 when (event) {
                     is FormEvent.AddressChanged -> address = event.address
+
                     is FormEvent.TitleChanged -> title = event.title
+
                     is FormEvent.FolderChosen -> {
                         folderId = event.folderId
                         folderLabel = event.label
                     }
+
                     is FormEvent.Loaded -> {
                         editId = event.editId
                         address = event.address
@@ -112,6 +115,7 @@ class NewBookmarkViewModel @AssistedInject constructor(
                         folderId = event.folderId
                         folderLabel = event.folderLabel
                     }
+
                     FormEvent.Reset -> {
                         address = ""
                         title = ""
@@ -329,7 +333,12 @@ class NewBookmarkViewModel @AssistedInject constructor(
             if (folder == null) {
                 onEvent(FormEvent.FolderChosen(HOME_FOLDER_ID, FolderSheetCopy.HOME))
             } else {
-                onEvent(FormEvent.FolderChosen(folder.id, FolderSheetCopy.displayName(folder.id, folder.name)))
+                onEvent(
+                    FormEvent.FolderChosen(
+                        folder.id,
+                        FolderSheetCopy.displayName(folder.id, folder.name)
+                    )
+                )
             }
         }
     }

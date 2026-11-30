@@ -22,7 +22,6 @@ fun OutlinedTextFieldWithLabel(
     label: String,
     modifier: Modifier = Modifier
 ) {
-
     Column(modifier = modifier) {
         Text(
             text = label,
@@ -54,7 +53,6 @@ fun Content(
     onAddressValueChange: (String) -> Unit = {},
     onAcceptButton: () -> Unit = {}
 ) {
-
 //    TODO consider encapsulating parameters in a remember hook
     Card(modifier = Modifier) {
         Column(
@@ -64,20 +62,20 @@ fun Content(
             Text(
                 text = "Add New Bookmark",
                 fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
+                fontSize = 16.sp
             )
             Divider(color = Color.Black)
             Spacer(modifier = Modifier.height(20.dp))
             OutlinedTextFieldWithLabel(
                 value = titleValue,
                 onValueChange = onTitleValueChange,
-                label = "Title",
+                label = "Title"
             )
             Spacer(modifier = Modifier.height(20.dp))
             OutlinedTextFieldWithLabel(
                 value = addressValue,
                 onValueChange = onAddressValueChange,
-                label = "Address",
+                label = "Address"
             )
             Spacer(modifier = Modifier.height(20.dp))
             Button(
@@ -110,7 +108,7 @@ fun BetterTextField() {
             shape = RoundedCornerShape(25),
             modifier = Modifier
                 .fillMaxWidth()
-                .defaultMinSize(minHeight = 60.dp),
+                .defaultMinSize(minHeight = 60.dp)
         ) {
             innerTextField()
         }

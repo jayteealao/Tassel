@@ -28,8 +28,8 @@ import xyz.graphitenerd.tassel.navigation.TasselNavDisplay
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.navigation.tasselSavedStateConfiguration
 import xyz.graphitenerd.tassel.ui.BottomNavButton
-import xyz.graphitenerd.tassel.ui.ToggleButtonState
 import xyz.graphitenerd.tassel.ui.NavDrawerContent
+import xyz.graphitenerd.tassel.ui.ToggleButtonState
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 @AndroidEntryPoint
@@ -39,7 +39,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-
             // Remember a SystemUiController
             val systemUiController = rememberSystemUiController()
             val useDarkIcons = !isSystemInDarkTheme()
@@ -80,7 +79,6 @@ class MainActivity : ComponentActivity() {
                             .fillMaxHeight(),
                         contentAlignment = Alignment.BottomCenter
                     ) {
-
                         TasselNavDisplay(
                             backStack = backStack,
                             onOpenDrawer = {
@@ -111,11 +109,17 @@ class MainActivity : ComponentActivity() {
                                     },
                                     // Back to the first folder level when one is open, else open Home.
                                     onFolders = {
-                                        val first = backStack.indexOfFirst { it is TasselRoute.Folders }
+                                        val first = backStack.indexOfFirst {
+                                            it is TasselRoute.Folders
+                                        }
                                         if (first < 0) {
                                             backStack.add(TasselRoute.Folders())
                                         } else {
-                                            while (backStack.size > first + 1) backStack.removeLastOrNull()
+                                            while (backStack.size >
+                                                first + 1
+                                            ) {
+                                                backStack.removeLastOrNull()
+                                            }
                                         }
                                     }
                                 )

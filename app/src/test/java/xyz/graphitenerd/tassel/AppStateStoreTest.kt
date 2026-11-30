@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.appstate.statestore.StateStore
 import androidx.appstate.statestore.StateStoreKey
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +20,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import xyz.graphitenerd.tassel.data.appstate.AppStateSync
 import xyz.graphitenerd.tassel.data.appstate.LastFolderKey
 import xyz.graphitenerd.tassel.data.appstate.PERSISTED_APP_STATE_KEYS

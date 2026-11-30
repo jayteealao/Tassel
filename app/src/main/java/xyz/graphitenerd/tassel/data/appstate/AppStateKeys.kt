@@ -23,7 +23,11 @@ enum class WideNavForm { BOTTOM_BAR, RAIL }
 
 /** The theme the person chose in Settings; System by default. */
 @Serializable
-object ThemeChoiceKey : StateStoreKey<ThemeChoice>(ThemeChoice.SYSTEM), PersistToDataStore<ThemeChoice> {
+object ThemeChoiceKey :
+    StateStoreKey<ThemeChoice>(
+        ThemeChoice.SYSTEM
+    ),
+    PersistToDataStore<ThemeChoice> {
     override val name: String = "theme_choice"
     override val serializer = ThemeChoice.serializer()
 }
@@ -37,10 +41,15 @@ object LastFolderKey : StateStoreKey<Long>(HOME_FOLDER_ID), PersistToDataStore<L
 
 /** The navigation form of wide windows; the bottom bar by default. */
 @Serializable
-object WideNavFormKey : StateStoreKey<WideNavForm>(WideNavForm.BOTTOM_BAR), PersistToDataStore<WideNavForm> {
+object WideNavFormKey :
+    StateStoreKey<WideNavForm>(
+        WideNavForm.BOTTOM_BAR
+    ),
+    PersistToDataStore<WideNavForm> {
     override val name: String = "wide_nav_form"
     override val serializer = WideNavForm.serializer()
 }
 
 /** Every key that is kept across process death. Each must be registered before the sync starts. */
-val PERSISTED_APP_STATE_KEYS: List<StateStoreKey<*>> = listOf(ThemeChoiceKey, LastFolderKey, WideNavFormKey)
+val PERSISTED_APP_STATE_KEYS: List<StateStoreKey<*>> =
+    listOf(ThemeChoiceKey, LastFolderKey, WideNavFormKey)
