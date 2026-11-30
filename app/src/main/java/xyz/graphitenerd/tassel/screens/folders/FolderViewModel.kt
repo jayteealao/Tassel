@@ -41,7 +41,6 @@ import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderRowUi
-import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.HOME_CRUMB
 import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
@@ -197,16 +196,9 @@ class FolderViewModel @AssistedInject constructor(
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
 
     /** The folder sheet that Recents and Folders share; only one of them shows it at a time. */
-    val folderSheet = FolderSheetController(folderRepository, viewModelScope, coroutineDispatcher)
-
     private val mover =
-        FolderMoveController(
-            bookmarkRepository,
-            folderRepository,
-            folderSheet,
-            viewModelScope,
-            coroutineDispatcher
-        )
+        FolderMoveController(bookmarkRepository, folderRepository, viewModelScope, coroutineDispatcher)
+    val folderSheet = mover.sheet
 
     init {
         viewModelScope.launch {

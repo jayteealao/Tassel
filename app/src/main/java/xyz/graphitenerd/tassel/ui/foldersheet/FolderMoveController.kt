@@ -42,10 +42,19 @@ data class UndoFallback(val id: Long, val count: Int)
 class FolderMoveController(
     private val bookmarks: IBookmarkRepository,
     private val folders: IFolderRepository,
-    private val sheet: FolderSheetController,
+    /** The folder sheet that picks the target; the screen draws it. */
+    val sheet: FolderSheetController,
     private val scope: CoroutineScope,
     private val dispatcher: CoroutineDispatcher
 ) {
+    /** A mover with a sheet of its own, the way each screen that moves items wires the two. */
+    constructor(
+        bookmarks: IBookmarkRepository,
+        folders: IFolderRepository,
+        scope: CoroutineScope,
+        dispatcher: CoroutineDispatcher
+    ) : this(bookmarks, folders, FolderSheetController(folders, scope, dispatcher), scope, dispatcher)
+
     private val moves = FolderMoves(bookmarks, folders)
     private var moveJob: Job? = null
     private var nextId = 1L

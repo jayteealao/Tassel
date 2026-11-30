@@ -45,7 +45,6 @@ import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 import xyz.graphitenerd.tassel.service.AccountService
 import xyz.graphitenerd.tassel.service.StorageService
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
-import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
 import xyz.graphitenerd.tassel.ui.foldersheet.UndoFallback
@@ -108,15 +107,8 @@ class BookmarkViewModel @Inject constructor(
     private val events = Channel<RecentsEvent>(Channel.UNLIMITED)
 
     /** The folder sheet of Recents, for moving selected bookmarks. */
-    val folderSheet = FolderSheetController(folderRepository, viewModelScope, dispatcher)
-    private val mover =
-        FolderMoveController(
-            bookmarkRepository,
-            folderRepository,
-            folderSheet,
-            viewModelScope,
-            dispatcher
-        )
+    private val mover = FolderMoveController(bookmarkRepository, folderRepository, viewModelScope, dispatcher)
+    val folderSheet = mover.sheet
 
     /**
      * Selection, selection mode, the search query and whether results show are saved with the

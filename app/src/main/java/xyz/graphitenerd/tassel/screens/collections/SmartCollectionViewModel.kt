@@ -33,7 +33,6 @@ import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
-import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.state.LongListSaver
 import xyz.graphitenerd.tassel.ui.state.transformContainer
 
@@ -67,14 +66,8 @@ class SmartCollectionViewModel @AssistedInject constructor(
         ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** The folder sheet of the collection, for moving selected bookmarks. */
-    val folderSheet = FolderSheetController(folderRepository, viewModelScope, dispatcher)
-    private val mover = FolderMoveController(
-        bookmarkRepository,
-        folderRepository,
-        folderSheet,
-        viewModelScope,
-        dispatcher
-    )
+    private val mover = FolderMoveController(bookmarkRepository, folderRepository, viewModelScope, dispatcher)
+    val folderSheet = mover.sheet
 
     /** The bookmarks deleted last, for the snackbar that offers to bring them back. */
     private val deletedBookmarks = MutableStateFlow<List<Bookmark>>(emptyList())
