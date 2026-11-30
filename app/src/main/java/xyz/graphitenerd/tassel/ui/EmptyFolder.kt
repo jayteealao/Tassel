@@ -2,6 +2,7 @@ package xyz.graphitenerd.tassel.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,7 +30,8 @@ import xyz.graphitenerd.tassel.ui.theme.TasselTheme
  * What an empty bookmark list says: by default that there is nothing yet, how bookmarks arrive,
  * and, when [onAddBookmark] is given, a button to add one. A screen with its own reason for being
  * empty (no search match, an empty collection) passes its own [title], [body], [icon] and
- * [actionLabel]; the button then runs [onAddBookmark], whatever its words.
+ * [actionLabel]; the button then runs [onAddBookmark], whatever its words. With
+ * [onSecondaryAction] a second outlined button, [secondaryActionLabel], sits beside the first.
  */
 @Composable
 fun EmptyBookmarkFolder(
@@ -40,7 +42,10 @@ fun EmptyBookmarkFolder(
         "New bookmarks show up first.",
     icon: ImageVector = Icons.Outlined.BookmarkAdd,
     actionLabel: String = "Add a bookmark",
-    actionIcon: ImageVector? = Icons.Outlined.Add
+    actionIcon: ImageVector? = Icons.Outlined.Add,
+    secondaryActionLabel: String? = null,
+    secondaryActionIcon: ImageVector? = null,
+    onSecondaryAction: (() -> Unit)? = null
 ) {
     val colors = tasselColors()
     Column(
@@ -70,7 +75,31 @@ fun EmptyBookmarkFolder(
             fontSize = DesignTokens.Type.textMd,
             textAlign = TextAlign.Center
         )
-        if (onAddBookmark != null) {
+        if (onSecondaryAction != null && secondaryActionLabel != null) {
+            // Two actions wrap onto two lines when large text leaves no room for both.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(
+                    DesignTokens.Space.space2,
+                    Alignment.CenterHorizontally
+                ),
+                verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2)
+            ) {
+                if (onAddBookmark != null) {
+                    TasselButton(
+                        text = actionLabel,
+                        onClick = onAddBookmark,
+                        tone = ButtonTone.Outlined,
+                        icon = actionIcon
+                    )
+                }
+                TasselButton(
+                    text = secondaryActionLabel,
+                    onClick = onSecondaryAction,
+                    tone = ButtonTone.Outlined,
+                    icon = secondaryActionIcon
+                )
+            }
+        } else if (onAddBookmark != null) {
             TasselButton(
                 text = actionLabel,
                 onClick = onAddBookmark,
