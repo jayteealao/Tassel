@@ -104,8 +104,10 @@ class NewBookmarkViewModelTest {
 
     @Test
     fun testLoadingBookmarksForEditing() = runTest {
-        viewModel?.loadBookmark(5327466503284867000)
-        formWhen { it.isEdit }
+        val stored = repository.getBookmarkById(5327466503284867000)
+        viewModel?.loadBookmark(stored.id)
+        // The folder is read after the bookmark, so wait for both.
+        formWhen { it.isEdit && it.folderId == stored.folderId }
 
         assertEquals(
             form()?.address,
@@ -125,8 +127,10 @@ class NewBookmarkViewModelTest {
 
     @Test
     fun testResettingFormStateafterLoading() = runTest {
-        viewModel?.loadBookmark(5327466503284867000)
-        formWhen { it.isEdit }
+        val stored = repository.getBookmarkById(5327466503284867000)
+        viewModel?.loadBookmark(stored.id)
+        // The folder is read after the bookmark, so wait for both.
+        formWhen { it.isEdit && it.folderId == stored.folderId }
 
         assertEquals(
             form()?.address,
