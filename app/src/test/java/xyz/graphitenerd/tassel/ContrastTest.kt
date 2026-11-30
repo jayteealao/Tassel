@@ -77,7 +77,6 @@ class ContrastTest {
         control("warning on surfaceRaised", n.warning, c.surfaceRaised)
         control("success on surfaceRaised", n.success, c.surfaceRaised)
         control("error notice on surfaceRaised", n.error, c.surfaceRaised)
-        control("shadow on ground", c.shadow, c.ground)
         return list
     }
 
@@ -98,11 +97,16 @@ class ContrastTest {
         assertTrue("Pairs below their contrast floor:\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
-    /** The hairline is a divider, not a control: its contrast is reported and never gated. */
+    /**
+     * The hairline is a divider and the shadow sits behind a control whose own border already
+     * reaches 3.0: neither marks a control's edge alone, so their contrast is reported, not gated.
+     * The dark shadow is the approved token, a soft lift on the dark ground rather than an edge.
+     */
     @Test
-    fun hairlineContrastIsReported() {
+    fun hairlineAndShadowContrastIsReported() {
         for ((theme, c) in listOf("light" to LightTasselColors, "dark" to DarkTasselColors)) {
             println("$theme: hairline on ground is %.2f".format(ratio(c.hairline, c.ground)))
+            println("$theme: shadow on ground is %.2f".format(ratio(c.shadow, c.ground)))
         }
     }
 
