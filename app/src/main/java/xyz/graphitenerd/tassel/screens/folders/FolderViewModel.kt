@@ -362,14 +362,14 @@ class FolderViewModel @AssistedInject constructor(
         viewModelScope.launch(coroutineDispatcher) {
             // Restore folders
             _deletedFolders.value.forEach { deleted ->
-                // Insert folder with id=0 to get auto-generated ID
-                folderRepository.insertFolder(deleted.folder.copy(id = 0))
-                // Get the newly inserted folder by name and parentId
-                val restoredFolder = folderRepository.getFolderByName(deleted.folder.name)
-                // Restore bookmarks to the newly created folder
-                deleted.bookmarks.forEach { bookmark ->
-                    bookmarkRepository.updateBookmarkFolder(bookmark.id, restoredFolder.id)
-                }
+                // Re-create the folder under its original parent and use the id it comes back
+                // with: another folder may share its name, so it is never looked up by name.
+                val restored = folderRepository.createFolder(
+                    deleted.folder.name,
+                    deleted.originalParentId ?: HOME_FOLDER_ID
+                )
+                val ids = deleted.bookmarks.map { it.id }
+                if (ids.isNotEmpty()) bookmarkRepository.moveBookmarks(ids, restored.id)
             }
 
             // Restore bookmarks
