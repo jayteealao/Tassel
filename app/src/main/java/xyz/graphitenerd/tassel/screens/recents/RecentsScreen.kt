@@ -115,7 +115,7 @@ fun RecentScreen(
     ) { padding ->
         BackHandler(
             enabled =
-            recentScreenState.isSelectionMode || searchScreenState.showSearchResults
+                recentScreenState.isSelectionMode || searchScreenState.showSearchResults
         ) {
             if (searchScreenState.showSearchResults) {
                 onEvent(RecentsEvent.ShowSearchResults(false))
