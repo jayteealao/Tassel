@@ -80,7 +80,7 @@ class FolderSheetController(
                 combine(
                     folders.observeFolder(shownId),
                     folders.observeFolderSummaries(shownId)
-                ) { folder, summaries -> (folder != null) to toRows(summaries) }
+                ) { folder, summaries -> (folder != null) to rowsFor(summaries) }
                     .flowOn(dispatcher)
                     .collect { (exists, rows) ->
                         if (!exists && shownId != HOME_FOLDER_ID) {
@@ -220,53 +220,17 @@ class FolderSheetController(
     private suspend fun resolvePath(
         folderId: Long,
         previousPath: List<FolderCrumb>
-    ): List<FolderCrumb> = pathTo(folderId)
-        ?: previousPath.takeWhile { it.id != folderId }.lastOrNull()?.let { pathTo(it.id) }
-        ?: pathTo(HOME_FOLDER_ID)
-        ?: listOf(FolderCrumb(HOME_FOLDER_ID, FolderSheetCopy.HOME))
+    ): List<FolderCrumb> = folderPath(folders, folderId)
+        ?: previousPath.takeWhile { it.id != folderId }.lastOrNull()
+            ?.let { folderPath(folders, it.id) }
+        ?: folderPath(folders, HOME_FOLDER_ID)
+        ?: listOf(HOME_CRUMB)
 
     /** The rows of [summaries], without the folders that the sheet's move excludes. */
-    private fun toRows(summaries: List<FolderSummary>): List<FolderRowUi> {
+    private fun rowsFor(summaries: List<FolderSummary>): List<FolderRowUi> {
         val excluded = (_state.value.mode as? FolderSheetMode.Move)?.excludedFolderIds
             ?: (_state.value.returnMode as? FolderSheetMode.Move)?.excludedFolderIds
             ?: emptySet()
-        return summaries
-            .filterNot { it.id in excluded }
-            .map { summary ->
-                FolderRowUi(
-                    id = summary.id,
-                    label = FolderSheetCopy.displayName(summary.id, summary.name),
-                    untitled = FolderSheetCopy.isUntitled(summary.id, summary.name),
-                    countLine = FolderSheetCopy.countLine(
-                        summary.bookmarkCount,
-                        summary.folderCount
-                    ),
-                    hasSubfolders = summary.folderCount > 0
-                )
-            }
-    }
-
-    /** The crumbs from Home down to [folderId], or null when that folder does not exist. */
-    private suspend fun pathTo(folderId: Long): List<FolderCrumb>? {
-        val crumbs = ArrayDeque<FolderCrumb>()
-        var id: Long? = folderId
-        while (id != null && crumbs.size < MAX_DEPTH) {
-            val folder = try {
-                folders.getFolderById(id)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                return null
-            }
-            crumbs.addFirst(
-                FolderCrumb(folder.id, FolderSheetCopy.displayName(folder.id, folder.name))
-            )
-            id = folder.parentId
-        }
-        return crumbs.toList()
-    }
-
-    private companion object {
-        const val MAX_DEPTH = 64
+        return folderRows(summaries, excluded)
     }
 }

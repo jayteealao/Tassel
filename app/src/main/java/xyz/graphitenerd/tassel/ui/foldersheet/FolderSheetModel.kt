@@ -1,7 +1,51 @@
 package xyz.graphitenerd.tassel.ui.foldersheet
 
+import kotlinx.coroutines.CancellationException
+import xyz.graphitenerd.tassel.data.repository.IFolderRepository
+import xyz.graphitenerd.tassel.model.FolderSummary
+
 /** The id of the root folder, which every screen calls Home. */
 const val HOME_FOLDER_ID = 1L
+
+/** The deepest folder path that is walked; a deeper chain (or a loop) stops here. */
+private const val MAX_FOLDER_DEPTH = 64
+
+/** The crumb of the root folder. */
+val HOME_CRUMB = FolderCrumb(HOME_FOLDER_ID, FolderSheetCopy.HOME)
+
+/** The rows of [summaries] as the folder sheet and the Folders screen show them, without [excluded]. */
+fun folderRows(
+    summaries: List<FolderSummary>,
+    excluded: Set<Long> = emptySet()
+): List<FolderRowUi> = summaries
+    .filterNot { it.id in excluded }
+    .map { summary ->
+        FolderRowUi(
+            id = summary.id,
+            label = FolderSheetCopy.displayName(summary.id, summary.name),
+            untitled = FolderSheetCopy.isUntitled(summary.id, summary.name),
+            countLine = FolderSheetCopy.countLine(summary.bookmarkCount, summary.folderCount),
+            hasSubfolders = summary.folderCount > 0
+        )
+    }
+
+/** The crumbs from Home down to [folderId], or null when that folder (or one above it) does not exist. */
+suspend fun folderPath(folders: IFolderRepository, folderId: Long): List<FolderCrumb>? {
+    val crumbs = ArrayDeque<FolderCrumb>()
+    var id: Long? = folderId
+    while (id != null && crumbs.size < MAX_FOLDER_DEPTH) {
+        val folder = try {
+            folders.getFolderById(id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return null
+        }
+        crumbs.addFirst(FolderCrumb(folder.id, FolderSheetCopy.displayName(folder.id, folder.name)))
+        id = folder.parentId
+    }
+    return crumbs.toList()
+}
 
 /** What the folder sheet is for. One sheet serves all three jobs; the mode sets its words. */
 sealed interface FolderSheetMode {
@@ -167,6 +211,49 @@ object FolderSheetCopy {
 
     /** "Save in: Work", the spoken name of Add Bookmark's folder field. */
     fun saveInSpoken(label: String): String = "$SAVE_IN: $label"
+
+    const val UNDO = "Undo"
+    const val LOAD_FAILED_BODY = "Your bookmarks on this phone are safe."
+    const val FOLDER_PATH = "Folder path"
+    const val LOADING = "Loading"
+
+    /** "Moved 3 bookmarks to Rust", "Moved 2 folders to Rust", or "Moved 4 items to Rust" when mixed. */
+    fun moved(bookmarks: Int, folders: Int, targetLabel: String): String {
+        val what = when {
+            folders == 0 -> plural(bookmarks, "bookmark")
+            bookmarks == 0 -> plural(folders, "folder")
+            else -> plural(bookmarks + folders, "item")
+        }
+        return "Moved $what to $targetLabel"
+    }
+
+    /** "1 bookmark went to Home: its folder is gone." after an undo whose folder was deleted. */
+    fun undoFellBack(count: Int): String = if (count == 1) {
+        "1 bookmark went to Home: its folder is gone."
+    } else {
+        "$count bookmarks went to Home: their folder is gone."
+    }
+
+    /** "Back to Rust", the spoken name of Up in a nested folder. */
+    fun backTo(label: String): String = "Back to $label"
+
+    /** "Bookmarks in Home · 564", or "Bookmarks in Home" while the count is not known. */
+    fun bookmarksIn(label: String, count: Int? = null): String =
+        if (count == null) "Bookmarks in $label" else "Bookmarks in $label · $count"
+
+    /** "New folder in Reading", the spoken name of the Folders bar's create action. */
+    fun newFolderIn(label: String): String = "New folder in $label"
+
+    /** The title of an empty folder on the Folders screen. */
+    fun foldersEmptyTitle(here: FolderCrumb): String =
+        if (here.id == HOME_FOLDER_ID) "Nothing filed yet" else "Nothing in ${here.label} yet"
+
+    /** The body of an empty folder on the Folders screen. */
+    fun foldersEmptyBody(here: FolderCrumb): String = if (here.id == HOME_FOLDER_ID) {
+        "Make a folder for a topic, then move bookmarks in from Recents. Folders can hold folders."
+    } else {
+        "Save a bookmark here, or make a folder inside it."
+    }
 
     private fun quoteIfNeeded(name: String): String =
         if (name.all { it.isLetterOrDigit() }) name else "“$name”"
