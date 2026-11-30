@@ -233,7 +233,7 @@
         "alpha": 1,
         "hex": "#f2c14e"
       },
-      "$description": "state color: warning",
+      "$description": "reserved; not used: the app shows no warning state",
       "$extensions": {
         "dev.sdlc.css": "#F2C14E"
       }
@@ -250,7 +250,7 @@
         "alpha": 1,
         "hex": "#86cf8f"
       },
-      "$description": "state color: success",
+      "$description": "reserved; not used: a success is said in ink with a check icon",
       "$extensions": {
         "dev.sdlc.css": "#86CF8F"
       }
@@ -267,7 +267,7 @@
         "alpha": 1,
         "hex": "#7cc4e4"
       },
-      "$description": "state color: info",
+      "$description": "reserved; not used: an info notice is drawn in ink",
       "$extensions": {
         "dev.sdlc.css": "#7CC4E4"
       }
@@ -411,7 +411,7 @@
     "weight-black": {
       "$type": "fontWeight",
       "$value": 900,
-      "$description": "folder names in capitals (as the current app, D-052), the site letter of a row tile, the matched words of a search",
+      "$description": "folder names in capitals (as the current app), the site letter of a row tile, the matched words of a search",
       "$extensions": {
         "dev.sdlc.css": "900"
       }
@@ -634,7 +634,7 @@
           "unit": "px"
         }
       },
-      "$description": "a pressed card",
+      "$description": "a raised button or bar button while pressed",
       "$extensions": {
         "dev.sdlc.css": "1px 1px 0 0 #4A4A45"
       }

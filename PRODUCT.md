@@ -27,7 +27,7 @@ Android phones (minSdk 24, targetSdk 36) and foldables/tablets in wide windows. 
 - The hard offset shadow and 2 dp border on cards stay.
 
 ## Evidence on Hand
-- A Firestore export of the real account: 1,000 bookmarks (the first page of the collection) and 80 folders, at `.scratch/firebase-export/` (gitignored). The person allowed the design screens to use it as is (decision D-044).
+- A Firestore export of the real account: 1,000 bookmarks (the first page of the collection) and 80 folders, kept out of the repository. The owner allowed the design screens to use it as is.
 - Real ranges from it: titles 0–317 characters (median 33, 30 empty); URLs up to 304 characters; folder names 1–27 characters; folder depth up to 5 (median 3); up to 564 bookmarks in one folder (median 5); 80% have a favicon; none have a thumbnail image.
 - No testimonials, store listing, analytics or user research exist; future work must not invent them.
 

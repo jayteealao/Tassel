@@ -6,7 +6,7 @@ Tassel is a calm, precise, tactile filing tool: a well-kept card index. Ink on p
 Token file: app/src/main/java/xyz/graphitenerd/tassel/ui/theme/DesignTokens.kt
 
 ## Colors
-Monochrome, built off the current app: black ink on a white ground, with 1 dp ink rules between rows (D-052: white, not grey). The "accent" is the ink itself: a solid ink fill marks the one primary action, the current tab and a selected item, exactly as the current bottom bar's selected button does (D-045: no blue). Red is kept for error only. Light is card stock by day; dark is a soft charcoal composed on its own (not inverted, not #000), where the ink turns to a light chalk and the fills invert. No dynamic color.
+Monochrome, built off the current app: black ink on a white ground, with 1 dp ink rules between rows (white, not grey, as the current app). The "accent" is the ink itself: a solid ink fill marks the one primary action, the current tab and a selected item, exactly as the current bottom bar's selected button does (no blue: the one hue is red, for errors). Red is kept for error only. Light is card stock by day; dark is a soft charcoal composed on its own (not inverted, not #000), where the ink turns to a light chalk and the fills invert. No dynamic color.
 
 ### Token roles
 | Role | Token | Light (light) | Dark (dark) | Used for |
@@ -30,7 +30,7 @@ Monochrome, built off the current app: black ink on a white ground, with 1 dp in
 | scrim | | #14141466 | #00000099 | the dim behind sheets and dialogs |
 
 ## Typography
-One family: Roboto, the system face (`FontFamily.Default`), on a fixed Operate scale of ratio 1.2 from a 16 sp body. Hierarchy by weight and size together: titles Medium 500, folder names Black 900 in capitals as the current app draws them (D-052), metadata Regular 400 in text-secondary. Body measure on wide windows stops at about 70 characters. Text sizes are sp and follow the font scale.
+One family: Roboto, the system face (`FontFamily.Default`), on a fixed Operate scale of ratio 1.2 from a 16 sp body. Hierarchy by weight and size together: titles Medium 500, folder names Black 900 in capitals as the current app draws them, metadata Regular 400 in text-secondary. Body measure on wide windows stops at about 70 characters. Text sizes are sp and follow the font scale.
 
 ### Token roles
 | Role | Token | Value | Used for |
@@ -46,12 +46,12 @@ One family: Roboto, the system face (`FontFamily.Default`), on a fixed Operate s
 | weight-regular | | 400 | body and metadata |
 | weight-medium | | 500 | row titles and buttons |
 | weight-bold | | 700 | screen titles and labels |
-| weight-black | | 900 | folder names in capitals (as the current app, D-052), the site letter of a row tile, the matched words of a search |
+| weight-black | | 900 | folder names in capitals (as the current app), the site letter of a row tile, the matched words of a search |
 | leading-tight | | 1.25 | titles |
 | leading-body | | 1.45 | body and rows |
 
 ## Layout
-A single column on phones with the current app's 20 dp gutter; lists are flat rows on white with a 1 dp ink rule under each, never cards (D-052). A 4-unit spacing base. Wide windows (from 600 dp) change the layout form chosen at the design stage; the body measure stays capped.
+A single column on phones with the current app's 20 dp gutter; lists are flat rows on white with a 1 dp ink rule under each, never cards. A 4-unit spacing base. Wide windows (from 600 dp) change the layout form chosen at the design stage; the body measure stays capped.
 
 ### Token roles
 | Role | Token | Value | Used for |
@@ -111,12 +111,12 @@ The library lives in `.ai/design/components/` (one specimen page per component, 
 - **Navigation:** top-bar (home, nested, form, selection), nav-bar (bar, rail; labelled tabs), breadcrumb (the folder path).
 - **Rows:** bookmark-row (browse, select, selected; the current app's row: a tile at the start, a two-line title, the host in text-secondary, an ink rule under it; edit and delete by swipe only), folder-row (flat, the folder glyph and the name in heavy capitals over an ink rule, as the current app; a radio row in the sheet), swipe-reveal (edit is the accent, delete is error), list-item, skeleton-row.
 - **Controls:** button (filled for the one primary action, outlined, text), icon-button (48 dp), search-field, chip (smart collections, with a count), checkbox, text-field, folder-field ("Save in"), segmented (Appearance).
-- **Feedback:** snackbar (with Undo), empty-state (always words and an action), share-card (saved, failed).
+- **Feedback:** snackbar (with Undo), notice (info in ink, error in red), empty-state (always words and an action), share-card (saved, failed).
 
 ## Do's and Don'ts
-- Do keep the hard offset shadow and 2 dp border on the bottom bar buttons and the primary button; lists are never cards (D-052).
-- Do start from the current app and evolve it: a white ground, the 20 dp gutter, 1 dp ink rules, no section labels that repeat the screen title, no row buttons where a swipe already does the job (D-052).
+- Do keep the hard offset shadow and 2 dp border on the bottom bar buttons and the primary button; lists are never cards.
+- Do start from the current app and evolve it: a white ground, the 20 dp gutter, 1 dp ink rules, no section labels that repeat the screen title, no row buttons where a swipe already does the job.
 - Don't use dynamic color (Material You).
 - Don't use stock Material baseline colours or a generated tonal surface ladder.
 - Don't use colour as decoration: ink fill marks the primary action, the current tab and selection; red marks errors only. No blue or other hue.
-- Do keep the bottom bar of the current app: two bordered buttons with the offset shadow, the current one filled with ink and labelled (D-045, D-050). On wide windows the bar floats at the foot of the list pane, or, by a setting, the standard Material rail replaces it (D-051).
+- Do keep the bottom bar of the current app: two bordered buttons with the offset shadow, the current one filled with ink and labelled. On wide windows the bar floats at the foot of the list pane, or, by a setting, the standard Material rail replaces it.
