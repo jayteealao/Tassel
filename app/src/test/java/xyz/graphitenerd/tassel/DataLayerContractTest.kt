@@ -53,7 +53,6 @@ class DataLayerContractTest {
     private fun Method.isSuspend(): Boolean =
         parameterTypes.lastOrNull() == Continuation::class.java
 
-    private fun Method.isObservable(): Boolean =
-        Flow::class.java.isAssignableFrom(returnType) ||
-            PagingSource::class.java.isAssignableFrom(returnType)
+    private fun Method.isObservable(): Boolean = Flow::class.java.isAssignableFrom(returnType) ||
+        PagingSource::class.java.isAssignableFrom(returnType)
 }

@@ -34,7 +34,8 @@ class FolderRepository @Inject constructor(
 
     override suspend fun insertFolder(folder: BookmarkFolder) = folderDao.insertFolder(folder)
 
-    override suspend fun updateFolders(folders: List<BookmarkFolder>) = folderDao.updateFolders(folders)
+    override suspend fun updateFolders(folders: List<BookmarkFolder>) =
+        folderDao.updateFolders(folders)
 
     override suspend fun deleteFolder(folder: BookmarkFolder) = folderDao.deleteFolder(folder)
 

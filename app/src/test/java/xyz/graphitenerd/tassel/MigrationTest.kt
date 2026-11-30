@@ -135,7 +135,8 @@ class MigrationTest {
         try {
             val rows = mutableListOf<FolderRow>()
             while (s.step()) {
-                rows += FolderRow(s.getLong(0), s.getText(1), if (s.isNull(2)) null else s.getLong(2))
+                rows +=
+                    FolderRow(s.getLong(0), s.getText(1), if (s.isNull(2)) null else s.getLong(2))
             }
             return rows
         } finally {

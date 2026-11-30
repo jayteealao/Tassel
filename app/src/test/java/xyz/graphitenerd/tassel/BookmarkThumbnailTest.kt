@@ -38,7 +38,9 @@ class BookmarkThumbnailTest {
 
     private val requested = ConcurrentHashMap<String, Size>()
 
-    private val imageLoader = ImageLoader.Builder(ApplicationProvider.getApplicationContext<Context>())
+    private val imageLoader = ImageLoader.Builder(
+        ApplicationProvider.getApplicationContext<Context>()
+    )
         .coroutineContext(Dispatchers.Unconfined)
         .components {
             add(

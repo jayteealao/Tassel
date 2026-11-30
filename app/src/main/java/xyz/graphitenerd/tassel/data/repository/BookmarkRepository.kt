@@ -33,13 +33,15 @@ class BookmarkRepository @Inject constructor(
 
     override suspend fun getAllBookmarkIds(): List<Long> = bookmarkDao.getAllBookmarkIds()
 
-    override suspend fun searchBookmarks(query: String): List<Bookmark> = bookmarkDao.searchBookmarks(query)
+    override suspend fun searchBookmarks(query: String): List<Bookmark> =
+        bookmarkDao.searchBookmarks(query)
 
     override fun countBookmarks() = bookmarkDao.countBookmarks()
 
     override suspend fun addBookmark(bookmark: Bookmark) = bookmarkDao.addBookmark(bookmark)
 
-    override suspend fun addBookmarks(bookmarks: List<Bookmark>) = bookmarkDao.addBookmarks(bookmarks)
+    override suspend fun addBookmarks(bookmarks: List<Bookmark>) =
+        bookmarkDao.addBookmarks(bookmarks)
 
     override fun getRecentBookmarks() = bookmarkDao.getRecentBookmarks()
 
@@ -51,7 +53,8 @@ class BookmarkRepository @Inject constructor(
 
     override suspend fun getLastSavedBookmark(time: Long) = bookmarkDao.getLastSavedBookmark(time)
 
-    override suspend fun deleteBookmark(bookmarks: List<Bookmark>) = bookmarkDao.deleteBookmark(bookmarks)
+    override suspend fun deleteBookmark(bookmarks: List<Bookmark>) =
+        bookmarkDao.deleteBookmark(bookmarks)
 
     override suspend fun deleteBookmark(bookmarkIds: Array<BookmarkId>) =
         bookmarkDao.deleteBookmark(*bookmarkIds)

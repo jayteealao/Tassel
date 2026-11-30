@@ -17,7 +17,6 @@ import java.util.*
     indices = [Index(value = ["folderId"])],
     primaryKeys = ["rawUrl"]
 )
-
 data class Bookmark(
     var id: Long = UUID.randomUUID().mostSignificantBits,
     var rawUrl: String,

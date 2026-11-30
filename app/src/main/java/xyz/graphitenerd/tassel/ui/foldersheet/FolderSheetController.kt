@@ -92,7 +92,9 @@ class FolderSheetController(
                             current.copy(
                                 rows = rows,
                                 loading = false,
-                                pickedId = current.pickedId?.takeIf { id -> rows.any { it.id == id } }
+                                pickedId = current.pickedId?.takeIf { id ->
+                                    rows.any { it.id == id }
+                                }
                             )
                         }
                     }

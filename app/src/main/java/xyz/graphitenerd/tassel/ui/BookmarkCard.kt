@@ -64,10 +64,10 @@ fun BookmarkCard(
             .background(Color.White)
             .combinedClickable(
                 onClick = onClick,
-                onLongClick = onLongPress,
+                onLongClick = onLongPress
             ),
         elevation = 0.dp,
-        shape = RectangleShape,
+        shape = RectangleShape
     ) {
         Box(
             modifier = Modifier
@@ -168,7 +168,7 @@ internal fun BookmarkThumbnail(
 
 @Composable
 fun BookmarkCardOptions() {
-    Card() {
+    Card {
     }
 }
 

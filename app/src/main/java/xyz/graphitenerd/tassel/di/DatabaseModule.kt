@@ -11,11 +11,11 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.BookmarkDao
 import xyz.graphitenerd.tassel.data.FolderDao
-import javax.inject.Singleton
 
 @InstallIn(SingletonComponent::class)
 @Module
@@ -42,9 +42,7 @@ class DatabaseModule {
         ).build()
 
     @Provides
-    fun provideBookmarkDao(appDatabase: AppDatabase): BookmarkDao {
-        return appDatabase.bookmarkDao()
-    }
+    fun provideBookmarkDao(appDatabase: AppDatabase): BookmarkDao = appDatabase.bookmarkDao()
 
     @Provides
     fun provideFolderDao(appDatabase: AppDatabase): FolderDao = appDatabase.folderDao()

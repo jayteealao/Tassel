@@ -5,14 +5,15 @@ import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
-
 @Entity(
     tableName = "bookmark_folder",
-    foreignKeys = [ForeignKey(
-        entity = BookmarkFolder::class,
-        parentColumns = arrayOf("id"),
-        childColumns = arrayOf("parentId")
-    )],
+    foreignKeys = [
+        ForeignKey(
+            entity = BookmarkFolder::class,
+            parentColumns = arrayOf("id"),
+            childColumns = arrayOf("parentId")
+        )
+    ],
     indices = [Index(value = ["parentId"])]
 )
 data class BookmarkFolder(

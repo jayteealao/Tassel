@@ -13,9 +13,10 @@ class MainApplication :
     Application(),
     SingletonImageLoader.Factory {
 
-    override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
-        .crossfade(true)
-        .components {
-            add(SvgDecoder.Factory())
-        }.build()
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader.Builder(context)
+            .crossfade(true)
+            .components {
+                add(SvgDecoder.Factory())
+            }.build()
 }

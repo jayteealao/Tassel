@@ -138,7 +138,9 @@ class FakeRepository(
         updateBookmarksByUrl(url) { it.copy(openCount = it.openCount + 1, lastOpened = timestamp) }
     }
 
-    override suspend fun getFolderById(id: Long): BookmarkFolder = storedFolders.first { it.id == id }
+    override suspend fun getFolderById(id: Long): BookmarkFolder = storedFolders.first {
+        it.id == id
+    }
 
     override suspend fun getFoldersByParentId(id: Long?): List<BookmarkFolder> =
         storedFolders.filter { it.parentId == id }
