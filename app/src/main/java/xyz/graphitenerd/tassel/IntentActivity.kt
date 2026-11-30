@@ -36,11 +36,12 @@ import com.valentinilk.shimmer.ShimmerTheme
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.lifecycle.withCreationCallback
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import xyz.graphitenerd.tassel.model.BookMarkForm
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.EmptyBookmark
+import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.BookmarkPreview
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
@@ -61,11 +62,15 @@ class IntentActivity : ComponentActivity() {
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT)
 
-        val newBookmarkViewModel: NewBookmarkViewModel by viewModels()
+        val newBookmarkViewModel: NewBookmarkViewModel by viewModels(
+            extrasProducer = {
+                defaultViewModelCreationExtras.withCreationCallback<NewBookmarkViewModel.Factory> {
+                    it.create(TasselRoute.AddBookmark())
+                }
+            }
+        )
 
         val receivedUrl: Uri? = intent?.data ?: intent.getStringExtra(Intent.EXTRA_TEXT)?.toUri()
-
-        val bookmarkForm = newBookmarkViewModel.bookmarkForm
 
         setContent {
 
@@ -74,12 +79,7 @@ class IntentActivity : ComponentActivity() {
                 val previewBookmark = newBookmarkViewModel.bookmarkStateFlow.collectAsState()
 
                 LaunchedEffect(key1 = receivedUrl.toString()) {
-                    bookmarkForm.apply {
-                        update(BookMarkForm::address, receivedUrl.toString())
-                        update(BookMarkForm::folderTree, newBookmarkViewModel.currentFolder.value)
-                    }
-                    newBookmarkViewModel.previewBookmarkForm()
-                    newBookmarkViewModel.saveBookmarkForm()
+                    newBookmarkViewModel.saveSharedLink(receivedUrl.toString())
                 }
 
                 LaunchedEffect(Unit) {

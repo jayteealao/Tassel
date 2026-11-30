@@ -1,17 +1,24 @@
 package xyz.graphitenerd.tassel.screens.create
 
 import android.util.Log
+import androidx.appstate.transform.transform
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.boguszpawlowski.chassis.chassis
-import io.github.boguszpawlowski.chassis.field
-import io.github.boguszpawlowski.chassis.longerThan
-import io.github.boguszpawlowski.chassis.reduce
-import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -20,26 +27,37 @@ import me.saket.unfurl.UnfurlResult
 import me.saket.unfurl.Unfurler
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
-import xyz.graphitenerd.tassel.model.BookMarkForm
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkMarker
 import xyz.graphitenerd.tassel.model.EmptyBookmark
+import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.ui.FileTree
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
+import xyz.graphitenerd.tassel.ui.state.transformContainer
 import xyz.graphitenerd.tassel.utils.OpenGraphunfurlExtension
 import xyz.graphitenerd.tassel.utils.ogExtra
 
-@HiltViewModel
-class NewBookmarkViewModel @Inject constructor(
+/**
+ * Add and Edit Bookmark. [formRoute] says which: a new bookmark in a folder, or a stored one to
+ * edit. The form is saved with the screen, so typed fields come back after rotation and after the
+ * system closes the app; the route is applied only to a form that was not restored.
+ */
+@HiltViewModel(assistedFactory = NewBookmarkViewModel.Factory::class)
+class NewBookmarkViewModel @AssistedInject constructor(
     private val bookmarkRepository: IBookmarkRepository,
     private val folderRepository: IFolderRepository,
-    private val coroutineDispatcher: CoroutineDispatcher
+    private val coroutineDispatcher: CoroutineDispatcher,
+    savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    @Assisted private val formRoute: TasselRoute? = null
 ) : ViewModel() {
 
-    private var isEdit = false
+    @AssistedFactory
+    interface Factory {
+        fun create(formRoute: TasselRoute?): NewBookmarkViewModel
+    }
 
     private var _bookmarkStateFlow: MutableStateFlow<BookmarkMarker> =
         MutableStateFlow(EmptyBookmark)
@@ -52,54 +70,91 @@ class NewBookmarkViewModel @Inject constructor(
         extensions = listOf(OpenGraphunfurlExtension())
     )
 
-    val bookmarkForm = chassis<BookMarkForm> {
-        BookMarkForm(
-            title = field {
-                reduce { copy(title = it) }
-            },
-            address = field {
-                validators(longerThan(4))
-                reduce {
-                    copy(address = it)
-                }
-            },
-            folderTree = field {
-                reduce {
-                    copy(folderTree = it)
-                }
-            }
-        )
-    }
+    private val events = Channel<FormEvent>(Channel.UNLIMITED)
 
-    fun previewBookmarkForm() {
-        if (isEdit) {
-            var bookmark = _bookmarkStateFlow.value as Bookmark
-            with(bookmarkForm()) {
-                bookmark = bookmark.copy(
-                    title = title()
-                )
-                _bookmarkStateFlow.value = bookmark
+    /** The folder sheet that picks where the bookmark is saved, and can make a folder for it. */
+    val folderSheet = FolderSheetController(folderRepository, viewModelScope, coroutineDispatcher)
+
+    val form: State<BookmarkFormState> = transform(
+        initialValue = BookmarkFormState(),
+        scope = viewModelScope,
+        container = savedStateHandle.transformContainer("form"),
+        dispatcher = coroutineDispatcher
+    ) {
+        var address by rememberSaveable { mutableStateOf("") }
+        var title by rememberSaveable { mutableStateOf("") }
+        var folderId by rememberSaveable { mutableStateOf(HOME_FOLDER_ID) }
+        var folderLabel by rememberSaveable { mutableStateOf(FolderSheetCopy.HOME) }
+        var editId by rememberSaveable { mutableStateOf(0L) }
+        var started by rememberSaveable { mutableStateOf(false) }
+
+        LaunchedEffect(Unit) {
+            if (!started) {
+                started = true
+                when (formRoute) {
+                    is TasselRoute.AddBookmark -> startNew(formRoute.folderId)
+                    is TasselRoute.EditBookmark -> loadBookmark(formRoute.bookmarkId)
+                    else -> Unit
+                }
             }
-            return
-        }
-        with(bookmarkForm()) {
-            viewModelScope.launch(coroutineDispatcher) {
-                if (address() != null) {
-                    val unfurlResult = unfurler.unfurl(address())
-                    val extra = unfurlResult?.ogExtra()
-                    Log.d("tassel", "metadata: $extra")
-                    if (unfurlResult != null) {
-                        _bookmarkStateFlow.value = unfurlResult.toBookmarkMapper(address()).apply {
-                            name = extra?.name
-                            mediaType = extra?.mediaType
-                        }
-                        if ((bookmarkStateFlow.value != EmptyBookmark) and (title() == null)) {
-                            val bookmarkData = bookmarkStateFlow.value as Bookmark
-                            bookmarkData.folderId = folderTree().folderId
-                            bookmarkForm.update(BookMarkForm::title, bookmarkData.title)
-                        }
+            for (event in events) {
+                when (event) {
+                    is FormEvent.AddressChanged -> address = event.address
+                    is FormEvent.TitleChanged -> title = event.title
+                    is FormEvent.FolderChosen -> {
+                        folderId = event.folderId
+                        folderLabel = event.label
+                    }
+                    is FormEvent.Loaded -> {
+                        editId = event.editId
+                        address = event.address
+                        title = event.title
+                        folderId = event.folderId
+                        folderLabel = event.folderLabel
+                    }
+                    FormEvent.Reset -> {
+                        address = ""
+                        title = ""
+                        folderId = HOME_FOLDER_ID
+                        folderLabel = FolderSheetCopy.HOME
+                        editId = 0L
                     }
                 }
+            }
+        }
+
+        BookmarkFormState(address, title, folderId, folderLabel, editId)
+    }
+
+    fun onEvent(event: FormEvent) {
+        events.trySend(event)
+    }
+
+    /** Saves a link shared into the app, in Home, and shows its preview meanwhile. */
+    fun saveSharedLink(url: String, onSuccess: () -> Unit = {}) {
+        onEvent(FormEvent.AddressChanged(url))
+        _uiState.value = _uiState.value.copy(isSaving = true, saveError = null)
+        viewModelScope.launch(coroutineDispatcher) {
+            try {
+                val unfurlResult = unfurler.unfurl(url)
+                val extra = unfurlResult?.ogExtra()
+                val bookmark = unfurlResult?.toBookmarkMapper(url)?.apply {
+                    name = extra?.name
+                    mediaType = extra?.mediaType
+                    folderId = currentFolder.value.folderId
+                } ?: Bookmark(rawUrl = url, url = url, folderId = currentFolder.value.folderId)
+                _bookmarkStateFlow.value = bookmark
+                bookmarkRepository.saveAndSyncBookmark(bookmark)
+                _uiState.value = _uiState.value.copy(isSaving = false, bookmarkSaved = true)
+                withContext(Dispatchers.Main) { onSuccess() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("tassel", "Error saving shared link", e)
+                _uiState.value = _uiState.value.copy(
+                    isSaving = false,
+                    saveError = "Couldn't save bookmark. Try again."
+                )
             }
         }
     }
@@ -109,23 +164,21 @@ class NewBookmarkViewModel @Inject constructor(
 
         viewModelScope.launch(coroutineDispatcher) {
             _uiState.value = _uiState.value.copy(isFetchingMetadata = true, urlError = null)
+            val formState = form.value
             try {
                 val unfurlResult = unfurler.unfurl(url)
                 val extra = unfurlResult?.ogExtra()
-
-                val formState = bookmarkForm.state.value
-                val currentFolderId = formState.folderTree.value?.folderId ?: 1L
-                val currentTitle = formState.title.value
 
                 if (unfurlResult != null) {
                     _bookmarkStateFlow.value = unfurlResult.toBookmarkMapper(url).apply {
                         name = extra?.name
                         mediaType = extra?.mediaType
-                        folderId = currentFolderId
+                        folderId = formState.folderId
                     }
 
-                    if (currentTitle.isNullOrBlank() && unfurlResult.title != null) {
-                        bookmarkForm.update(BookMarkForm::title, unfurlResult.title)
+                    val fetchedTitle = unfurlResult.title
+                    if (form.value.title.isBlank() && fetchedTitle != null) {
+                        onEvent(FormEvent.TitleChanged(fetchedTitle))
                     }
                     _uiState.value = _uiState.value.copy(isFetchingMetadata = false)
                 } else {
@@ -136,22 +189,23 @@ class NewBookmarkViewModel @Inject constructor(
                     _bookmarkStateFlow.value = Bookmark(
                         rawUrl = url,
                         url = url,
-                        title = currentTitle,
-                        folderId = currentFolderId
+                        title = formState.title.ifBlank { null },
+                        folderId = formState.folderId
                     )
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e("tassel", "Error fetching metadata", e)
                 _uiState.value = _uiState.value.copy(
                     isFetchingMetadata = false,
                     urlError = "Couldn't fetch page info"
                 )
-                val formState = bookmarkForm.state.value
                 _bookmarkStateFlow.value = Bookmark(
                     rawUrl = url,
                     url = url,
-                    title = formState.title.value,
-                    folderId = formState.folderTree.value?.folderId ?: 1L
+                    title = formState.title.ifBlank { null },
+                    folderId = formState.folderId
                 )
             }
         }
@@ -160,22 +214,26 @@ class NewBookmarkViewModel @Inject constructor(
     fun saveBookmarkForm(onSuccess: () -> Unit = {}) {
         _uiState.value = _uiState.value.copy(isSaving = true, saveError = null)
 
-        val formState = bookmarkForm.state.value
-        val currentFolderId = formState.folderTree.value?.folderId ?: 1L
-        val currentTitle = formState.title.value
-        val currentAddress = formState.address.value
+        val formState = form.value
+        val currentFolderId = formState.folderId
+        val currentTitle = formState.title.ifBlank { null }
+        val currentAddress = formState.address
 
-        if (isEdit) {
+        if (formState.isEdit) {
             viewModelScope.launch(coroutineDispatcher) {
                 try {
-                    var bookmark = bookmarkStateFlow.value as Bookmark
-                    bookmark = bookmark.copy(
+                    // After a process death the stored bookmark is read again.
+                    val stored = bookmarkStateFlow.value as? Bookmark
+                        ?: bookmarkRepository.getBookmarkById(formState.editId)
+                    val bookmark = stored.copy(
                         title = currentTitle,
                         folderId = currentFolderId
                     )
                     bookmarkRepository.saveAndSyncBookmark(bookmark)
                     _uiState.value = _uiState.value.copy(isSaving = false, bookmarkSaved = true)
                     withContext(Dispatchers.Main) { onSuccess() }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e("tassel", "Error saving bookmark", e)
                     _uiState.value = _uiState.value.copy(
@@ -197,7 +255,7 @@ class NewBookmarkViewModel @Inject constructor(
                         bookmarkRepository.saveAndSyncBookmark(bookmarkToSave)
                         _uiState.value = _uiState.value.copy(isSaving = false, bookmarkSaved = true)
                         withContext(Dispatchers.Main) { onSuccess() }
-                    } else if (!currentAddress.isNullOrBlank()) {
+                    } else if (currentAddress.isNotBlank()) {
                         val unfurlResult = unfurler.unfurl(currentAddress)
                         val extra = unfurlResult?.ogExtra()
                         if (unfurlResult != null) {
@@ -208,9 +266,6 @@ class NewBookmarkViewModel @Inject constructor(
                                     mediaType = extra?.mediaType
                                 }
                             )
-                            _uiState.value =
-                                _uiState.value.copy(isSaving = false, bookmarkSaved = true)
-                            withContext(Dispatchers.Main) { onSuccess() }
                         } else {
                             bookmarkRepository.saveAndSyncBookmark(
                                 Bookmark(
@@ -220,11 +275,13 @@ class NewBookmarkViewModel @Inject constructor(
                                     folderId = currentFolderId
                                 )
                             )
-                            _uiState.value =
-                                _uiState.value.copy(isSaving = false, bookmarkSaved = true)
-                            withContext(Dispatchers.Main) { onSuccess() }
                         }
+                        _uiState.value =
+                            _uiState.value.copy(isSaving = false, bookmarkSaved = true)
+                        withContext(Dispatchers.Main) { onSuccess() }
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e("tassel", "Error saving bookmark", e)
                     _uiState.value = _uiState.value.copy(
@@ -245,18 +302,17 @@ class NewBookmarkViewModel @Inject constructor(
             val loaded = bookmarkRepository.getBookmarkById(id)
             val folder = folderRepository.getFolderById(loaded.folderId ?: HOME_FOLDER_ID)
             _bookmarkStateFlow.value = loaded
-            bookmarkForm.update(BookMarkForm::title, loaded.title)
-            bookmarkForm.update(BookMarkForm::address, loaded.rawUrl)
-            bookmarkForm.update(
-                BookMarkForm::folderTree,
-                FileTree(FolderSheetCopy.displayName(folder.id, folder.name), folder.id)
+            onEvent(
+                FormEvent.Loaded(
+                    editId = id,
+                    address = loaded.rawUrl,
+                    title = loaded.title.orEmpty(),
+                    folderId = folder.id,
+                    folderLabel = FolderSheetCopy.displayName(folder.id, folder.name)
+                )
             )
         }
-        isEdit = true
     }
-
-    /** The folder sheet that picks where the bookmark is saved, and can make a folder for it. */
-    val folderSheet = FolderSheetController(folderRepository, viewModelScope, coroutineDispatcher)
 
     /** Starts a new bookmark saved in [folderId]; a folder that no longer exists means Home. */
     fun startNew(folderId: Long) {
@@ -270,36 +326,32 @@ class NewBookmarkViewModel @Inject constructor(
                     null
                 }
             }
-            val tree = if (folder == null) {
-                FileTree(FolderSheetCopy.HOME, HOME_FOLDER_ID)
+            if (folder == null) {
+                onEvent(FormEvent.FolderChosen(HOME_FOLDER_ID, FolderSheetCopy.HOME))
             } else {
-                FileTree(FolderSheetCopy.displayName(folder.id, folder.name), folder.id)
+                onEvent(FormEvent.FolderChosen(folder.id, FolderSheetCopy.displayName(folder.id, folder.name)))
             }
-            bookmarkForm.update(BookMarkForm::folderTree, tree)
         }
     }
 
     /** The name of the folder the bookmark saves in. */
-    fun saveInLabel(): String =
-        bookmarkForm.state.value.folderTree.value?.folderName ?: FolderSheetCopy.HOME
+    fun saveInLabel(): String = form.value.folderLabel
 
     /** Opens the folder sheet to choose where the bookmark is saved. */
     fun openChooseSheet() {
-        val folderId = bookmarkForm.state.value.folderTree.value?.folderId ?: HOME_FOLDER_ID
-        folderSheet.open(FolderSheetMode.Choose(nowLabel = saveInLabel()), folderId)
+        folderSheet.open(FolderSheetMode.Choose(nowLabel = saveInLabel()), form.value.folderId)
     }
 
     /** Saves the bookmark in the folder the sheet confirms and closes the sheet. */
     fun confirmChoose() {
         val target = folderSheet.confirmTarget() ?: return
-        bookmarkForm.update(BookMarkForm::folderTree, FileTree(target.label, target.id))
+        onEvent(FormEvent.FolderChosen(target.id, target.label))
         folderSheet.dismiss()
     }
 
     fun resetForm() {
-        bookmarkForm.reset()
+        onEvent(FormEvent.Reset)
         _bookmarkStateFlow.value = EmptyBookmark
-        isEdit = false
     }
 
     /** The folder a bookmark shared into the app saves in: Home. */

@@ -28,7 +28,6 @@ import xyz.graphitenerd.tassel.screens.settings.SettingsScreen
 fun TasselNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    addNewBookmarkViewModel: NewBookmarkViewModel = hiltViewModel(),
     bookmarkViewModel: BookmarkViewModel = hiltViewModel(),
     folderViewModel: FolderViewModel =
         androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel<FolderViewModel, FolderViewModel.Factory> {
@@ -95,11 +94,18 @@ fun TasselNavHost(
                 }
             )
         ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("id")?.toLongOrNull() ?: 0L
+            val folderId = backStackEntry.arguments?.getString("folderId")?.toLongOrNull() ?: 1L
+            val route = if (id != 0L) {
+                xyz.graphitenerd.tassel.navigation.TasselRoute.EditBookmark(id)
+            } else {
+                xyz.graphitenerd.tassel.navigation.TasselRoute.AddBookmark(folderId)
+            }
             AddBookmarkScreen(
-                addNewVM = addNewBookmarkViewModel,
-                bookmarkViewModel = bookmarkViewModel,
-                bookmarkId = backStackEntry.arguments?.getString("id")?.toLong(),
-                folderId = backStackEntry.arguments?.getString("folderId")?.toLongOrNull() ?: 1L,
+                addNewVM = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel<
+                    NewBookmarkViewModel,
+                    NewBookmarkViewModel.Factory
+                    >(key = route.toString()) { it.create(route) },
                 onBack = { navController.popBackStack() }
             )
         }

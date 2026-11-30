@@ -18,7 +18,6 @@ import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,39 +27,24 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
-import xyz.graphitenerd.tassel.model.BookMarkForm
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.EmptyBookmark
-import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.ui.FileTree
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 
 @Composable
 fun AddBookmarkScreen(
     addNewVM: NewBookmarkViewModel,
-    bookmarkViewModel: BookmarkViewModel,
-    bookmarkId: Long? = 0,
-    folderId: Long = 1L,
     onBack: () -> Unit = {}
 ) {
-    val formChassis = addNewVM.bookmarkForm
-    val formState by formChassis.state.collectAsState()
+    val formState by addNewVM.form
     val previewBookmark by addNewVM.bookmarkStateFlow.collectAsState()
     val uiState by addNewVM.uiState.collectAsState()
     val folderSheetState by addNewVM.folderSheet.state.collectAsStateWithLifecycle()
 
-    val isEditMode = bookmarkId != 0L
+    val isEditMode = formState.isEdit
 
-    DisposableEffect(bookmarkId, folderId) {
-        if (bookmarkId != null && bookmarkId != 0L) {
-            addNewVM.loadBookmark(bookmarkId)
-        } else {
-            addNewVM.startNew(folderId)
-        }
-        onDispose { addNewVM.resetForm() }
-    }
-
-    val url = formState.address.value.orEmpty()
+    val url = formState.address
     LaunchedEffect(url) {
         if (url.isBlank() || url.length < 8) return@LaunchedEffect
         delay(800)
@@ -99,7 +83,7 @@ fun AddBookmarkScreen(
         bottomBar = {
             PrimaryActionBar(
                 isSaving = uiState.isSaving,
-                isEnabled = formState.address.value?.isNotBlank() == true,
+                isEnabled = formState.address.isNotBlank(),
                 saveError = uiState.saveError,
                 onClick = { addNewVM.saveBookmarkForm(onSuccess = onBack) }
             )
@@ -110,9 +94,9 @@ fun AddBookmarkScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize(),
-            urlValue = formState.address.value.orEmpty(),
-            titleValue = formState.title.value.orEmpty(),
-            selectedFolder = formState.folderTree.value,
+            urlValue = formState.address,
+            titleValue = formState.title,
+            selectedFolder = FileTree(formState.folderLabel, formState.folderId),
             previewBookmark = if (previewBookmark == EmptyBookmark) {
                 null
             } else {
@@ -120,8 +104,8 @@ fun AddBookmarkScreen(
             },
             isFetchingMetadata = uiState.isFetchingMetadata,
             urlError = uiState.urlError,
-            onUrlChange = { formChassis.update(BookMarkForm::address, it) },
-            onTitleChange = { formChassis.update(BookMarkForm::title, it) },
+            onUrlChange = { addNewVM.onEvent(FormEvent.AddressChanged(it)) },
+            onTitleChange = { addNewVM.onEvent(FormEvent.TitleChanged(it)) },
             onFolderClick = addNewVM::openChooseSheet
         )
     }
