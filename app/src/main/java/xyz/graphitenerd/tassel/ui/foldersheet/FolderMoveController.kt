@@ -10,8 +10,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import xyz.graphitenerd.tassel.data.repository.FolderMoves
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
+import xyz.graphitenerd.tassel.data.repository.MovedItems
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 /**
@@ -33,7 +35,8 @@ data class MoveRecord(
 data class UndoFallback(val id: Long, val count: Int)
 
 /**
- * Moves bookmarks and folders into the folder that [sheet] confirms, and undoes the last move.
+ * Moves bookmarks and folders into the folder that [sheet] confirms, and undoes the last move:
+ * the sheet, the snackbar state and the undo record. The rules of a move live in [FolderMoves].
  * Each screen that moves items owns one, beside its own sheet.
  */
 class FolderMoveController(
@@ -43,6 +46,7 @@ class FolderMoveController(
     private val scope: CoroutineScope,
     private val dispatcher: CoroutineDispatcher
 ) {
+    private val moves = FolderMoves(bookmarks, folders)
     private var moveJob: Job? = null
     private var nextId = 1L
 
@@ -81,37 +85,15 @@ class FolderMoveController(
         moveJob = scope.launch {
             try {
                 val record = withContext(dispatcher) {
-                    if (isInsideMovedFolders(target.id, folderIds)) return@withContext null
-                    val toMove = bookmarks.getBookmarksById(bookmarkIds)
-                        .filter { it.folderId != target.id }
-                    val foldersToMove = folderIds
-                        .filter { it != HOME_FOLDER_ID && it != target.id }
-                        .map { folders.getFolderById(it) }
-                        .filter { it.parentId != target.id }
-                    // Where each item was, read before the write changes it.
-                    val bookmarkFolders = toMove.associate {
-                        it.id to (it.folderId ?: HOME_FOLDER_ID)
-                    }
-                    val folderParents = foldersToMove.associate {
-                        it.id to (it.parentId ?: HOME_FOLDER_ID)
-                    }
-                    if (toMove.isNotEmpty()) {
-                        bookmarks.moveBookmarks(toMove.map { it.id }, target.id)
-                    }
-                    if (foldersToMove.isNotEmpty()) {
-                        folders.updateFolders(foldersToMove.map { it.copy(parentId = target.id) })
-                    }
-                    if (bookmarkFolders.isEmpty() && folderParents.isEmpty()) {
-                        null
-                    } else {
-                        MoveRecord(
-                            id = nextId++,
-                            bookmarkFolders = bookmarkFolders,
-                            folderParents = folderParents,
-                            targetId = target.id,
-                            targetLabel = target.label
-                        )
-                    }
+                    moves.move(bookmarkIds, folderIds, target.id)
+                }?.takeUnless { it.isEmpty }?.let { moved ->
+                    MoveRecord(
+                        id = nextId++,
+                        bookmarkFolders = moved.bookmarkFolders,
+                        folderParents = moved.folderParents,
+                        targetId = target.id,
+                        targetLabel = target.label
+                    )
                 }
                 sheet.dismiss()
                 if (record != null) _lastMove.value = record
@@ -135,33 +117,7 @@ class FolderMoveController(
         scope.launch {
             try {
                 val sentHome = withContext(dispatcher) {
-                    val existing = folders.getFolders().mapTo(HashSet()) { it.id }
-                    existing += HOME_FOLDER_ID
-                    var fellBack = 0
-                    record.bookmarkFolders.entries
-                        .groupBy({ it.value }, { it.key })
-                        .forEach { (previous, ids) ->
-                            val to = if (previous in existing) {
-                                previous
-                            } else {
-                                fellBack += ids.size
-                                HOME_FOLDER_ID
-                            }
-                            bookmarks.moveBookmarks(ids, to)
-                        }
-                    if (record.folderParents.isNotEmpty()) {
-                        val moved = record.folderParents.keys.filter { it in existing }
-                            .map { folders.getFolderById(it) }
-                        folders.updateFolders(
-                            moved.map { folder ->
-                                val previous = record.folderParents.getValue(folder.id)
-                                folder.copy(
-                                    parentId = if (previous in existing) previous else HOME_FOLDER_ID
-                                )
-                            }
-                        )
-                    }
-                    fellBack
+                    moves.undo(MovedItems(record.bookmarkFolders, record.folderParents))
                 }
                 if (sentHome > 0) _undoFallback.value = UndoFallback(nextId++, sentHome)
             } catch (e: CancellationException) {
@@ -175,17 +131,5 @@ class FolderMoveController(
     /** Forgets the last move once its snackbar has closed without an undo. */
     fun clearLastMove() {
         _lastMove.value = null
-    }
-
-    /** True when [targetId] is one of [folderIds] or inside one of them, where a folder cannot move. */
-    private suspend fun isInsideMovedFolders(targetId: Long, folderIds: List<Long>): Boolean {
-        if (folderIds.isEmpty()) return false
-        var id: Long? = targetId
-        var depth = 0
-        while (id != null && depth++ < 64) {
-            if (id in folderIds) return true
-            id = folders.getFolderById(id).parentId
-        }
-        return false
     }
 }
