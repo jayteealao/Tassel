@@ -85,6 +85,7 @@ class RecentsScreenTest {
     fun anEmptyListExplainsAndOffersToAddABookmark() {
         var added = 0
         compose.setContent { Screen(PagingData.from(emptyList(), loaded), onAdd = { added++ }) }
+        awaitText("No bookmarks yet")
         compose.onNodeWithText("No bookmarks yet").assertExists()
         compose.onAllNodesWithContentDescription("Loading").assertCountEquals(0)
         compose.onNodeWithText("Add a bookmark").performClick()
@@ -96,6 +97,7 @@ class RecentsScreenTest {
         compose.setContent {
             Screen(PagingData.empty(states(LoadState.Error(IllegalStateException("disk")))))
         }
+        awaitText("Couldn't load your bookmarks")
         compose.onNodeWithText("Couldn't load your bookmarks").assertExists()
         compose.onAllNodesWithText("No bookmarks yet").assertCountEquals(0)
     }
@@ -103,6 +105,7 @@ class RecentsScreenTest {
     @Test
     fun rowsShowTheirTitlesAndAnUntitledRowShowsItsHost() {
         compose.setContent { Screen(PagingData.from(listOf(titled, untitled), loaded)) }
+        awaitText("A page")
         compose.onNodeWithText("A page").assertExists()
         // The host stands in for the missing title and also shows on its own line.
         compose.onAllNodesWithText("kotlinlang.org", useUnmergedTree = true).assertCountEquals(2)
@@ -132,6 +135,7 @@ class RecentsScreenTest {
                 Screen(PagingData.from(listOf(titled, untitled), loaded))
             }
         }
+        awaitText("A page")
         listOf("Open menu", "Add bookmark", "Search bookmarks").forEach {
             compose.onNodeWithContentDescription(it).assertTarget(it)
         }
@@ -152,6 +156,16 @@ class RecentsScreenTest {
         compose.onNodeWithText("Undo").performClick()
         compose.waitForIdle()
         assertEquals(listOf(titled), undone)
+    }
+
+    /**
+     * Waits for the list to show [text]. Paging hands its first page to the list through the main
+     * dispatcher, which can lag a frame behind the composition when other tests ran before.
+     */
+    private fun awaitText(text: String) {
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     private fun SemanticsNodeInteraction.assertTarget(name: String) {
