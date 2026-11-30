@@ -409,6 +409,11 @@ class FolderViewModel @AssistedInject constructor(
         folderSheet.open(FolderSheetMode.Create(standalone = true), currentFolderId)
     }
 
+    /** Counts an open of [bookmark] and marks it read, so it leaves Read later. */
+    fun trackBookmarkOpen(bookmark: Bookmark) {
+        bookmarkRepository.incrementOpenCount(bookmark.rawUrl)
+    }
+
     fun clearSnackbarMessage() {
         _snackbarMessage.value = null
     }

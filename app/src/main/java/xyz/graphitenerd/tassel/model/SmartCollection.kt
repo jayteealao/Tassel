@@ -36,11 +36,11 @@ sealed class SmartCollection(
         id = "read_later",
         title = "Read later",
         icon = Icons.Default.AutoStories,
-        description = "Bookmarks you haven't read yet",
+        description = "Bookmarks you haven’t opened yet",
         countLabel = "Not read yet",
         countSuffix = "not read yet",
         emptyTitle = "Nothing to read later",
-        emptyBody = "Bookmarks you haven't opened collect here."
+        emptyBody = "Bookmarks you haven’t opened collect here."
     )
 
     /**

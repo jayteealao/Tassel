@@ -138,8 +138,10 @@ interface BookmarkDao {
     @Query("UPDATE bookmark SET isFavorite = :isFavorite WHERE rawUrl = :url")
     suspend fun updateFavoriteStatus(url: String, isFavorite: Boolean)
 
+    /** Counts an open of the bookmark at [url]; an opened bookmark is read, so it leaves Read later. */
     @Query(
-        "UPDATE bookmark SET openCount = openCount + 1, last_opened = :timestamp WHERE rawUrl = :url"
+        "UPDATE bookmark SET openCount = openCount + 1, last_opened = :timestamp, isRead = 1 " +
+            "WHERE rawUrl = :url"
     )
     suspend fun incrementOpenCount(url: String, timestamp: Long = System.currentTimeMillis())
 }

@@ -118,6 +118,7 @@ fun FolderScreen(
         onConfirmMove = VM::moveSelectedItems,
         onDeleteBookmark = VM::deleteBookmark,
         onEditBookmark = onEditBookmark,
+        onBookmarkOpen = VM::trackBookmarkOpen,
         onUndoDeleteBookmark = VM::addBookmark,
         onUndoDelete = VM::undoDelete,
         onUndoMove = VM::undoMove,
@@ -164,6 +165,7 @@ fun FolderScreenContent(
     onConfirmMove: () -> Unit = {},
     onDeleteBookmark: (Bookmark) -> Unit = {},
     onEditBookmark: (Long) -> Unit = {},
+    onBookmarkOpen: (Bookmark) -> Unit = {},
     onUndoDeleteBookmark: (Bookmark) -> Unit = {},
     onUndoDelete: () -> Unit = {},
     onUndoMove: (MoveRecord) -> Unit = {},
@@ -294,7 +296,8 @@ fun FolderScreenContent(
                 onAddBookmark = onAddBookmark,
                 onRetry = onRetry,
                 onDeleteBookmark = onDeleteBookmark,
-                onEditBookmark = onEditBookmark
+                onEditBookmark = onEditBookmark,
+                onBookmarkOpen = onBookmarkOpen
             )
         }
     // The folder list pane: the path, this level's folders, and the bottom bar at its foot.
@@ -399,7 +402,8 @@ private fun FolderList(
     onAddBookmark: (Long) -> Unit,
     onRetry: () -> Unit,
     onDeleteBookmark: (Bookmark) -> Unit,
-    onEditBookmark: (Long) -> Unit
+    onEditBookmark: (Long) -> Unit,
+    onBookmarkOpen: (Bookmark) -> Unit
 ) {
     val context = LocalContext.current
     val here = state.here
@@ -506,6 +510,7 @@ private fun FolderList(
                         if (selection.isSelectionMode) {
                             onEvent(FolderEvent.ToggleBookmark(bookmark.id))
                         } else {
+                            onBookmarkOpen(bookmark)
                             context.startActivity(
                                 Intent(Intent.ACTION_VIEW, bookmark.rawUrl.toUri())
                             )

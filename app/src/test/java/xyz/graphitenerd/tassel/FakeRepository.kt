@@ -204,7 +204,9 @@ class FakeRepository(
     }
 
     override fun incrementOpenCount(url: String, timestamp: Long) {
-        updateBookmarksByUrl(url) { it.copy(openCount = it.openCount + 1, lastOpened = timestamp) }
+        updateBookmarksByUrl(url) {
+            it.copy(openCount = it.openCount + 1, lastOpened = timestamp, isRead = true)
+        }
     }
 
     override suspend fun getFolderById(id: Long): BookmarkFolder = storedFolders.first {
