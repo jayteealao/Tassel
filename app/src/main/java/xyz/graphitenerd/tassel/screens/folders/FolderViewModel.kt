@@ -222,12 +222,6 @@ class FolderViewModel @AssistedInject constructor(
         currentFolderIdFlow.value = id
     }
 
-    fun insertFolder(folder: BookmarkFolder) {
-        viewModelScope.launch(coroutineDispatcher) {
-            folderRepository.insertFolder(folder)
-        }
-    }
-
     var deletedBookmark: MutableStateFlow<Bookmark?> = MutableStateFlow(null)
         private set
 
@@ -244,36 +238,7 @@ class FolderViewModel @AssistedInject constructor(
         }
     }
 
-    fun syncFoldersToCloud() = folderRepository.syncFoldersToCloud()
-
-    fun saveAndSync(folder: BookmarkFolder) {
-        viewModelScope.launch(coroutineDispatcher) {
-            folderRepository.saveAndSyncFolder(folder)
-        }
-    }
-
     // ========== Multiselect Functions ==========
-
-    /**
-     * Toggle the multiselect state of a folder.
-     */
-    fun toggleMultiSelectFolder(folderId: Long) = onEvent(FolderEvent.ToggleFolder(folderId))
-
-    /**
-     * Toggle the multiselect state of a bookmark.
-     */
-    fun toggleMultiSelectBookmark(bookmarkId: Long) =
-        onEvent(FolderEvent.ToggleBookmark(bookmarkId))
-
-    /**
-     * Toggle selection mode on/off.
-     */
-    fun toggleSelectionMode() = onEvent(FolderEvent.ToggleSelectionMode)
-
-    /**
-     * Enter selection mode.
-     */
-    fun enterSelectionMode() = onEvent(FolderEvent.EnterSelectionMode)
 
     /**
      * Clear all selections and exit selection mode.

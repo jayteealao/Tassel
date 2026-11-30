@@ -5,6 +5,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -150,7 +151,7 @@ class FolderViewModelTest {
         viewModel.refreshScreen(2)
         assertEquals(listOf(3L), viewModel.listState.value.rows.map { it.id })
 
-        viewModel.insertFolder(BookmarkFolder(id = 9, name = "Archive", parentId = 2))
+        runBlocking { repository.insertFolder(BookmarkFolder(id = 9, name = "Archive", parentId = 2)) }
 
         assertEquals(listOf("Archive", "Reading"), viewModel.listState.value.rows.map { it.label })
     }
@@ -232,7 +233,7 @@ class FolderViewModelTest {
     fun the_list_state_follows_a_new_subfolder() {
         viewModel.refreshScreen(2)
 
-        viewModel.insertFolder(BookmarkFolder(id = 9, name = "Archive", parentId = 2))
+        runBlocking { repository.insertFolder(BookmarkFolder(id = 9, name = "Archive", parentId = 2)) }
 
         assertEquals(listOf("Archive", "Reading"), viewModel.listState.value.rows.map { it.label })
     }
