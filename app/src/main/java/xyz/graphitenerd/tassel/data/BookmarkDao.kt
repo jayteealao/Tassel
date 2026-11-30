@@ -41,6 +41,10 @@ interface BookmarkDao {
     @Query("SELECT * FROM bookmark WHERE id = :id")
     suspend fun getBookmarkById(id: Long): Bookmark
 
+    /** The bookmark stored under the link [rawUrl], or null when there is none. */
+    @Query("SELECT * FROM bookmark WHERE rawUrl = :rawUrl LIMIT 1")
+    suspend fun getBookmarkByUrl(rawUrl: String): Bookmark?
+
     @Query("SELECT * FROM bookmark WHERE id IN (:ids)")
     suspend fun getBookmarksById(ids: List<Long>): List<Bookmark>
 

@@ -21,6 +21,9 @@ interface IBookmarkRepository {
     suspend fun addBookmark(bookmark: Bookmark): Long
     fun getRecentBookmarks(): Flow<List<Bookmark>>
     suspend fun getBookmarkById(id: Long): Bookmark
+
+    /** The bookmark stored under the link [rawUrl], or null when there is none. */
+    suspend fun getBookmarkByUrl(rawUrl: String): Bookmark?
     suspend fun getBookmarksById(ids: List<Long>): List<Bookmark>
     suspend fun getLastSavedBookmark(time: Long): List<Bookmark>
     fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>>

@@ -103,6 +103,9 @@ class FakeRepository(
 
     override suspend fun getBookmarkById(id: Long): Bookmark = storedBookmarks.first { it.id == id }
 
+    override suspend fun getBookmarkByUrl(rawUrl: String): Bookmark? =
+        storedBookmarks.firstOrNull { it.rawUrl == rawUrl }
+
     override suspend fun getBookmarksById(ids: List<Long>): List<Bookmark> =
         storedBookmarks.filter { it.id in ids }
 
@@ -117,7 +120,12 @@ class FakeRepository(
 
     override fun syncBookmarksToCloud() = Unit
 
-    override suspend fun saveBookmarkToCloud(bookmark: Bookmark) = Unit
+    /** Every bookmark sent to the cloud, in order. */
+    val cloudSaves = mutableListOf<Bookmark>()
+
+    override suspend fun saveBookmarkToCloud(bookmark: Bookmark) {
+        cloudSaves += bookmark
+    }
 
     override suspend fun saveAndSyncBookmark(bookmark: Bookmark) {
         addBookmark(bookmark)
