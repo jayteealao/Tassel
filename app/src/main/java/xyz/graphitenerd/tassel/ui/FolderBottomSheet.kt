@@ -351,7 +351,8 @@ private fun BrowseBody(
                 headline = FolderSheetCopy.NEW_FOLDER_HERE,
                 supporting = FolderSheetCopy.createIn(state.path),
                 leadingIcon = Icons.Outlined.CreateNewFolder,
-                onClick = onStartCreate
+                onClick = onStartCreate,
+                ground = colors.surfaceRaised
             )
         }
 

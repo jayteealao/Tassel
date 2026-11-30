@@ -52,6 +52,7 @@ fun NavDrawerContent(
             headline = "Settings",
             supporting = "Appearance, account",
             leadingIcon = Icons.Filled.Settings,
+            ground = colors.surfaceRaised,
             onClick = {
                 onCloseDrawer()
                 onSettingsClick()
@@ -62,6 +63,7 @@ fun NavDrawerContent(
                 headline = "Sign out",
                 supporting = "Bookmarks stay on this phone",
                 leadingIcon = Icons.AutoMirrored.Outlined.Logout,
+                ground = colors.surfaceRaised,
                 onClick = {
                     onCloseDrawer()
                     onSignOutClick()

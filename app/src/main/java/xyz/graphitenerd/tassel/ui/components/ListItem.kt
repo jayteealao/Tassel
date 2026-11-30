@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -30,7 +31,9 @@ import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * A flat row inside the gutter with an ink rule under it: a headline, an optional supporting line
- * and an optional leading icon. With [onClick] the whole row is one 48 dp button.
+ * and an optional leading icon. With [onClick] the whole row is one 48 dp button. [ground] is the
+ * plane the row sits on: the screen's ground, or surface-raised inside a sheet or the drawer, so a
+ * row is never a band of another tone.
  */
 @Composable
 fun TasselListItem(
@@ -38,7 +41,8 @@ fun TasselListItem(
     modifier: Modifier = Modifier,
     supporting: String? = null,
     leadingIcon: ImageVector? = null,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    ground: Color = tasselColors().ground
 ) {
     val colors = tasselColors()
     val interaction = remember { MutableInteractionSource() }
@@ -62,7 +66,7 @@ fun TasselListItem(
                         Modifier.semantics(mergeDescendants = true) { }
                     }
                 )
-                .background(if (pressed || hovered) colors.surfaceSunken else colors.surfaceRaised)
+                .background(if (pressed || hovered) colors.surfaceSunken else ground)
                 .heightIn(min = DesignTokens.Size.sizeControl)
                 .padding(vertical = DesignTokens.Space.space3),
             horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space3),
