@@ -263,7 +263,7 @@ class WideWindowTest {
         }
         compose.waitUntil(timeoutMillis = 5_000) { READING in models }
 
-        val picked = bookmarks.filter { it.folderId == READING }.take(2).map { it.id }
+        val picked = bookmarks.filter { it.folderId == READING }.take(2).map { it.id }.toSet()
         val reading = models.getValue(READING)
         compose.runOnIdle {
             reading.onEvent(FolderEvent.EnterSelectionMode)

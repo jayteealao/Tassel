@@ -173,7 +173,7 @@ class SearchScreenTest {
         )
 
         events.clear()
-        selection = RecentScreenState(selectedBookmarks = listOf(12L), isSelectionMode = true)
+        selection = RecentScreenState(selectedBookmarks = setOf(12L), isSelectionMode = true)
         compose.waitForIdle()
         compose.onNodeWithText("Writing a Microservice in Rust").performClick()
         assertEquals(listOf(RecentsEvent.SelectBookmark(14L, false)), events)

@@ -129,7 +129,7 @@ class SmartCollectionScreenshotTest {
     @Test
     fun smartCollectionSelectionLight() {
         val selection = SmartCollectionUiState(
-            selectedBookmarks = picked.map { it.id },
+            selectedBookmarks = picked.map { it.id }.toSet(),
             isSelectionMode = true
         )
         captureRoboImage("src/test/screenshots/smart_collection_selection_light.png") {

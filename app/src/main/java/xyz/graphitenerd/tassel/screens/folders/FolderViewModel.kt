@@ -47,7 +47,7 @@ import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
 import xyz.graphitenerd.tassel.ui.foldersheet.UndoFallback
 import xyz.graphitenerd.tassel.ui.foldersheet.folderPath
 import xyz.graphitenerd.tassel.ui.foldersheet.folderRows
-import xyz.graphitenerd.tassel.ui.state.LongListSaver
+import xyz.graphitenerd.tassel.ui.state.LongSetSaver
 import xyz.graphitenerd.tassel.ui.state.transformContainer
 
 /** One level of Folders: each folder the person opens is its own entry with its own ViewModel. */
@@ -135,9 +135,9 @@ class FolderViewModel @AssistedInject constructor(
         container = savedStateHandle.transformContainer("folders"),
         dispatcher = coroutineDispatcher
     ) {
-        var folders by rememberSaveable(stateSaver = LongListSaver) { mutableStateOf(emptyList()) }
-        var bookmarks by rememberSaveable(stateSaver = LongListSaver) {
-            mutableStateOf(emptyList())
+        var folders by rememberSaveable(stateSaver = LongSetSaver) { mutableStateOf(emptySet()) }
+        var bookmarks by rememberSaveable(stateSaver = LongSetSaver) {
+            mutableStateOf(emptySet())
         }
         var selectionMode by rememberSaveable { mutableStateOf(false) }
 
@@ -163,14 +163,14 @@ class FolderViewModel @AssistedInject constructor(
                     FolderEvent.EnterSelectionMode -> selectionMode = true
 
                     FolderEvent.ClearSelection -> {
-                        folders = emptyList()
-                        bookmarks = emptyList()
+                        folders = emptySet()
+                        bookmarks = emptySet()
                         selectionMode = false
                     }
 
                     is FolderEvent.Select -> {
-                        folders = event.folders
-                        bookmarks = event.bookmarks
+                        folders = event.folders.toSet()
+                        bookmarks = event.bookmarks.toSet()
                         selectionMode = true
                     }
                 }
@@ -347,7 +347,7 @@ class FolderViewModel @AssistedInject constructor(
      * selection and reloads the folder on screen.
      */
     fun moveSelectedItems() {
-        confirmMove(selection.value.bookmarks, selection.value.folders) {
+        confirmMove(selection.value.bookmarks.toList(), selection.value.folders.toList()) {
             clearAllSelections()
             refreshScreen(currentFolderId)
         }
@@ -435,8 +435,8 @@ sealed interface FolderEvent {
 
 /** The selection of one Folders entry. */
 data class FolderSelection(
-    val folders: List<Long> = emptyList(),
-    val bookmarks: List<Long> = emptyList(),
+    val folders: Set<Long> = emptySet(),
+    val bookmarks: Set<Long> = emptySet(),
     val isSelectionMode: Boolean = false
 )
 

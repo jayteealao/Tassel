@@ -330,7 +330,7 @@ class FolderViewModelTest {
         settle()
         viewModel.onEvent(FolderEvent.Select(listOf(id), emptyList()))
         val selection = awaitState(viewModel.selection) { it.folders == listOf(id) }
-        assertEquals(listOf(id), selection.folders)
+        assertEquals(setOf(id), selection.folders)
     }
 
     private fun settle() {

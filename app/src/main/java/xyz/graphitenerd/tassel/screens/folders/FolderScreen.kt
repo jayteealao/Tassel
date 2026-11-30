@@ -110,7 +110,7 @@ fun FolderScreen(
         onDeleteSelected = VM::deleteSelectedItems,
         onMoveSelected = {
             VM.openMoveSheet(
-                bookmarkIds = selection.bookmarks,
+                bookmarkIds = selection.bookmarks.toList(),
                 fromLabel = listState.here.label,
                 folderIds = selection.folders.toSet()
             )

@@ -76,7 +76,7 @@ fun SmartCollectionScreen(
     onEditBookmark: (Long) -> Unit = {}
 ) {
     val colors = tasselColors()
-    val selected = state.selectedBookmarks
+    val selected = state.selectedBookmarks.toList()
     val snackbarHostState = remember { SnackbarHostState() }
 
     FolderBottomSheet(

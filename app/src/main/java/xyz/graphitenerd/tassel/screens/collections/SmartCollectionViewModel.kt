@@ -33,7 +33,7 @@ import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
-import xyz.graphitenerd.tassel.ui.state.LongListSaver
+import xyz.graphitenerd.tassel.ui.state.LongSetSaver
 import xyz.graphitenerd.tassel.ui.state.transformContainer
 
 /**
@@ -80,7 +80,7 @@ class SmartCollectionViewModel @AssistedInject constructor(
         container = savedStateHandle.transformContainer("collection"),
         dispatcher = dispatcher
     ) {
-        var selected by rememberSaveable(stateSaver = LongListSaver) { mutableStateOf(emptyList()) }
+        var selected by rememberSaveable(stateSaver = LongSetSaver) { mutableStateOf(emptySet()) }
         var selectionMode by rememberSaveable { mutableStateOf(false) }
         val deleted by deletedBookmarks.collectAsState()
 
@@ -96,7 +96,7 @@ class SmartCollectionViewModel @AssistedInject constructor(
                     CollectionEvent.ToggleSelectionMode -> selectionMode = !selectionMode
 
                     CollectionEvent.ClearSelection -> {
-                        selected = emptyList()
+                        selected = emptySet()
                         selectionMode = false
                     }
 
@@ -166,7 +166,7 @@ sealed interface CollectionEvent {
 }
 
 data class SmartCollectionUiState(
-    val selectedBookmarks: List<Long> = emptyList(),
+    val selectedBookmarks: Set<Long> = emptySet(),
     val isSelectionMode: Boolean = false,
     val deletedBookmarks: List<Bookmark> = emptyList()
 )

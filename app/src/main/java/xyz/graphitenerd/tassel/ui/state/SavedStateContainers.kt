@@ -17,8 +17,11 @@ fun SavedStateHandle.transformContainer(key: String): SavedStateContainer {
     return container
 }
 
-/** Saves a list of ids as a [LongArray], a type saved state always accepts. */
-val LongListSaver: Saver<List<Long>, LongArray> = Saver(
+/**
+ * Saves a set of ids as a [LongArray], a type saved state always accepts. A selection is a set, so
+ * checking a row and toggling it cost the same at any size; the set keeps the order of selection.
+ */
+val LongSetSaver: Saver<Set<Long>, LongArray> = Saver(
     save = { it.toLongArray() },
-    restore = { it.toList() }
+    restore = { it.toCollection(LinkedHashSet()) }
 )

@@ -72,12 +72,12 @@ class ScreenStateRestoreTest {
             first.onEvent(RecentsEvent.SelectBookmark(12L, isSelected = false))
             first.onEvent(RecentsEvent.QueryChanged("rust"))
             awaitState(first.searchScreenState) { it.searchQuery == "rust" }
-            assertEquals(listOf(11L, 12L), first.recentScreenState.value.selectedBookmarks)
+            assertEquals(setOf(11L, 12L), first.recentScreenState.value.selectedBookmarks)
 
             val second = build(handle.recreated())
             awaitState(second.searchScreenState) { it.searchQuery == "rust" }
 
-            assertEquals(listOf(11L, 12L), second.recentScreenState.value.selectedBookmarks)
+            assertEquals(setOf(11L, 12L), second.recentScreenState.value.selectedBookmarks)
             assertTrue(second.recentScreenState.value.isSelectionMode)
             assertEquals("rust", second.searchScreenState.value.searchQuery)
         } finally {
@@ -95,7 +95,7 @@ class ScreenStateRestoreTest {
         first.onEvent(FolderEvent.ToggleFolder(20L))
         first.onEvent(FolderEvent.ToggleBookmark(7L))
         val expected =
-            FolderSelection(folders = listOf(20L), bookmarks = listOf(7L), isSelectionMode = true)
+            FolderSelection(folders = setOf(20L), bookmarks = setOf(7L), isSelectionMode = true)
         assertEquals(expected, awaitState(first.selection) { it == expected })
 
         val second = FolderViewModel(repo, repo, dispatcher, handle.recreated(), 1L)

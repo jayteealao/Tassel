@@ -180,7 +180,7 @@ class FolderScreenTest {
     fun selection_shows_its_count_and_back_clears_it_first() {
         show(
             homeState,
-            FolderSelection(folders = listOf(2), bookmarks = listOf(101), isSelectionMode = true)
+            FolderSelection(folders = setOf(2L), bookmarks = setOf(101L), isSelectionMode = true)
         )
 
         compose.onNodeWithText("2 selected").assertIsDisplayed()

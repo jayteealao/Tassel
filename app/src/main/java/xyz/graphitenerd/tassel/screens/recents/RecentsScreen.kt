@@ -88,7 +88,7 @@ fun RecentScreen(
     onMoveSnackbarDone: () -> Unit = {},
     onEditBookmark: (Long) -> Unit = {}
 ) {
-    val selected = recentScreenState.selectedBookmarks
+    val selected = recentScreenState.selectedBookmarks.toList()
     val snackbarHostState = remember { SnackbarHostState() }
     FolderBottomSheet(
         state = folderSheetState,
@@ -104,7 +104,7 @@ fun RecentScreen(
                 SelectionTopBar(
                     selectedCount = recentScreenState.selectedBookmarks.size,
                     onCloseSelection = { onEvent(RecentsEvent.ClearSelection) },
-                    onDelete = { onDeleteBookmarks(recentScreenState.selectedBookmarks) },
+                    onDelete = { onDeleteBookmarks(selected) },
                     onMoveToFolder = { onMoveSelected(selected) },
                     onSelectAll = { onEvent(RecentsEvent.SelectAll) }
                 )

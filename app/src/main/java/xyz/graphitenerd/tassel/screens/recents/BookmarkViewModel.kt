@@ -49,7 +49,7 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
 import xyz.graphitenerd.tassel.ui.foldersheet.UndoFallback
 import xyz.graphitenerd.tassel.ui.search.folderPathLabels
-import xyz.graphitenerd.tassel.ui.state.LongListSaver
+import xyz.graphitenerd.tassel.ui.state.LongSetSaver
 import xyz.graphitenerd.tassel.ui.state.transformContainer
 
 /** Recents: the newest bookmarks, search, selection and moving bookmarks to a folder. */
@@ -120,7 +120,7 @@ class BookmarkViewModel @Inject constructor(
         container = savedStateHandle.transformContainer("recents"),
         dispatcher = dispatcher
     ) {
-        var selected by rememberSaveable(stateSaver = LongListSaver) { mutableStateOf(emptyList()) }
+        var selected by rememberSaveable(stateSaver = LongSetSaver) { mutableStateOf(emptySet()) }
         var selectionMode by rememberSaveable { mutableStateOf(false) }
         var query by rememberSaveable { mutableStateOf("") }
         var searchOpen by rememberSaveable { mutableStateOf(false) }
@@ -147,12 +147,12 @@ class BookmarkViewModel @Inject constructor(
                     RecentsEvent.ToggleSelectionMode -> selectionMode = !selectionMode
 
                     RecentsEvent.ClearSelection -> {
-                        selected = emptyList()
+                        selected = emptySet()
                         selectionMode = false
                     }
 
                     is RecentsEvent.SelectIds -> {
-                        selected = event.ids
+                        selected = event.ids.toSet()
                         selectionMode = true
                     }
 
@@ -289,7 +289,7 @@ data class RecentsUiState(
 )
 
 data class RecentScreenState(
-    val selectedBookmarks: List<Long> = emptyList(),
+    val selectedBookmarks: Set<Long> = emptySet(),
     val isSelectionMode: Boolean = false,
     val deletedBookmarks: List<Bookmark> = emptyList(),
     val screenState: ScreenState = ScreenState.RECENT,
