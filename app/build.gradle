@@ -77,6 +77,17 @@ android {
             debuggable = false
             profileable = true
         }
+        // Release without minification, so the baseline profile records the real class and
+        // method names; R8 rewrites the profile for the minified builds.
+        profileGen {
+            initWith buildTypes.release
+            signingConfig = signingConfigs.debug
+            matchingFallbacks = ['release']
+            minifyEnabled = false
+            shrinkResources = false
+            debuggable = false
+            profileable = true
+        }
     }
 
     testOptions {

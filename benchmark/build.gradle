@@ -28,6 +28,12 @@ android {
             signingConfig = signingConfigs.debug
             matchingFallbacks = ["release"]
         }
+        // Drives the app's non-minified "profileGen" build to generate the baseline profile.
+        profileGen {
+            debuggable = true
+            signingConfig = signingConfigs.debug
+            matchingFallbacks = ["release"]
+        }
     }
 
     targetProjectPath = ":app"
@@ -43,6 +49,6 @@ dependencies {
 
 androidComponents {
     beforeVariants(selector().all()) {
-        enable = buildType == "benchmark"
+        enable = buildType == "benchmark" || buildType == "profileGen"
     }
 }
