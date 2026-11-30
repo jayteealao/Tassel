@@ -12,6 +12,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -25,7 +26,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -37,18 +37,27 @@ import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.withCreationCallback
+import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import xyz.graphitenerd.tassel.data.appstate.ThemeSettings
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.EmptyBookmark
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.BookmarkPreview
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
+import xyz.graphitenerd.tassel.ui.components.TasselColors
+import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.theme.ClearColor
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
+import xyz.graphitenerd.tassel.ui.theme.resolveDarkTheme
 
 @ExperimentalMaterialApi
 @AndroidEntryPoint
 class IntentActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var themeSettings: ThemeSettings
 
     /**
      * This activity is responsible for creating a new bookmark. It receives a URL from an intent and
@@ -74,7 +83,10 @@ class IntentActivity : ComponentActivity() {
         val receivedUrl: Uri? = intent?.data ?: intent.getStringExtra(Intent.EXTRA_TEXT)?.toUri()
 
         setContent {
-            TasselTheme {
+            // The chosen theme is in the store before the first frame (the app seeds it at start).
+            TasselTheme(
+                darkTheme = resolveDarkTheme(themeSettings.choice.value, isSystemInDarkTheme())
+            ) {
                 val scope = rememberCoroutineScope()
                 val previewBookmark = newBookmarkViewModel.bookmarkStateFlow.collectAsState()
 
@@ -92,7 +104,7 @@ class IntentActivity : ComponentActivity() {
                     modifier = Modifier
                         .fillMaxSize(),
                     onClick = { scope.launch { finish() } },
-                    color = Color.Transparent
+                    color = ClearColor
 
                 ) {
                     Dialog(
@@ -111,7 +123,7 @@ class IntentActivity : ComponentActivity() {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .wrapContentHeight(),
-                            backgroundColor = Color.White
+                            backgroundColor = tasselColors().surfaceRaised
                         ) {
                             AnimatedContent(
                                 targetState = previewBookmark.value,
@@ -134,7 +146,7 @@ class IntentActivity : ComponentActivity() {
 
 @Composable
 fun LoadingBookmark() {
-    val shimmer = rememberShimmer(ShimmerBounds.View, tasselShimmerTheme)
+    val shimmer = rememberShimmer(ShimmerBounds.View, tasselShimmerTheme(tasselColors()))
     BookmarkPreview(
         show = true,
         bookmark = Bookmark(
@@ -148,7 +160,8 @@ fun LoadingBookmark() {
     )
 }
 
-val tasselShimmerTheme: ShimmerTheme = ShimmerTheme(
+/** The loading shimmer, drawn in the raised and sunken surfaces of the theme in use. */
+fun tasselShimmerTheme(colors: TasselColors): ShimmerTheme = ShimmerTheme(
     animationSpec = infiniteRepeatable(
         animation = tween(
             800,
@@ -160,10 +173,10 @@ val tasselShimmerTheme: ShimmerTheme = ShimmerTheme(
     blendMode = BlendMode.DstIn,
     rotation = 15.0f,
     shaderColors = listOf(
-        Color.White.copy(alpha = 0.25f),
-        Color.LightGray.copy(alpha = 0.00f),
-        Color.White.copy(alpha = 0.25f),
-        Color.LightGray.copy(alpha = 0.00f)
+        colors.surfaceRaised.copy(alpha = 0.25f),
+        colors.surfaceSunken.copy(alpha = 0.00f),
+        colors.surfaceRaised.copy(alpha = 0.25f),
+        colors.surfaceSunken.copy(alpha = 0.00f)
     ),
     shaderColorStops = listOf(
         0.0f,
