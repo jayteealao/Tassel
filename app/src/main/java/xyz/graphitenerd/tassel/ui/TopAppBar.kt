@@ -1,6 +1,7 @@
 package xyz.graphitenerd.tassel.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,11 +34,14 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -235,7 +239,9 @@ fun FormTopBar(title: String, onClose: () -> Unit, modifier: Modifier = Modifier
  *
  * On the search screen [onClear] is given, and the button at the end is × "Clear search", shown
  * while there is a query. Elsewhere the button is the glass "Search bookmarks", which opens search.
- * [onFocused] runs when the field takes the focus; [focusRequester] lets a screen give it the focus.
+ * With [onOpen] (Recents) the pill is one button that opens search when tapped or activated: it
+ * takes no typing and moving focus onto it changes nothing. [focusRequester] lets a screen give the
+ * field the focus.
  */
 @Composable
 fun TasselSearchBar(
@@ -244,7 +250,38 @@ fun TasselSearchBar(
     modifier: Modifier = Modifier,
     onClear: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
-    onFocused: (() -> Unit)? = null
+    onOpen: (() -> Unit)? = null
+) {
+    if (onOpen != null) {
+        Box(modifier.fillMaxWidth()) {
+            SearchField(searchScreenState, onEvent, Modifier.clearAndSetSemantics { }, null, null)
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .clip(RoundedCornerShape(DesignTokens.Radius.radiusFull))
+                    .focusOutline(RoundedCornerShape(DesignTokens.Radius.radiusFull))
+                    .clickable(role = Role.Button, onClick = onOpen)
+                    .semantics { contentDescription = SEARCH_LABEL }
+            )
+        }
+    } else {
+        SearchField(
+            searchScreenState,
+            onEvent,
+            modifier,
+            onClear,
+            focusRequester
+        )
+    }
+}
+
+@Composable
+private fun SearchField(
+    searchScreenState: SearchScreenState,
+    onEvent: (RecentsEvent) -> Unit,
+    modifier: Modifier,
+    onClear: (() -> Unit)?,
+    focusRequester: FocusRequester?
 ) {
     val colors = tasselColors()
     val keyboard = LocalSoftwareKeyboardController.current
@@ -253,7 +290,7 @@ fun TasselSearchBar(
         value = searchScreenState.searchQuery,
         onValueChange = { onEvent(RecentsEvent.QueryChanged(it)) },
         placeholder = {
-            Text(text = "Search bookmarks", fontSize = DesignTokens.Type.textMd)
+            Text(text = SEARCH_LABEL, fontSize = DesignTokens.Type.textMd)
         },
         trailingIcon = when {
             showClear -> {
@@ -262,7 +299,7 @@ fun TasselSearchBar(
 
             onClear == null -> {
                 {
-                    SearchBarButton(Icons.Filled.Search, "Search bookmarks") {
+                    SearchBarButton(Icons.Filled.Search, SEARCH_LABEL) {
                         onEvent(RecentsEvent.ShowSearchResults(true))
                     }
                 }
@@ -276,7 +313,8 @@ fun TasselSearchBar(
             .fillMaxWidth()
             .heightIn(min = OutlinedTextFieldDefaults.MinHeight)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-            .onFocusChanged { if (it.isFocused) onFocused?.invoke() },
+            // The placeholder goes once the person types, so the field keeps its name here.
+            .semantics { contentDescription = SEARCH_LABEL },
         textStyle = LocalTextStyle.current.copy(fontSize = DesignTokens.Type.textMd),
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = colors.text,
@@ -329,3 +367,5 @@ fun previewAppBar() {
 fun previewSearchBar() {
     TasselSearchBar()
 }
+
+private const val SEARCH_LABEL = "Search bookmarks"

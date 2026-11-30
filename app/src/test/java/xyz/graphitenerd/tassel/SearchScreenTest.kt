@@ -114,7 +114,8 @@ class SearchScreenTest {
         }
         pump()
 
-        compose.onNode(hasSetTextAction()).performClick()
+        // On Recents the pill is a button that opens search.
+        compose.onNodeWithContentDescription("Search bookmarks").performClick()
         pump()
         compose.onNodeWithText("Search").assertExists()
         compose.onNodeWithContentDescription("Back").assertExists()

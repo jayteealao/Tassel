@@ -359,7 +359,7 @@ private fun SearchBlock(
             searchScreenState = searchScreenState,
             onEvent = onEvent,
             modifier = Modifier.padding(gutter),
-            onFocused = { onEvent(RecentsEvent.ShowSearchResults(true)) }
+            onOpen = { onEvent(RecentsEvent.ShowSearchResults(true)) }
         )
         // The chips scroll under the gutter to the screen's edge.
         SmartCollectionsSection(
