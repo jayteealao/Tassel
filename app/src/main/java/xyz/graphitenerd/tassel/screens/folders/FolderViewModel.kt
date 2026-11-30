@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
-import xyz.graphitenerd.tassel.data.repository.FolderRepository
+import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
+import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.DeletedFolderWithBookmarks
@@ -27,8 +27,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class FolderViewModel @Inject constructor(
-    private val bookmarkRepository: BookmarkRepository,
-    private val folderRepository: FolderRepository,
+    private val bookmarkRepository: IBookmarkRepository,
+    private val folderRepository: IFolderRepository,
     private val coroutineDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 

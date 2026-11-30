@@ -18,8 +18,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import me.saket.unfurl.UnfurlResult
 import me.saket.unfurl.Unfurler
-import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
-import xyz.graphitenerd.tassel.data.repository.FolderRepository
+import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
+import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.BookMarkForm
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkMarker
@@ -31,8 +31,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class NewBookmarkViewModel @Inject constructor(
-    private val bookmarkRepository: BookmarkRepository,
-    private val folderRepository: FolderRepository,
+    private val bookmarkRepository: IBookmarkRepository,
+    private val folderRepository: IFolderRepository,
     private val coroutineDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
