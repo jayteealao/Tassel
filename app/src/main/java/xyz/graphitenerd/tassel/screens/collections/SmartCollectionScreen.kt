@@ -38,6 +38,7 @@ import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.NestedTopBar
 import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SwipeBox
+import xyz.graphitenerd.tassel.ui.rowSwipeActions
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
@@ -70,7 +71,8 @@ fun SmartCollectionScreen(
     onMoveSelected: (List<Long>) -> Unit = {},
     onConfirmMove: (List<Long>) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {},
-    onAddBookmark: () -> Unit = {}
+    onAddBookmark: () -> Unit = {},
+    onEditBookmark: (Long) -> Unit = {}
 ) {
     val colors = tasselColors()
     val selected = state.selectedBookmarks
@@ -129,6 +131,7 @@ fun SmartCollectionScreen(
             deleteAction = deleteAction,
             onBookmarkOpen = onBookmarkOpen,
             onAddBookmark = onAddBookmark,
+            onEditBookmark = onEditBookmark,
             modifier = Modifier.padding(padding)
         )
     }
@@ -144,6 +147,7 @@ private fun CollectionList(
     deleteAction: (Bookmark) -> Unit,
     onBookmarkOpen: (Bookmark) -> Unit,
     onAddBookmark: () -> Unit,
+    onEditBookmark: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -189,14 +193,20 @@ private fun CollectionList(
                     return@items
                 }
                 val isSelected = state.selectedBookmarks.contains(bookmark.id)
+                val selectionMode = state.isSelectionMode
+                val edit = { onEditBookmark(bookmark.id) }
+                val delete: () -> Unit = { scope.launch { deleteAction(bookmark) } }
                 SwipeBox(
-                    onDelete = { scope.launch { deleteAction(bookmark) } },
-                    onEdit = {}
+                    onDelete = delete,
+                    onEdit = edit,
+                    enabled = !selectionMode
                 ) {
                     BookmarkCard(
                         bookmark = bookmark,
                         isSelected = isSelected,
-                        selectionEnabled = state.isSelectionMode,
+                        selectionEnabled = selectionMode,
+                        accessibilityActions =
+                            if (selectionMode) emptyList() else rowSwipeActions(edit, delete),
                         onClick = {
                             if (state.isSelectionMode) {
                                 onEvent(CollectionEvent.SelectBookmark(bookmark.id, isSelected))

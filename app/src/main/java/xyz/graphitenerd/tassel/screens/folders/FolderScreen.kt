@@ -41,6 +41,7 @@ import xyz.graphitenerd.tassel.ui.HomeAppBar
 import xyz.graphitenerd.tassel.ui.NestedTopBar
 import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SwipeBox
+import xyz.graphitenerd.tassel.ui.rowSwipeActions
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.components.Breadcrumb
 import xyz.graphitenerd.tassel.ui.components.Notice
@@ -65,7 +66,8 @@ fun FolderScreen(
     onOpenFolder: (Long) -> Unit = {},
     onAddBookmark: (Long) -> Unit = {},
     onNavigateToFolder: (path: List<Long>, target: Long) -> Unit = { _, _ -> },
-    onOpenDrawer: () -> Unit = {}
+    onOpenDrawer: () -> Unit = {},
+    onEditBookmark: (Long) -> Unit = {}
 ) {
     val listState by VM.listState.collectAsStateWithLifecycle()
     val selection by VM.selection
@@ -105,6 +107,7 @@ fun FolderScreen(
         },
         onConfirmMove = VM::moveSelectedItems,
         onDeleteBookmark = VM::deleteBookmark,
+        onEditBookmark = onEditBookmark,
         onUndoDeleteBookmark = VM::addBookmark,
         onUndoDelete = VM::undoDelete,
         onUndoMove = VM::undoMove,
@@ -141,6 +144,7 @@ fun FolderScreenContent(
     onMoveSelected: () -> Unit = {},
     onConfirmMove: () -> Unit = {},
     onDeleteBookmark: (Bookmark) -> Unit = {},
+    onEditBookmark: (Long) -> Unit = {},
     onUndoDeleteBookmark: (Bookmark) -> Unit = {},
     onUndoDelete: () -> Unit = {},
     onUndoMove: (MoveRecord) -> Unit = {},
@@ -269,7 +273,8 @@ fun FolderScreenContent(
                 onNewFolder = onNewFolder,
                 onAddBookmark = onAddBookmark,
                 onRetry = onRetry,
-                onDeleteBookmark = onDeleteBookmark
+                onDeleteBookmark = onDeleteBookmark,
+                onEditBookmark = onEditBookmark
             )
         }
     }
@@ -284,7 +289,8 @@ private fun FolderList(
     onNewFolder: () -> Unit,
     onAddBookmark: (Long) -> Unit,
     onRetry: () -> Unit,
-    onDeleteBookmark: (Bookmark) -> Unit
+    onDeleteBookmark: (Bookmark) -> Unit,
+    onEditBookmark: (Long) -> Unit
 ) {
     val context = LocalContext.current
     val here = state.here
@@ -357,15 +363,21 @@ private fun FolderList(
 
         items(state.bookmarks, key = { "b" + it.id }, contentType = { "bookmark" }) { bookmark ->
             val isSelected = bookmark.id in selection.bookmarks
+            val selectionMode = selection.isSelectionMode
+            val edit = { onEditBookmark(bookmark.id) }
+            val delete = { onDeleteBookmark(bookmark) }
             SwipeBox(
                 modifier = gutter,
-                onDelete = { onDeleteBookmark(bookmark) },
-                onEdit = {}
+                onDelete = delete,
+                onEdit = edit,
+                enabled = !selectionMode
             ) {
                 BookmarkCard(
                     bookmark = bookmark,
                     isSelected = isSelected,
-                    selectionEnabled = selection.isSelectionMode,
+                    selectionEnabled = selectionMode,
+                    accessibilityActions =
+                        if (selectionMode) emptyList() else rowSwipeActions(edit, delete),
                     onClick = {
                         if (selection.isSelectionMode) {
                             onEvent(FolderEvent.ToggleBookmark(bookmark.id))
