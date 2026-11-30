@@ -16,9 +16,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,7 +45,7 @@ fun AddBookmarkScreen(addNewVM: NewBookmarkViewModel, onBack: () -> Unit = {}) {
     val folderSheetState by addNewVM.folderSheet.state.collectAsStateWithLifecycle()
     val isEdit = form.isEdit || addNewVM.opensForEdit
     val clipboard = LocalClipboard.current
-    var clipboardLink by rememberSaveable { mutableStateOf<String?>(null) }
+    val clipboardLink by addNewVM.clipboardLink.collectAsStateWithLifecycle()
 
     // The clipboard is read once, when Add opens empty; only a web link is offered.
     LaunchedEffect(Unit) {
@@ -62,7 +59,7 @@ fun AddBookmarkScreen(addNewVM: NewBookmarkViewModel, onBack: () -> Unit = {}) {
         } catch (e: Exception) {
             null
         }
-        if (text != null && checkLink(text) is LinkCheck.Valid) clipboardLink = text
+        addNewVM.offerClipboardText(text)
     }
 
     val address = form.address

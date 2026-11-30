@@ -24,6 +24,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -54,7 +55,7 @@ class NewBookmarkViewModel @AssistedInject constructor(
     private val bookmarkRepository: IBookmarkRepository,
     private val folderRepository: IFolderRepository,
     private val coroutineDispatcher: CoroutineDispatcher,
-    savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
     @Assisted private val formRoute: TasselRoute? = null
 ) : ViewModel() {
 
@@ -78,6 +79,19 @@ class NewBookmarkViewModel @AssistedInject constructor(
 
     /** True when the form opened to edit a stored bookmark, before that bookmark has loaded too. */
     val opensForEdit: Boolean = formRoute is TasselRoute.EditBookmark
+
+    /**
+     * The web link on the clipboard when Add opened empty, offered as "Paste link"; null when there
+     * was none. Kept with the screen, so the offer stays after rotation.
+     */
+    val clipboardLink: StateFlow<String?> = savedStateHandle.getStateFlow(CLIPBOARD_LINK_KEY, null)
+
+    /** Offers [text] as "Paste link" when it is a web link. */
+    fun offerClipboardText(text: String?) {
+        if (text != null && checkLink(text) is LinkCheck.Valid) {
+            savedStateHandle[CLIPBOARD_LINK_KEY] = text
+        }
+    }
 
     /** The Link field. Its text is saved with the form, so it comes back after process death. */
     val addressField = TextFieldState()
@@ -397,3 +411,5 @@ private fun UnfurlResult.toBookmarkMapper(rawUrl: String): Bookmark = Bookmark(
     favIcon = this.favicon.toString(),
     imageUrl = this.thumbnail.toString()
 )
+
+private const val CLIPBOARD_LINK_KEY = "clipboardLink"
