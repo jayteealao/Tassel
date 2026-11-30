@@ -80,7 +80,7 @@ open class StorageServiceImpl @Inject constructor(
     }
 
     override suspend fun syncBookmarksToFirebase(
-        getLocalBookmark: (Long) -> List<Bookmark>,
+        getLocalBookmark: suspend (Long) -> List<Bookmark>,
         onError: (Throwable) -> Unit
     ) {
         var bookmark: Bookmark?

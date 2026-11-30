@@ -10,24 +10,24 @@ import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 interface IBookmarkRepository {
     fun getAllBookmarks(): Flow<List<Bookmark>>
     suspend fun getAllBookmarkIds(): List<Long>
-    fun searchBookmarks(query: String): List<Bookmark>
+    suspend fun searchBookmarks(query: String): List<Bookmark>
     fun countBookmarks(): Flow<Int>
-    fun addBookmark(bookmark: Bookmark): Long
+    suspend fun addBookmark(bookmark: Bookmark): Long
     fun getRecentBookmarks(): Flow<List<Bookmark>>
-    fun getBookmarkById(id: Long): Bookmark
-    fun getBookmarksById(ids: List<Long>): List<Bookmark>
-    fun getLastSavedBookmark(time: Long): List<Bookmark>
+    suspend fun getBookmarkById(id: Long): Bookmark
+    suspend fun getBookmarksById(ids: List<Long>): List<Bookmark>
+    suspend fun getLastSavedBookmark(time: Long): List<Bookmark>
     fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>>
-    fun getBookmarksByFolderId(folderId: Long): List<Bookmark>
+    suspend fun getBookmarksByFolderId(folderId: Long): List<Bookmark>
     fun syncBookmarksToCloud()
     suspend fun saveBookmarkToCloud(bookmark: Bookmark) // TODO: move sync to service
     suspend fun saveAndSyncBookmark(bookmark: Bookmark)
     suspend fun syncUnsyncedBookmarks()
     fun syncBookmarksFromCloud(onComplete: () -> Unit = {})
     fun bookmarksPagingData(): Flow<PagingData<Bookmark>>
-    fun deleteBookmark(bookmarks: List<Bookmark>)
-    fun deleteBookmark(bookmarkIds: Array<BookmarkId>)
-    fun addBookmarks(bookmarks: List<Bookmark>)
+    suspend fun deleteBookmark(bookmarks: List<Bookmark>)
+    suspend fun deleteBookmark(bookmarkIds: Array<BookmarkId>)
+    suspend fun addBookmarks(bookmarks: List<Bookmark>)
     suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long)
 
     /** Moves the bookmarks [ids] into [folderId] in one statement and returns how many moved. */

@@ -15,7 +15,7 @@ interface StorageService {
 
     fun removeListener()
     suspend fun syncBookmarksToFirebase(
-        getLocalBookmark: (Long) -> List<Bookmark>,
+        getLocalBookmark: suspend (Long) -> List<Bookmark>,
         onError: (Throwable) -> Unit
     )
 

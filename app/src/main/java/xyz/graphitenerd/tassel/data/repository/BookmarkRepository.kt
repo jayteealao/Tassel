@@ -33,32 +33,32 @@ class BookmarkRepository @Inject constructor(
 
     override suspend fun getAllBookmarkIds(): List<Long> = bookmarkDao.getAllBookmarkIds()
 
-    override fun searchBookmarks(query: String): List<Bookmark> = bookmarkDao.searchBookmarks(query)
+    override suspend fun searchBookmarks(query: String): List<Bookmark> = bookmarkDao.searchBookmarks(query)
 
     override fun countBookmarks() = bookmarkDao.countBookmarks()
 
-    override fun addBookmark(bookmark: Bookmark) = bookmarkDao.addBookmark(bookmark)
+    override suspend fun addBookmark(bookmark: Bookmark) = bookmarkDao.addBookmark(bookmark)
 
-    override fun addBookmarks(bookmarks: List<Bookmark>) = bookmarkDao.addBookmarks(bookmarks)
+    override suspend fun addBookmarks(bookmarks: List<Bookmark>) = bookmarkDao.addBookmarks(bookmarks)
 
     override fun getRecentBookmarks() = bookmarkDao.getRecentBookmarks()
 
-    override fun getBookmarkById(id: Long) = bookmarkDao.getBookmarkById(id)
+    override suspend fun getBookmarkById(id: Long) = bookmarkDao.getBookmarkById(id)
 
-    override fun getBookmarksById(ids: List<Long>) = bookmarkDao.getBookmarksById(ids)
+    override suspend fun getBookmarksById(ids: List<Long>) = bookmarkDao.getBookmarksById(ids)
 
 //    fun deleteBookmarkById(id: Long) = bookmarkDao.deleteBookmarkById(id)
 
-    override fun getLastSavedBookmark(time: Long) = bookmarkDao.getLastSavedBookmark(time)
+    override suspend fun getLastSavedBookmark(time: Long) = bookmarkDao.getLastSavedBookmark(time)
 
-    override fun deleteBookmark(bookmarks: List<Bookmark>) = bookmarkDao.deleteBookmark(bookmarks)
+    override suspend fun deleteBookmark(bookmarks: List<Bookmark>) = bookmarkDao.deleteBookmark(bookmarks)
 
-    override fun deleteBookmark(bookmarkIds: Array<BookmarkId>) =
+    override suspend fun deleteBookmark(bookmarkIds: Array<BookmarkId>) =
         bookmarkDao.deleteBookmark(*bookmarkIds)
 
     override fun getBookmarksByFolders(id: Long) = bookmarkDao.getBookmarksByFolder(id)
 
-    override fun getBookmarksByFolderId(folderId: Long) =
+    override suspend fun getBookmarksByFolderId(folderId: Long) =
         bookmarkDao.getBookmarksByFolderId(folderId)
 
     init {

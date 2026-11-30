@@ -41,40 +41,40 @@ class FakeRepository(
 
     override suspend fun getAllBookmarkIds(): List<Long> = storedBookmarks.map { it.id }
 
-    override fun searchBookmarks(query: String): List<Bookmark> =
+    override suspend fun searchBookmarks(query: String): List<Bookmark> =
         storedBookmarks.filter { it.rawUrl.contains(query) || it.title.orEmpty().contains(query) }
 
     override fun countBookmarks(): Flow<Int> = flowOf(storedBookmarks.size)
 
-    override fun addBookmark(bookmark: Bookmark): Long {
+    override suspend fun addBookmark(bookmark: Bookmark): Long {
         storedBookmarks.removeAll { it.rawUrl == bookmark.rawUrl }
         storedBookmarks.add(bookmark)
         return bookmark.id
     }
 
-    override fun addBookmarks(bookmarks: List<Bookmark>) {
+    override suspend fun addBookmarks(bookmarks: List<Bookmark>) {
         bookmarks.forEach { addBookmark(it) }
     }
 
     override fun getRecentBookmarks(): Flow<List<Bookmark>> =
         flowOf(storedBookmarks.sortedByDescending { it.creationDate }.take(20))
 
-    override fun getBookmarkById(id: Long): Bookmark = storedBookmarks.first { it.id == id }
+    override suspend fun getBookmarkById(id: Long): Bookmark = storedBookmarks.first { it.id == id }
 
-    override fun getBookmarksById(ids: List<Long>): List<Bookmark> = storedBookmarks.filter {
+    override suspend fun getBookmarksById(ids: List<Long>): List<Bookmark> = storedBookmarks.filter {
         it.id in
             ids
     }
 
-    override fun getLastSavedBookmark(time: Long): List<Bookmark> = storedBookmarks.filter {
+    override suspend fun getLastSavedBookmark(time: Long): List<Bookmark> = storedBookmarks.filter {
         it.creationDate >
             time
     }
 
     override fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>> =
-        flowOf(getBookmarksByFolderId(id))
+        flowOf(storedBookmarks.filter { it.folderId == id })
 
-    override fun getBookmarksByFolderId(folderId: Long): List<Bookmark> =
+    override suspend fun getBookmarksByFolderId(folderId: Long): List<Bookmark> =
         storedBookmarks.filter { it.folderId == folderId }
 
     override fun syncBookmarksToCloud() = Unit
@@ -92,11 +92,11 @@ class FakeRepository(
     override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> =
         flowOf(PagingData.from(storedBookmarks.toList()))
 
-    override fun deleteBookmark(bookmarks: List<Bookmark>) {
+    override suspend fun deleteBookmark(bookmarks: List<Bookmark>) {
         storedBookmarks.removeAll { stored -> bookmarks.any { it.rawUrl == stored.rawUrl } }
     }
 
-    override fun deleteBookmark(bookmarkIds: Array<BookmarkId>) {
+    override suspend fun deleteBookmark(bookmarkIds: Array<BookmarkId>) {
         val ids = bookmarkIds.map { it.id }
         storedBookmarks.removeAll { it.id in ids }
     }

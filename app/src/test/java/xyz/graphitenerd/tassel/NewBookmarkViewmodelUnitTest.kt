@@ -73,9 +73,11 @@ class NewBookmarkViewModelTest {
             accountService = accountService,
             scope = scope
         )
-        folderRepository.insertFolder(BookmarkFolder(id = 1, name = "HOME", parentId = null))
-        folders.forEach { folderRepository.insertFolder(it) }
-        repository.addBookmarks(bookmarks)
+        runTest {
+            folderRepository.insertFolder(BookmarkFolder(id = 1, name = "HOME", parentId = null))
+            folders.forEach { folderRepository.insertFolder(it) }
+            repository.addBookmarks(bookmarks)
+        }
 
         viewModel = NewBookmarkViewModel(
             repository,
