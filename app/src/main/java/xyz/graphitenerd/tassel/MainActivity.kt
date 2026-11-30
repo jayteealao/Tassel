@@ -15,12 +15,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.DrawerValue
-import androidx.compose.material.ModalDrawer
-import androidx.compose.material.rememberDrawerState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.rememberNavBackStack
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -29,10 +38,12 @@ import xyz.graphitenerd.tassel.data.appstate.ThemeSettings
 import xyz.graphitenerd.tassel.navigation.TasselNavDisplay
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.navigation.tasselSavedStateConfiguration
+import xyz.graphitenerd.tassel.screens.AuthViewModel
 import xyz.graphitenerd.tassel.ui.BottomNavButton
 import xyz.graphitenerd.tassel.ui.NavDrawerContent
 import xyz.graphitenerd.tassel.ui.ToggleButtonState
 import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 import xyz.graphitenerd.tassel.ui.theme.resolveDarkTheme
 import xyz.graphitenerd.tassel.ui.theme.tasselNavigationBarStyle
@@ -66,29 +77,49 @@ class MainActivity : ComponentActivity() {
                 drawEdgeToEdge()
             }
             TasselTheme(darkTheme = dark) {
-                ModalDrawer(
+                val authViewModel = hiltViewModel<AuthViewModel>()
+                val user by authViewModel.user.collectAsState()
+                // The account flow starts empty after a cold start, so also ask the account
+                // service; Sign out clears it at once.
+                var signedIn by remember { mutableStateOf(authViewModel.hasUser()) }
+                LaunchedEffect(user) { signedIn = user != null || authViewModel.hasUser() }
+                val colors = tasselColors()
+                ModalNavigationDrawer(
                     drawerState = drawerState,
-                    gesturesEnabled = drawerState.isOpen,
-                    // The whole sheet, under the system bars too, is one raised surface.
-                    drawerBackgroundColor = tasselColors().surfaceRaised,
+                    gesturesEnabled = true,
+                    scrimColor = colors.scrim,
                     drawerContent = {
-                        NavDrawerContent(
-                            modifier = Modifier.windowInsetsPadding(
-                                WindowInsets.safeDrawing.only(
-                                    WindowInsetsSides.Vertical + WindowInsetsSides.Start
-                                )
+                        // The whole sheet, under the system bars too, is one flat raised surface.
+                        ModalDrawerSheet(
+                            drawerState = drawerState,
+                            drawerShape = RoundedCornerShape(
+                                topEnd = DesignTokens.Radius.radiusLg,
+                                bottomEnd = DesignTokens.Radius.radiusLg
                             ),
-                            signedIn = false,
-                            onSettingsClick = {
-                                if (backStack.lastOrNull() != TasselRoute.Settings) {
-                                    backStack.add(TasselRoute.Settings)
+                            drawerContainerColor = colors.surfaceRaised,
+                            drawerContentColor = colors.text,
+                            drawerTonalElevation = 0.dp,
+                            windowInsets = WindowInsets.safeDrawing.only(
+                                WindowInsetsSides.Vertical + WindowInsetsSides.Start
+                            )
+                        ) {
+                            NavDrawerContent(
+                                signedIn = signedIn,
+                                onSettingsClick = {
+                                    if (backStack.lastOrNull() != TasselRoute.Settings) {
+                                        backStack.add(TasselRoute.Settings)
+                                    }
+                                },
+                                onSignOutClick = {
+                                    authViewModel.signOut()
+                                    signedIn = false
+                                    backStack.add(TasselRoute.Login)
+                                },
+                                onCloseDrawer = {
+                                    scope.launch { drawerState.close() }
                                 }
-                            },
-                            onSignOutClick = {},
-                            onCloseDrawer = {
-                                scope.launch { drawerState.close() }
-                            }
-                        )
+                            )
+                        }
                     }
                 ) {
                     // The frame paints the ground behind the system bars and keeps the content
@@ -98,7 +129,7 @@ class MainActivity : ComponentActivity() {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(tasselColors().ground)
+                            .background(colors.ground)
                             .windowInsetsPadding(WindowInsets.safeDrawing)
                     ) {
                         TasselNavDisplay(
