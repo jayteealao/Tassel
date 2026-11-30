@@ -35,6 +35,7 @@ import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.SmartCollectionsSection
 import xyz.graphitenerd.tassel.ui.SwipeBox
+import xyz.graphitenerd.tassel.ui.rowSwipeActions
 import xyz.graphitenerd.tassel.ui.TasselSearchBar
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
@@ -46,7 +47,7 @@ import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 /**
  * Search, under the "Search" bar that [RecentScreen] draws: the pill with ×, then the results of
  * what the person types, with no submit. Results are the rows of Recents: tap opens the link,
- * a long press selects, a swipe deletes; the matched words are marked and each row names its
+ * a long press selects, a swipe right edits and a swipe left deletes; the matched words are marked and each row names its
  * folder. While a search waits or runs with nothing to show, skeleton rows say so; a failed
  * search offers to try again; no match says so and offers to clear the query.
  */
@@ -59,7 +60,8 @@ fun SearchScreenContent(
     smartCollections: List<SmartCollectionWithCount> = emptyList(),
     onCollectionClick: (SmartCollection) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {},
-    onDelete: (Bookmark) -> Unit = {}
+    onDelete: (Bookmark) -> Unit = {},
+    onEditBookmark: (Long) -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -123,15 +125,21 @@ fun SearchScreenContent(
                 ) { result ->
                     val bookmark = result.bookmark
                     val isSelected = selection.selectedBookmarks.contains(bookmark.id)
+                    val selectionMode = selection.isSelectionMode
+                    val edit = { onEditBookmark(bookmark.id) }
+                    val delete: () -> Unit = { scope.launch { onDelete(bookmark) } }
                     SwipeBox(
                         modifier = gutter,
-                        onDelete = { scope.launch { onDelete(bookmark) } },
-                        onEdit = {}
+                        onDelete = delete,
+                        onEdit = edit,
+                        enabled = !selectionMode
                     ) {
                         BookmarkCard(
                             bookmark = bookmark,
                             isSelected = isSelected,
-                            selectionEnabled = selection.isSelectionMode,
+                            selectionEnabled = selectionMode,
+                            accessibilityActions =
+                                if (selectionMode) emptyList() else rowSwipeActions(edit, delete),
                             query = state.resultsQuery,
                             folderLabel = result.folderLabel,
                             onClick = {

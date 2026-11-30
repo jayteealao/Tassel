@@ -47,6 +47,7 @@ import xyz.graphitenerd.tassel.ui.NestedTopBar
 import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SmartCollectionsSection
 import xyz.graphitenerd.tassel.ui.SwipeBox
+import xyz.graphitenerd.tassel.ui.rowSwipeActions
 import xyz.graphitenerd.tassel.ui.TasselSearchBar
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.components.Notice
@@ -83,7 +84,8 @@ fun RecentScreen(
     onOpenDrawer: () -> Unit = {},
     onNavigateToAddNew: () -> Unit = {},
     onUndoMove: (MoveRecord) -> Unit = {},
-    onMoveSnackbarDone: () -> Unit = {}
+    onMoveSnackbarDone: () -> Unit = {},
+    onEditBookmark: (Long) -> Unit = {}
 ) {
     val selected = recentScreenState.selectedBookmarks
     val snackbarHostState = remember { SnackbarHostState() }
@@ -185,7 +187,8 @@ fun RecentScreen(
             smartCollections = smartCollections,
             onCollectionClick = onCollectionClick,
             onBookmarkOpen = onBookmarkOpen,
-            onAddBookmark = onNavigateToAddNew
+            onAddBookmark = onNavigateToAddNew,
+            onEditBookmark = onEditBookmark
         )
     }
 }
@@ -201,7 +204,8 @@ fun RecentScreenContent(
     smartCollections: List<SmartCollectionWithCount> = emptyList(),
     onCollectionClick: (SmartCollection) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {},
-    onAddBookmark: () -> Unit = {}
+    onAddBookmark: () -> Unit = {},
+    onEditBookmark: (Long) -> Unit = {}
 ) {
     AnimatedContent(
         targetState = recentScreenState.screenState,
@@ -217,7 +221,8 @@ fun RecentScreenContent(
                 smartCollections,
                 onCollectionClick,
                 onBookmarkOpen,
-                onAddBookmark
+                onAddBookmark,
+                onEditBookmark
             )
 
             ScreenState.SEARCH -> SearchScreenContent(
@@ -228,7 +233,8 @@ fun RecentScreenContent(
                 smartCollections = smartCollections,
                 onCollectionClick = onCollectionClick,
                 onBookmarkOpen = onBookmarkOpen,
-                onDelete = deleteAction
+                onDelete = deleteAction,
+                onEditBookmark = onEditBookmark
             )
         }
     }
@@ -244,7 +250,8 @@ private fun RecentBookmarks(
     smartCollections: List<SmartCollectionWithCount>,
     onCollectionClick: (SmartCollection) -> Unit,
     onBookmarkOpen: (Bookmark) -> Unit,
-    onAddBookmark: () -> Unit
+    onAddBookmark: () -> Unit,
+    onEditBookmark: (Long) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -280,15 +287,21 @@ private fun RecentBookmarks(
                     return@items
                 }
                 val isSelected = recentScreenState.selectedBookmarks.contains(bookmark.id)
+                val selectionMode = recentScreenState.isSelectionMode
+                val edit = { onEditBookmark(bookmark.id) }
+                val delete: () -> Unit = { scope.launch(Dispatchers.IO) { deleteAction(bookmark) } }
                 SwipeBox(
                     modifier = gutter,
-                    onDelete = { scope.launch(Dispatchers.IO) { deleteAction(bookmark) } },
-                    onEdit = {}
+                    onDelete = delete,
+                    onEdit = edit,
+                    enabled = !selectionMode
                 ) {
                     BookmarkCard(
                         bookmark = bookmark,
                         isSelected = isSelected,
-                        selectionEnabled = recentScreenState.isSelectionMode,
+                        selectionEnabled = selectionMode,
+                        accessibilityActions =
+                            if (selectionMode) emptyList() else rowSwipeActions(edit, delete),
                         onClick = {
                             if (recentScreenState.isSelectionMode) {
                                 onEvent(RecentsEvent.SelectBookmark(bookmark.id, isSelected))
