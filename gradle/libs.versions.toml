@@ -7,6 +7,9 @@ androidxHilt = "1.4.0"
 composeBom = "2026.11.01"
 firebaseBom = "35.2.0"
 firebaseUi = "9.1.1"
+credentials = "1.6.0"
+googleId = "1.2.1"
+coroutinesPlayServices = "1.11.0"
 googleServices = "4.6.0"
 crashlyticsPlugin = "3.0.8"
 perfPlugin = "2.0.2"
@@ -98,6 +101,10 @@ firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-perf = { module = "com.google.firebase:firebase-perf" }
 firebaseui-auth = { module = "com.firebaseui:firebase-ui-auth", version.ref = "firebaseUi" }
+androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
+androidx-credentials-play-services = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
+googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleId" }
+kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutinesPlayServices" }
 
 fontawesome = { module = "br.com.devsrsouza.compose.icons.android:font-awesome", version.ref = "fontAwesome" }
 androidx-paging-runtime-ktx = { module = "androidx.paging:paging-runtime-ktx", version.ref = "paging" }
