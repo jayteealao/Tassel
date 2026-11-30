@@ -59,8 +59,10 @@ class NewBookmarkViewModelTest {
     @Before
     fun createViewModel() {
         val context = ApplicationProvider.getApplicationContext<Context>()
+        // Queries run on the test dispatcher, so the ViewModel's launches finish before each assert.
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
+            .setQueryCoroutineContext(mainDispatcherRule.testDispatcher)
             .build()
         val scope = TestScope(mainDispatcherRule.testDispatcher)
         repository = BookmarkRepository(

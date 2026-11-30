@@ -3,6 +3,7 @@ package xyz.graphitenerd.tassel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -263,14 +264,16 @@ class FolderSheetControllerTest {
 
     @Test
     fun rows_are_built_on_the_background_dispatcher() {
-        val background = StandardTestDispatcher()
+        val scheduler = TestCoroutineScheduler()
+        val background = StandardTestDispatcher(scheduler)
         val sheet = FolderSheetController(
             repository,
-            TestScope(UnconfinedTestDispatcher()),
+            TestScope(UnconfinedTestDispatcher(scheduler)),
             background
         )
 
         sheet.open(FolderSheetMode.Choose("Home"), 1)
+        assertNull(sheet.state.value.error)
         assertTrue(sheet.state.value.loading)
         assertTrue(sheet.state.value.rows.isEmpty())
 
