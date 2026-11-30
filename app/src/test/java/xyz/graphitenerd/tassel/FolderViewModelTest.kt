@@ -148,21 +148,24 @@ class FolderViewModelTest {
     @Test
     fun the_folder_list_shows_a_new_subfolder_without_a_refresh() {
         viewModel.refreshScreen(2)
-        assertEquals(listOf(3L), viewModel.folders.value.map { it.id })
+        assertEquals(listOf(3L), viewModel.listState.value.rows.map { it.id })
 
         viewModel.insertFolder(BookmarkFolder(id = 9, name = "Archive", parentId = 2))
 
-        assertEquals(listOf("Archive", "Reading"), viewModel.folders.value.map { it.name })
+        assertEquals(listOf("Archive", "Reading"), viewModel.listState.value.rows.map { it.label })
     }
 
     @Test
     fun the_bookmark_list_follows_moves() = runTest {
         viewModel.refreshScreen(2)
-        assertEquals(listOf(104L, 105L), viewModel.bookmarks.value.map { it.id })
+        assertEquals(listOf(104L, 105L), viewModel.listState.value.bookmarks.map { it.id })
 
         repository.moveBookmarks(listOf(101), 2)
 
-        assertEquals(setOf(101L, 104L, 105L), viewModel.bookmarks.value.map { it.id }.toSet())
+        assertEquals(
+            setOf(101L, 104L, 105L),
+            viewModel.listState.value.bookmarks.map { it.id }.toSet()
+        )
     }
 
     @Test
@@ -174,7 +177,7 @@ class FolderViewModelTest {
 
         assertEquals(2L, viewModel.currentFolderId)
         assertEquals(2L, viewModel.currentFolder.value?.id)
-        assertEquals(emptyList<Long>(), viewModel.folders.value.map { it.id })
+        assertEquals(emptyList<Long>(), viewModel.listState.value.rows.map { it.id })
     }
 
     @Test

@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -72,18 +73,6 @@ class FolderViewModel @AssistedInject constructor(
     val currentFolderId: Long
         get() = currentFolderIdFlow.value
 
-    /** The subfolders of the folder on screen, again each time a folder changes. */
-    val folders: StateFlow<List<BookmarkFolder>> = currentFolderIdFlow
-        .flatMapLatest { folderRepository.observeChildFolders(it) }
-        .flowOn(coroutineDispatcher)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    /** The bookmarks of the folder on screen, again each time a bookmark changes. */
-    val bookmarks: StateFlow<List<Bookmark>> = currentFolderIdFlow
-        .flatMapLatest { bookmarkRepository.getBookmarksByFolders(it) }
-        .flowOn(coroutineDispatcher)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
     /** The last folder seen on screen, so a folder deleted under it can fall back to its parent. */
     private var lastShownFolder: BookmarkFolder? = null
 
@@ -121,7 +110,10 @@ class FolderViewModel @AssistedInject constructor(
             combine(
                 folderRepository.observeFolderSummaries(id).map { folderRows(it) },
                 bookmarkRepository.getBookmarksByFolders(id),
-                folderRepository.observeFolder(id).map { folderPath(folderRepository, id) }
+                // A write to another folder emits the same row again: the path is walked only
+                // when this folder itself changed.
+                folderRepository.observeFolder(id).distinctUntilChanged()
+                    .map { folderPath(folderRepository, id) }
             ) { rows, marks, path ->
                 FolderListUi(path = path ?: lastPath, rows = rows, bookmarks = marks)
             }
