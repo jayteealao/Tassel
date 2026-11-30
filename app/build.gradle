@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.crashlytics)
     alias(libs.plugins.firebase.perf)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.androidx.room3)
 }
 
 // Release signing comes from the user-level ~/.gradle/gradle.properties, or from TASSEL_*
@@ -97,8 +98,8 @@ android {
     }
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
+room3 {
+    schemaDirectory("$projectDir/schemas")
 }
 
 composeCompiler {
@@ -145,10 +146,10 @@ dependencies {
     implementation libs.androidx.hilt.work
 
 //    room
-    ksp libs.room.compiler
-    implementation libs.room.runtime
-    implementation libs.room.paging
-    implementation libs.room.ktx
+    ksp libs.room3.compiler
+    implementation libs.room3.runtime
+    implementation libs.room3.paging
+    implementation libs.sqlite.bundled
 
 //    firebase
     implementation platform(libs.firebase.bom)
@@ -189,6 +190,7 @@ dependencies {
     testImplementation libs.kotlinx.coroutines.test
 
     testImplementation libs.robolectric
+    testImplementation libs.room3.testing
     testImplementation platform(libs.compose.bom)
     testImplementation libs.compose.ui.test.junit4
 

@@ -1,7 +1,7 @@
 package xyz.graphitenerd.tassel
 
 import android.content.Context
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.hamcrest.CoreMatchers.equalTo
@@ -40,8 +40,8 @@ class DatabaseEntityReadWriteTest {
         val bookmark: Bookmark = TestUtil.createBookmarks()
 
         bookmarkDao.addBookmark(bookmark)
-        val byRawUrl = bookmarkDao.getBookmark(bookmark.rawUrl)
-        assertThat(byRawUrl[0], equalTo(bookmark))
+        val byId = bookmarkDao.getBookmarkById(bookmark.id)
+        assertThat(byId, equalTo(bookmark))
     }
 }
 

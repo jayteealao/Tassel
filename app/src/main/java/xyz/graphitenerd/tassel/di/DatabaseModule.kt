@@ -1,15 +1,17 @@
 package xyz.graphitenerd.tassel.di
 
 import android.content.Context
-import androidx.room.Room
-import androidx.room.RoomDatabase
-import androidx.sqlite.db.SupportSQLiteDatabase
-import dagger.Binds
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineDispatcher
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.BookmarkDao
 import xyz.graphitenerd.tassel.data.FolderDao
@@ -22,19 +24,23 @@ class DatabaseModule {
     @Singleton
     @Provides
     fun provideAppDatabase(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
+        dispatcher: CoroutineDispatcher
     ): AppDatabase = Room.databaseBuilder(
         context,
         AppDatabase::class.java,
         "AppDatabase"
-    ).addCallback(
-        object : RoomDatabase.Callback() {
-            override fun onCreate(db: SupportSQLiteDatabase) {
-                super.onCreate(db)
-                db.execSQL("INSERT INTO bookmark_folder values ( 1, 'home', NULL);")
+    )
+        .setDriver(BundledSQLiteDriver())
+        .setQueryCoroutineContext(dispatcher)
+        .addCallback(
+            object : RoomDatabase.Callback() {
+                override suspend fun onCreate(connection: SQLiteConnection) {
+                    connection.execSQL("INSERT INTO bookmark_folder VALUES (1, 'home', NULL)")
+                }
             }
-        }
-    ).build()
+        ).build()
+
     @Provides
     fun provideBookmarkDao(appDatabase: AppDatabase): BookmarkDao {
         return appDatabase.bookmarkDao()
@@ -42,6 +48,4 @@ class DatabaseModule {
 
     @Provides
     fun provideFolderDao(appDatabase: AppDatabase): FolderDao = appDatabase.folderDao()
-
 }
-

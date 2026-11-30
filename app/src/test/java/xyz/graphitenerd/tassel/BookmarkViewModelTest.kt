@@ -2,7 +2,7 @@ package xyz.graphitenerd.tassel
 
 import android.content.Context
 import android.os.Build
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.IOException
