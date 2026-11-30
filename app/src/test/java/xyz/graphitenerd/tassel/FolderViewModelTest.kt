@@ -1,6 +1,8 @@
 package xyz.graphitenerd.tassel
 
 import android.os.Build
+import androidx.compose.runtime.State
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
@@ -14,7 +16,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.screens.folders.FolderEvent
 import xyz.graphitenerd.tassel.screens.folders.FolderViewModel
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
@@ -244,5 +248,82 @@ class FolderViewModelTest {
 
         assertEquals(listOf(1L, 1L), listOf(101L, 102L).map { repository.folderOf(it) })
         assertNull(viewModel.lastMove.value)
+    }
+
+    @Test
+    fun undoing_a_delete_restores_the_folder_under_its_parent_with_its_bookmarks() {
+        // A second Work folder, under Programming, holds bookmark 106; Work (2) holds 104 and 105.
+        repository = FakeRepository(
+            sheetTreeBookmarks() + Bookmark(id = 106, rawUrl = "https://f.example", folderId = 7),
+            sheetTreeFolders + BookmarkFolder(id = 7, name = "Work", parentId = 4)
+        )
+        viewModel = FolderViewModel(repository, repository, mainDispatcherRule.testDispatcher)
+        val before = repository.foldersNow().map { it.id }.toSet()
+
+        selectFolder(7)
+        viewModel.deleteSelectedItems()
+        settle()
+        assertTrue(repository.foldersNow().none { it.id == 7L })
+
+        viewModel.undoDelete()
+        settle()
+
+        val restored = repository.foldersNow().single { it.id !in before }
+        assertEquals("Work", restored.name)
+        assertEquals(4L, restored.parentId)
+        assertEquals(restored.id, repository.folderOf(106))
+        assertEquals(listOf(2L, 2L), listOf(104L, 105L).map { repository.folderOf(it) })
+        assertEquals(
+            BookmarkFolder(id = 2, name = "Work", parentId = 1),
+            repository.foldersNow().single { it.id == 2L }
+        )
+        assertTrue(viewModel.deletedFolders.value.isEmpty())
+    }
+
+    @Test
+    fun undoing_the_delete_of_an_empty_folder_changes_no_other_folder() {
+        val others = repository.foldersNow().filterNot { it.id == 3L }
+        val before = repository.foldersNow().map { it.id }.toSet()
+        val placement = sheetTreeBookmarks().associate { it.id to it.folderId }
+
+        selectFolder(3)
+        viewModel.deleteSelectedItems()
+        settle()
+        assertTrue(repository.foldersNow().none { it.name == "Reading" })
+
+        viewModel.undoDelete()
+        settle()
+
+        val restored = repository.foldersNow().single { it.id !in before }
+        assertEquals("Reading", restored.name)
+        assertEquals(2L, restored.parentId)
+        assertEquals(others, repository.foldersNow().filterNot { it.id == restored.id })
+        assertEquals(placement, placement.keys.associateWith { repository.folderOf(it) })
+    }
+
+    /** Selects folder [id] the way the Folders screen does, and waits for the selection. */
+    private fun selectFolder(id: Long) {
+        settle()
+        viewModel.onEvent(FolderEvent.Select(listOf(id), emptyList()))
+        val selection = awaitState(viewModel.selection) { it.folders == listOf(id) }
+        assertEquals(listOf(id), selection.folders)
+    }
+
+    private fun settle() {
+        repeat(3) {
+            Snapshot.sendApplyNotifications()
+            mainDispatcherRule.testDispatcher.scheduler.advanceUntilIdle()
+        }
+    }
+
+    /** The value of [state] once [ready] holds, or its last value after five seconds. */
+    private fun <T> awaitState(state: State<T>, ready: (T) -> Boolean): T {
+        val deadline = System.nanoTime() + 5_000_000_000L
+        settle()
+        while (!ready(state.value) && System.nanoTime() < deadline) {
+            Thread.sleep(5)
+            settle()
+        }
+        return state.value
     }
 }
