@@ -32,6 +32,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.screens.recents.RecentScreen
 import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
@@ -39,6 +40,7 @@ import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 /** What Recents shows while it loads, when it is empty, when it fails, and with bookmarks. */
 @RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class RecentsScreenTest {
 
