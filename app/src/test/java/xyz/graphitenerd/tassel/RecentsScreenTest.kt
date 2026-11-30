@@ -1,0 +1,162 @@
+package xyz.graphitenerd.tassel
+
+import android.os.Build
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
+import androidx.paging.PagingData
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.flowOf
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.screens.recents.RecentScreen
+import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
+import xyz.graphitenerd.tassel.ui.theme.TasselTheme
+
+/** What Recents shows while it loads, when it is empty, when it fails, and with bookmarks. */
+@RunWith(AndroidJUnit4::class)
+@Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
+class RecentsScreenTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val titled = Bookmark(id = 1, rawUrl = "https://www.example.com/a", title = "A page")
+    private val untitled = Bookmark(id = 2, rawUrl = "https://kotlinlang.org/docs/home.html")
+
+    private fun states(refresh: LoadState) = LoadStates(
+        refresh = refresh,
+        prepend = LoadState.NotLoading(endOfPaginationReached = true),
+        append = LoadState.NotLoading(endOfPaginationReached = true)
+    )
+
+    private val loaded = states(LoadState.NotLoading(endOfPaginationReached = true))
+
+    @Composable
+    private fun Screen(
+        data: PagingData<Bookmark>,
+        state: RecentScreenState = RecentScreenState(),
+        onAdd: () -> Unit = {},
+        onUndo: (List<Bookmark>) -> Unit = {}
+    ) {
+        TasselTheme(darkTheme = false) {
+            val items = remember { flowOf(data) }.collectAsLazyPagingItems()
+            RecentScreen(
+                bookmarks = items,
+                recentScreenState = state,
+                onNavigateToAddNew = onAdd,
+                onUndoDelete = onUndo
+            )
+        }
+    }
+
+    @Test
+    fun whileLoadingSkeletonRowsShowAndNoEmptyState() {
+        compose.setContent { Screen(PagingData.empty(states(LoadState.Loading))) }
+        compose.onNodeWithContentDescription("Loading").assertExists()
+        compose.onAllNodesWithText("No bookmarks yet").assertCountEquals(0)
+    }
+
+    @Test
+    fun anEmptyListExplainsAndOffersToAddABookmark() {
+        var added = 0
+        compose.setContent { Screen(PagingData.from(emptyList(), loaded), onAdd = { added++ }) }
+        compose.onNodeWithText("No bookmarks yet").assertExists()
+        compose.onAllNodesWithContentDescription("Loading").assertCountEquals(0)
+        compose.onNodeWithText("Add a bookmark").performClick()
+        assertEquals(1, added)
+    }
+
+    @Test
+    fun aFailedLoadShowsTheNoticeAndNotTheEmptyState() {
+        compose.setContent {
+            Screen(PagingData.empty(states(LoadState.Error(IllegalStateException("disk")))))
+        }
+        compose.onNodeWithText("Couldn't load your bookmarks").assertExists()
+        compose.onAllNodesWithText("No bookmarks yet").assertCountEquals(0)
+    }
+
+    @Test
+    fun rowsShowTheirTitlesAndAnUntitledRowShowsItsHost() {
+        compose.setContent { Screen(PagingData.from(listOf(titled, untitled), loaded)) }
+        compose.onNodeWithText("A page").assertExists()
+        // The host stands in for the missing title and also shows on its own line.
+        compose.onAllNodesWithText("kotlinlang.org", useUnmergedTree = true).assertCountEquals(2)
+        compose.onAllNodesWithText("No bookmarks yet").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Loading").assertCountEquals(0)
+    }
+
+    @Test
+    fun theControlsAreNamedAndImagesAreNotDescribed() {
+        compose.setContent { Screen(PagingData.from(listOf(titled, untitled), loaded)) }
+        compose.onNodeWithContentDescription("Open menu").assertHasClickAction()
+        compose.onNodeWithContentDescription("Add bookmark").assertHasClickAction()
+        compose.onNodeWithContentDescription("Search bookmarks").assertHasClickAction()
+        listOf("thumbnail", "favicon", "image").forEach { word ->
+            compose.onAllNodes(
+                hasContentDescription(word, substring = true, ignoreCase = true),
+                useUnmergedTree = true
+            ).assertCountEquals(0)
+        }
+    }
+
+    @Test
+    fun atDoubleFontSizeTheControlsKeepTheirTargets() {
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                Screen(PagingData.from(listOf(titled, untitled), loaded))
+            }
+        }
+        listOf("Open menu", "Add bookmark", "Search bookmarks").forEach {
+            compose.onNodeWithContentDescription(it).assertTarget(it)
+        }
+        compose.onNodeWithText("A page").assertTarget("row")
+    }
+
+    @Test
+    fun aDeletedBookmarkIsNamedInTheSnackbarAndCanBeUndone() {
+        var undone: List<Bookmark>? = null
+        compose.setContent {
+            Screen(
+                PagingData.from(listOf(untitled), loaded),
+                state = RecentScreenState(deletedBookmarks = listOf(titled)),
+                onUndo = { undone = it }
+            )
+        }
+        compose.onNodeWithText("Deleted “A page”").assertExists()
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(titled), undone)
+    }
+
+    private fun SemanticsNodeInteraction.assertTarget(name: String) {
+        val bounds = getUnclippedBoundsInRoot()
+        assertTrue("$name height ${bounds.height}", bounds.height >= 48.dp)
+        assertTrue("$name width ${bounds.width}", bounds.width >= 48.dp)
+    }
+}

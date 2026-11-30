@@ -278,6 +278,9 @@ private fun RecentBookmarks(
                 }
             }
 
+            // The notice above says the list failed; an empty state would say there is nothing.
+            refresh is LoadState.Error -> Unit
+
             else -> item(key = "empty", contentType = "empty") {
                 EmptyBookmarkFolder(modifier = gutter, onAddBookmark = onAddBookmark)
             }

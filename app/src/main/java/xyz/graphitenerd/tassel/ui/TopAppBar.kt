@@ -110,7 +110,13 @@ fun HomeAppBar(
 /** A 48 dp icon button of a top bar; [label] is its spoken name. */
 @Composable
 private fun BarIconButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.focusOutline()) {
+    // The Material button draws 40 dp; the whole 48 dp target is the button here.
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .size(DesignTokens.Size.sizeTarget)
+            .focusOutline()
+    ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
@@ -183,7 +189,12 @@ fun TasselSearchBar(
             Text(text = "Search", fontSize = DesignTokens.Type.textMd)
         },
         trailingIcon = {
-            IconButton(onClick = search, modifier = Modifier.focusOutline()) {
+            IconButton(
+                onClick = search,
+                modifier = Modifier
+                    .size(DesignTokens.Size.sizeTarget)
+                    .focusOutline()
+            ) {
                 Icon(
                     imageVector = Icons.Filled.Search,
                     contentDescription = "Search bookmarks",
