@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
@@ -317,7 +318,10 @@ private fun StatusLine(text: String, failed: Boolean) {
     }
 }
 
-/** The page title, or what stands in its place; it wraps in full, with no line limit. */
+/**
+ * The page title, or what stands in its place, cut at three lines so the confirmation stays a
+ * glance. A screen reader still reads the whole title.
+ */
 @Composable
 private fun TitleLine(text: String) {
     Text(
@@ -325,18 +329,22 @@ private fun TitleLine(text: String) {
         color = tasselColors().text,
         fontSize = DesignTokens.Type.textMd,
         lineHeight = DesignTokens.Type.textMd * TITLE_LEADING,
-        fontWeight = FontWeight.Medium
+        fontWeight = FontWeight.Medium,
+        maxLines = TITLE_MAX_LINES,
+        overflow = TextOverflow.Ellipsis
     )
 }
 
-/** The link or the site, which wraps anywhere so a long link is shown whole. */
+/** The link or the site, cut at two lines; a screen reader still reads the whole link. */
 @Composable
 private fun LinkLine(text: String) {
     Text(
         text = text,
         color = tasselColors().textSecondary,
         fontSize = DesignTokens.Type.textSm,
-        lineHeight = DesignTokens.Type.textSm * BODY_LEADING
+        lineHeight = DesignTokens.Type.textSm * BODY_LEADING,
+        maxLines = LINK_MAX_LINES,
+        overflow = TextOverflow.Ellipsis
     )
 }
 
@@ -352,3 +360,6 @@ private fun Actions(content: @Composable () -> Unit) {
 /** Leading of titles and of body text, from the type scale of the design. */
 private const val TITLE_LEADING = 1.25f
 private const val BODY_LEADING = 1.45f
+
+private const val TITLE_MAX_LINES = 3
+private const val LINK_MAX_LINES = 2
