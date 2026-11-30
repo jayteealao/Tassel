@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -43,6 +42,8 @@ import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.ArrowDown
 import compose.icons.fontawesomeicons.solid.ArrowLeft
 import compose.icons.fontawesomeicons.solid.Folder
+import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
 data class FileTree(
     val folderName: String = "home",
@@ -72,8 +73,12 @@ fun FolderDropDownMenu(
 
     val borderModifier = Modifier
         .fillMaxWidth()
-        .border(width = 1.dp, color = Color.Black, shape = RoundedCornerShape(16.dp))
-        .clip(RoundedCornerShape(16.dp))
+        .border(
+            width = 1.dp,
+            color = tasselColors().border,
+            shape = RoundedCornerShape(DesignTokens.Radius.radiusLg)
+        )
+        .clip(RoundedCornerShape(DesignTokens.Radius.radiusLg))
 
 
 
@@ -98,7 +103,7 @@ fun FolderDropDownMenu(
                     modifier = borderModifier
                         .heightIn(max = 500.dp)
                         .verticalScroll(scrollState)
-                        .background(Color.White)
+                        .background(tasselColors().surfaceRaised)
                 ) {
                     FolderSelectorCard(fileTree, isHeader = true,
                         onNavigate = onNavigate //hopefully, this should navigate back up
@@ -142,7 +147,7 @@ fun FolderSelectorCard(
     ) {
         Row(
             modifier = Modifier
-                .then(if (isSelected && !isHeader) Modifier.background(Color.Green) else Modifier)
+                .then(if (isSelected && !isHeader) Modifier.background(tasselColors().accentSoft) else Modifier)
                 .padding(start = 8.dp, bottom = 4.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start
@@ -210,7 +215,7 @@ private fun TrailingIcon(hasChildren: Boolean, isHeader: Boolean, onClick: () ->
 private fun RowScope.FolderSelectorText(fileTree: FileTree, isHeader: Boolean, ) {
         Text(
             text = fileTree.folderName,
-            color = if (isHeader) Color.Gray else Color.Unspecified,
+            color = if (isHeader) tasselColors().textSecondary else tasselColors().text,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier

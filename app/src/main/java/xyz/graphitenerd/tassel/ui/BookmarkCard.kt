@@ -32,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -46,6 +45,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -61,7 +61,7 @@ fun BookmarkCard(
         modifier = modifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .background(Color.White)
+            .background(tasselColors().surface)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongPress
@@ -71,7 +71,7 @@ fun BookmarkCard(
     ) {
         Box(
             modifier = Modifier
-                .background(Color.White)
+                .background(tasselColors().surface)
                 .padding(vertical = 12.dp, horizontal = 8.dp)
         ) {
             Row(
@@ -133,7 +133,7 @@ fun BookmarkCard(
                     Text(
                         text = bookmark.rawUrl,
                         style = MaterialTheme.typography.subtitle2,
-                        color = Color.LightGray,
+                        color = tasselColors().textSecondary,
                         fontSize = 12.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis

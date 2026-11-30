@@ -26,11 +26,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,25 +59,26 @@ fun SwipeBox(
     val haptic = LocalHapticFeedback.current
     var icon = remember { mutableStateOf(Icons.Outlined.Delete) }
     var alignment = remember { mutableStateOf(Alignment.CenterEnd) }
-    var color = remember { mutableStateOf(Color.Red) }
+    val colors = tasselColors()
+    var color = remember { mutableStateOf(colors.error) }
 
     when (swipeState.dismissDirection) {
         SwipeToDismissBoxValue.EndToStart -> {
             icon.value = Icons.Outlined.Delete
             alignment.value = Alignment.CenterEnd
-            color.value = MaterialTheme.colorScheme.errorContainer
+            color.value = colors.error
         }
 
         SwipeToDismissBoxValue.StartToEnd -> {
             icon.value = Icons.Outlined.Edit
             alignment.value = Alignment.CenterStart
-            color.value = Color.Green.copy(alpha = 0.3f)
+            color.value = colors.accent
         }
 
         SwipeToDismissBoxValue.Settled -> {
             icon.value = Icons.Outlined.Delete
             alignment.value = Alignment.CenterEnd
-            color.value = MaterialTheme.colorScheme.errorContainer
+            color.value = colors.error
         }
     }
 
@@ -118,7 +119,9 @@ fun SwipeBox(
             ) {
                 Icon(
                     modifier = Modifier.minimumInteractiveComponentSize(),
-                    imageVector = icon.value, contentDescription = null
+                    imageVector = icon.value,
+                    contentDescription = null,
+                    tint = colors.textOnAccent
                 )
             }
         }

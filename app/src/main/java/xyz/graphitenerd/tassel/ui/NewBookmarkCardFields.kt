@@ -8,12 +8,12 @@ import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 @Composable
 fun OutlinedTextFieldWithLabel(
@@ -29,7 +29,7 @@ fun OutlinedTextFieldWithLabel(
         )
         Card(
             shape = RoundedCornerShape(50, 50, 50, 50),
-            border = BorderStroke(1.dp, Color.Black),
+            border = BorderStroke(1.dp, tasselColors().border),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp)
@@ -38,7 +38,7 @@ fun OutlinedTextFieldWithLabel(
                 value = value,
                 onValueChange = onValueChange,
                 colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = Color.White
+                    backgroundColor = tasselColors().surfaceRaised
                 )
             )
         }
@@ -64,7 +64,7 @@ fun Content(
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp
             )
-            Divider(color = Color.Black)
+            Divider(color = tasselColors().hairline)
             Spacer(modifier = Modifier.height(20.dp))
             OutlinedTextFieldWithLabel(
                 value = titleValue,
@@ -83,8 +83,8 @@ fun Content(
                 modifier = Modifier.padding(bottom = 16.dp),
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
-                    backgroundColor = Color.DarkGray,
-                    contentColor = Color.White
+                    backgroundColor = tasselColors().accent,
+                    contentColor = tasselColors().textOnAccent
                 ),
                 contentPadding = PaddingValues(40.dp, 0.dp)
             ) {
@@ -101,10 +101,10 @@ fun BetterTextField() {
         "",
         {},
         modifier = Modifier,
-        cursorBrush = SolidColor(Color.Black)
+        cursorBrush = SolidColor(tasselColors().text)
     ) { innerTextField ->
         Card(
-            border = BorderStroke(2.dp, Color.Black),
+            border = BorderStroke(2.dp, tasselColors().border),
             shape = RoundedCornerShape(25),
             modifier = Modifier
                 .fillMaxWidth()

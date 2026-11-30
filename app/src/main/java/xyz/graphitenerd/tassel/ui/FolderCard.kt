@@ -23,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -72,7 +71,7 @@ fun FolderCard(
                 if (isSelected) {
                     Modifier.border(
                         2.dp,
-                        Color.Black,
+                        tasselColors().border,
                         androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
                     )
                 } else {
@@ -119,7 +118,7 @@ fun FolderCard(
             }
             Divider(
                 modifier = Modifier.padding(horizontal = 2.dp),
-                color = Color.Black
+                color = tasselColors().hairline
             )
         }
     }

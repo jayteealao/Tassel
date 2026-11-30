@@ -18,12 +18,13 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
+import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
@@ -40,9 +41,9 @@ fun SmartCollectionCard(
         modifier = modifier
             .height(44.dp),
         elevation = 0.dp,
-        shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(1.dp, Color.Black),
-        backgroundColor = Color.White
+        shape = RoundedCornerShape(DesignTokens.Radius.radiusFull),
+        border = BorderStroke(1.dp, tasselColors().border),
+        backgroundColor = tasselColors().surface
     ) {
         Row(
             modifier = Modifier
@@ -54,21 +55,21 @@ fun SmartCollectionCard(
                 imageVector = collection.icon,
                 contentDescription = collection.title,
                 modifier = Modifier.size(20.dp),
-                tint = Color.Black
+                tint = tasselColors().text
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = collection.title,
                 style = MaterialTheme.typography.body2,
                 fontWeight = FontWeight.Medium,
-                color = Color.Black
+                color = tasselColors().text
             )
             if (count > 0) {
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "($count)",
                     style = MaterialTheme.typography.body2,
-                    color = Color.Gray
+                    color = tasselColors().textSecondary
                 )
             }
         }
@@ -90,9 +91,9 @@ fun CompactSmartCollectionCard(
         modifier = modifier
             .height(40.dp),
         elevation = 0.dp,
-        shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, Color.Black),
-        backgroundColor = Color.White
+        shape = RoundedCornerShape(DesignTokens.Radius.radiusFull),
+        border = BorderStroke(1.dp, tasselColors().border),
+        backgroundColor = tasselColors().surface
     ) {
         Row(
             modifier = Modifier
@@ -104,21 +105,21 @@ fun CompactSmartCollectionCard(
                 imageVector = collection.icon,
                 contentDescription = collection.title,
                 modifier = Modifier.size(18.dp),
-                tint = Color.Black
+                tint = tasselColors().text
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = collection.title,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Black
+                color = tasselColors().text
             )
             if (count > 0) {
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = "($count)",
                     fontSize = 13.sp,
-                    color = Color.Gray
+                    color = tasselColors().textSecondary
                 )
             }
         }
