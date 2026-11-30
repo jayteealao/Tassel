@@ -80,7 +80,7 @@ fun SelectionTopBar(
             IconButton(onClick = onMoveToFolder) {
                 Icon(
                     imageVector = Icons.Outlined.FolderOpen,
-                    contentDescription = "Move to folder",
+                    contentDescription = "Move to another folder",
                     tint = Color.Black,
                     modifier = Modifier.size(24.dp)
                 )
