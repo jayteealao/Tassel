@@ -134,8 +134,9 @@ fun FormTextField(
                 ),
                 cursorBrush = SolidColor(colors.text),
                 interactionSource = interaction,
+                // The padding sits inside the field, so the whole box height is its touch target.
                 decorator = TextFieldDecorator { innerTextField ->
-                    Box {
+                    Box(Modifier.padding(vertical = DesignTokens.Space.space3)) {
                         if (state.text.isEmpty() && placeholder != null) {
                             Text(
                                 text = placeholder,
@@ -150,7 +151,7 @@ fun FormTextField(
                 },
                 modifier = Modifier
                     .weight(1f)
-                    .padding(vertical = DesignTokens.Space.space3)
+                    .heightIn(min = DesignTokens.Size.sizeControl)
                     .semantics {
                         contentDescription = label
                         if (error != null) error(error)
