@@ -147,6 +147,7 @@ dependencies {
 //    coil
     implementation libs.coil.compose
     implementation libs.coil.svg
+    implementation libs.coil.network.okhttp
 
 //    hilt
     implementation libs.hilt.android
@@ -200,6 +201,7 @@ dependencies {
 
     testImplementation libs.robolectric
     testImplementation libs.room3.testing
+    testImplementation libs.coil.test
     testImplementation platform(libs.compose.bom)
     testImplementation libs.compose.ui.test.junit4
 

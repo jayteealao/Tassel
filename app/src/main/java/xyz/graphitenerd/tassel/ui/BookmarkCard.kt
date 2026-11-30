@@ -35,14 +35,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
 import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.model.Bookmark
 
@@ -89,16 +90,9 @@ fun BookmarkCard(
                 }
 
                 // Bookmark thumbnail
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(bookmark.imageUrl)
-                        .size(600)
-                        .crossfade(true)
-                        .build(),
-                    placeholder = painterResource(R.drawable.placeholder),
-                    fallback = painterResource(R.drawable.placeholder),
+                BookmarkThumbnail(
+                    url = bookmark.imageUrl,
                     contentDescription = "thumbnail",
-                    contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .clip(RectangleShape)
                         .size(72.dp)
@@ -125,16 +119,9 @@ fun BookmarkCard(
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        AsyncImage(
-                            model = ImageRequest.Builder(LocalContext.current)
-                                .data(bookmark.favIcon)
-                                .size(48)
-                                .crossfade(true)
-                                .build(),
-                            placeholder = painterResource(R.drawable.placeholder),
-                            fallback = painterResource(R.drawable.placeholder),
+                        BookmarkThumbnail(
+                            url = bookmark.favIcon,
                             contentDescription = "favicon",
-                            contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .clip(RectangleShape)
                                 .size(24.dp)
@@ -155,6 +142,28 @@ fun BookmarkCard(
             }
         }
     }
+}
+
+/**
+ * A bookmark's image. The request carries no fixed size, so Coil decodes it at the size of the
+ * box it is drawn in, not larger.
+ */
+@Composable
+internal fun BookmarkThumbnail(
+    url: String?,
+    contentDescription: String,
+    modifier: Modifier,
+    imageLoader: ImageLoader = SingletonImageLoader.get(LocalPlatformContext.current)
+) {
+    AsyncImage(
+        model = url,
+        contentDescription = contentDescription,
+        imageLoader = imageLoader,
+        modifier = modifier,
+        placeholder = painterResource(R.drawable.placeholder),
+        fallback = painterResource(R.drawable.placeholder),
+        contentScale = ContentScale.Fit
+    )
 }
 
 @Composable
