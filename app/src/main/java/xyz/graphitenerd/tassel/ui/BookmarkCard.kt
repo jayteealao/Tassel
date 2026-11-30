@@ -30,6 +30,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,6 +45,7 @@ import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.ui.components.focusOutline
 import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.search.highlightMatches
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
@@ -51,6 +53,8 @@ import xyz.graphitenerd.tassel.ui.theme.TasselTheme
  * A bookmark in a list: a flat row with the site tile, a title of up to two lines, the host under
  * it and an ink rule below. The list around it supplies the gutter. Tapping opens, a long press
  * starts selection; in selection mode a check shows and a selected row takes the soft ink ground.
+ * In search results, the words of [query] are marked in the title and the host, and
+ * [folderLabel] names the folder after the host ("· in Rust / Articles").
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -60,11 +64,19 @@ fun BookmarkCard(
     isSelected: Boolean = false,
     selectionEnabled: Boolean = false,
     onClick: () -> Unit = {},
-    onLongPress: () -> Unit = {}
+    onLongPress: () -> Unit = {},
+    query: String = "",
+    folderLabel: String? = null
 ) {
     val colors = tasselColors()
     val title = bookmarkRowTitle(bookmark)
     val host = bookmarkHost(bookmark)
+    // The whole title is marked and the text then cut, so a match is never split by the ellipsis.
+    val titleText = highlightMatches(title.text, query)
+    val hostText = buildAnnotatedString {
+        append(highlightMatches(host, query))
+        if (folderLabel != null) append(" · in $folderLabel")
+    }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -93,7 +105,7 @@ fun BookmarkCard(
             SiteTile(host = host, favIcon = bookmark.favIcon)
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = title.text,
+                    text = titleText,
                     color = if (title.isFallback) colors.textSecondary else colors.text,
                     fontSize = DesignTokens.Type.textMd,
                     fontWeight = if (title.isFallback) FontWeight.Normal else FontWeight.Medium,
@@ -102,7 +114,7 @@ fun BookmarkCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = host,
+                    text = hostText,
                     color = colors.textSecondary,
                     fontSize = DesignTokens.Type.textSm,
                     maxLines = 1,
