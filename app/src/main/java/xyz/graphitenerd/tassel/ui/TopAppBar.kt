@@ -1,11 +1,16 @@
 package xyz.graphitenerd.tassel.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,15 +20,16 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -31,6 +37,9 @@ import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
+import xyz.graphitenerd.tassel.ui.components.focusOutline
+import xyz.graphitenerd.tassel.ui.components.tasselColors
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
 @Composable
 fun HomeAppBar(
@@ -42,8 +51,9 @@ fun HomeAppBar(
     onClickSecondary: () -> Unit = {},
     onClickActionButton: () -> Unit
 ) {
+    val colors = tasselColors()
     TopAppBar(
-        backgroundColor = Color.White,
+        backgroundColor = colors.surface,
         elevation = 0.dp
     ) {
         Row(
@@ -56,14 +66,14 @@ fun HomeAppBar(
                 Icon(
                     imageVector = Icons.Default.Menu,
                     contentDescription = "Open menu",
-                    tint = Color.Black,
+                    tint = colors.text,
                     modifier = Modifier.size(33.dp)
                 )
             }
             Text(
                 modifier = Modifier.align(Alignment.CenterVertically),
                 text = "Tassels",
-                color = Color.Black,
+                color = colors.text,
                 style = MaterialTheme.typography.h4
             )
 
@@ -73,7 +83,7 @@ fun HomeAppBar(
                         Icon(
                             painter = secondaryIcon,
                             contentDescription = secondaryLabel,
-                            tint = Color.Black,
+                            tint = colors.text,
                             modifier = Modifier.size(28.dp)
                         )
                     }
@@ -82,12 +92,53 @@ fun HomeAppBar(
                     Icon(
                         painter = actionIcon,
                         contentDescription = actionLabel,
-                        tint = Color.Black,
+                        tint = colors.text,
                         modifier = Modifier.size(if (secondaryIcon != null) 28.dp else 33.dp)
                     )
                 }
             }
         }
+    }
+}
+
+/**
+ * The top bar of a screen below the first level: Back, the screen's title, and a 1 dp ink rule
+ * under it inside the gutter.
+ */
+@Composable
+fun NestedTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = tasselColors()
+    Column(modifier.fillMaxWidth().background(colors.surface)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = DesignTokens.Size.sizeTarget)
+                .padding(horizontal = DesignTokens.Space.space1),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack, modifier = Modifier.focusOutline()) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = colors.text,
+                    modifier = Modifier.size(DesignTokens.Size.sizeIcon)
+                )
+            }
+            Text(
+                text = title,
+                color = colors.text,
+                fontSize = DesignTokens.Type.textXl,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = DesignTokens.Space.space2)
+            )
+        }
+        Box(
+            Modifier
+                .padding(horizontal = DesignTokens.Space.gutter)
+                .fillMaxWidth()
+                .height(DesignTokens.Radius.hairlineWidth)
+                .background(colors.hairline)
+        )
     }
 }
 
@@ -131,10 +182,15 @@ fun TasselSearchBar(
             .fillMaxWidth()
             .wrapContentHeight(),
         colors = TextFieldDefaults.outlinedTextFieldColors(
-            backgroundColor = Color.White,
-            unfocusedBorderColor = Color.Black
+            textColor = tasselColors().text,
+            backgroundColor = tasselColors().surface,
+            unfocusedBorderColor = tasselColors().border,
+            focusedBorderColor = tasselColors().focus,
+            cursorColor = tasselColors().text,
+            placeholderColor = tasselColors().textSecondary,
+            trailingIconColor = tasselColors().text
         ),
-        shape = RoundedCornerShape(50),
+        shape = RoundedCornerShape(DesignTokens.Radius.radiusFull),
         singleLine = true
 
     )
@@ -153,13 +209,13 @@ fun SearchContent(
     ) {
         item {
             Divider(
-                color = Color.Black
+                color = tasselColors().hairline
             )
             Spacer(modifier = Modifier.height(20.dp))
             TasselSearchBar(searchScreenState, onEvent) // TODO: shared content animation
             Spacer(modifier = Modifier.height(20.dp))
             Divider(
-                color = Color.Black
+                color = tasselColors().hairline
             )
         }
         items(
@@ -168,7 +224,7 @@ fun SearchContent(
         ) {
             BookmarkCard(bookmark = it)
             Divider(
-                color = Color.Black
+                color = tasselColors().hairline
             )
         }
     }
