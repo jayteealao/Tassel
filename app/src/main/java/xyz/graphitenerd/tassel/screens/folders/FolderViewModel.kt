@@ -1,14 +1,11 @@
 package xyz.graphitenerd.tassel.screens.folders
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,16 +17,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.DeletedFolderWithBookmarks
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.HOME_FOLDER_ID
-import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -97,6 +93,9 @@ class FolderViewModel @Inject constructor(
 
     /** The folder sheet that Recents and Folders share; only one of them shows it at a time. */
     val folderSheet = FolderSheetController(folderRepository, viewModelScope, coroutineDispatcher)
+
+    private val mover =
+        FolderMoveController(bookmarkRepository, folderRepository, folderSheet, viewModelScope, coroutineDispatcher)
 
     init {
         viewModelScope.launch {
@@ -320,78 +319,18 @@ class FolderViewModel @Inject constructor(
 
     // ========== End Multiselect Functions ==========
 
-    private var moveJob: Job? = null
-
     /** Opens the folder sheet to move [bookmarkIds] (and [folderIds]) away from [fromLabel]. */
     fun openMoveSheet(
         bookmarkIds: List<Long>,
         fromLabel: String,
         folderIds: Set<Long> = emptySet()
-    ) {
-        folderSheet.open(
-            FolderSheetMode.Move(
-                count = bookmarkIds.size + folderIds.size,
-                fromLabel = fromLabel,
-                excludedFolderIds = folderIds
-            ),
-            HOME_FOLDER_ID
-        )
-    }
+    ) = mover.open(bookmarkIds, fromLabel, folderIds)
 
     /**
      * Moves [bookmarkIds] and [folderIds] into the folder the sheet confirms. Items already there
      * stay as they are; with nothing to move the sheet just closes. A failure keeps the sheet open
      * with an error and moves no bookmark. [onDone] runs after a successful move.
      */
-    fun confirmMove(bookmarkIds: List<Long>, folderIds: List<Long>, onDone: () -> Unit) {
-        val target = folderSheet.confirmTarget() ?: return
-        if (moveJob?.isActive == true) return
-        folderSheet.clearError()
-        moveJob = viewModelScope.launch {
-            try {
-                withContext(coroutineDispatcher) {
-                    if (isInsideMovedFolders(target.id, folderIds)) return@withContext
-                    val bookmarks = bookmarkRepository.getBookmarksById(bookmarkIds)
-                        .filter { it.folderId != target.id }
-                        .map { it.id }
-                    val folders = folderIds
-                        .filter { it != HOME_FOLDER_ID && it != target.id }
-                        .map { folderRepository.getFolderById(it) }
-                        .filter { it.parentId != target.id }
-                    if (bookmarks.isNotEmpty()) {
-                        bookmarkRepository.moveBookmarks(
-                            bookmarks,
-                            target.id
-                        )
-                    }
-                    if (folders.isNotEmpty()) {
-                        folderRepository.updateFolders(
-                            folders.map {
-                                it.copy(parentId = target.id)
-                            }
-                        )
-                    }
-                }
-                folderSheet.dismiss()
-                onDone()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e("FolderViewModel", "move failed", e)
-                folderSheet.showError(SheetError.MoveFailed)
-            }
-        }
-    }
-
-    /** True when [targetId] is one of [folderIds] or inside one of them, where a folder cannot move. */
-    private suspend fun isInsideMovedFolders(targetId: Long, folderIds: List<Long>): Boolean {
-        if (folderIds.isEmpty()) return false
-        var id: Long? = targetId
-        var depth = 0
-        while (id != null && depth++ < 64) {
-            if (id in folderIds) return true
-            id = folderRepository.getFolderById(id).parentId
-        }
-        return false
-    }
+    fun confirmMove(bookmarkIds: List<Long>, folderIds: List<Long>, onDone: () -> Unit) =
+        mover.confirm(bookmarkIds, folderIds, onDone)
 }
