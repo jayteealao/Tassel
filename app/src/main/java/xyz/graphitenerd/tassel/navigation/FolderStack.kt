@@ -30,3 +30,20 @@ fun MutableList<NavKey>.popToFolder(path: List<Long>, targetId: Long) {
     while (size > start) removeAt(lastIndex)
     path.take(depth + 1).forEach { add(TasselRoute.Folders(it)) }
 }
+
+/**
+ * Shows folder [folderId] in the detail pane beside the folder list of a wide window.
+ *
+ * When the top two entries are folder levels (the list and the detail), the detail is replaced, so
+ * picking a sibling folder in the list does not stack up levels; it is left as it is when it already
+ * shows [folderId]. Otherwise (Home alone) the folder is pushed, and becomes the detail.
+ */
+fun MutableList<NavKey>.showFolderBeside(folderId: Long) {
+    val top = lastOrNull()
+    val below = getOrNull(size - 2)
+    if (top is TasselRoute.Folders && below is TasselRoute.Folders) {
+        if (top.folderId != folderId) this[lastIndex] = TasselRoute.Folders(folderId)
+    } else {
+        add(TasselRoute.Folders(folderId))
+    }
+}
