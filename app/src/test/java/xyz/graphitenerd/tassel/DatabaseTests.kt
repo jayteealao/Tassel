@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.hamcrest.CoreMatchers.equalTo
@@ -17,12 +18,11 @@ import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.BookmarkDao
 import xyz.graphitenerd.tassel.model.Bookmark
-import java.io.IOException
 
+// @RunWith(RobolectricTestRunner::class)
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)
 @Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
-//@RunWith(RobolectricTestRunner::class)
 class DatabaseEntityReadWriteTest {
     private lateinit var bookmarkDao: BookmarkDao
     private lateinit var db: AppDatabase
@@ -31,7 +31,8 @@ class DatabaseEntityReadWriteTest {
     fun createDb() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(
-            context, AppDatabase::class.java
+            context,
+            AppDatabase::class.java
         ).allowMainThreadQueries()
             .build()
         bookmarkDao = db.bookmarkDao()
@@ -57,7 +58,7 @@ class DatabaseEntityReadWriteTest {
 
 class TestUtil {
     companion object {
-        fun createBookmarks(): Bookmark  = Bookmark(
+        fun createBookmarks(): Bookmark = Bookmark(
             rawUrl = "https://developer.android.com/reference/kotlin/androidx/compose/ui/Modifier"
         )
     }
