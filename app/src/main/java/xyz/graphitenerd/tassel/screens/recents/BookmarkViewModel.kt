@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,18 +23,19 @@ import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 import xyz.graphitenerd.tassel.service.AccountService
 import xyz.graphitenerd.tassel.service.StorageService
-import javax.inject.Inject
 
+@Suppress("ktlint:standard:backing-property-naming")
 @HiltViewModel
 class BookmarkViewModel @Inject constructor(
     private val bookmarkRepository: BookmarkRepository,
     private val folderRepository: FolderRepository,
     private val storageService: StorageService,
     private val accountService: AccountService
-    //TODO: inject coroutine dispatcher, best practice
+    // TODO: inject coroutine dispatcher, best practice
 ) : ViewModel() {
 
-    val bookmarksPagingData: StateFlow<PagingData<Bookmark>> = bookmarkRepository.bookmarksPagingData()
+    val bookmarksPagingData: StateFlow<PagingData<Bookmark>> =
+        bookmarkRepository.bookmarksPagingData()
             .cachedIn(viewModelScope)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PagingData.empty())
 
@@ -84,19 +86,20 @@ class BookmarkViewModel @Inject constructor(
         _isSelectionMode,
         deletedBookmarks,
         _screenState
-    ) { selectedBookmarks, isSelectionMode, deletedBookmarks, screenState -> RecentScreenState(
-        selectedBookmarks = selectedBookmarks,
-        isSelectionMode = isSelectionMode,
-        deletedBookmarks = deletedBookmarks,
-        onSelectBookmark = ::onSelectBookmark,
-        toggleSelectionMode = ::toggleSelectionMode,
-        clearSelectedBookmarks = ::clearSelectedBookmarks,
-        deleteBookmarks = ::deleteBookmark,
-        addBookmarks = ::addBookmarks,
-        selectAllBookmarks = ::selectAllBookmarks,
-        screenState = screenState
-    ) }.stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5000), RecentScreenState())
+    ) { selectedBookmarks, isSelectionMode, deletedBookmarks, screenState ->
+        RecentScreenState(
+            selectedBookmarks = selectedBookmarks,
+            isSelectionMode = isSelectionMode,
+            deletedBookmarks = deletedBookmarks,
+            onSelectBookmark = ::onSelectBookmark,
+            toggleSelectionMode = ::toggleSelectionMode,
+            clearSelectedBookmarks = ::clearSelectedBookmarks,
+            deleteBookmarks = ::deleteBookmark,
+            addBookmarks = ::addBookmarks,
+            selectAllBookmarks = ::selectAllBookmarks,
+            screenState = screenState
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), RecentScreenState())
 
     private fun toggleSelectionMode() {
         _isSelectionMode.value = !_isSelectionMode.value
@@ -133,7 +136,7 @@ class BookmarkViewModel @Inject constructor(
         }
     }
 
-    /**
+    /*
      * Initialization block for the ViewModel.
      *
      * - Initializes user storage by setting the user ID in the storage service if a user is logged in.
@@ -145,7 +148,9 @@ class BookmarkViewModel @Inject constructor(
         viewModelScope.launch {
             var previouslyEmpty = true
             recentScreenStateFlow.collectIndexed { index, value ->
-                if (!previouslyEmpty && value.selectedBookmarks.isEmpty() && value.isSelectionMode) {
+                if (!previouslyEmpty && value.selectedBookmarks.isEmpty() &&
+                    value.isSelectionMode
+                ) {
                     _isSelectionMode.value = false
                     previouslyEmpty = true
                 } else {
@@ -204,13 +209,14 @@ class BookmarkViewModel @Inject constructor(
         _searchQuery,
         _searchResults,
         _showSearchResults
-    ) { searchQuery, searchResults, isSearchActive -> SearchScreenState(
-        searchQuery = searchQuery,
-        searchResults = searchResults,
-        showSearchResults = isSearchActive,
-        onQueryChange = ::onQueryChange,
-        toggleShowSearchResults = ::onExpandedChange,
-        searchBookmarks = ::searchBookmarks
+    ) { searchQuery, searchResults, isSearchActive ->
+        SearchScreenState(
+            searchQuery = searchQuery,
+            searchResults = searchResults,
+            showSearchResults = isSearchActive,
+            onQueryChange = ::onQueryChange,
+            toggleShowSearchResults = ::onExpandedChange,
+            searchBookmarks = ::searchBookmarks
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchScreenState())
 
@@ -224,11 +230,10 @@ class BookmarkViewModel @Inject constructor(
                 emptyList()
             )
 
-    fun getSmartCollectionBookmarks(collection: SmartCollection): StateFlow<PagingData<Bookmark>> {
-        return bookmarkRepository.getSmartCollectionBookmarks(collection)
+    fun getSmartCollectionBookmarks(collection: SmartCollection): StateFlow<PagingData<Bookmark>> =
+        bookmarkRepository.getSmartCollectionBookmarks(collection)
             .cachedIn(viewModelScope)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PagingData.empty())
-    }
 
     fun toggleReadStatus(bookmark: Bookmark) {
         bookmarkRepository.updateReadStatus(bookmark.rawUrl, !bookmark.isRead)
@@ -241,7 +246,6 @@ class BookmarkViewModel @Inject constructor(
     fun trackBookmarkOpen(bookmark: Bookmark) {
         bookmarkRepository.incrementOpenCount(bookmark.rawUrl)
     }
-
 }
 
 data class RecentScreenState(
@@ -263,7 +267,7 @@ data class SearchScreenState(
     val showSearchResults: Boolean = false,
     val toggleShowSearchResults: (Boolean) -> Unit = {},
     val searchResults: List<Bookmark> = emptyList(),
-    val searchBookmarks: () -> Unit = {},
+    val searchBookmarks: () -> Unit = {}
 )
 
 enum class ScreenState {

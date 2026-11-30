@@ -3,7 +3,6 @@ package xyz.graphitenerd.tassel.service
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 
-
 interface StorageService {
     fun isUserSet(): Boolean
 
@@ -21,17 +20,15 @@ interface StorageService {
 
     fun syncBookmarksFromFirebase(
         onError: (Throwable) -> Unit = {},
-        onResult: (List<Bookmark>) -> Unit,
+        onResult: (List<Bookmark>) -> Unit
     )
 
     fun syncFoldersFromFirebase(
         onError: (Throwable) -> Unit = {},
-        onResult: (List<BookmarkFolder>) -> Unit,
+        onResult: (List<BookmarkFolder>) -> Unit
     )
 
-    suspend fun syncFoldersToCloud(
-        folders: List<BookmarkFolder>
-    )
+    suspend fun syncFoldersToCloud(folders: List<BookmarkFolder>)
 
     suspend fun saveBookmark(bookmark: Bookmark, onSuccess: (Bookmark) -> Unit = {})
     fun setUserId(userId: String)
