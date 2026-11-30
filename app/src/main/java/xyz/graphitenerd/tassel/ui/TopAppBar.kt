@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -107,7 +108,7 @@ fun HomeAppBar(
 
 /** A 48 dp icon button of a top bar; [label] is its spoken name. */
 @Composable
-private fun BarIconButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+internal fun BarIconButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     // The Material button draws 40 dp; the whole 48 dp target is the button here.
     IconButton(
         onClick = onClick,
@@ -125,11 +126,18 @@ private fun BarIconButton(icon: ImageVector, label: String, onClick: () -> Unit)
 }
 
 /**
- * The top bar of a screen below the first level: Back, the screen's title, and a 1 dp ink rule
- * under it inside the gutter.
+ * The top bar of a screen below the first level: Back (spoken as [backLabel], "Back to Rust" in a
+ * folder), the screen's title on one line, the [actions] after it, and a 1 dp ink rule under it
+ * inside the gutter.
  */
 @Composable
-fun NestedTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun NestedTopBar(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    backLabel: String = "Back",
+    actions: @Composable RowScope.() -> Unit = {}
+) {
     val colors = tasselColors()
     Column(modifier.fillMaxWidth().background(colors.surface)) {
         Row(
@@ -142,7 +150,7 @@ fun NestedTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifie
             IconButton(onClick = onBack, modifier = Modifier.focusOutline()) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = backLabel,
                     tint = colors.text,
                     modifier = Modifier.size(DesignTokens.Size.sizeIcon)
                 )
@@ -152,8 +160,13 @@ fun NestedTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifie
                 color = colors.text,
                 fontSize = DesignTokens.Type.textXl,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = DesignTokens.Space.space2)
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = DesignTokens.Space.space2)
             )
+            actions()
         }
         Box(
             Modifier
