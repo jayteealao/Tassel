@@ -22,7 +22,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,6 +30,7 @@ import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.EmptyBookmark
 import xyz.graphitenerd.tassel.ui.FileTree
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 @Composable
 fun AddBookmarkScreen(addNewVM: NewBookmarkViewModel, onBack: () -> Unit = {}) {
@@ -68,12 +68,12 @@ fun AddBookmarkScreen(addNewVM: NewBookmarkViewModel, onBack: () -> Unit = {}) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = Color.Black
+                            tint = tasselColors().text
                         )
                     }
                 },
-                backgroundColor = Color.White,
-                contentColor = Color.Black,
+                backgroundColor = tasselColors().surface,
+                contentColor = tasselColors().text,
                 elevation = 0.dp
             )
         },
@@ -85,7 +85,7 @@ fun AddBookmarkScreen(addNewVM: NewBookmarkViewModel, onBack: () -> Unit = {}) {
                 onClick = { addNewVM.saveBookmarkForm(onSuccess = onBack) }
             )
         },
-        backgroundColor = Color.White
+        backgroundColor = tasselColors().ground
     ) { innerPadding ->
         AddBookmarkContent(
             modifier = Modifier
@@ -125,11 +125,11 @@ private fun AddBookmarkContent(
 
     Column(
         modifier = modifier
-            .background(Color.White)
+            .background(tasselColors().ground)
             .padding(horizontal = 20.dp)
             .verticalScroll(scrollState)
     ) {
-        Divider(color = Color.Black)
+        Divider(color = tasselColors().hairline)
         Spacer(Modifier.height(16.dp))
 
         UrlFieldSection(
@@ -154,7 +154,7 @@ private fun AddBookmarkContent(
         )
 
         Spacer(Modifier.height(20.dp))
-        Divider(color = Color.Black)
+        Divider(color = tasselColors().hairline)
         Spacer(Modifier.height(12.dp))
 
         PreviewSection(

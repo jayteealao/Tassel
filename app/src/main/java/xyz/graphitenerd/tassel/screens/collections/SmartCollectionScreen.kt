@@ -20,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -31,6 +30,7 @@ import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.SwipeBox
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
@@ -65,7 +65,7 @@ fun SmartCollectionScreen(
                         )
                     }
                 },
-                backgroundColor = Color.White,
+                backgroundColor = tasselColors().surface,
                 elevation = 0.dp
             )
         }
@@ -75,7 +75,7 @@ fun SmartCollectionScreen(
             contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 78.dp)
         ) {
             item {
-                Divider(color = Color.Black)
+                Divider(color = tasselColors().hairline)
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Collection description
@@ -86,7 +86,7 @@ fun SmartCollectionScreen(
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
-                Divider(color = Color.Black)
+                Divider(color = tasselColors().hairline)
                 Spacer(modifier = Modifier.height(20.dp))
             }
 

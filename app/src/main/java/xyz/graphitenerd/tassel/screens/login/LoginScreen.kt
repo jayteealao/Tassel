@@ -30,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +40,7 @@ import com.firebase.ui.auth.FirebaseAuthUIActivityResultContract
 import com.google.firebase.auth.FirebaseAuth
 import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.screens.AuthViewModel
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 @Composable
 fun LoginScreen(
@@ -64,7 +64,7 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(tasselColors().ground)
     ) {
         TopAppBar(
             title = {
@@ -79,18 +79,18 @@ fun LoginScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
-                        tint = Color.Black
+                        tint = tasselColors().text
                     )
                 }
             },
-            backgroundColor = Color.White,
-            contentColor = Color.Black,
+            backgroundColor = tasselColors().surface,
+            contentColor = tasselColors().text,
             elevation = 0.dp
         )
 
         Divider(
             modifier = Modifier.padding(horizontal = 20.dp),
-            color = Color.Black
+            color = tasselColors().hairline
         )
 
         Column(
@@ -112,7 +112,7 @@ fun LoginScreen(
                 text = "Welcome to Tassel",
                 style = MaterialTheme.typography.h5,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
+                color = tasselColors().text
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -120,7 +120,7 @@ fun LoginScreen(
             Text(
                 text = "Sign in to sync your bookmarks across devices",
                 style = MaterialTheme.typography.body1,
-                color = Color.Gray,
+                color = tasselColors().textSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 32.dp)
             )
@@ -157,8 +157,8 @@ private fun SignInButtons(
             .fillMaxWidth()
             .height(50.dp),
         colors = ButtonDefaults.buttonColors(
-            backgroundColor = Color.Black,
-            contentColor = Color.White
+            backgroundColor = tasselColors().accent,
+            contentColor = tasselColors().textOnAccent
         ),
         shape = RoundedCornerShape(25.dp)
     ) {
@@ -178,8 +178,8 @@ private fun SignInButtons(
             .height(50.dp),
         shape = RoundedCornerShape(25.dp),
         colors = ButtonDefaults.outlinedButtonColors(
-            backgroundColor = Color.White,
-            contentColor = Color.Black
+            backgroundColor = tasselColors().surface,
+            contentColor = tasselColors().text
         )
     ) {
         Text(
@@ -194,7 +194,7 @@ private fun SignInButtons(
     Text(
         text = "By signing in, you agree to sync your bookmarks securely with Firebase",
         style = MaterialTheme.typography.caption,
-        color = Color.Gray,
+        color = tasselColors().textSecondary,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(horizontal = 16.dp)
     )
@@ -209,7 +209,7 @@ private fun SignedInContent(
     Text(
         text = "Signed in as",
         style = MaterialTheme.typography.body2,
-        color = Color.Gray
+        color = tasselColors().textSecondary
     )
 
     Spacer(modifier = Modifier.height(8.dp))
@@ -218,13 +218,13 @@ private fun SignedInContent(
         text = displayName,
         style = MaterialTheme.typography.h6,
         fontWeight = FontWeight.Bold,
-        color = Color.Black
+        color = tasselColors().text
     )
 
     Text(
         text = email,
         style = MaterialTheme.typography.body2,
-        color = Color.Gray
+        color = tasselColors().textSecondary
     )
 
     Spacer(modifier = Modifier.height(24.dp))
@@ -236,8 +236,8 @@ private fun SignedInContent(
             .height(50.dp),
         shape = RoundedCornerShape(25.dp),
         colors = ButtonDefaults.outlinedButtonColors(
-            backgroundColor = Color.White,
-            contentColor = Color.Black
+            backgroundColor = tasselColors().surface,
+            contentColor = tasselColors().text
         )
     ) {
         Text(
@@ -254,7 +254,7 @@ private fun SignInButtonsPreview() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(tasselColors().ground)
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

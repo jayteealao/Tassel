@@ -25,7 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -48,6 +47,7 @@ import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.TasselSearchBar
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
+import xyz.graphitenerd.tassel.ui.components.tasselColors
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter", "UnusedBoxWithConstraintsScope")
 @Composable
@@ -204,13 +204,13 @@ private fun RecentBookmarks(
     ) {
         item {
             Divider(
-                color = Color.Black
+                color = tasselColors().hairline
             )
             Spacer(modifier = Modifier.height(20.dp))
             TasselSearchBar(searchScreenState, onEvent)
             Spacer(modifier = Modifier.height(20.dp))
             Divider(
-                color = Color.Black
+                color = tasselColors().hairline
             )
         }
 
@@ -266,7 +266,7 @@ private fun RecentBookmarks(
                 )
                 Divider(
                     modifier = Modifier.align(Alignment.BottomCenter),
-                    color = Color.Black
+                    color = tasselColors().hairline
                 )
             }
         }

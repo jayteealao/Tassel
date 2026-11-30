@@ -34,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -73,16 +72,16 @@ fun UrlFieldSection(
                 Icon(
                     imageVector = FontAwesomeIcons.Solid.Link,
                     contentDescription = "URL",
-                    tint = Color.Black,
+                    tint = tasselColors().text,
                     modifier = Modifier.size(20.dp)
                 )
             },
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
             colors = TextFieldDefaults.outlinedTextFieldColors(
-                unfocusedBorderColor = Color.Black,
-                focusedBorderColor = Color.Black,
-                backgroundColor = Color.White
+                unfocusedBorderColor = tasselColors().border,
+                focusedBorderColor = tasselColors().focus,
+                backgroundColor = tasselColors().surface
             )
         )
 
@@ -91,14 +90,14 @@ fun UrlFieldSection(
             Text(
                 text = "Fetching title & preview...",
                 style = MaterialTheme.typography.caption,
-                color = Color.Gray
+                color = tasselColors().textSecondary
             )
         } else if (!error.isNullOrBlank()) {
             Spacer(Modifier.height(4.dp))
             Text(
                 text = error,
                 style = MaterialTheme.typography.caption,
-                color = Color.Gray
+                color = tasselColors().textSecondary
             )
         }
     }
@@ -116,16 +115,16 @@ fun TitleFieldSection(value: String, onValueChange: (String) -> Unit) {
             Icon(
                 imageVector = FontAwesomeIcons.Solid.Font,
                 contentDescription = "Title",
-                tint = Color.Black,
+                tint = tasselColors().text,
                 modifier = Modifier.size(20.dp)
             )
         },
         singleLine = true,
         shape = RoundedCornerShape(16.dp),
         colors = TextFieldDefaults.outlinedTextFieldColors(
-            unfocusedBorderColor = Color.Black,
-            focusedBorderColor = Color.Black,
-            backgroundColor = Color.White
+            unfocusedBorderColor = tasselColors().border,
+            focusedBorderColor = tasselColors().focus,
+            backgroundColor = tasselColors().surface
         )
     )
 }
@@ -189,10 +188,10 @@ fun BookmarkPreview(show: Boolean, bookmark: Bookmark?, modifier: Modifier = Mod
     if (show && bookmark != null) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = modifier.background(Color.White)
+            modifier = modifier.background(tasselColors().surface)
         ) {
             BookmarkCard(bookmark = bookmark)
-            Divider(color = Color.Black)
+            Divider(color = tasselColors().hairline)
         }
     }
 }
@@ -207,7 +206,7 @@ fun PreviewSection(isLoading: Boolean, bookmark: Bookmark?) {
         Text(
             text = "Preview",
             style = MaterialTheme.typography.subtitle1.copy(fontWeight = FontWeight.Bold),
-            color = Color.Black
+            color = tasselColors().text
         )
         Spacer(Modifier.height(8.dp))
 
@@ -216,22 +215,22 @@ fun PreviewSection(isLoading: Boolean, bookmark: Bookmark?) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White)
+                        .background(tasselColors().surface)
                         .padding(vertical = 24.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         "Loading preview...",
                         style = MaterialTheme.typography.caption,
-                        color = Color.Gray
+                        color = tasselColors().textSecondary
                     )
                 }
-                Divider(color = Color.Black)
+                Divider(color = tasselColors().hairline)
             }
 
             bookmark != null -> {
                 BookmarkCard(bookmark = bookmark)
-                Divider(color = Color.Black)
+                Divider(color = tasselColors().hairline)
             }
 
             else -> {
@@ -244,7 +243,7 @@ fun PreviewSection(isLoading: Boolean, bookmark: Bookmark?) {
                     Text(
                         "Preview will appear after entering a URL",
                         style = MaterialTheme.typography.caption,
-                        color = Color.Gray
+                        color = tasselColors().textSecondary
                     )
                 }
             }
@@ -262,14 +261,14 @@ fun PrimaryActionBar(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White)
+            .background(tasselColors().surface)
             .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
         if (!saveError.isNullOrBlank()) {
             Text(
                 text = saveError,
                 style = MaterialTheme.typography.caption,
-                color = Color.Red,
+                color = tasselColors().error,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
@@ -282,10 +281,10 @@ fun PrimaryActionBar(
                 .height(48.dp),
             shape = RoundedCornerShape(24.dp),
             colors = ButtonDefaults.buttonColors(
-                backgroundColor = Color.Black,
-                contentColor = Color.White,
-                disabledBackgroundColor = Color.LightGray,
-                disabledContentColor = Color.White
+                backgroundColor = tasselColors().accent,
+                contentColor = tasselColors().textOnAccent,
+                disabledBackgroundColor = tasselColors().surfaceSunken,
+                disabledContentColor = tasselColors().textSecondary
             ),
             contentPadding = PaddingValues(vertical = 12.dp)
         ) {
