@@ -25,6 +25,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
+import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +54,84 @@ import xyz.graphitenerd.tassel.ui.components.TasselButton
 import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.ElevationTokens
+
+/** How long a settled share card waits for a touch before it closes, before the system's "Time to take action". */
+const val SHARE_IDLE_CLOSE_MS = 6_000L
+
+/**
+ * The share sheet of [vm]: the card, the folder sheet that Change folder opens, and the idle
+ * close. [onClosed] runs once the card is done: closed, undone, or idle for [idleCloseMillis].
+ */
+@Composable
+fun ShareSheet(vm: ShareViewModel, idleCloseMillis: Long, onClosed: () -> Unit) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    val sheet by vm.folderSheet.state.collectAsStateWithLifecycle()
+    val closed by rememberUpdatedState(onClosed)
+    LaunchedEffect(state.closed) {
+        if (state.closed) closed()
+    }
+    ShareSheetHost(
+        state = state,
+        sheetVisible = sheet.visible,
+        idleCloseMillis = idleCloseMillis,
+        onIdle = vm::close,
+        onChangeFolder = vm::changeFolder,
+        onUndo = vm::undo,
+        onClose = vm::close,
+        onRetry = vm::retry
+    )
+    if (sheet.visible) {
+        FolderBottomSheet(
+            state = sheet,
+            events = vm.folderSheet.events,
+            onConfirm = vm::confirmFolder,
+            onRetry = vm.folderSheet::retryLoad
+        )
+    }
+}
+
+/**
+ * The card with its idle close: once the card has settled, [onIdle] runs after [idleCloseMillis]
+ * with no touch. Any touch starts the pause again, and an open folder sheet holds it.
+ */
+@Composable
+fun ShareSheetHost(
+    state: ShareUiState,
+    sheetVisible: Boolean,
+    idleCloseMillis: Long,
+    onIdle: () -> Unit,
+    onChangeFolder: () -> Unit,
+    onUndo: () -> Unit,
+    onClose: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var touches by remember { mutableIntStateOf(0) }
+    val idle by rememberUpdatedState(onIdle)
+    val settled = state.settled
+    LaunchedEffect(settled, sheetVisible, touches) {
+        if (settled && !sheetVisible) {
+            delay(idleCloseMillis)
+            idle()
+        }
+    }
+    ShareSheetContent(
+        state = state,
+        onChangeFolder = onChangeFolder,
+        onUndo = onUndo,
+        onClose = onClose,
+        onRetry = onRetry,
+        modifier = modifier.pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    // Seen before the card or the scrim handles it, and never consumed here.
+                    awaitPointerEvent(PointerEventPass.Initial)
+                    touches++
+                }
+            }
+        }
+    )
+}
 
 /**
  * The share sheet over the app the link came from: the scrim, and the share card at its foot
