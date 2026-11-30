@@ -176,6 +176,7 @@ dependencies {
     implementation libs.androidx.work.multiprocess
 
     implementation libs.unfurl
+    implementation libs.jsoup
     implementation libs.coroutines.okhttp
 
     implementation libs.androidx.profileinstaller

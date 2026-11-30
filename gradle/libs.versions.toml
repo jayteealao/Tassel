@@ -31,6 +31,7 @@ chassis = "0.1.0"
 accompanist = "0.26.3-beta"
 shimmer = "1.0.3"
 unfurl = "2.2.0"
+jsoup = "1.18.1"
 coroutinesOkhttp = "1.0"
 junit = "4.13.2"
 hamcrest = "2.2"
@@ -100,6 +101,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 androidx-work-multiprocess = { module = "androidx.work:work-multiprocess", version.ref = "work" }
 unfurl = { module = "me.saket.unfurl:unfurl", version.ref = "unfurl" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 coroutines-okhttp = { module = "ru.gildor.coroutines:kotlin-coroutines-okhttp", version.ref = "coroutinesOkhttp" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 
