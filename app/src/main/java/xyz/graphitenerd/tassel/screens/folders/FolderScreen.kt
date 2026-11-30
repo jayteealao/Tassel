@@ -51,6 +51,8 @@ import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
+import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
+import xyz.graphitenerd.tassel.ui.foldersheet.UndoFallback
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
 /**
@@ -72,6 +74,8 @@ fun FolderScreen(
     val deletedBookmark by VM.deletedBookmark.collectAsStateWithLifecycle()
     val deletedFolders by VM.deletedFolders.collectAsStateWithLifecycle()
     val deletedBookmarks by VM.deletedBookmarks.collectAsStateWithLifecycle()
+    val lastMove by VM.lastMove.collectAsStateWithLifecycle()
+    val undoFallback by VM.undoFallback.collectAsStateWithLifecycle()
 
     FolderScreenContent(
         state = listState,
@@ -81,6 +85,8 @@ fun FolderScreen(
         createdMessage = createdMessage,
         deletedBookmark = deletedBookmark,
         deletedItemIds = deletedFolders.map { it.folder.id } + deletedBookmarks.map { it.id },
+        lastMove = lastMove,
+        undoFallback = undoFallback,
         onEvent = VM::onEvent,
         onOpenFolder = onOpenFolder,
         onNavigateToFolder = onNavigateToFolder,
@@ -101,6 +107,8 @@ fun FolderScreen(
         onDeleteBookmark = VM::deleteBookmark,
         onUndoDeleteBookmark = VM::addBookmark,
         onUndoDelete = VM::undoDelete,
+        onUndoMove = VM::undoMove,
+        onMoveSnackbarDone = VM::moveSnackbarDone,
         onCreatedShown = VM::clearSnackbarMessage
     )
 }
@@ -119,6 +127,8 @@ fun FolderScreenContent(
     createdMessage: String? = null,
     deletedBookmark: Bookmark? = null,
     deletedItemIds: List<Long> = emptyList(),
+    lastMove: MoveRecord? = null,
+    undoFallback: UndoFallback? = null,
     onEvent: (FolderEvent) -> Unit = {},
     onOpenFolder: (Long) -> Unit = {},
     onNavigateToFolder: (path: List<Long>, target: Long) -> Unit = { _, _ -> },
@@ -133,6 +143,8 @@ fun FolderScreenContent(
     onDeleteBookmark: (Bookmark) -> Unit = {},
     onUndoDeleteBookmark: (Bookmark) -> Unit = {},
     onUndoDelete: () -> Unit = {},
+    onUndoMove: (MoveRecord) -> Unit = {},
+    onMoveSnackbarDone: () -> Unit = {},
     onCreatedShown: () -> Unit = {}
 ) {
     val colors = tasselColors()
@@ -171,6 +183,22 @@ fun FolderScreenContent(
             duration = SnackbarDuration.Long
         )
         if (result == SnackbarResult.ActionPerformed) onUndoDelete()
+    }
+
+    // Keyed on the move's id, so one move shows one snackbar.
+    LaunchedEffect(lastMove?.id) {
+        val move = lastMove ?: return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = FolderSheetCopy.moved(move),
+            actionLabel = FolderSheetCopy.UNDO,
+            duration = SnackbarDuration.Long
+        )
+        if (result == SnackbarResult.ActionPerformed) onUndoMove(move) else onMoveSnackbarDone()
+    }
+
+    LaunchedEffect(undoFallback?.id) {
+        val fallback = undoFallback ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(FolderSheetCopy.undoFellBack(fallback.count))
     }
 
     FolderBottomSheet(
