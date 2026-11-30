@@ -37,6 +37,7 @@ import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.navigation.TasselRoute
+import xyz.graphitenerd.tassel.screens.create.BOOKMARK_GONE
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.create.LINK_ERROR
 import xyz.graphitenerd.tassel.screens.create.LINK_TAKEN
@@ -397,6 +398,20 @@ class NewBookmarkViewModelTest {
         assertFalse(vm.uiState.value.bookmarkSaved)
         assertEquals(stored, repository.getBookmarkById(EDITED_ID))
         assertEquals(other, repository.getBookmarkById(42))
+    }
+
+    @Test
+    fun anEditOfABookmarkThatIsGoneSaysSoAndDoesNotCrash() = runTest {
+        val vm = editForm(404L)
+
+        val deadline = System.nanoTime() + 5_000_000_000L
+        while (vm.uiState.value.saveError == null && System.nanoTime() < deadline) {
+            form()
+            Thread.sleep(5)
+        }
+
+        assertEquals(BOOKMARK_GONE, vm.uiState.value.saveError)
+        assertFalse(form()!!.canSave)
     }
 
     @Test

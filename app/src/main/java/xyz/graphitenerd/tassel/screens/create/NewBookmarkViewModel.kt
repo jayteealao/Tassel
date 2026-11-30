@@ -332,8 +332,24 @@ class NewBookmarkViewModel @AssistedInject constructor(
 
     fun loadBookmark(id: Long) {
         viewModelScope.launch(coroutineDispatcher) {
-            val loaded = bookmarkRepository.getBookmarkById(id)
-            val folder = folderRepository.getFolderById(loaded.folderId ?: HOME_FOLDER_ID)
+            // The bookmark can be gone (deleted by a sync, or an Edit route restored after the
+            // process died): the form says so and saves nothing, rather than ending the app.
+            val loaded = try {
+                bookmarkRepository.getBookmarkById(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(saveError = BOOKMARK_GONE)
+                return@launch
+            }
+            // A folder that no longer exists means Home.
+            val folder = try {
+                folderRepository.getFolderById(loaded.folderId ?: HOME_FOLDER_ID)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                folderRepository.getFolderById(HOME_FOLDER_ID)
+            }
             _bookmarkStateFlow.value = loaded
             onEvent(
                 FormEvent.Loaded(
@@ -407,3 +423,6 @@ private const val CLIPBOARD_LINK_KEY = "clipboardLink"
 
 /** The save error of an edit whose new link is already saved as another bookmark. */
 internal const val LINK_TAKEN = "That link is already saved as another bookmark."
+
+/** The error of an edit whose bookmark no longer exists. */
+internal const val BOOKMARK_GONE = "This bookmark is no longer saved. Go back to your bookmarks."
