@@ -72,7 +72,7 @@ class FolderRepository @Inject constructor(
 
     override suspend fun saveAndSyncFolder(folder: BookmarkFolder) {
         insertFolder(folder)
-        storageService.saveFolder(folder)
+        saveToCloud(folder)
     }
 
     override suspend fun deleteFolderById(folderId: Long) {
@@ -86,7 +86,14 @@ class FolderRepository @Inject constructor(
     override suspend fun createFolder(name: String, parentId: Long): BookmarkFolder {
         val folder = BookmarkFolder(name = name, parentId = parentId)
         val created = folder.copy(id = folderDao.insertNewFolder(folder))
-        storageService.saveFolder(created)
+        saveToCloud(created)
         return created
+    }
+
+    /** Copies [folder] to the signed-in account; without an account the folder stays on the device. */
+    private suspend fun saveToCloud(folder: BookmarkFolder) {
+        if (!accountService.hasUser()) return
+        if (!storageService.isUserSet()) storageService.setUserId(accountService.getUserId())
+        storageService.saveFolder(folder)
     }
 }
