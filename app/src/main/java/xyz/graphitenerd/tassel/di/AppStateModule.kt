@@ -11,6 +11,8 @@ import java.io.File
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import xyz.graphitenerd.tassel.data.appstate.AppStateSync
+import xyz.graphitenerd.tassel.ui.theme.NightModeApplier
+import xyz.graphitenerd.tassel.ui.theme.PlatformNightMode
 
 @InstallIn(SingletonComponent::class)
 @Module
@@ -28,4 +30,8 @@ object AppStateModule {
         appScope: CoroutineScope
     ): AppStateSync =
         AppStateSync(stateStore, File(context.filesDir, "app_state.json").path, appScope)
+
+    @Provides
+    fun provideNightModeApplier(@ApplicationContext context: Context): NightModeApplier =
+        PlatformNightMode(context)
 }
