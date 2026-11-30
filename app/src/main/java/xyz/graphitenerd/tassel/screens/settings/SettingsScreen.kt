@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoice
+import xyz.graphitenerd.tassel.data.appstate.WideNavForm
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.graphitenerd.tassel.screens.AccountViewModel
 import xyz.graphitenerd.tassel.ui.NestedTopBar
@@ -51,7 +52,8 @@ fun SettingsScreen(
         } else {
             SettingsAccount.SignedOut
         },
-        version = version
+        version = version,
+        wideNavForm = settingsViewModel.wideNavForm.value
     )
     SettingsContent(
         state = state,
@@ -59,11 +61,15 @@ fun SettingsScreen(
         onSignIn = onSignInClick,
         onSignOut = account::signOut,
         onBack = onBackClick,
-        modifier = modifier
+        modifier = modifier,
+        onWideNavFormChosen = settingsViewModel::onWideNavFormChosen
     )
 }
 
-/** The Settings screen for a given [state]: Appearance, the account and About. */
+/**
+ * The Settings screen for a given [state]: Appearance, the navigation of wide windows, the account
+ * and About.
+ */
 @Composable
 fun SettingsContent(
     state: SettingsUiState,
@@ -71,7 +77,8 @@ fun SettingsContent(
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onWideNavFormChosen: (WideNavForm) -> Unit = {}
 ) {
     val colors = tasselColors()
     Column(modifier.fillMaxSize().background(colors.ground)) {
@@ -85,6 +92,25 @@ fun SettingsContent(
                 onSelect = onThemeChosen,
                 contentDescription = "Appearance",
                 modifier = Modifier.padding(horizontal = DesignTokens.Space.gutter)
+            )
+            SectionLabel(WIDE_NAV_LABEL)
+            TasselSegmented(
+                options = WideNavForm.entries,
+                selected = state.wideNavForm,
+                label = ::wideNavLabel,
+                onSelect = onWideNavFormChosen,
+                contentDescription = WIDE_NAV_LABEL,
+                modifier = Modifier.padding(horizontal = DesignTokens.Space.gutter)
+            )
+            Text(
+                text = WIDE_NAV_HELP,
+                color = colors.textSecondary,
+                fontSize = DesignTokens.Type.textSm,
+                modifier = Modifier.padding(
+                    start = DesignTokens.Space.space4,
+                    end = DesignTokens.Space.space4,
+                    top = DesignTokens.Space.space2
+                )
             )
             SectionLabel("Account")
             when (state.account) {
@@ -135,6 +161,18 @@ private fun SectionLabel(text: String) {
             )
             .semantics { heading() }
     )
+}
+
+private const val WIDE_NAV_LABEL = "Navigation on wide windows"
+
+/** The help text under the wide-window navigation choice. */
+const val WIDE_NAV_HELP =
+    "Tablets and unfolded phones. The bottom bar matches the phone; the rail sits at the left edge."
+
+/** The words of each wide-window navigation form in Settings. */
+fun wideNavLabel(form: WideNavForm): String = when (form) {
+    WideNavForm.BOTTOM_BAR -> "Bottom bar"
+    WideNavForm.RAIL -> "Rail"
 }
 
 private fun themeLabel(choice: ThemeChoice): String = when (choice) {

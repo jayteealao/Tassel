@@ -23,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.data.appstate.AppStateSync
+import xyz.graphitenerd.tassel.data.appstate.NavigationSettings
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoice
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoiceKey
 import xyz.graphitenerd.tassel.data.appstate.ThemeSettings
@@ -119,7 +120,11 @@ class ThemeChoiceTest {
 
     @Test
     fun settingsShowsTheChosenTheme() {
-        val viewModel = SettingsViewModel(ThemeSettings(StateStore(), NightModeApplier { }))
+        val store = StateStore()
+        val viewModel = SettingsViewModel(
+            ThemeSettings(store, NightModeApplier { }),
+            NavigationSettings(store)
+        )
 
         viewModel.onThemeChosen(ThemeChoice.DARK)
 
