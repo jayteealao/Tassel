@@ -254,9 +254,10 @@ private fun NavRailItem(label: String, icon: ImageVector, selected: Boolean, onC
         },
         alwaysShowLabel = true,
         colors = NavigationRailItemDefaults.colors(
-            selectedIconColor = colors.text,
+            // The current item is an ink-filled pill, as the current tab of the bottom bar is.
+            selectedIconColor = colors.textOnAccent,
             selectedTextColor = colors.text,
-            indicatorColor = colors.accentSoft,
+            indicatorColor = colors.accent,
             unselectedIconColor = colors.textSecondary,
             unselectedTextColor = colors.textSecondary
         ),

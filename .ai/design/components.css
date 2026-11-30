@@ -112,7 +112,7 @@
 .nav-bar[data-variant~="orient=rail"] .nav-bar__item { flex: none; inline-size: auto; min-block-size: var(--size-target); flex-direction: column; gap: var(--space-1); border: 0; background: transparent; box-shadow: none; color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-medium); }
 .nav-bar[data-variant~="orient=rail"] .nav-bar__item .nav-bar__pill { display: grid; inline-size: calc(var(--size-icon) * 2.33); block-size: calc(var(--size-icon) * 1.33); border-radius: var(--radius-full); }
 .nav-bar[data-variant~="orient=rail"] .nav-bar__item[aria-current] { color: var(--text); background: transparent; }
-.nav-bar[data-variant~="orient=rail"] .nav-bar__item[aria-current] .nav-bar__pill { background: var(--accent-soft); }
+.nav-bar[data-variant~="orient=rail"] .nav-bar__item[aria-current] .nav-bar__pill { background: var(--accent); color: var(--text-on-accent); }
 .nav-bar[data-variant~="orient=rail"] .nav-bar__item:last-child { margin-block-start: auto; }
 /* the bottom bar on a wide window floats at the foot of the list pane */
 .pane > .nav-bar { position: sticky; inset-block-end: 0; margin-block-start: auto; }
