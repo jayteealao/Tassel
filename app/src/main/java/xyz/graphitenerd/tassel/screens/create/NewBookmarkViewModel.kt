@@ -76,6 +76,9 @@ class NewBookmarkViewModel @AssistedInject constructor(
 
     private val events = Channel<FormEvent>(Channel.UNLIMITED)
 
+    /** True when the form opened to edit a stored bookmark, before that bookmark has loaded too. */
+    val opensForEdit: Boolean = formRoute is TasselRoute.EditBookmark
+
     /** The Link field. Its text is saved with the form, so it comes back after process death. */
     val addressField = TextFieldState()
 
