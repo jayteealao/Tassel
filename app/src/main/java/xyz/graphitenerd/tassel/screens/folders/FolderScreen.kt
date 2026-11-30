@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -122,25 +120,20 @@ fun FolderScreen(
                     onSelectAll = { VM.selectAllInCurrentFolder() }
                 )
             } else {
-                Column {
-                    HomeAppBar(
-                        actionIcon = rememberVectorPainter(image = Icons.Outlined.CreateNewFolder),
-                        actionLabel = "New folder in " + FolderSheetCopy.displayName(
-                            currentFolder?.id ?: 1L,
-                            currentFolder?.name.orEmpty()
-                        ),
-                        secondaryIcon = rememberVectorPainter(image = Icons.Outlined.BookmarkAdd),
-                        secondaryLabel = "Add bookmark",
-                        onClickSecondary = { onAddBookmark(VM.currentFolderId) },
-                        onClickActionButton = {
-                            VM.openCreateSheet()
-                        }
-                    )
-                    Divider(
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                        color = tasselColors().hairline
-                    )
-                }
+                HomeAppBar(
+                    title = "Folders",
+                    actionIcon = Icons.Outlined.CreateNewFolder,
+                    actionLabel = "New folder in " + FolderSheetCopy.displayName(
+                        currentFolder?.id ?: 1L,
+                        currentFolder?.name.orEmpty()
+                    ),
+                    secondaryIcon = Icons.Outlined.BookmarkAdd,
+                    secondaryLabel = "Add bookmark",
+                    onClickSecondary = { onAddBookmark(VM.currentFolderId) },
+                    onClickActionButton = {
+                        VM.openCreateSheet()
+                    }
+                )
             }
         },
         snackbarHost = { snackbarHostState ->

@@ -23,17 +23,23 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
@@ -41,63 +47,74 @@ import xyz.graphitenerd.tassel.ui.components.focusOutline
 import xyz.graphitenerd.tassel.ui.components.tasselColors
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
+/**
+ * The top bar of a first-level screen: the menu, the screen's [title] centred, one or two named
+ * actions, and a 1 dp ink rule under it inside the gutter.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeAppBar(
-    actionIcon: Painter = painterResource(id = R.drawable.tassel_app_icon),
-    actionLabel: String = "Add bookmark",
+    title: String,
+    actionIcon: ImageVector,
+    actionLabel: String,
+    onClickActionButton: () -> Unit,
     onClickMenuButton: () -> Unit = {},
-    secondaryIcon: Painter? = null,
+    secondaryIcon: ImageVector? = null,
     secondaryLabel: String = "",
-    onClickSecondary: () -> Unit = {},
-    onClickActionButton: () -> Unit
+    onClickSecondary: () -> Unit = {}
 ) {
     val colors = tasselColors()
-    TopAppBar(
-        backgroundColor = colors.surface,
-        elevation = 0.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(1f)
-                .align(Alignment.CenterVertically),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            IconButton(onClick = onClickMenuButton) {
-                Icon(
-                    imageVector = Icons.Default.Menu,
-                    contentDescription = "Open menu",
-                    tint = colors.text,
-                    modifier = Modifier.size(33.dp)
+    Column(Modifier.fillMaxWidth().background(colors.ground)) {
+        CenterAlignedTopAppBar(
+            title = {
+                Text(
+                    text = title,
+                    color = colors.text,
+                    fontSize = DesignTokens.Type.textLg,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-            }
-            Text(
-                modifier = Modifier.align(Alignment.CenterVertically),
-                text = "Tassels",
-                color = colors.text,
-                style = MaterialTheme.typography.h4
-            )
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            },
+            navigationIcon = {
+                BarIconButton(Icons.Filled.Menu, "Open menu", onClickMenuButton)
+            },
+            actions = {
                 if (secondaryIcon != null) {
-                    IconButton(onClick = onClickSecondary) {
-                        Icon(
-                            painter = secondaryIcon,
-                            contentDescription = secondaryLabel,
-                            tint = colors.text,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
+                    BarIconButton(secondaryIcon, secondaryLabel, onClickSecondary)
                 }
-                IconButton(onClick = onClickActionButton) {
-                    Icon(
-                        painter = actionIcon,
-                        contentDescription = actionLabel,
-                        tint = colors.text,
-                        modifier = Modifier.size(if (secondaryIcon != null) 28.dp else 33.dp)
-                    )
-                }
-            }
-        }
+                BarIconButton(actionIcon, actionLabel, onClickActionButton)
+            },
+            // The frame pads for the status bar already.
+            windowInsets = WindowInsets(0),
+            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                containerColor = colors.ground,
+                scrolledContainerColor = colors.ground,
+                navigationIconContentColor = colors.text,
+                titleContentColor = colors.text,
+                actionIconContentColor = colors.text
+            )
+        )
+        Box(
+            Modifier
+                .padding(horizontal = DesignTokens.Space.gutter)
+                .fillMaxWidth()
+                .height(DesignTokens.Radius.hairlineWidth)
+                .background(colors.hairline)
+        )
+    }
+}
+
+/** A 48 dp icon button of a top bar; [label] is its spoken name. */
+@Composable
+private fun BarIconButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.focusOutline()) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = tasselColors().text,
+            modifier = Modifier.size(DesignTokens.Size.sizeIcon)
+        )
     }
 }
 
@@ -233,7 +250,12 @@ fun SearchContent(
 @Preview
 @Composable
 fun previewAppBar() {
-    HomeAppBar(onClickActionButton = {})
+    HomeAppBar(
+        title = "Recents",
+        actionIcon = Icons.Outlined.BookmarkAdd,
+        actionLabel = "Add bookmark",
+        onClickActionButton = {}
+    )
 }
 
 @Preview

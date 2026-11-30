@@ -20,6 +20,8 @@ import androidx.compose.material.Snackbar
 import androidx.compose.material.SnackbarHost
 import androidx.compose.material.SnackbarResult
 import androidx.compose.material.rememberScaffoldState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
@@ -88,8 +90,11 @@ fun RecentScreen(
                 )
             } else {
                 HomeAppBar(
-                    onClickMenuButton = onOpenDrawer,
-                    onClickActionButton = onNavigateToAddNew
+                    title = "Recents",
+                    actionIcon = Icons.Outlined.BookmarkAdd,
+                    actionLabel = "Add bookmark",
+                    onClickActionButton = onNavigateToAddNew,
+                    onClickMenuButton = onOpenDrawer
                 )
             }
         },
