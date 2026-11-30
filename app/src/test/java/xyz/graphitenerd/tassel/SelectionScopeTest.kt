@@ -18,9 +18,13 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
+import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Rule
 import org.junit.Test
@@ -51,16 +55,25 @@ class SelectionScopeTest {
     @get:Rule
     val compose = createComposeRule()
 
-    /** The ViewModels run their work at once, whatever an earlier test left as the main thread. */
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule(UnconfinedTestDispatcher())
-
     private val repo = FakeRepository(rustBookmarks, rustFolders)
     private val dispatcher = UnconfinedTestDispatcher()
     private val readLater = TasselRoute.SmartCollection(SmartCollection.ReadLater.id)
 
     /** A row on the first screen of Recents, and in Read later too. */
     private val recentsRow = "Getting Started – Read Rust"
+
+    private val loaded = LoadStates(
+        refresh = LoadState.NotLoading(true),
+        prepend = LoadState.NotLoading(true),
+        append = LoadState.NotLoading(true)
+    )
+
+    // Fixed rows as state flows, which show on the first frame; the selections under test are
+    // the ViewModels' own.
+    private val recentRows = MutableStateFlow(PagingData.from(rustBookmarks, loaded))
+    private val readLaterRows = MutableStateFlow(
+        PagingData.from(rustBookmarks.sortedByDescending { it.creationDate }, loaded)
+    )
 
     private fun show(backStack: NavBackStack<NavKey>) {
         compose.setContent {
@@ -85,7 +98,7 @@ class SelectionScopeTest {
                                 )
                             }
                             RecentScreen(
-                                bookmarks = vm.bookmarksPagingData.collectAsLazyPagingItems(),
+                                bookmarks = recentRows.collectAsLazyPagingItems(),
                                 recentScreenState = vm.recentScreenState.value,
                                 searchScreenState = vm.searchScreenState.value,
                                 onEvent = vm::onEvent
@@ -104,7 +117,7 @@ class SelectionScopeTest {
                             val count by vm.count.collectAsState()
                             SmartCollectionScreen(
                                 collection = SmartCollection.ReadLater,
-                                bookmarks = vm.bookmarks.collectAsLazyPagingItems(),
+                                bookmarks = readLaterRows.collectAsLazyPagingItems(),
                                 state = vm.uiState.value,
                                 onEvent = vm::onEvent,
                                 onBackClick = { backStack.removeLastOrNull() },

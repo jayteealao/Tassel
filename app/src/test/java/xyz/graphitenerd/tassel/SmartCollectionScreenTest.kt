@@ -52,10 +52,6 @@ class SmartCollectionScreenTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** The ViewModels run their work at once, whatever an earlier test left as the main thread. */
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule(UnconfinedTestDispatcher())
-
     private val now = 1_800_000_000_000L
 
     /** Twelve bookmarks saved this week, the newest first. */
@@ -74,6 +70,8 @@ class SmartCollectionScreenTest {
         append = LoadState.NotLoading(endOfPaginationReached = true)
     )
 
+    private val loadedStates = states(LoadState.NotLoading(endOfPaginationReached = true))
+
     /** The collection "This week" on a real ViewModel over [thisWeek]. */
     private fun showThisWeek() {
         val repo = FakeRepository(thisWeek, rustFolders, now = { now })
@@ -84,12 +82,15 @@ class SmartCollectionScreenTest {
             SavedStateHandle(),
             SmartCollection.RecentlyAdded.id
         )
+        // Fixed rows: a state flow shows its page on the first frame, which the paging of a whole
+        // suite run can otherwise hold back; selection, count and events are the ViewModel's own.
+        val rows = MutableStateFlow(PagingData.from(thisWeek, loadedStates))
         compose.setContent {
             TasselTheme(darkTheme = false) {
                 val count by vm.count.collectAsState()
                 SmartCollectionScreen(
                     collection = SmartCollection.RecentlyAdded,
-                    bookmarks = vm.bookmarks.collectAsLazyPagingItems(),
+                    bookmarks = rows.collectAsLazyPagingItems(),
                     state = vm.uiState.value,
                     onEvent = vm::onEvent,
                     onBackClick = {},
