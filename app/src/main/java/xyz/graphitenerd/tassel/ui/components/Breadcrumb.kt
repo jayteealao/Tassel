@@ -61,26 +61,25 @@ fun Breadcrumb(
                 minWidth = DesignTokens.Size.sizeTarget,
                 minHeight = DesignTokens.Size.sizeTarget
             )
+            val action = when {
+                current && onPickCurrent != null -> target
+                    .focusOutline()
+                    .then(if (currentPicked) Modifier.background(colors.accentSoft) else Modifier)
+                    .selectable(
+                        selected = currentPicked,
+                        role = Role.RadioButton,
+                        onClick = onPickCurrent
+                    )
+                    .semantics { stateDescription = CURRENT_LOCATION }
+
+                current -> target.semantics { stateDescription = CURRENT_LOCATION }
+
+                else -> target
+                    .focusOutline()
+                    .clickable(role = Role.Button) { onCrumb(crumb.id) }
+            }
             Box(
-                modifier = if (current && onPickCurrent != null) {
-                    target
-                        .focusOutline()
-                        .then(
-                            if (currentPicked) Modifier.background(colors.accentSoft) else Modifier
-                        )
-                        .selectable(
-                            selected = currentPicked,
-                            role = Role.RadioButton,
-                            onClick = onPickCurrent
-                        )
-                        .semantics { stateDescription = CURRENT_LOCATION }
-                } else if (current) {
-                    target.semantics { stateDescription = CURRENT_LOCATION }
-                } else {
-                    target
-                        .focusOutline()
-                        .clickable(role = Role.Button) { onCrumb(crumb.id) }
-                }.padding(horizontal = DesignTokens.Space.space1),
+                modifier = action.padding(horizontal = DesignTokens.Space.space1),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
