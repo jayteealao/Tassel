@@ -2,7 +2,9 @@ package xyz.graphitenerd.tassel
 
 import android.content.Context
 import android.os.Build
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.lifecycle.SavedStateHandle
 import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -18,6 +20,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -32,7 +35,9 @@ import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
+import xyz.graphitenerd.tassel.screens.create.LINK_ERROR
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.service.AccountServiceImpl
 import xyz.graphitenerd.tassel.service.StorageServiceImpl
@@ -279,11 +284,127 @@ class NewBookmarkViewModelTest {
         assertEquals(1L, viewModel!!.currentFolder.value.folderId)
     }
 
+    /** A form opened on the Edit route of [id], as the navigation opens it. */
+    private fun editForm(id: Long): NewBookmarkViewModel = NewBookmarkViewModel(
+        repository,
+        folderRepository,
+        mainDispatcherRule.testDispatcher,
+        SavedStateHandle(),
+        TasselRoute.EditBookmark(id)
+    ).also { viewModel = it }
+
+    /** Saves the form and waits until the save finished or failed. */
+    private fun save(vm: NewBookmarkViewModel) {
+        vm.saveBookmarkForm()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        do {
+            form()
+            if (!vm.uiState.value.isSaving) break
+            Thread.sleep(5)
+        } while (System.nanoTime() < deadline)
+    }
+
+    @Test
+    fun theEditRouteLoadsTheBookmarkIntoTheFields() = runTest {
+        val stored = repository.getBookmarkById(EDITED_ID)
+        val vm = editForm(EDITED_ID)
+
+        val loaded = formWhen { it.isEdit && !it.loading }
+
+        assertFalse(loaded!!.loading)
+        assertEquals(stored.rawUrl, vm.addressField.text.toString())
+        assertEquals(stored.title, vm.titleField.text.toString())
+        assertTrue(loaded.canSave)
+    }
+
+    @Test
+    fun whileTheBookmarkLoadsTheFormIsLoadingAndCannotSave() {
+        val fake = FakeRepository()
+        val stalled = object : IFolderRepository by fake {
+            override suspend fun getFolderById(id: Long): BookmarkFolder = awaitCancellation()
+        }
+        val vm = NewBookmarkViewModel(
+            fake,
+            stalled,
+            mainDispatcherRule.testDispatcher,
+            SavedStateHandle(),
+            TasselRoute.EditBookmark(EDITED_ID)
+        )
+        viewModel = vm
+
+        val state = formWhen { it.loading }
+
+        assertTrue(state!!.loading)
+        assertFalse(state.canSave)
+        assertTrue(vm.opensForEdit)
+    }
+
+    @Test
+    fun aChangedTitleIsSavedAndTheFolderKept() = runTest {
+        val stored = repository.getBookmarkById(EDITED_ID)
+        val vm = editForm(EDITED_ID)
+        formWhen { it.isEdit && !it.loading }
+
+        vm.titleField.setTextAndPlaceCursorAtEnd("Rich text in Compose")
+        formWhen { it.title == "Rich text in Compose" }
+        save(vm)
+
+        val saved = repository.getBookmarkById(EDITED_ID)
+        assertTrue(vm.uiState.value.bookmarkSaved)
+        assertEquals("Rich text in Compose", saved.title)
+        assertEquals(stored.folderId, saved.folderId)
+        assertEquals(stored.rawUrl, saved.rawUrl)
+    }
+
+    @Test
+    fun aChangedLinkIsSaved() = runTest {
+        val vm = editForm(EDITED_ID)
+        formWhen { it.isEdit && !it.loading }
+
+        vm.addressField.setTextAndPlaceCursorAtEnd("ardia.dev")
+        formWhen { it.address == "ardia.dev" }
+        save(vm)
+
+        val saved = repository.getBookmarkById(EDITED_ID)
+        assertEquals("https://ardia.dev", saved.rawUrl)
+        assertEquals("https://ardia.dev", saved.url)
+    }
+
+    @Test
+    fun textThatIsNotALinkShowsTheErrorAndSavesNothing() = runTest {
+        val vm = viewModel!!
+        vm.startNew(1)
+
+        vm.addressField.setTextAndPlaceCursorAtEnd("ardia dev")
+        val state = formWhen { it.address == "ardia dev" }!!
+
+        assertEquals(LINK_ERROR, state.linkError)
+        assertFalse(state.canSave)
+        vm.saveBookmarkForm()
+        form()
+        assertFalse(vm.uiState.value.isSaving)
+        assertFalse(vm.uiState.value.bookmarkSaved)
+    }
+
+    @Test
+    fun aBlankLinkShowsNoErrorAndCannotSave() = runTest {
+        val vm = viewModel!!
+        vm.startNew(1)
+
+        val state = form()!!
+
+        assertNull(state.linkError)
+        assertFalse(state.canSave)
+    }
+
     @Test
     fun addition_isCorrect() {
         assertEquals(4, 2 + 2)
     }
 }
+
+/** A bookmark of the fixtures that the Edit tests open. */
+private const val EDITED_ID = 5327466503284867000
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainDispatcherRule constructor(
