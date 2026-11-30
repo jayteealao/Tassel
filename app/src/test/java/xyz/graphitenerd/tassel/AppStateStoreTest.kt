@@ -49,10 +49,12 @@ class AppStateStoreTest {
         AppStateSync(storeA, path, first, PERSISTED_APP_STATE_KEYS + ScratchKey).start()
         storeA.setState(ThemeChoiceKey, ThemeChoice.DARK)
         storeA.setState(LastFolderKey, 7L)
+        storeA.setState(WideNavFormKey, WideNavForm.RAIL)
         storeA.setState(ScratchKey, 5)
         awaitUntil {
             val text = File(path).takeIf { it.exists() }?.readText().orEmpty()
-            "theme_choice" in text && "DARK" in text && "last_folder_id" in text && "7" in text
+            "theme_choice" in text && "DARK" in text && "last_folder_id" in text && "7" in text &&
+                "wide_nav_form" in text && "RAIL" in text
         }
         // One store per file: the first process ends before the next one opens it.
         first.coroutineContext.job.cancelAndJoin()
@@ -62,7 +64,8 @@ class AppStateStoreTest {
         AppStateSync(storeB, path, second, PERSISTED_APP_STATE_KEYS + ScratchKey).start()
         awaitUntil {
             storeB.getState(ThemeChoiceKey).value == ThemeChoice.DARK &&
-                storeB.getState(LastFolderKey).value == 7L
+                storeB.getState(LastFolderKey).value == 7L &&
+                storeB.getState(WideNavFormKey).value == WideNavForm.RAIL
         }
         assertEquals(0, storeB.getState(ScratchKey).value)
         second.coroutineContext.job.cancelAndJoin()
