@@ -38,6 +38,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -167,6 +169,45 @@ fun NestedTopBar(
                     .padding(start = DesignTokens.Space.space2)
             )
             actions()
+        }
+        Box(
+            Modifier
+                .padding(horizontal = DesignTokens.Space.gutter)
+                .fillMaxWidth()
+                .height(DesignTokens.Radius.hairlineWidth)
+                .background(colors.hairline)
+        )
+    }
+}
+
+/**
+ * The top bar of a form such as Add or Edit bookmark: Close (a 48 dp button that leaves the form
+ * without saving), the form's [title] at the start, and a 1 dp ink rule under it inside the gutter.
+ */
+@Composable
+fun FormTopBar(title: String, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = tasselColors()
+    Column(modifier.fillMaxWidth().background(colors.surface)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = DesignTokens.Size.sizeControl + DesignTokens.Space.space3)
+                .padding(horizontal = DesignTokens.Space.space1),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BarIconButton(Icons.Filled.Close, "Close", onClose)
+            Text(
+                text = title,
+                color = colors.text,
+                fontSize = DesignTokens.Type.textLg,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = DesignTokens.Space.space2)
+                    .semantics { heading() }
+            )
         }
         Box(
             Modifier
