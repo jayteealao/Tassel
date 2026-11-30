@@ -106,7 +106,7 @@ class NavigationTest {
         compose.waitForIdle()
 
         compose.runOnIdle { backStack.add(TasselRoute.Folders(5)) }
-        compose.waitForIdle()
+        compose.waitUntil(timeoutMillis = 5_000) { 5L in models }
 
         val home = models.getValue(1)
         val work = models.getValue(5)
@@ -115,7 +115,7 @@ class NavigationTest {
         assertEquals(5L, work.currentFolderId)
 
         compose.runOnIdle { backStack.removeLastOrNull() }
-        compose.waitForIdle()
+        compose.waitUntil(timeoutMillis = 5_000) { !work.viewModelScope.isActive }
 
         assertFalse(work.viewModelScope.isActive)
         assertTrue(home.viewModelScope.isActive)
