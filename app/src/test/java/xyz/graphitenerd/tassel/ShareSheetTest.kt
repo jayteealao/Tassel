@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
@@ -215,10 +217,21 @@ class ShareSheetTest {
             "&toStation=LOS&departing=2025-04-01&returning=2025-04-07&bookingClass=E&adults=1" +
             "&children=0&infants=0&ofw=0&teenager=0&flexibleDate=true&allowRedemption=N"
         show(unavailable.copy(link = link), fontScale = 2f)
-        compose.onNodeWithText(link).assertTextEquals(link)
+        assertWhole(link)
 
         show(ready.copy(title = title))
-        compose.onNodeWithText(title).assertTextEquals(title)
+        assertWhole(title)
+    }
+
+    /** [text] is laid out in full: no ellipsis, no line cut off. */
+    private fun assertWhole(text: String) {
+        val node = compose.onNodeWithText(text, useUnmergedTree = true)
+        node.assertTextEquals(text)
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val layout = layouts.single()
+        assertTrue("$text overflows", !layout.hasVisualOverflow)
+        assertTrue("$text is cut short", !layout.isLineEllipsized(layout.lineCount - 1))
     }
 
     @Test
