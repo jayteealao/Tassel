@@ -191,7 +191,7 @@ fun RecentScreenContent(
                 modifier = Modifier.fillMaxSize(),
                 searchScreenState = searchScreenState,
                 onEvent = onEvent,
-                bookmarks = searchScreenState.searchResults
+                bookmarks = searchScreenState.results.map { it.bookmark }
             )
         }
     }
