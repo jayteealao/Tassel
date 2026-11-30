@@ -1,7 +1,6 @@
 package xyz.graphitenerd.tassel
 
 import android.os.Build
-import androidx.compose.material.Colors
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -16,9 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselDarkColorScheme
-import xyz.graphitenerd.tassel.ui.theme.TasselDarkColors
 import xyz.graphitenerd.tassel.ui.theme.TasselLightColorScheme
-import xyz.graphitenerd.tassel.ui.theme.TasselLightColors
 
 /**
  * The shipped schemes are the approved token values, role by role, and no surface or container
@@ -160,27 +157,6 @@ class ThemeSchemeTest {
     @Test
     fun darkSchemeIsTheApprovedTokens() =
         checkScheme("dark", TasselDarkColorScheme, dark, darkColorScheme())
-
-    @Test
-    fun materialTwoColoursAreTheTokens() {
-        fun check(colors: Colors, t: Tokens, isLight: Boolean) {
-            assertEquals(t.accent, colors.primary)
-            assertEquals(t.accent, colors.primaryVariant)
-            assertEquals(t.accent, colors.secondary)
-            assertEquals(t.accent, colors.secondaryVariant)
-            assertEquals(t.ground, colors.background)
-            assertEquals(t.surface, colors.surface)
-            assertEquals(t.error, colors.error)
-            assertEquals(t.textOnAccent, colors.onPrimary)
-            assertEquals(t.textOnAccent, colors.onSecondary)
-            assertEquals(t.text, colors.onBackground)
-            assertEquals(t.text, colors.onSurface)
-            assertEquals(t.textOnAccent, colors.onError)
-            assertEquals(isLight, colors.isLight)
-        }
-        check(TasselLightColors, light, isLight = true)
-        check(TasselDarkColors, dark, isLight = false)
-    }
 
     @Test
     fun windowGroundIsTheLightGround() {

@@ -1,7 +1,6 @@
 package xyz.graphitenerd.tassel.ui.theme
 
-import androidx.compose.material.Typography as M2Typography
-import androidx.compose.material3.Typography as M3Typography
+import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -30,7 +29,7 @@ private val md = DesignTokens.Type.textMd
 private val lg = DesignTokens.Type.textLg
 private val xl = DesignTokens.Type.textXl
 
-val TasselTypography = M3Typography(
+val TasselTypography = Typography(
     displayLarge = title(xl, FontWeight.Black),
     displayMedium = title(xl, FontWeight.Black),
     displaySmall = title(xl, FontWeight.Black),
@@ -48,19 +47,3 @@ val TasselTypography = M3Typography(
     labelSmall = body(xs, FontWeight.Medium)
 )
 
-/** The same scale for the screens that still draw with Material 2 components. */
-val TasselM2Typography = M2Typography(
-    h1 = title(xl, FontWeight.Black),
-    h2 = title(xl, FontWeight.Black),
-    h3 = title(xl, FontWeight.Bold),
-    h4 = title(xl, FontWeight.Bold),
-    h5 = title(xl, FontWeight.Bold),
-    h6 = title(lg, FontWeight.Bold),
-    subtitle1 = title(md, FontWeight.Medium),
-    subtitle2 = title(sm, FontWeight.Medium),
-    body1 = body(md),
-    body2 = body(sm),
-    button = body(sm, FontWeight.Medium),
-    caption = body(xs),
-    overline = body(xs, FontWeight.Medium)
-)

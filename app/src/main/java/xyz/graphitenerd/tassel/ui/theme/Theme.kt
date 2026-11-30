@@ -1,9 +1,7 @@
 package xyz.graphitenerd.tassel.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material.LocalElevationOverlay
-import androidx.compose.material.MaterialTheme as M2MaterialTheme
-import androidx.compose.material3.MaterialTheme as M3MaterialTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
@@ -15,27 +13,19 @@ import xyz.graphitenerd.tassel.ui.components.LocalTasselColors
 val ClearColor = Color.Transparent
 
 /**
- * The app theme: the colour roles, the Material 3 theme and, for the screens that still draw with
- * Material 2 components, a Material 2 theme from the same tokens.
+ * The app theme: the colour roles and the Material 3 theme built from the same tokens. Raised
+ * surfaces keep their token colour in dark, because the scheme's surface tint is the surface.
  */
 @Composable
 fun TasselTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalTasselColors provides if (darkTheme) DarkTasselColors else LightTasselColors
     ) {
-        M3MaterialTheme(
+        MaterialTheme(
             colorScheme = if (darkTheme) TasselDarkColorScheme else TasselLightColorScheme,
             typography = TasselTypography,
-            shapes = TasselShapes
-        ) {
-            M2MaterialTheme(
-                colors = if (darkTheme) TasselDarkColors else TasselLightColors,
-                typography = TasselM2Typography,
-                shapes = TasselM2Shapes
-            ) {
-                // Raised surfaces keep their token colour in dark: no lighter overlay by elevation.
-                CompositionLocalProvider(LocalElevationOverlay provides null, content = content)
-            }
-        }
+            shapes = TasselShapes,
+            content = content
+        )
     }
 }

@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel.ui.theme
 
-import androidx.compose.material.Colors
 import androidx.compose.material3.ColorScheme
 import xyz.graphitenerd.tassel.ui.components.DarkTasselColors
 import xyz.graphitenerd.tassel.ui.components.LightTasselColors
@@ -62,28 +61,5 @@ private fun tasselColorScheme(c: TasselColors): ColorScheme = ColorScheme(
     onTertiaryFixedVariant = c.textOnAccent
 )
 
-/**
- * The Material 2 colours of one theme, from the same tokens, for the screens that still draw with
- * Material 2 components.
- */
-private fun tasselM2Colors(c: TasselColors, isLight: Boolean): Colors = Colors(
-    primary = c.accent,
-    primaryVariant = c.accent,
-    secondary = c.accent,
-    secondaryVariant = c.accent,
-    background = c.ground,
-    surface = c.surface,
-    error = c.error,
-    onPrimary = c.textOnAccent,
-    onSecondary = c.textOnAccent,
-    onBackground = c.text,
-    onSurface = c.text,
-    onError = c.textOnAccent,
-    isLight = isLight
-)
-
 val TasselLightColorScheme: ColorScheme = tasselColorScheme(LightTasselColors)
 val TasselDarkColorScheme: ColorScheme = tasselColorScheme(DarkTasselColors)
-
-val TasselLightColors: Colors = tasselM2Colors(LightTasselColors, isLight = true)
-val TasselDarkColors: Colors = tasselM2Colors(DarkTasselColors, isLight = false)

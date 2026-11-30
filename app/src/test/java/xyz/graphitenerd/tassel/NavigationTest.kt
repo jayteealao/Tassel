@@ -1,7 +1,7 @@
 package xyz.graphitenerd.tassel
 
 import android.os.Build
-import androidx.compose.material.Text
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
