@@ -59,6 +59,9 @@ fun RecentScreen(
     onMoveSelected: (List<Long>) -> Unit = {},
     onConfirmMove: (List<Long>) -> Unit = {},
     searchScreenState: SearchScreenState = SearchScreenState(),
+    onEvent: (RecentsEvent) -> Unit = {},
+    onDeleteBookmarks: (List<Long>) -> Unit = {},
+    onUndoDelete: (List<Bookmark>) -> Unit = {},
     smartCollections: List<SmartCollectionWithCount> = emptyList(),
     onCollectionClick: (SmartCollection) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {},
@@ -78,12 +81,10 @@ fun RecentScreen(
             if (recentScreenState.isSelectionMode) {
                 SelectionTopBar(
                     selectedCount = recentScreenState.selectedBookmarks.size,
-                    onCloseSelection = { recentScreenState.clearSelectedBookmarks() },
-                    onDelete = {
-                        recentScreenState.deleteBookmarks(recentScreenState.selectedBookmarks)
-                    },
+                    onCloseSelection = { onEvent(RecentsEvent.ClearSelection) },
+                    onDelete = { onDeleteBookmarks(recentScreenState.selectedBookmarks) },
                     onMoveToFolder = { onMoveSelected(selected) },
-                    onSelectAll = { recentScreenState.selectAllBookmarks() }
+                    onSelectAll = { onEvent(RecentsEvent.SelectAll) }
                 )
             } else {
                 HomeAppBar(
@@ -106,10 +107,10 @@ fun RecentScreen(
                 recentScreenState.isSelectionMode || searchScreenState.showSearchResults
         ) {
             if (searchScreenState.showSearchResults) {
-                searchScreenState.toggleShowSearchResults(false)
+                onEvent(RecentsEvent.ShowSearchResults(false))
             }
             if (recentScreenState.isSelectionMode) {
-                recentScreenState.clearSelectedBookmarks()
+                onEvent(RecentsEvent.ClearSelection)
             }
         }
 
@@ -120,16 +121,17 @@ fun RecentScreen(
             }
             if (result == SnackbarResult.ActionPerformed) {
                 withContext(Dispatchers.IO) {
-                    recentScreenState.addBookmarks(recentScreenState.deletedBookmarks)
+                    onUndoDelete(recentScreenState.deletedBookmarks)
                 }
             }
         }
 
         RecentScreenContent(
             bookmarks = bookmarks,
-            deleteAction = { recentScreenState.deleteBookmarks(listOf(it.id)) },
+            deleteAction = { onDeleteBookmarks(listOf(it.id)) },
             recentScreenState = recentScreenState,
             searchScreenState = searchScreenState,
+            onEvent = onEvent,
             smartCollections = smartCollections,
             onCollectionClick = onCollectionClick,
             onBookmarkOpen = onBookmarkOpen
@@ -143,6 +145,7 @@ fun RecentScreenContent(
     deleteAction: (Bookmark) -> Unit = {},
     recentScreenState: RecentScreenState = RecentScreenState(),
     searchScreenState: SearchScreenState = SearchScreenState(),
+    onEvent: (RecentsEvent) -> Unit = {},
     smartCollections: List<SmartCollectionWithCount> = emptyList(),
     onCollectionClick: (SmartCollection) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {}
@@ -166,6 +169,7 @@ fun RecentScreenContent(
                 deleteAction,
                 recentScreenState,
                 searchScreenState,
+                onEvent,
                 smartCollections,
                 onCollectionClick,
                 onBookmarkOpen
@@ -174,6 +178,7 @@ fun RecentScreenContent(
             ScreenState.SEARCH -> SearchContent(
                 modifier = Modifier.fillMaxSize(),
                 searchScreenState = searchScreenState,
+                onEvent = onEvent,
                 bookmarks = searchScreenState.searchResults
             )
         }
@@ -187,6 +192,7 @@ private fun RecentBookmarks(
     deleteAction: (Bookmark) -> Unit = {},
     recentScreenState: RecentScreenState,
     searchScreenState: SearchScreenState,
+    onEvent: (RecentsEvent) -> Unit,
     smartCollections: List<SmartCollectionWithCount> = emptyList(),
     onCollectionClick: (SmartCollection) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {}
@@ -201,7 +207,7 @@ private fun RecentBookmarks(
                 color = Color.Black
             )
             Spacer(modifier = Modifier.height(20.dp))
-            TasselSearchBar(searchScreenState)
+            TasselSearchBar(searchScreenState, onEvent)
             Spacer(modifier = Modifier.height(20.dp))
             Divider(
                 color = Color.Black
@@ -242,7 +248,7 @@ private fun RecentBookmarks(
                     selectionEnabled = recentScreenState.isSelectionMode,
                     onClick = {
                         if (recentScreenState.isSelectionMode) {
-                            recentScreenState.onSelectBookmark(bookmark.id, isSelected)
+                            onEvent(RecentsEvent.SelectBookmark(bookmark.id, isSelected))
                         } else {
                             onBookmarkOpen(bookmark)
                             val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -253,8 +259,8 @@ private fun RecentBookmarks(
                     },
                     onLongPress = {
                         if (!recentScreenState.isSelectionMode) {
-                            recentScreenState.toggleSelectionMode()
-                            recentScreenState.onSelectBookmark(bookmark.id, false)
+                            onEvent(RecentsEvent.ToggleSelectionMode)
+                            onEvent(RecentsEvent.SelectBookmark(bookmark.id, false))
                         }
                     }
                 )

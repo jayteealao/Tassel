@@ -1,6 +1,7 @@
 package xyz.graphitenerd.tassel.ui.state
 
 import android.os.Bundle
+import androidx.compose.runtime.saveable.Saver
 import androidx.lifecycle.SavedStateHandle
 import androidx.savedstate.SavedStateContainer
 
@@ -15,3 +16,9 @@ fun SavedStateHandle.transformContainer(key: String): SavedStateContainer {
     setSavedStateProvider(key) { container.saveState() }
     return container
 }
+
+/** Saves a list of ids as a [LongArray], a type saved state always accepts. */
+val LongListSaver: Saver<List<Long>, LongArray> = Saver(
+    save = { it.toLongArray() },
+    restore = { it.toList() }
+)

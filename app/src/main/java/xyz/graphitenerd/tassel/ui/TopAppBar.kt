@@ -29,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
 
 @Composable
@@ -92,10 +93,13 @@ fun HomeAppBar(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TasselSearchBar(searchScreenState: SearchScreenState = SearchScreenState()) {
+fun TasselSearchBar(
+    searchScreenState: SearchScreenState = SearchScreenState(),
+    onEvent: (RecentsEvent) -> Unit = {}
+) {
     OutlinedTextField(
         value = searchScreenState.searchQuery,
-        onValueChange = { searchScreenState.onQueryChange(it) },
+        onValueChange = { onEvent(RecentsEvent.QueryChanged(it)) },
         placeholder = {
             Text(
                 text = "Search",
@@ -106,9 +110,8 @@ fun TasselSearchBar(searchScreenState: SearchScreenState = SearchScreenState()) 
         trailingIcon = {
             IconButton(
                 onClick = {
-//                    searchScreenState.onQueryChange()
-                    searchScreenState.searchBookmarks()
-                    searchScreenState.toggleShowSearchResults(true)
+                    onEvent(RecentsEvent.Search)
+                    onEvent(RecentsEvent.ShowSearchResults(true))
                 }
             ) {
                 Icon(
@@ -120,8 +123,8 @@ fun TasselSearchBar(searchScreenState: SearchScreenState = SearchScreenState()) 
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(
             onSearch = {
-                searchScreenState.searchBookmarks()
-                searchScreenState.toggleShowSearchResults(true)
+                onEvent(RecentsEvent.Search)
+                onEvent(RecentsEvent.ShowSearchResults(true))
             }
         ),
         modifier = Modifier
@@ -141,6 +144,7 @@ fun TasselSearchBar(searchScreenState: SearchScreenState = SearchScreenState()) 
 fun SearchContent(
     modifier: Modifier = Modifier,
     searchScreenState: SearchScreenState,
+    onEvent: (RecentsEvent) -> Unit = {},
     bookmarks: List<Bookmark>
 ) {
     LazyColumn(
@@ -152,7 +156,7 @@ fun SearchContent(
                 color = Color.Black
             )
             Spacer(modifier = Modifier.height(20.dp))
-            TasselSearchBar(searchScreenState) // TODO: shared content animation
+            TasselSearchBar(searchScreenState, onEvent) // TODO: shared content animation
             Spacer(modifier = Modifier.height(20.dp))
             Divider(
                 color = Color.Black

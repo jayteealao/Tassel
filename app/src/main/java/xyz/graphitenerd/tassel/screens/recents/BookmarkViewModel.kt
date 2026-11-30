@@ -1,18 +1,28 @@
 package xyz.graphitenerd.tassel.screens.recents
 
 import android.util.Log
+import androidx.appstate.transform.transform
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectIndexed
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.data.BookmarkId
@@ -23,15 +33,20 @@ import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 import xyz.graphitenerd.tassel.service.AccountService
 import xyz.graphitenerd.tassel.service.StorageService
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
+import xyz.graphitenerd.tassel.ui.state.LongListSaver
+import xyz.graphitenerd.tassel.ui.state.transformContainer
 
-@Suppress("ktlint:standard:backing-property-naming")
+/** Recents: the newest bookmarks, search, selection and moving bookmarks to a folder. */
 @HiltViewModel
 class BookmarkViewModel @Inject constructor(
     private val bookmarkRepository: BookmarkRepository,
     private val folderRepository: FolderRepository,
     private val storageService: StorageService,
-    private val accountService: AccountService
-    // TODO: inject coroutine dispatcher, best practice
+    private val accountService: AccountService,
+    savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
     val bookmarksPagingData: StateFlow<PagingData<Bookmark>> =
@@ -39,129 +54,113 @@ class BookmarkViewModel @Inject constructor(
             .cachedIn(viewModelScope)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PagingData.empty())
 
-    var deletedBookmarks: MutableStateFlow<List<Bookmark>> = MutableStateFlow(emptyList())
-        private set
+    private val deletedBookmarks = MutableStateFlow<List<Bookmark>>(emptyList())
 
-    private var _isSelectionMode = MutableStateFlow(false)
+    /** EMPTY until the list first loads, then RECENT. */
+    private val listState = MutableStateFlow(ScreenState.EMPTY)
+    private val searchResults = MutableStateFlow<List<Bookmark>>(emptyList())
 
-    private var _selectedBookmarks = MutableStateFlow<List<Long>>(emptyList())
+    private val events = Channel<RecentsEvent>(Channel.UNLIMITED)
 
-    private var _screenState = MutableStateFlow(ScreenState.EMPTY)
-    private var _showSearchResults = MutableStateFlow(false)
-    private val _searchQuery = MutableStateFlow("")
-    private val _searchResults = MutableStateFlow<List<Bookmark>>(emptyList())
+    /** The folder sheet of Recents, for moving selected bookmarks. */
+    val folderSheet = FolderSheetController(folderRepository, viewModelScope, dispatcher)
+    private val mover = FolderMoveController(bookmarkRepository, folderRepository, folderSheet, viewModelScope, dispatcher)
 
-    init {
-        viewModelScope.launch {
-            bookmarksPagingData.collect {
-                if (it == PagingData.empty<Bookmark>()) {
-                    _screenState.value = ScreenState.EMPTY
-                } else if (_showSearchResults.value == false) {
-                    _screenState.value = ScreenState.RECENT
+    /**
+     * Selection, selection mode, the search query and whether results show are saved with the
+     * screen, so they come back after rotation and after the system closes the app.
+     */
+    private val uiState: State<RecentsUiState> = transform(
+        initialValue = RecentsUiState(),
+        scope = viewModelScope,
+        container = savedStateHandle.transformContainer("recents"),
+        dispatcher = dispatcher
+    ) {
+        var selected by rememberSaveable(stateSaver = LongListSaver) { mutableStateOf(emptyList()) }
+        var selectionMode by rememberSaveable { mutableStateOf(false) }
+        var query by rememberSaveable { mutableStateOf("") }
+        var searchOpen by rememberSaveable { mutableStateOf(false) }
+        val deleted by deletedBookmarks.collectAsState()
+        val list by listState.collectAsState()
+        val results by searchResults.collectAsState()
+
+        LaunchedEffect(Unit) {
+            if (searchOpen && query.isNotEmpty()) search(query)
+            for (event in events) {
+                when (event) {
+                    is RecentsEvent.SelectBookmark -> {
+                        selected = if (event.isSelected) selected - event.id else selected + event.id
+                        if (selected.isEmpty()) selectionMode = false
+                    }
+                    RecentsEvent.ToggleSelectionMode -> selectionMode = !selectionMode
+                    RecentsEvent.ClearSelection -> {
+                        selected = emptyList()
+                        selectionMode = false
+                    }
+                    is RecentsEvent.SelectIds -> {
+                        selected = event.ids
+                        selectionMode = true
+                    }
+                    is RecentsEvent.QueryChanged -> query = event.query
+                    is RecentsEvent.ShowSearchResults -> searchOpen = event.show
+                    RecentsEvent.Search -> search(query)
+                    RecentsEvent.SelectAll -> Unit // resolved to SelectIds in onEvent
                 }
             }
         }
-    }
 
-    /**
-     * StateFlow representing the current state of the Recent screen.
-     *
-     * This flow combines the following states:
-     * - `_selectedBookmarks`: The currently selected bookmarks.
-     * - `_isSelectionMode`: Whether the selection mode is active.
-     * - `deletedBookmarks`: The bookmarks that have been deleted.
-     *
-     * The resulting `RecentScreenState` includes the combined state and exposes functions for:
-     * - Selecting bookmarks.
-     * - Toggling the selection mode.
-     * - Clearing the selected bookmarks.
-     * - Deleting bookmarks.
-     * - Adding bookmarks.
-     *
-     * The state is shared using `stateIn` within the `viewModelScope`, starting emission immediately
-     * and keeping the last emitted value for 5 seconds after the last subscriber disappears.
-     */
-    val recentScreenStateFlow: StateFlow<RecentScreenState> = combine(
-        _selectedBookmarks,
-        _isSelectionMode,
-        deletedBookmarks,
-        _screenState
-    ) { selectedBookmarks, isSelectionMode, deletedBookmarks, screenState ->
-        RecentScreenState(
-            selectedBookmarks = selectedBookmarks,
-            isSelectionMode = isSelectionMode,
-            deletedBookmarks = deletedBookmarks,
-            onSelectBookmark = ::onSelectBookmark,
-            toggleSelectionMode = ::toggleSelectionMode,
-            clearSelectedBookmarks = ::clearSelectedBookmarks,
-            deleteBookmarks = ::deleteBookmark,
-            addBookmarks = ::addBookmarks,
-            selectAllBookmarks = ::selectAllBookmarks,
-            screenState = screenState
+        RecentsUiState(
+            recent = RecentScreenState(
+                selectedBookmarks = selected,
+                isSelectionMode = selectionMode,
+                deletedBookmarks = deleted,
+                screenState = if (searchOpen) ScreenState.SEARCH else list
+            ),
+            search = SearchScreenState(
+                searchQuery = query,
+                showSearchResults = searchOpen,
+                searchResults = results
+            )
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), RecentScreenState())
-
-    private fun toggleSelectionMode() {
-        _isSelectionMode.value = !_isSelectionMode.value
     }
 
-    private fun addSelectedBookmark(bookmarkId: Long) {
-        _selectedBookmarks.value += bookmarkId
-    }
+    val recentScreenState: State<RecentScreenState> = derivedStateOf { uiState.value.recent }
+    val searchScreenState: State<SearchScreenState> = derivedStateOf { uiState.value.search }
 
-    private fun removeSelectedBookmark(bookmarkId: Long) {
-        _selectedBookmarks.value -= bookmarkId
-    }
-
-    private fun onSelectBookmark(bookmarkId: Long, isSelected: Boolean) {
-        if (isSelected) {
-            removeSelectedBookmark(bookmarkId)
-        } else {
-            addSelectedBookmark(bookmarkId)
-        }
-    }
-
-    private fun clearSelectedBookmarks() {
-        _selectedBookmarks.value = emptyList()
-        _isSelectionMode.value = false
-    }
-
-    private fun selectAllBookmarks() {
-        viewModelScope.launch {
-            val allIds = bookmarkRepository.getAllBookmarkIds()
-            _selectedBookmarks.value = allIds
-            if (!_isSelectionMode.value) {
-                _isSelectionMode.value = true
-            }
-        }
-    }
-
-    /*
-     * Initialization block for the ViewModel.
-     *
-     * - Initializes user storage by setting the user ID in the storage service if a user is logged in.
-     * - Collects the `recentScreenStateFlow` and automatically disables selection mode if all bookmarks
-     *   are deselected while the selection mode is active.
-     */
     init {
         initializeUserStorage()
         viewModelScope.launch {
-            var previouslyEmpty = true
-            recentScreenStateFlow.collectIndexed { index, value ->
-                if (!previouslyEmpty && value.selectedBookmarks.isEmpty() &&
-                    value.isSelectionMode
-                ) {
-                    _isSelectionMode.value = false
-                    previouslyEmpty = true
-                } else {
-                    previouslyEmpty = value.selectedBookmarks.isEmpty()
-                }
+            bookmarksPagingData.collect {
+                if (it != PagingData.empty<Bookmark>()) listState.value = ScreenState.RECENT
             }
         }
     }
 
+    fun onEvent(event: RecentsEvent) {
+        when (event) {
+            RecentsEvent.SelectAll -> viewModelScope.launch(dispatcher) {
+                events.send(RecentsEvent.SelectIds(bookmarkRepository.getAllBookmarkIds()))
+            }
+            else -> events.trySend(event)
+        }
+    }
+
+    private fun search(query: String) {
+        viewModelScope.launch(dispatcher) {
+            searchResults.value = bookmarkRepository.searchBookmarks(query)
+        }
+    }
+
+    /** Opens the folder sheet to move [ids] out of Recents. */
+    fun openMoveSheet(ids: List<Long>) = mover.open(ids, "Recents")
+
+    /** Moves [ids] into the folder the sheet confirms, then ends the selection. */
+    fun confirmMove(ids: List<Long>) = mover.confirm(ids, emptyList()) {
+        onEvent(RecentsEvent.ClearSelection)
+    }
+
     fun addBookmarks(bookmarks: List<Bookmark>) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcher) {
             bookmarkRepository.addBookmarks(bookmarks)
         }
     }
@@ -169,14 +168,14 @@ class BookmarkViewModel @Inject constructor(
     fun log(message: String) = Log.d(this.javaClass.name, message)
 
     fun deleteBookmark(bookmarkIds: List<Long>) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcher) {
             deletedBookmarks.value += bookmarkRepository.getBookmarksById(bookmarkIds)
             bookmarkRepository.deleteBookmark(bookmarkIds.map { BookmarkId(it) }.toTypedArray())
         }
     }
 
     fun syncBookmarksToCloud() {
-        viewModelScope.launch(Dispatchers.IO) { bookmarkRepository.syncUnsyncedBookmarks() }
+        viewModelScope.launch(dispatcher) { bookmarkRepository.syncUnsyncedBookmarks() }
     }
 
     private fun initializeUserStorage() {
@@ -184,41 +183,6 @@ class BookmarkViewModel @Inject constructor(
             storageService.setUserId(accountService.getUserId())
         }
     }
-
-    private fun searchBookmarks() {
-        viewModelScope.launch(Dispatchers.IO) {
-            _searchResults.value = bookmarkRepository.searchBookmarks(_searchQuery.value)
-//                .stateIn(viewModelScope)
-        }
-    }
-
-    private fun onQueryChange(query: String) {
-        _searchQuery.value = query
-    }
-
-    private fun onExpandedChange(isExpanded: Boolean) {
-        _showSearchResults.value = isExpanded
-        if (_showSearchResults.value) {
-            _screenState.value = ScreenState.SEARCH
-        } else {
-            _screenState.value = ScreenState.RECENT
-        }
-    }
-
-    val searchScreenStateFlow: StateFlow<SearchScreenState> = combine(
-        _searchQuery,
-        _searchResults,
-        _showSearchResults
-    ) { searchQuery, searchResults, isSearchActive ->
-        SearchScreenState(
-            searchQuery = searchQuery,
-            searchResults = searchResults,
-            showSearchResults = isSearchActive,
-            onQueryChange = ::onQueryChange,
-            toggleShowSearchResults = ::onExpandedChange,
-            searchBookmarks = ::searchBookmarks
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchScreenState())
 
     // Smart Collections
 
@@ -248,26 +212,35 @@ class BookmarkViewModel @Inject constructor(
     }
 }
 
+/** What a person does on Recents. */
+sealed interface RecentsEvent {
+    /** Taps bookmark [id] in selection mode; [isSelected] is whether it was selected before. */
+    data class SelectBookmark(val id: Long, val isSelected: Boolean) : RecentsEvent
+    data object ToggleSelectionMode : RecentsEvent
+    data object ClearSelection : RecentsEvent
+    data object SelectAll : RecentsEvent
+    data class SelectIds(val ids: List<Long>) : RecentsEvent
+    data class QueryChanged(val query: String) : RecentsEvent
+    data class ShowSearchResults(val show: Boolean) : RecentsEvent
+    data object Search : RecentsEvent
+}
+
+data class RecentsUiState(
+    val recent: RecentScreenState = RecentScreenState(),
+    val search: SearchScreenState = SearchScreenState()
+)
+
 data class RecentScreenState(
     val selectedBookmarks: List<Long> = emptyList(),
     val isSelectionMode: Boolean = false,
     val deletedBookmarks: List<Bookmark> = emptyList(),
-    val onSelectBookmark: (Long, Boolean) -> Unit = { _, _ -> },
-    val toggleSelectionMode: () -> Unit = {},
-    val clearSelectedBookmarks: () -> Unit = {},
-    val deleteBookmarks: (List<Long>) -> Unit = {},
-    val addBookmarks: (List<Bookmark>) -> Unit = {},
-    val selectAllBookmarks: () -> Unit = {},
     val screenState: ScreenState = ScreenState.EMPTY
 )
 
 data class SearchScreenState(
     val searchQuery: String = "",
-    val onQueryChange: (String) -> Unit = {},
     val showSearchResults: Boolean = false,
-    val toggleShowSearchResults: (Boolean) -> Unit = {},
-    val searchResults: List<Bookmark> = emptyList(),
-    val searchBookmarks: () -> Unit = {}
+    val searchResults: List<Bookmark> = emptyList()
 )
 
 enum class ScreenState {

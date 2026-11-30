@@ -34,15 +34,14 @@ fun TasselNavHost(
     authViewModel: AuthViewModel = hiltViewModel(),
     onOpenDrawer: () -> Unit = {}
 ) {
-    val recentScreenState = bookmarkViewModel.recentScreenStateFlow.collectAsStateWithLifecycle(
-        LocalLifecycleOwner.current
-    )
+    val recentScreenState = bookmarkViewModel.recentScreenState
     val folderSheetState = folderViewModel.folderSheet.state.collectAsStateWithLifecycle(
         LocalLifecycleOwner.current
     )
 
     val bookmarks = bookmarkViewModel.bookmarksPagingData.collectAsLazyPagingItems()
-    val searchScreenState = bookmarkViewModel.searchScreenStateFlow.collectAsStateWithLifecycle(
+    val searchScreenState = bookmarkViewModel.searchScreenState
+    val recentsSheetState = bookmarkViewModel.folderSheet.state.collectAsStateWithLifecycle(
         LocalLifecycleOwner.current
     )
     val smartCollections = bookmarkViewModel.smartCollectionsWithCounts.collectAsStateWithLifecycle(
@@ -58,15 +57,14 @@ fun TasselNavHost(
             RecentScreen(
                 bookmarks = bookmarks,
                 recentScreenState = recentScreenState.value,
-                folderSheetState = folderSheetState.value,
-                folderSheetEvents = folderViewModel.folderSheet.events,
-                onMoveSelected = { ids -> folderViewModel.openMoveSheet(ids, "Recents") },
-                onConfirmMove = { ids ->
-                    folderViewModel.confirmMove(ids, emptyList()) {
-                        recentScreenState.value.clearSelectedBookmarks()
-                    }
-                },
+                folderSheetState = recentsSheetState.value,
+                folderSheetEvents = bookmarkViewModel.folderSheet.events,
+                onMoveSelected = bookmarkViewModel::openMoveSheet,
+                onConfirmMove = bookmarkViewModel::confirmMove,
                 searchScreenState = searchScreenState.value,
+                onEvent = bookmarkViewModel::onEvent,
+                onDeleteBookmarks = bookmarkViewModel::deleteBookmark,
+                onUndoDelete = bookmarkViewModel::addBookmarks,
                 smartCollections = smartCollections.value,
                 onCollectionClick = { collection ->
                     navController.navigate("${Screens.COLLECTION.name}/${collection.id}")
@@ -150,6 +148,7 @@ fun TasselNavHost(
                     collection = it,
                     bookmarks = collectionBookmarks,
                     recentScreenState = recentScreenState.value,
+                    onEvent = bookmarkViewModel::onEvent,
                     onBackClick = { navController.popBackStack() },
                     deleteAction = { bookmark ->
                         bookmarkViewModel.deleteBookmark(listOf(bookmark.id))

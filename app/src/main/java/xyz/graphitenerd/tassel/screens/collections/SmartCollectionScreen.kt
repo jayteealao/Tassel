@@ -27,6 +27,7 @@ import androidx.paging.compose.itemKey
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
+import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
 import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.SwipeBox
@@ -39,6 +40,7 @@ fun SmartCollectionScreen(
     collection: SmartCollection,
     bookmarks: LazyPagingItems<Bookmark>,
     recentScreenState: RecentScreenState,
+    onEvent: (RecentsEvent) -> Unit,
     onBackClick: () -> Unit,
     deleteAction: (Bookmark) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {},
@@ -111,12 +113,14 @@ fun SmartCollectionScreen(
                                 bookmark = it,
                                 selectionEnabled = recentScreenState.isSelectionMode,
                                 isSelected = recentScreenState.selectedBookmarks.contains(it.id),
-                                onLongPress = { recentScreenState.toggleSelectionMode() },
+                                onLongPress = { onEvent(RecentsEvent.ToggleSelectionMode) },
                                 onClick = {
                                     if (recentScreenState.isSelectionMode) {
-                                        recentScreenState.onSelectBookmark(
-                                            it.id,
-                                            recentScreenState.selectedBookmarks.contains(it.id)
+                                        onEvent(
+                                            RecentsEvent.SelectBookmark(
+                                                it.id,
+                                                recentScreenState.selectedBookmarks.contains(it.id)
+                                            )
                                         )
                                     } else {
                                         onBookmarkOpen(it)
