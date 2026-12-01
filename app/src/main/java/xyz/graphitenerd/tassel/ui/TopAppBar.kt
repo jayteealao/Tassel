@@ -94,6 +94,8 @@ fun HomeAppBar(
             },
             // The frame pads for the status bar already.
             windowInsets = WindowInsets(0),
+            // Every bar kind is one height, so beside a nested bar on a wide window the rules align.
+            expandedHeight = DesignTokens.Size.sizeControl + DesignTokens.Space.space3,
             colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                 containerColor = colors.ground,
                 scrolledContainerColor = colors.ground,
@@ -150,7 +152,7 @@ fun NestedTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = DesignTokens.Size.sizeTarget)
+                .heightIn(min = DesignTokens.Size.sizeControl + DesignTokens.Space.space3)
                 .padding(horizontal = DesignTokens.Space.space1),
             verticalAlignment = Alignment.CenterVertically
         ) {
