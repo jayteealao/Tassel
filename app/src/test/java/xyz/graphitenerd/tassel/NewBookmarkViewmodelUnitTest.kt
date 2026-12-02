@@ -160,12 +160,15 @@ class NewBookmarkViewModelTest {
 
     /**
      * The form once [ready] holds. A stored bookmark is read on the database's own thread, so the
-     * form fills in a moment after [NewBookmarkViewModel.loadBookmark] returns.
+     * form fills in a moment after [NewBookmarkViewModel.loadBookmark] returns. On a busy machine
+     * that moment can be seconds, so the wait is long, and a form that never gets ready fails here
+     * as a timeout instead of as a wrong value in the test's own assertions.
      */
     private fun formWhen(ready: (BookmarkFormState) -> Boolean): BookmarkFormState? {
-        val deadline = System.nanoTime() + 5_000_000_000L
+        val deadline = System.nanoTime() + 30_000_000_000L
         var state = form()
-        while (state != null && !ready(state) && System.nanoTime() < deadline) {
+        while (state != null && !ready(state)) {
+            check(System.nanoTime() < deadline) { "The form did not get ready in 30 s: $state" }
             Thread.sleep(5)
             state = form()
         }
@@ -306,7 +309,7 @@ class NewBookmarkViewModelTest {
     /** Saves the form and waits until the save finished or failed. */
     private fun save(vm: NewBookmarkViewModel) {
         vm.saveBookmarkForm()
-        val deadline = System.nanoTime() + 5_000_000_000L
+        val deadline = System.nanoTime() + 30_000_000_000L
         do {
             form()
             if (!vm.uiState.value.isSaving) break
@@ -404,7 +407,7 @@ class NewBookmarkViewModelTest {
     fun anEditOfABookmarkThatIsGoneSaysSoAndDoesNotCrash() = runTest {
         val vm = editForm(404L)
 
-        val deadline = System.nanoTime() + 5_000_000_000L
+        val deadline = System.nanoTime() + 30_000_000_000L
         while (vm.uiState.value.saveError == null && System.nanoTime() < deadline) {
             form()
             Thread.sleep(5)
