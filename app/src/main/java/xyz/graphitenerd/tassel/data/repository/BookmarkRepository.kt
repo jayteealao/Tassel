@@ -251,8 +251,9 @@ class BookmarkRepository @Inject constructor(
 
     override suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long) {
         val bookmark = bookmarkDao.getBookmarkById(bookmarkId)
+        // No upload here: the share card sends the final bookmark when it closes, and skips it when
+        // the save was undone. An upload now could put an undone bookmark in the cloud.
         bookmarkDao.addBookmark(bookmark.copy(folderId = folderId, synced = false))
-        if (accountService.hasUser()) scope.launch { syncUnsyncedBookmarks() }
     }
 
     override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int {

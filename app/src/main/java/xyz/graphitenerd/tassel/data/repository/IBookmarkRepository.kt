@@ -38,6 +38,12 @@ interface IBookmarkRepository {
     suspend fun deleteBookmark(bookmarks: List<Bookmark>)
     suspend fun deleteBookmark(bookmarkIds: Array<BookmarkId>)
     suspend fun addBookmarks(bookmarks: List<Bookmark>)
+
+    /**
+     * Moves one bookmark to [folderId] on this phone and marks it unsynced. It sends nothing to the
+     * cloud itself: the caller uploads the final bookmark when it is done, so a move that is then
+     * undone never reaches the cloud.
+     */
     suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long)
 
     /** Moves the bookmarks [ids] into [folderId] in one statement and returns how many moved. */
