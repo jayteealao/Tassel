@@ -7,7 +7,6 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -189,12 +188,19 @@ class NewBookmarkViewModel @AssistedInject constructor(
         BookmarkFormState(address, title, folderId, folderLabel, editId, loading)
     }
 
-    /** The form: the saved form with the text the Link and Title fields show now. */
-    val form: State<BookmarkFormState> = derivedStateOf {
-        savedForm.value.copy(
-            address = addressField.text.toString(),
-            title = titleField.text.toString()
-        )
+    /**
+     * The form: the saved form with the text the Link and Title fields show now. It is worked out
+     * on every read and keeps no cached copy, so a read always sees the latest form. (A cached
+     * derived state could keep an old form for good when it was read outside composition while the
+     * form changed on another thread.) A read in composition still follows the saved form and both
+     * fields.
+     */
+    val form: State<BookmarkFormState> = object : State<BookmarkFormState> {
+        override val value: BookmarkFormState
+            get() = savedForm.value.copy(
+                address = addressField.text.toString(),
+                title = titleField.text.toString()
+            )
     }
 
     fun onEvent(event: FormEvent) {
