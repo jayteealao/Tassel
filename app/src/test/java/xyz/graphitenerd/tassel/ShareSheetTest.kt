@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -259,6 +260,10 @@ class ShareSheetTest {
             down(center)
             up()
         }
+        // The touch counts in the global snapshot. A device's next frame tells the recomposer about
+        // it; with the test clock paused nothing else does it reliably, so the test sends it.
+        Snapshot.sendApplyNotifications()
+        compose.mainClock.advanceTimeByFrame()
         compose.mainClock.advanceTimeBy(IDLE - MARGIN)
         assertEquals(0, idles)
 
