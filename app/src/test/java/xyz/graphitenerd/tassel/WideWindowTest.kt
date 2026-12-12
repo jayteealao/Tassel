@@ -269,6 +269,8 @@ class WideWindowTest {
             reading.onEvent(FolderEvent.EnterSelectionMode)
             picked.forEach { reading.onEvent(FolderEvent.ToggleBookmark(it)) }
         }
+        // waitUntil only moves the clock; waiting for idle tells the transform about the change first.
+        compose.waitForIdle()
         compose.waitUntil(timeoutMillis = 5_000) { reading.selection.value.bookmarks == picked }
 
         fun assertKept(sameModel: Boolean) {

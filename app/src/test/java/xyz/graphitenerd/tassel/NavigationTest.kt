@@ -113,7 +113,9 @@ class NavigationTest {
         }
         compose.waitForIdle()
 
+        // waitUntil only moves the clock; waiting for idle tells Compose about the change first.
         compose.runOnIdle { backStack.add(TasselRoute.Folders(5)) }
+        compose.waitForIdle()
         compose.waitUntil(timeoutMillis = 5_000) { 5L in models }
 
         val home = models.getValue(1)
@@ -123,6 +125,7 @@ class NavigationTest {
         assertEquals(5L, work.currentFolderId)
 
         compose.runOnIdle { backStack.removeLastOrNull() }
+        compose.waitForIdle()
         compose.waitUntil(timeoutMillis = 5_000) { !work.viewModelScope.isActive }
 
         assertFalse(work.viewModelScope.isActive)
