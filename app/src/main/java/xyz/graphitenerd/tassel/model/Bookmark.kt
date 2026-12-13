@@ -1,8 +1,9 @@
 package xyz.graphitenerd.tassel.model
 
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.ForeignKey
+import androidx.room3.ColumnInfo
+import androidx.room3.Entity
+import androidx.room3.ForeignKey
+import androidx.room3.Index
 import java.util.*
 
 @Entity(
@@ -13,9 +14,9 @@ import java.util.*
             childColumns = arrayOf("folderId")
         )
     ],
+    indices = [Index(value = ["folderId"])],
     primaryKeys = ["rawUrl"]
 )
-
 data class Bookmark(
     var id: Long = UUID.randomUUID().mostSignificantBits,
     var rawUrl: String,

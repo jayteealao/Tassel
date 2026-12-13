@@ -1,0 +1,10 @@
+root = true
+
+[*.{kt,kts}]
+ktlint_code_style = android_studio
+ktlint_standard_no-wildcard-imports = disabled
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+# Folder.kt holds the BookmarkFolder entity; the file name is kept so its history stays in one place.
+[**/model/Folder.kt]
+ktlint_standard_filename = disabled

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wf:component" content="folder-row">
+<meta name="wf:kind" content="component">
+<meta name="wf:variants" content="context=list|sheet; selected=no|yes">
+<meta name="wf:states" content="default hover pressed focus disabled">
+<title>Folder row</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../layout.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* Every value is a token. Each panel shows the cells in one theme. */
+  body { margin: 0; font-family: var(--font-body); background: var(--ground); color: var(--text); }
+  .wf-theme { background: var(--ground); color: var(--text); padding: var(--space-4); }
+  .wf-theme::before { content: attr(data-theme); flex-basis: 100%; }
+  .wf-theme[hidden] { display: none; }
+  [data-spec] { display: flex; flex-direction: column; gap: var(--space-1); }
+  [data-spec]::before { content: attr(data-spec); font-size: var(--text-xs); color: var(--text-secondary); }
+  [data-spec] { inline-size: calc(var(--size-control) * 7.5); max-inline-size: 100%; }
+</style>
+</head>
+<body>
+<section class="wf-theme l-cluster l-start" data-theme="light" data-theme-source>
+<div data-spec="context=list selected=no state=default"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=list selected=yes state=default"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=yes" role="link" tabindex="0" aria-checked="true">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=sheet selected=no state=default"><div data-component="folder-row" class="folder-row" data-variant="context=sheet selected=no" role="radio" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=sheet selected=yes state=default"><div data-component="folder-row" class="folder-row" data-variant="context=sheet selected=yes" role="radio" tabindex="0" aria-checked="true">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  <span class="folder-row__chev"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=list selected=no state=hover"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" data-ui="hover" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=list selected=yes state=hover"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=yes" data-ui="hover" role="link" tabindex="0" aria-checked="true">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=sheet selected=no state=hover"><div data-component="folder-row" class="folder-row" data-variant="context=sheet selected=no" data-ui="hover" role="radio" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=sheet selected=yes state=hover"><div data-component="folder-row" class="folder-row" data-variant="context=sheet selected=yes" data-ui="hover" role="radio" tabindex="0" aria-checked="true">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  <span class="folder-row__chev"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=list selected=no state=pressed"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" data-ui="pressed" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=list selected=yes state=pressed"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=yes" data-ui="pressed" role="link" tabindex="0" aria-checked="true">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=sheet selected=no state=pressed"><div data-component="folder-row" class="folder-row" data-variant="context=sheet selected=no" data-ui="pressed" role="radio" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=sheet selected=yes state=pressed"><div data-component="folder-row" class="folder-row" data-variant="context=sheet selected=yes" data-ui="pressed" role="radio" tabindex="0" aria-checked="true">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  <span class="folder-row__chev"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=list selected=no state=focus"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" data-ui="focus" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=list selected=yes state=focus"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=yes" data-ui="focus" role="link" tabindex="0" aria-checked="true">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=sheet selected=no state=focus"><div data-component="folder-row" class="folder-row" data-variant="context=sheet selected=no" data-ui="focus" role="radio" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=sheet selected=yes state=focus"><div data-component="folder-row" class="folder-row" data-variant="context=sheet selected=yes" data-ui="focus" role="radio" tabindex="0" aria-checked="true">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  <span class="folder-row__chev"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=list selected=no state=disabled"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=no" data-ui="disabled" role="link" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=list selected=yes state=disabled"><div data-component="folder-row" class="folder-row" data-variant="context=list selected=yes" data-ui="disabled" role="link" tabindex="0" aria-checked="true">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=sheet selected=no state=disabled"><div data-component="folder-row" class="folder-row" data-variant="context=sheet selected=no" data-ui="disabled" role="radio" tabindex="0">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+<div data-spec="context=sheet selected=yes state=disabled"><div data-component="folder-row" class="folder-row" data-variant="context=sheet selected=yes" data-ui="disabled" role="radio" tabindex="0" aria-checked="true">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+  <span class="folder-row__text"><span class="folder-row__name">Rust</span><span class="folder-row__count">26 bookmarks · 1 folder</span></span>
+  <span class="folder-row__chev"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+  <button data-component="icon-button" class="icon-button folder-row__chev" aria-label="Open Rust"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+</div></div>
+</section>
+<section class="wf-theme l-cluster l-start" data-theme="dark" data-theme-copy></section>
+<script data-wf-themes>
+  (() => {
+    const panels = [...document.querySelectorAll('section.wf-theme')];
+    const source = panels.find((p) => p.dataset.themeSource !== undefined);
+    for (const p of panels) if (source && p !== source) p.innerHTML = source.innerHTML;
+    const only = new URLSearchParams(location.search).get('theme');
+    if (only && panels.some((p) => p.dataset.theme === only)) for (const p of panels) p.hidden = p.dataset.theme !== only;
+  })();
+</script>
+</body>
+</html>

@@ -1,12 +1,10 @@
 package xyz.graphitenerd.tassel.data
 
 import androidx.paging.PagingSource
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import androidx.room.Upsert
+import androidx.room3.Dao
+import androidx.room3.Delete
+import androidx.room3.Query
+import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 import xyz.graphitenerd.tassel.model.Bookmark
 
@@ -14,25 +12,19 @@ import xyz.graphitenerd.tassel.model.Bookmark
 interface BookmarkDao {
 
     @Upsert
-    fun addBookmark(bookmark: Bookmark): Long
+    suspend fun addBookmark(bookmark: Bookmark): Long
 
     @Upsert
-    fun addBookmarks(bookmarks: List<Bookmark>)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertBookmark(bookmark: Bookmark): Long
+    suspend fun addBookmarks(bookmarks: List<Bookmark>)
 
     @Delete
-    fun deleteBookmark(bookmarks: List<Bookmark>)
+    suspend fun deleteBookmark(bookmarks: List<Bookmark>)
 
     @Delete(entity = Bookmark::class)
-    fun deleteBookmark(vararg bookmarkIds: BookmarkId)
-
-    @Query("DELETE FROM bookmark WHERE rawUrl = :url")
-    fun deleteBookmarkWithUrl(url: String)
+    suspend fun deleteBookmark(vararg bookmarkIds: BookmarkId)
 
     @Query("SELECT * FROM bookmark WHERE synced = 0")
-    fun getUnsyncedBookmarks(): List<Bookmark>
+    suspend fun getUnsyncedBookmarks(): List<Bookmark>
 
     @Query("SELECT * FROM bookmark")
     fun getAllBookmarks(): Flow<List<Bookmark>>
@@ -44,28 +36,43 @@ interface BookmarkDao {
     fun getRecentBookmarks(): Flow<List<Bookmark>>
 
     @Query("SELECT * FROM bookmark WHERE creation_date > :time ORDER BY creation_date DESC")
-    fun getLastSavedBookmark(time: Long): List<Bookmark>
+    suspend fun getLastSavedBookmark(time: Long): List<Bookmark>
 
     @Query("SELECT * FROM bookmark WHERE id = :id")
-    fun getBookmarkById(id: Long): Bookmark
+    suspend fun getBookmarkById(id: Long): Bookmark
+
+    /** The bookmark stored under the link [rawUrl], or null when there is none. */
+    @Query("SELECT * FROM bookmark WHERE rawUrl = :rawUrl LIMIT 1")
+    suspend fun getBookmarkByUrl(rawUrl: String): Bookmark?
 
     @Query("SELECT * FROM bookmark WHERE id IN (:ids)")
-    fun getBookmarksById(ids: List<Long>): List<Bookmark>
+    suspend fun getBookmarksById(ids: List<Long>): List<Bookmark>
 
-    @Query("""
+    /**
+     * Every bookmark whose url, title, description or link matches [pattern], newest first.
+     * [pattern] is a `LIKE` pattern whose literal `%`, `_` and `\` are escaped with `\`.
+     * SQLite's `LIKE` ignores case for the ASCII letters only, so other letters match only in the
+     * case typed. At most [limit] rows come back. The Flow emits again after each change of the
+     * table.
+     */
+    @Query(
+        """
         SELECT * FROM bookmark
-        WHERE url LIKE '%' || :search || '%'
-        OR title LIKE '%' || :search || '%'
-        OR `desc` LIKE '%' || :search || '%'
-        OR rawUrl LIKE '%' || :search || '%'
-    """)
-    fun searchBookmarks(search: String): List<Bookmark>
+        WHERE url LIKE :pattern ESCAPE '\'
+        OR title LIKE :pattern ESCAPE '\'
+        OR `desc` LIKE :pattern ESCAPE '\'
+        OR rawUrl LIKE :pattern ESCAPE '\'
+        ORDER BY creation_date DESC
+        LIMIT :limit
+    """
+    )
+    fun observeSearch(pattern: String, limit: Int): Flow<List<Bookmark>>
 
     @Query("SELECT * FROM bookmark WHERE folderId = :folderId ORDER BY creation_date DESC")
     fun getBookmarksByFolder(folderId: Long): Flow<List<Bookmark>>
 
     @Query("SELECT * FROM bookmark WHERE folderId = :folderId ORDER BY creation_date DESC")
-    fun getBookmarksByFolderId(folderId: Long): List<Bookmark>
+    suspend fun getBookmarksByFolderId(folderId: Long): List<Bookmark>
 
     @Query("SELECT count(*) FROM bookmark")
     fun countBookmarks(): Flow<Int>
@@ -93,7 +100,9 @@ interface BookmarkDao {
     @Query("SELECT COUNT(*) FROM bookmark WHERE isFavorite = 1")
     fun countFavoriteBookmarks(): Flow<Int>
 
-    @Query("SELECT * FROM bookmark WHERE openCount > 0 ORDER BY openCount DESC, last_opened DESC LIMIT :limit")
+    @Query(
+        "SELECT * FROM bookmark WHERE openCount > 0 ORDER BY openCount DESC, last_opened DESC LIMIT :limit"
+    )
     fun getMostVisitedBookmarks(limit: Int = 50): PagingSource<Int, Bookmark>
 
     @Query("SELECT COUNT(*) FROM bookmark WHERE openCount > 0")
@@ -111,17 +120,25 @@ interface BookmarkDao {
     @Query("SELECT COUNT(*) FROM bookmark WHERE last_opened > :timestamp")
     fun countRecentlyViewedBookmarks(timestamp: Long): Flow<Int>
 
+    /**
+     * Moves every listed bookmark in one statement, so a move is all or nothing. The moved rows
+     * are marked unsynced, so the next sync sends the move to the cloud.
+     */
+    @Query("UPDATE bookmark SET folderId = :folderId, synced = 0 WHERE id IN (:ids)")
+    suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int
+
     @Query("UPDATE bookmark SET isRead = :isRead WHERE rawUrl = :url")
-    fun updateReadStatus(url: String, isRead: Boolean)
+    suspend fun updateReadStatus(url: String, isRead: Boolean)
 
     @Query("UPDATE bookmark SET isFavorite = :isFavorite WHERE rawUrl = :url")
-    fun updateFavoriteStatus(url: String, isFavorite: Boolean)
+    suspend fun updateFavoriteStatus(url: String, isFavorite: Boolean)
 
-    @Query("UPDATE bookmark SET openCount = openCount + 1, last_opened = :timestamp WHERE rawUrl = :url")
-    fun incrementOpenCount(url: String, timestamp: Long = System.currentTimeMillis())
-
+    /** Counts an open of the bookmark at [url]; an opened bookmark is read, so it leaves Read later. */
+    @Query(
+        "UPDATE bookmark SET openCount = openCount + 1, last_opened = :timestamp, isRead = 1 " +
+            "WHERE rawUrl = :url"
+    )
+    suspend fun incrementOpenCount(url: String, timestamp: Long = System.currentTimeMillis())
 }
 
-data class BookmarkId(
-    val id: Long
-)
+data class BookmarkId(val id: Long)

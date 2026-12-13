@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wf:component" content="button">
+<meta name="wf:kind" content="component">
+<meta name="wf:variants" content="tone=filled|outlined|text">
+<meta name="wf:states" content="default hover pressed focus disabled">
+<title>Button</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../layout.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* Every value is a token. Each panel shows the cells in one theme. */
+  body { margin: 0; font-family: var(--font-body); background: var(--ground); color: var(--text); }
+  .wf-theme { background: var(--ground); color: var(--text); padding: var(--space-4); }
+  .wf-theme::before { content: attr(data-theme); flex-basis: 100%; }
+  .wf-theme[hidden] { display: none; }
+  [data-spec] { display: flex; flex-direction: column; gap: var(--space-1); }
+  [data-spec]::before { content: attr(data-spec); font-size: var(--text-xs); color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<section class="wf-theme l-cluster l-start" data-theme="light" data-theme-source>
+<div data-spec="tone=filled state=default"><button data-component="button" class="button" data-variant="tone=filled">Move here</button></div>
+<div data-spec="tone=outlined state=default"><button data-component="button" class="button" data-variant="tone=outlined">New folder</button></div>
+<div data-spec="tone=text state=default"><button data-component="button" class="button" data-variant="tone=text">Undo</button></div>
+<div data-spec="tone=filled state=hover"><button data-component="button" class="button" data-variant="tone=filled" data-ui="hover">Move here</button></div>
+<div data-spec="tone=outlined state=hover"><button data-component="button" class="button" data-variant="tone=outlined" data-ui="hover">New folder</button></div>
+<div data-spec="tone=text state=hover"><button data-component="button" class="button" data-variant="tone=text" data-ui="hover">Undo</button></div>
+<div data-spec="tone=filled state=pressed"><button data-component="button" class="button" data-variant="tone=filled" data-ui="pressed">Move here</button></div>
+<div data-spec="tone=outlined state=pressed"><button data-component="button" class="button" data-variant="tone=outlined" data-ui="pressed">New folder</button></div>
+<div data-spec="tone=text state=pressed"><button data-component="button" class="button" data-variant="tone=text" data-ui="pressed">Undo</button></div>
+<div data-spec="tone=filled state=focus"><button data-component="button" class="button" data-variant="tone=filled" data-ui="focus">Move here</button></div>
+<div data-spec="tone=outlined state=focus"><button data-component="button" class="button" data-variant="tone=outlined" data-ui="focus">New folder</button></div>
+<div data-spec="tone=text state=focus"><button data-component="button" class="button" data-variant="tone=text" data-ui="focus">Undo</button></div>
+<div data-spec="tone=filled state=disabled"><button data-component="button" class="button" data-variant="tone=filled" data-ui="disabled" disabled>Move here</button></div>
+<div data-spec="tone=outlined state=disabled"><button data-component="button" class="button" data-variant="tone=outlined" data-ui="disabled" disabled>New folder</button></div>
+<div data-spec="tone=text state=disabled"><button data-component="button" class="button" data-variant="tone=text" data-ui="disabled" disabled>Undo</button></div>
+</section>
+<section class="wf-theme l-cluster l-start" data-theme="dark" data-theme-copy></section>
+<script data-wf-themes>
+  (() => {
+    const panels = [...document.querySelectorAll('section.wf-theme')];
+    const source = panels.find((p) => p.dataset.themeSource !== undefined);
+    for (const p of panels) if (source && p !== source) p.innerHTML = source.innerHTML;
+    const only = new URLSearchParams(location.search).get('theme');
+    if (only && panels.some((p) => p.dataset.theme === only)) for (const p of panels) p.hidden = p.dataset.theme !== only;
+  })();
+</script>
+</body>
+</html>

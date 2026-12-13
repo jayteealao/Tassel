@@ -10,14 +10,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * A reusable checkbox component for multiselect functionality.
@@ -29,21 +29,18 @@ import androidx.compose.ui.unit.dp
  * @param modifier Modifier to be applied to the checkbox
  */
 @Composable
-fun SelectionCheckbox(
-    isSelected: Boolean,
-    modifier: Modifier = Modifier
-) {
+fun SelectionCheckbox(isSelected: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(24.dp)
             .then(
                 if (isSelected) {
                     Modifier
-                        .background(Color.Black, CircleShape)
+                        .background(tasselColors().accent, CircleShape)
                 } else {
                     Modifier
-                        .border(2.dp, Color.Black, CircleShape)
-                        .background(Color.White, CircleShape)
+                        .border(2.dp, tasselColors().border, CircleShape)
+                        .background(tasselColors().surface, CircleShape)
                 }
             ),
         contentAlignment = androidx.compose.ui.Alignment.Center
@@ -51,8 +48,9 @@ fun SelectionCheckbox(
         if (isSelected) {
             Icon(
                 imageVector = Icons.Filled.Check,
-                contentDescription = "Selected",
-                tint = Color.White,
+                // The row carries the selected state, so the mark itself is not read.
+                contentDescription = null,
+                tint = tasselColors().textOnAccent,
                 modifier = Modifier.size(16.dp)
             )
         }
