@@ -6,15 +6,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.Modifier
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -36,6 +40,19 @@ import xyz.graphitenerd.tassel.ui.theme.tasselColors
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [Build.VERSION_CODES.S], qualifiers = RobolectricDeviceQualifiers.MediumPhone)
 class SearchScreenshotTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    /**
+     * Draws [content] and captures the window once it is idle. The search field takes focus in an
+     * effect after the first frame; waiting for idle lets that focus show in every capture.
+     */
+    private fun capture(path: String, content: @Composable () -> Unit) {
+        compose.setContent(content)
+        compose.waitForIdle()
+        onView(isRoot()).captureRoboImage(path)
+    }
 
     private val chips = listOf(
         SmartCollectionWithCount(SmartCollection.ReadLater, 23),
@@ -125,14 +142,14 @@ class SearchScreenshotTest {
 
     @Test
     fun searchLight() {
-        captureRoboImage("src/test/screenshots/search_light.png") {
+        capture("src/test/screenshots/search_light.png") {
             TasselTheme(darkTheme = false) { Frame(rust) }
         }
     }
 
     @Test
     fun searchDark() {
-        captureRoboImage("src/test/screenshots/search_dark.png") {
+        capture("src/test/screenshots/search_dark.png") {
             TasselTheme(darkTheme = true) { Frame(rust) }
         }
     }
@@ -145,7 +162,7 @@ class SearchScreenshotTest {
             resultsQuery = "rsut",
             status = SearchStatus.Loaded
         )
-        captureRoboImage("src/test/screenshots/search_empty_light.png") {
+        capture("src/test/screenshots/search_empty_light.png") {
             TasselTheme(darkTheme = false) { Frame(empty) }
         }
     }

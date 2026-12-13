@@ -17,8 +17,11 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -67,8 +70,8 @@ fun SearchScreenContent(
     val scope = rememberCoroutineScope()
     val gutter = Modifier.padding(horizontal = DesignTokens.Space.gutter)
     val focus = remember { FocusRequester() }
-    // The pill of Recents opened this screen; its own pill takes the focus and the keyboard.
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    // The pill of Recents opened this screen; its own pill takes the focus and the keyboard, once.
+    var focusAsked by remember { mutableStateOf(false) }
 
     val failed = state.status == SearchStatus.Failed
     val showResults = !failed && state.results.isNotEmpty()
@@ -88,6 +91,15 @@ fun SearchScreenContent(
                 },
                 onCollectionClick = onCollectionClick
             )
+            // Asked from inside the item, so the pill exists when it is asked: a lazy item is
+            // composed after the screen's own effects can run. The flag stops a pill that scrolls
+            // back into view from taking the focus again.
+            LaunchedEffect(Unit) {
+                if (!focusAsked) {
+                    focusAsked = true
+                    runCatching { focus.requestFocus() }
+                }
+            }
         }
 
         when {

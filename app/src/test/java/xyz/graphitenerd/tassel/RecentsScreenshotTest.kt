@@ -20,7 +20,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -69,7 +69,7 @@ class RecentsScreenshotTest {
     @Composable
     private fun Frame(data: PagingData<Bookmark>) {
         Column(Modifier.fillMaxSize().background(tasselColors().ground)) {
-            val items = remember { flowOf(data) }.collectAsLazyPagingItems()
+            val items = remember { MutableStateFlow(data) }.collectAsLazyPagingItems()
             Column(Modifier.weight(1f)) {
                 RecentScreen(
                     bookmarks = items,
