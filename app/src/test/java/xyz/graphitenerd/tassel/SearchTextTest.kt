@@ -88,8 +88,12 @@ class SearchTextTest {
 
     @Test
     fun the_count_line_says_one_or_many() {
-        assertEquals("1 bookmark · titles, links and descriptions", resultCountLine(1))
-        assertEquals("14 bookmarks · titles, links and descriptions", resultCountLine(14))
-        assertEquals("The first 200 bookmarks · titles, links and descriptions", resultCountLine(200))
+        assertEquals("1 bookmark · titles, links and descriptions", resultCountLine(1, "rust"))
+        assertEquals("14 bookmarks · titles, links and descriptions", resultCountLine(14, "rust"))
+        assertEquals(
+            "The first 200 bookmarks · titles, links and descriptions",
+            resultCountLine(200, "rust")
+        )
+        assertEquals("Search titles, links and descriptions", resultCountLine(200, query = " "))
     }
 }

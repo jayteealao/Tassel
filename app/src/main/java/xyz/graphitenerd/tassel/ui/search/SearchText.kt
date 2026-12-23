@@ -79,9 +79,14 @@ internal fun folderPathLabels(folders: List<BookmarkFolder>): Map<Long, String> 
 /**
  * The line above the results: "1 bookmark · titles, links and descriptions". Search reads the
  * description and the whole link as well, so a result may match where the row shows no mark.
+ * Before anything is typed the list is not a result, so the line says what search reads instead.
  */
-internal fun resultCountLine(count: Int): String = when {
-    count >= SEARCH_RESULT_LIMIT -> "The first $SEARCH_RESULT_LIMIT bookmarks"
-    count == 1 -> "1 bookmark"
-    else -> "$count bookmarks"
-} + " · titles, links and descriptions"
+internal fun resultCountLine(count: Int, query: String): String = when {
+    query.isBlank() -> "Search titles, links and descriptions"
+    count >= SEARCH_RESULT_LIMIT -> "The first $SEARCH_RESULT_LIMIT bookmarks$SEARCHES"
+    count == 1 -> "1 bookmark$SEARCHES"
+    else -> "$count bookmarks$SEARCHES"
+}
+
+/** What search reads, after the count of results. */
+private const val SEARCHES = " · titles, links and descriptions"

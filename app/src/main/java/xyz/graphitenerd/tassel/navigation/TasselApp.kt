@@ -3,10 +3,12 @@ package xyz.graphitenerd.tassel.navigation
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -38,6 +40,7 @@ import xyz.graphitenerd.tassel.ui.theme.tasselColors
  * bottom bar, the folder pane's bar or the rail) around [TasselNavDisplay]. It takes its state as
  * parameters, so tests and previews draw the same frame that ships.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TasselApp(
     backStack: NavBackStack<NavKey>,
@@ -139,7 +142,9 @@ fun TasselApp(
                     paneFooter = paneFooter
                 )
 
-                AnimatedVisibility(visible = chrome == NavChrome.BAR) {
+                // The bar steps aside for the keyboard rather than riding on top of it.
+                val barShown = chrome == NavChrome.BAR && !WindowInsets.isImeVisible
+                AnimatedVisibility(visible = barShown) {
                     BottomNavButton(
                         current = current,
                         onRecents = backStack::showRecents,

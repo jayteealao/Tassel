@@ -47,12 +47,21 @@ suspend fun folderPath(folders: IFolderRepository, folderId: Long): List<FolderC
 
 /** What the folder sheet is for. One sheet serves all three jobs; the mode sets its words. */
 sealed interface FolderSheetMode {
-    /** Moving [count] selected items; [fromLabel] names where they come from, [excludedFolderIds] are the folders being moved. */
+    /**
+     * Moving [count] selected items, [excludedFolderIds] of them folders; [fromLabel] names where
+     * they come from.
+     */
     data class Move(
         val count: Int,
         val fromLabel: String,
         val excludedFolderIds: Set<Long> = emptySet()
-    ) : FolderSheetMode
+    ) : FolderSheetMode {
+        /** "1 bookmark", "2 folders", or "3 items" when both are moving. */
+        val what: String get() = FolderSheetCopy.items(
+            bookmarks = count - excludedFolderIds.size,
+            folders = excludedFolderIds.size
+        )
+    }
 
     /** Choosing where a new bookmark is saved; [nowLabel] names the folder chosen so far. */
     data class Choose(val nowLabel: String) : FolderSheetMode
@@ -150,7 +159,7 @@ object FolderSheetCopy {
     fun pathText(path: List<FolderCrumb>): String = path.joinToString(" / ") { it.label }
 
     fun title(mode: FolderSheetMode?): String = when (mode) {
-        is FolderSheetMode.Move -> "Move ${plural(mode.count, "bookmark")}"
+        is FolderSheetMode.Move -> "Move ${mode.what}"
         is FolderSheetMode.Choose -> SAVE_IN
         is FolderSheetMode.Create, null -> NEW_FOLDER
     }
@@ -196,7 +205,7 @@ object FolderSheetCopy {
         }
     }
 
-    fun moveFailedTitle(count: Int): String = "Couldn’t move ${plural(count, "bookmark")}"
+    fun moveFailedTitle(what: String): String = "Couldn’t move $what"
 
     fun loadFailedBody(state: FolderSheetUiState): String = when (state.mode) {
         is FolderSheetMode.Move ->
@@ -219,13 +228,14 @@ object FolderSheetCopy {
     const val LOADING = "Loading"
 
     /** "Moved 3 bookmarks to Rust", "Moved 2 folders to Rust", or "Moved 4 items to Rust" when mixed. */
-    fun moved(bookmarks: Int, folders: Int, targetLabel: String): String {
-        val what = when {
-            folders == 0 -> plural(bookmarks, "bookmark")
-            bookmarks == 0 -> plural(folders, "folder")
-            else -> plural(bookmarks + folders, "item")
-        }
-        return "Moved $what to $targetLabel"
+    fun moved(bookmarks: Int, folders: Int, targetLabel: String): String =
+        "Moved ${items(bookmarks, folders)} to $targetLabel"
+
+    /** "3 bookmarks", "2 folders", or "4 items" when both. */
+    fun items(bookmarks: Int, folders: Int): String = when {
+        folders == 0 -> plural(bookmarks, "bookmark")
+        bookmarks == 0 -> plural(folders, "folder")
+        else -> plural(bookmarks + folders, "item")
     }
 
     /** The snackbar words of [record]. */

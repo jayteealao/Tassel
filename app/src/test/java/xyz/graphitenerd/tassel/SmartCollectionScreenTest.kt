@@ -103,7 +103,11 @@ class SmartCollectionScreenTest {
 
     /** The collection over fixed [data] and [state]. */
     @Composable
-    private fun Fixed(data: PagingData<Bookmark>, state: SmartCollectionUiState, count: Int? = null) {
+    private fun Fixed(
+        data: PagingData<Bookmark>,
+        state: SmartCollectionUiState,
+        count: Int? = null
+    ) {
         TasselTheme(darkTheme = false) {
             val items = remember { MutableStateFlow(data) }.collectAsLazyPagingItems()
             SmartCollectionScreen(

@@ -45,6 +45,14 @@ class FolderViewModelTest {
     }
 
     @Test
+    fun the_move_sheet_names_folders_as_folders() {
+        viewModel.openMoveSheet(emptyList(), "Home", folderIds = setOf(2L))
+        assertEquals("Move 1 folder", FolderSheetCopy.title(sheet.mode))
+        viewModel.openMoveSheet(listOf(101), "Home", folderIds = setOf(2L, 3L))
+        assertEquals("Move 3 items", FolderSheetCopy.title(sheet.mode))
+    }
+
+    @Test
     fun moving_from_recents_moves_every_selected_bookmark() {
         var done = false
         viewModel.openMoveSheet(listOf(101, 102, 103), "Recents")
@@ -98,7 +106,10 @@ class FolderViewModelTest {
 
         assertTrue(sheet.visible)
         assertEquals(SheetError.MoveFailed, sheet.error)
-        assertEquals("Couldn’t move 3 bookmarks", FolderSheetCopy.moveFailedTitle(3))
+        assertEquals(
+            "Couldn’t move 3 bookmarks",
+            FolderSheetCopy.moveFailedTitle((sheet.mode as FolderSheetMode.Move).what)
+        )
         assertEquals(listOf(1L, 1L, 1L), listOf(101L, 102L, 103L).map { repository.folderOf(it) })
 
         repository.failMoves = false

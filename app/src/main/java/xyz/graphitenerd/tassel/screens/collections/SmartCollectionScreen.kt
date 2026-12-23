@@ -162,16 +162,21 @@ private fun CollectionList(
         contentPadding = PaddingValues(horizontal = DesignTokens.Space.gutter)
     ) {
         // An empty collection shows its own empty title, so no "0 …" line sits above it.
-        if (count != 0) item(key = "label", contentType = "label") {
-            Text(
-                text = count?.let { collection.countLine(it) } ?: collection.countLabel,
-                color = tasselColors().text,
-                fontSize = DesignTokens.Type.textMd,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .padding(top = DesignTokens.Space.space5, bottom = DesignTokens.Space.space2)
-                    .semantics { heading() }
-            )
+        if (count != 0) {
+            item(key = "label", contentType = "label") {
+                Text(
+                    text = count?.let { collection.countLine(it) } ?: collection.countLabel,
+                    color = tasselColors().text,
+                    fontSize = DesignTokens.Type.textMd,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .padding(
+                            top = DesignTokens.Space.space5,
+                            bottom = DesignTokens.Space.space2
+                        )
+                        .semantics { heading() }
+                )
+            }
         }
 
         if (refresh is LoadState.Error) {

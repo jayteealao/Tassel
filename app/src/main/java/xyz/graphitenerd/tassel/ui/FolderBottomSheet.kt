@@ -304,7 +304,7 @@ private fun BrowseBody(
     when (state.error) {
         SheetError.MoveFailed -> Notice(
             title = FolderSheetCopy.moveFailedTitle(
-                (state.mode as? FolderSheetMode.Move)?.count ?: 0
+                (state.mode as? FolderSheetMode.Move)?.what ?: FolderSheetCopy.items(0, 0)
             ),
             body = FolderSheetCopy.MOVE_FAILED_BODY,
             tone = NoticeTone.Error,

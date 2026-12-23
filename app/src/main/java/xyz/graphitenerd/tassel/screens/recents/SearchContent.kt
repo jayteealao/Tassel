@@ -117,7 +117,7 @@ fun SearchScreenContent(
             showResults -> {
                 item(key = "count", contentType = "count") {
                     Text(
-                        text = resultCountLine(state.results.size),
+                        text = resultCountLine(state.results.size, state.searchQuery),
                         color = tasselColors().textSecondary,
                         fontSize = DesignTokens.Type.textSm,
                         modifier = Modifier

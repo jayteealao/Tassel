@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -32,9 +33,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -77,7 +78,8 @@ fun FormTextField(
     placeholder: String? = null,
     error: String? = null,
     enabled: Boolean = true,
-    focusRequester: FocusRequester? = null
+    focusRequester: FocusRequester? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default
 ) {
     val colors = tasselColors()
     val interaction = remember { MutableInteractionSource() }
@@ -100,6 +102,7 @@ fun FormTextField(
         BasicTextField(
             state = state,
             enabled = enabled,
+            keyboardOptions = keyboardOptions,
             lineLimits = if (multiLine) {
                 TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 3)
             } else {
@@ -163,7 +166,7 @@ fun FormTextField(
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+                .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
                 .semantics { if (error != null) error(error) }
         )
         if (error != null) {
