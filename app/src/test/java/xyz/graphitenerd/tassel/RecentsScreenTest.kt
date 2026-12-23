@@ -41,6 +41,7 @@ import org.robolectric.annotation.GraphicsMode
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.screens.recents.RecentScreen
 import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
+import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 /** What Recents shows while it loads, when it is empty, when it fails, and with bookmarks. */
@@ -183,6 +184,34 @@ class RecentsScreenTest {
         compose.onNodeWithText("A page").slowSwipe(0.85f)
 
         assertEquals(listOf(titled.id), edited)
+    }
+
+    @Test
+    fun deletingTheSelectionDeletesItAndEndsTheSelection() {
+        val deleted = mutableListOf<List<Long>>()
+        val events = mutableListOf<RecentsEvent>()
+        compose.setContent {
+            TasselTheme(darkTheme = false) {
+                val items = remember {
+                    MutableStateFlow(PagingData.from(listOf(titled, untitled), loaded))
+                }.collectAsLazyPagingItems()
+                RecentScreen(
+                    bookmarks = items,
+                    recentScreenState = RecentScreenState(
+                        selectedBookmarks = setOf(titled.id),
+                        isSelectionMode = true
+                    ),
+                    onEvent = { events += it },
+                    onDeleteBookmarks = { deleted += it }
+                )
+            }
+        }
+        awaitText("1 selected")
+
+        compose.onNodeWithContentDescription("Delete").performClick()
+
+        assertEquals(listOf(listOf(titled.id)), deleted)
+        assertTrue(RecentsEvent.ClearSelection in events)
     }
 
     @Test

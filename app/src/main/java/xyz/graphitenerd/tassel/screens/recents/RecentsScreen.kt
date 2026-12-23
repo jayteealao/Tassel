@@ -79,6 +79,7 @@ fun RecentScreen(
     onEvent: (RecentsEvent) -> Unit = {},
     onDeleteBookmarks: (List<Long>) -> Unit = {},
     onUndoDelete: (List<Bookmark>) -> Unit = {},
+    onDeleteSnackbarDone: (List<Bookmark>) -> Unit = {},
     smartCollections: List<SmartCollectionWithCount> = emptyList(),
     onCollectionClick: (SmartCollection) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {},
@@ -104,7 +105,10 @@ fun RecentScreen(
                 SelectionTopBar(
                     selectedCount = recentScreenState.selectedBookmarks.size,
                     onCloseSelection = { onEvent(RecentsEvent.ClearSelection) },
-                    onDelete = { onDeleteBookmarks(selected) },
+                    onDelete = {
+                        onDeleteBookmarks(selected)
+                        onEvent(RecentsEvent.ClearSelection)
+                    },
                     onMoveToFolder = { onMoveSelected(selected) },
                     onSelectAll = { onEvent(RecentsEvent.SelectAll) }
                 )
@@ -154,6 +158,7 @@ fun RecentScreen(
                 duration = SnackbarDuration.Long
             )
             if (result == SnackbarResult.ActionPerformed) onUndoDelete(deleted)
+            onDeleteSnackbarDone(deleted)
         }
 
         val lastMove = recentScreenState.lastMove

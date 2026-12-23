@@ -256,7 +256,9 @@ fun TasselSearchBar(
 ) {
     if (onOpen != null) {
         Box(modifier.fillMaxWidth()) {
-            SearchField(searchScreenState, onEvent, Modifier.clearAndSetSemantics { }, null, null)
+            // The pill only opens search, so it never shows a query: the list under it is
+            // unfiltered, and a kept query would read as a filter that is not applied.
+            SearchField(SearchScreenState(), onEvent, Modifier.clearAndSetSemantics { }, null, null)
             Box(
                 Modifier
                     .matchParentSize()

@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -51,7 +51,7 @@ fun NavDrawerContent(
         TasselListItem(
             headline = "Settings",
             supporting = "Appearance, account",
-            leadingIcon = Icons.Filled.Settings,
+            leadingIcon = Icons.Outlined.Settings,
             ground = colors.surfaceRaised,
             onClick = {
                 onCloseDrawer()

@@ -22,7 +22,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -158,19 +161,25 @@ private fun SiteTile(host: String, favIcon: String?) {
             .border(DesignTokens.Radius.hairlineWidth, colors.border, shape),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = siteLetter(host),
-            color = colors.text,
-            fontSize = DesignTokens.Type.textLg,
-            fontWeight = FontWeight.Black
-        )
+        // A favicon with transparent parts would let the letter show through, and the letter
+        // grows with the font size while the icon does not, so the letter goes once it loads.
+        var iconLoaded by remember(favIcon) { mutableStateOf(false) }
+        if (!iconLoaded) {
+            Text(
+                text = siteLetter(host),
+                color = colors.text,
+                fontSize = DesignTokens.Type.textLg,
+                fontWeight = FontWeight.Black
+            )
+        }
         if (!favIcon.isNullOrBlank()) {
             BookmarkThumbnail(
                 url = favIcon,
                 contentDescription = null,
                 showPlaceholder = false,
                 modifier = Modifier
-                    .size(DesignTokens.Size.sizeFavicon)
+                    .size(DesignTokens.Size.sizeFavicon),
+                onSuccess = { iconLoaded = true }
             )
         }
     }
@@ -227,7 +236,8 @@ internal fun BookmarkThumbnail(
     contentDescription: String?,
     modifier: Modifier,
     showPlaceholder: Boolean = true,
-    imageLoader: ImageLoader = SingletonImageLoader.get(LocalPlatformContext.current)
+    imageLoader: ImageLoader = SingletonImageLoader.get(LocalPlatformContext.current),
+    onSuccess: () -> Unit = {}
 ) {
     val placeholder = if (showPlaceholder) painterResource(R.drawable.placeholder) else null
     AsyncImage(
@@ -237,6 +247,7 @@ internal fun BookmarkThumbnail(
         modifier = modifier,
         placeholder = placeholder,
         fallback = placeholder,
+        onSuccess = { onSuccess() },
         contentScale = ContentScale.Fit
     )
 }

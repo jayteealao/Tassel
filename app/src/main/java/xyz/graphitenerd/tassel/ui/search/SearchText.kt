@@ -76,9 +76,12 @@ internal fun folderPathLabels(folders: List<BookmarkFolder>): Map<Long, String> 
     return labels + (HOME_FOLDER_ID to FolderSheetCopy.HOME)
 }
 
-/** The line above the results: "1 bookmark · titles and sites", "14 bookmarks · titles and sites". */
+/**
+ * The line above the results: "1 bookmark · titles, links and descriptions". Search reads the
+ * description and the whole link as well, so a result may match where the row shows no mark.
+ */
 internal fun resultCountLine(count: Int): String = when {
     count >= SEARCH_RESULT_LIMIT -> "The first $SEARCH_RESULT_LIMIT bookmarks"
     count == 1 -> "1 bookmark"
     else -> "$count bookmarks"
-} + " · titles and sites"
+} + " · titles, links and descriptions"

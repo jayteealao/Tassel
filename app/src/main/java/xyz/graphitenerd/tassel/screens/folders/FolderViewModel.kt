@@ -234,6 +234,17 @@ class FolderViewModel @AssistedInject constructor(
         }
     }
 
+    /** The snackbar of the swiped [bookmark] closed, by Undo or by time: it does not come back. */
+    fun bookmarkSnackbarDone(bookmark: Bookmark) {
+        deletedBookmark.compareAndSet(bookmark, null)
+    }
+
+    /** The delete snackbar closed without Undo: the deletion stands and is not offered again. */
+    fun deleteSnackbarDone() {
+        _deletedFolders.value = emptyList()
+        _deletedBookmarks.value = emptyList()
+    }
+
     fun addBookmark(bookmark: Bookmark) {
         viewModelScope.launch(coroutineDispatcher) {
             bookmarkRepository.addBookmark(bookmark)

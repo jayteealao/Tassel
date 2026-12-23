@@ -225,11 +225,20 @@ class BookmarkViewModel @Inject constructor(
 
     fun log(message: String) = Log.d(this.javaClass.name, message)
 
+    /**
+     * Deletes [bookmarkIds] and keeps them for one Undo. A newer delete takes the Undo over, so
+     * Undo never brings back a deletion the person already let stand.
+     */
     fun deleteBookmark(bookmarkIds: List<Long>) {
         viewModelScope.launch(dispatcher) {
-            deletedBookmarks.value += bookmarkRepository.getBookmarksById(bookmarkIds)
+            deletedBookmarks.value = bookmarkRepository.getBookmarksById(bookmarkIds)
             bookmarkRepository.deleteBookmark(bookmarkIds.map { BookmarkId(it) }.toTypedArray())
         }
+    }
+
+    /** The delete snackbar of [shown] closed, by Undo or by time: it does not come back. */
+    fun deleteSnackbarDone(shown: List<Bookmark>) {
+        deletedBookmarks.compareAndSet(shown, emptyList())
     }
 
     fun syncBookmarksToCloud() {

@@ -120,7 +120,9 @@ fun FolderScreen(
         onEditBookmark = onEditBookmark,
         onBookmarkOpen = VM::trackBookmarkOpen,
         onUndoDeleteBookmark = VM::addBookmark,
+        onBookmarkSnackbarDone = VM::bookmarkSnackbarDone,
         onUndoDelete = VM::undoDelete,
+        onDeleteSnackbarDone = VM::deleteSnackbarDone,
         onUndoMove = VM::undoMove,
         onMoveSnackbarDone = VM::moveSnackbarDone,
         onCreatedShown = VM::clearSnackbarMessage,
@@ -167,7 +169,9 @@ fun FolderScreenContent(
     onEditBookmark: (Long) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {},
     onUndoDeleteBookmark: (Bookmark) -> Unit = {},
+    onBookmarkSnackbarDone: (Bookmark) -> Unit = {},
     onUndoDelete: () -> Unit = {},
+    onDeleteSnackbarDone: () -> Unit = {},
     onUndoMove: (MoveRecord) -> Unit = {},
     onMoveSnackbarDone: () -> Unit = {},
     onCreatedShown: () -> Unit = {},
@@ -199,6 +203,7 @@ fun FolderScreenContent(
             duration = SnackbarDuration.Long
         )
         if (result == SnackbarResult.ActionPerformed) onUndoDeleteBookmark(bookmark)
+        onBookmarkSnackbarDone(bookmark)
     }
 
     LaunchedEffect(deletedItemIds) {
@@ -209,7 +214,8 @@ fun FolderScreenContent(
             actionLabel = FolderSheetCopy.UNDO,
             duration = SnackbarDuration.Long
         )
-        if (result == SnackbarResult.ActionPerformed) onUndoDelete()
+        // Undo clears the deletion itself once it has restored it.
+        if (result == SnackbarResult.ActionPerformed) onUndoDelete() else onDeleteSnackbarDone()
     }
 
     // Keyed on the move's id, so one move shows one snackbar.

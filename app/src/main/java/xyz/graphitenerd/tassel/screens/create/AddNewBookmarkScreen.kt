@@ -16,7 +16,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
@@ -126,6 +131,15 @@ fun BookmarkFormContent(
 ) {
     val colors = tasselColors()
     val gutter = Modifier.padding(horizontal = DesignTokens.Space.gutter)
+    // A new, empty bookmark opens with the keyboard on the link, the one field it needs. It
+    // happens once, so coming back to the screen does not take the focus again.
+    val linkFocus = remember { FocusRequester() }
+    var linkFocused by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (linkFocused || isEdit || form.address.isNotBlank()) return@LaunchedEffect
+        linkFocused = true
+        linkFocus.requestFocus()
+    }
     Scaffold(
         modifier = modifier,
         containerColor = colors.ground,
@@ -174,7 +188,8 @@ fun BookmarkFormContent(
                     placeholder = "https://",
                     error = form.linkError,
                     enabled = !form.loading,
-                    modifier = gutter
+                    modifier = gutter,
+                    focusRequester = linkFocus
                 )
                 FormTextField(
                     state = titleField,

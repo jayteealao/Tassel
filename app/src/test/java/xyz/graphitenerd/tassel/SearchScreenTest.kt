@@ -126,7 +126,7 @@ class SearchScreenTest {
         compose.onAllNodesWithText("Writing a Microservice in Rust").assertCountEquals(0)
 
         advanceBy(2)
-        compose.onNodeWithText("4 bookmarks · titles and sites").assertExists()
+        compose.onNodeWithText("4 bookmarks · titles, links and descriptions").assertExists()
         compose.onNodeWithText("Writing a Microservice in Rust").assertExists()
         compose.onAllNodesWithText("Kotlin Docs").assertCountEquals(0)
     }
@@ -144,7 +144,7 @@ class SearchScreenTest {
 
         compose.onNodeWithText("github.com · in Rust / Articles", useUnmergedTree = true)
             .assertExists()
-        compose.onNodeWithText("4 bookmarks · titles and sites").assertExists()
+        compose.onNodeWithText("4 bookmarks · titles, links and descriptions").assertExists()
     }
 
     @Test

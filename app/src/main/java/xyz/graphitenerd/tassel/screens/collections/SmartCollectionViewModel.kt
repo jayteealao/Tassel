@@ -144,6 +144,11 @@ class SmartCollectionViewModel @AssistedInject constructor(
         }
     }
 
+    /** The delete snackbar of [shown] closed, by Undo or by time: it does not come back. */
+    fun deleteSnackbarDone(shown: List<Bookmark>) {
+        deletedBookmarks.compareAndSet(shown, emptyList())
+    }
+
     /** Brings back the [bookmarks] deleted last. */
     fun undoDelete(bookmarks: List<Bookmark>) {
         viewModelScope.launch(dispatcher) { bookmarkRepository.addBookmarks(bookmarks) }

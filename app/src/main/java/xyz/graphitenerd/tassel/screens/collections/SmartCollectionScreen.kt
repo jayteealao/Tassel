@@ -67,6 +67,7 @@ fun SmartCollectionScreen(
     deleteAction: (Bookmark) -> Unit = {},
     onDeleteSelected: (List<Long>) -> Unit = {},
     onUndoDelete: (List<Bookmark>) -> Unit = {},
+    onDeleteSnackbarDone: (List<Bookmark>) -> Unit = {},
     folderSheetState: FolderSheetUiState = FolderSheetUiState(),
     folderSheetEvents: FolderSheetEvents = FolderSheetEvents(),
     onMoveSelected: (List<Long>) -> Unit = {},
@@ -101,6 +102,7 @@ fun SmartCollectionScreen(
             duration = SnackbarDuration.Long
         )
         if (result == SnackbarResult.ActionPerformed) onUndoDelete(deleted)
+        onDeleteSnackbarDone(deleted)
     }
 
     Scaffold(
@@ -159,7 +161,8 @@ private fun CollectionList(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = DesignTokens.Space.gutter)
     ) {
-        item(key = "label", contentType = "label") {
+        // An empty collection shows its own empty title, so no "0 …" line sits above it.
+        if (count != 0) item(key = "label", contentType = "label") {
             Text(
                 text = count?.let { collection.countLine(it) } ?: collection.countLabel,
                 color = tasselColors().text,

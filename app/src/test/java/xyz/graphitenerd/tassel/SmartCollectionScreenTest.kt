@@ -103,7 +103,7 @@ class SmartCollectionScreenTest {
 
     /** The collection over fixed [data] and [state]. */
     @Composable
-    private fun Fixed(data: PagingData<Bookmark>, state: SmartCollectionUiState) {
+    private fun Fixed(data: PagingData<Bookmark>, state: SmartCollectionUiState, count: Int? = null) {
         TasselTheme(darkTheme = false) {
             val items = remember { MutableStateFlow(data) }.collectAsLazyPagingItems()
             SmartCollectionScreen(
@@ -111,7 +111,8 @@ class SmartCollectionScreenTest {
                 bookmarks = items,
                 state = state,
                 onEvent = {},
-                onBackClick = {}
+                onBackClick = {},
+                count = count
             )
         }
     }
@@ -182,12 +183,15 @@ class SmartCollectionScreenTest {
                     emptyList(),
                     states(LoadState.NotLoading(endOfPaginationReached = true))
                 ),
-                SmartCollectionUiState()
+                SmartCollectionUiState(),
+                count = 0
             )
         }
         awaitText("Nothing saved this week")
         compose.onNodeWithText("Links you save in the next 7 days collect here.").assertExists()
         compose.onNodeWithText("Add bookmark").assertExists()
+        // The empty state says it once; no "0 saved in the last 7 days" line above it.
+        compose.onAllNodesWithText("0 saved in the last 7 days").assertCountEquals(0)
     }
 
     @Test
