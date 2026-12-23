@@ -1,64 +1,39 @@
 package xyz.graphitenerd.tassel.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 
+/**
+ * The smart collections as a row of chips that scrolls sideways with no scroll bar. Shows nothing
+ * when there are no collections.
+ */
 @Composable
 fun SmartCollectionsSection(
     collections: List<SmartCollectionWithCount>,
     onCollectionClick: (SmartCollection) -> Unit,
     modifier: Modifier = Modifier,
-    compactMode: Boolean = true
+    contentPadding: PaddingValues = PaddingValues()
 ) {
     if (collections.isEmpty()) return
-    
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-    ) {
-        if (compactMode) {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 0.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(collections) { collectionWithCount ->
-                    CompactSmartCollectionCard(
-                        collectionWithCount = collectionWithCount,
-                        onClick = onCollectionClick
-                    )
-                }
-            }
-        } else {
-            Column(
-                modifier = Modifier.padding(horizontal = 0.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                collections.forEach { collectionWithCount ->
-                    SmartCollectionCard(
-                        collectionWithCount = collectionWithCount,
-                        onClick = onCollectionClick
-                    )
-                }
-            }
-        }
 
-        Spacer(modifier = Modifier.height(12.dp))
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = contentPadding,
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2)
+    ) {
+        items(collections, key = { it.collection.id }) { collectionWithCount ->
+            CompactSmartCollectionCard(
+                collectionWithCount = collectionWithCount,
+                onClick = onCollectionClick
+            )
+        }
     }
 }

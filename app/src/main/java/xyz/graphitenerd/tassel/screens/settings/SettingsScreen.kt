@@ -1,180 +1,182 @@
 package xyz.graphitenerd.tassel.screens.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.Login
+import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
-import com.google.firebase.auth.FirebaseAuth
-import xyz.graphitenerd.tassel.screens.AuthViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import xyz.graphitenerd.tassel.data.appstate.ThemeChoice
+import xyz.graphitenerd.tassel.data.appstate.WideNavForm
+import xyz.graphitenerd.tassel.screens.AccountViewModel
+import xyz.graphitenerd.tassel.ui.NestedTopBar
+import xyz.graphitenerd.tassel.ui.components.TasselListItem
+import xyz.graphitenerd.tassel.ui.components.TasselSegmented
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
-    authViewModel: AuthViewModel = hiltViewModel(),
+    account: AccountViewModel = hiltViewModel(),
+    settingsViewModel: SettingsViewModel = hiltViewModel(),
     onSignInClick: () -> Unit = {},
     onBackClick: () -> Unit = {}
 ) {
-    val userDetails by authViewModel.userDetails.collectAsState()
-    val currentUser = FirebaseAuth.getInstance().currentUser
+    val signedIn by account.signedIn.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val version = remember(context) {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+    }
+    val state = SettingsUiState(
+        themeChoice = settingsViewModel.themeChoice.value,
+        // The row draws the fixed "Signed in with Google"; no address is shown.
+        account = if (signedIn) {
+            SettingsAccount.SignedIn("Signed in with Google")
+        } else {
+            SettingsAccount.SignedOut
+        },
+        version = version,
+        wideNavForm = settingsViewModel.wideNavForm.value
+    )
+    SettingsContent(
+        state = state,
+        onThemeChosen = settingsViewModel::onThemeChosen,
+        onSignIn = onSignInClick,
+        onSignOut = account::signOut,
+        onBack = onBackClick,
+        modifier = modifier,
+        onWideNavFormChosen = settingsViewModel::onWideNavFormChosen
+    )
+}
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color.White)
-    ) {
-        TopAppBar(
-            title = {
-                Text(
-                    text = "Settings",
-                    fontWeight = FontWeight.Medium
+/**
+ * The Settings screen for a given [state]: Appearance, the navigation of wide windows, the account
+ * and About.
+ */
+@Composable
+fun SettingsContent(
+    state: SettingsUiState,
+    onThemeChosen: (ThemeChoice) -> Unit,
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    onWideNavFormChosen: (WideNavForm) -> Unit = {}
+) {
+    val colors = tasselColors()
+    Column(modifier.fillMaxSize().background(colors.ground)) {
+        NestedTopBar(title = "Settings", onBack = onBack)
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            SectionLabel("Appearance")
+            TasselSegmented(
+                options = ThemeChoice.entries,
+                selected = state.themeChoice,
+                label = ::themeLabel,
+                onSelect = onThemeChosen,
+                contentDescription = "Appearance",
+                modifier = Modifier.padding(horizontal = DesignTokens.Space.gutter)
+            )
+            SectionLabel(WIDE_NAV_LABEL)
+            TasselSegmented(
+                options = WideNavForm.entries,
+                selected = state.wideNavForm,
+                label = ::wideNavLabel,
+                onSelect = onWideNavFormChosen,
+                contentDescription = WIDE_NAV_LABEL,
+                modifier = Modifier.padding(horizontal = DesignTokens.Space.gutter)
+            )
+            Text(
+                text = WIDE_NAV_HELP,
+                color = colors.textSecondary,
+                fontSize = DesignTokens.Type.textSm,
+                modifier = Modifier.padding(
+                    start = DesignTokens.Space.gutter,
+                    end = DesignTokens.Space.gutter,
+                    top = DesignTokens.Space.space2
                 )
-            },
-            navigationIcon = {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = Color.Black
+            )
+            SectionLabel("Account")
+            when (state.account) {
+                is SettingsAccount.SignedIn -> {
+                    TasselListItem(
+                        headline = "Signed in with Google",
+                        supporting = "Bookmarks sync through your Google account",
+                        leadingIcon = Icons.Outlined.AccountCircle
+                    )
+                    TasselListItem(
+                        headline = "Sign out",
+                        supporting = "Bookmarks stay on this phone until you sign in again",
+                        leadingIcon = Icons.AutoMirrored.Outlined.Logout,
+                        onClick = onSignOut
                     )
                 }
-            },
-            backgroundColor = Color.White,
-            contentColor = Color.Black,
-            elevation = 0.dp
-        )
 
-        Divider(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            color = Color.Black
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Account Section
-        SettingsSectionHeader(title = "ACCOUNT")
-        
-        SettingsItem(
-            icon = Icons.Outlined.Person,
-            title = if (currentUser != null) {
-                userDetails?.displayName ?: currentUser.email ?: "Signed In"
-            } else {
-                "Not signed in"
-            },
-            subtitle = if (currentUser != null) {
-                "Tap to manage account"
-            } else {
-                "Sign in to sync bookmarks"
-            },
-            onClick = onSignInClick,
-            showArrow = true
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // About Section
-        SettingsSectionHeader(title = "ABOUT")
-        
-        SettingsItem(
-            icon = Icons.Outlined.Info,
-            title = "Version",
-            subtitle = "1.0.0",
-            onClick = {},
-            showArrow = false
-        )
+                SettingsAccount.SignedOut -> TasselListItem(
+                    headline = "Sign in to sync",
+                    supporting = "Your bookmarks are only on this phone",
+                    leadingIcon = Icons.AutoMirrored.Outlined.Login,
+                    onClick = onSignIn
+                )
+            }
+            SectionLabel("About")
+            TasselListItem(
+                headline = "Tassel",
+                supporting = "Version ${state.version}",
+                leadingIcon = Icons.Outlined.Info
+            )
+        }
     }
 }
 
 @Composable
-private fun SettingsSectionHeader(title: String) {
+private fun SectionLabel(text: String) {
     Text(
-        text = title,
-        style = MaterialTheme.typography.caption,
+        text = text,
+        color = tasselColors().text,
+        fontSize = DesignTokens.Type.textMd,
         fontWeight = FontWeight.Bold,
-        color = Color.Gray,
-        letterSpacing = 1.sp,
-        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
-    )
-    Divider(
-        modifier = Modifier.padding(horizontal = 20.dp),
-        color = Color.Black
+        modifier = Modifier
+            .padding(
+                start = DesignTokens.Space.gutter,
+                end = DesignTokens.Space.gutter,
+                top = DesignTokens.Space.space5,
+                bottom = DesignTokens.Space.space2
+            )
+            .semantics { heading() }
     )
 }
 
-@Composable
-private fun SettingsItem(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-    showArrow: Boolean = true
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = title,
-            tint = Color.Black,
-            modifier = Modifier.size(28.dp)
-        )
-        Spacer(modifier = Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.body1,
-                fontWeight = FontWeight.Medium,
-                color = Color.Black
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.body2,
-                color = Color.Gray
-            )
-        }
-        if (showArrow) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                contentDescription = "Navigate",
-                tint = Color.Gray,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-    }
-    Divider(
-        modifier = Modifier.padding(horizontal = 20.dp),
-        color = Color.Black
-    )
+private const val WIDE_NAV_LABEL = "Navigation on wide windows"
+
+/** The help text under the wide-window navigation choice. */
+const val WIDE_NAV_HELP =
+    "Tablets and unfolded phones. The bottom bar matches the phone; the rail sits at the left edge."
+
+/** The words of each wide-window navigation form in Settings. */
+fun wideNavLabel(form: WideNavForm): String = when (form) {
+    WideNavForm.BOTTOM_BAR -> "Bottom bar"
+    WideNavForm.RAIL -> "Rail"
+}
+
+private fun themeLabel(choice: ThemeChoice): String = when (choice) {
+    ThemeChoice.SYSTEM -> "System"
+    ThemeChoice.LIGHT -> "Light"
+    ThemeChoice.DARK -> "Dark"
 }

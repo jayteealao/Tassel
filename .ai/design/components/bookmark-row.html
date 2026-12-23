@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wf:component" content="bookmark-row">
+<meta name="wf:kind" content="component">
+<meta name="wf:variants" content="mode=browse|select|selected">
+<meta name="wf:states" content="default hover pressed focus disabled">
+<title>Bookmark row</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../layout.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* Every value is a token. Each panel shows the cells in one theme. */
+  body { margin: 0; font-family: var(--font-body); background: var(--ground); color: var(--text); }
+  .wf-theme { background: var(--ground); color: var(--text); padding: var(--space-4); }
+  .wf-theme::before { content: attr(data-theme); flex-basis: 100%; }
+  .wf-theme[hidden] { display: none; }
+  [data-spec] { display: flex; flex-direction: column; gap: var(--space-1); }
+  [data-spec]::before { content: attr(data-spec); font-size: var(--text-xs); color: var(--text-secondary); }
+  [data-spec] { inline-size: calc(var(--size-control) * 7.5); max-inline-size: 100%; }
+</style>
+</head>
+<body>
+<section class="wf-theme l-cluster l-start" data-theme="light" data-theme-source>
+<div data-spec="mode=browse state=default"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" role="listitem" tabindex="0">
+  
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=select state=default"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=select" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"></span>
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=selected state=default"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=selected" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=browse state=hover"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" data-ui="hover" role="listitem" tabindex="0">
+  
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=select state=hover"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=select" data-ui="hover" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"></span>
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=selected state=hover"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=selected" data-ui="hover" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=browse state=pressed"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" data-ui="pressed" role="listitem" tabindex="0">
+  
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=select state=pressed"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=select" data-ui="pressed" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"></span>
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=selected state=pressed"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=selected" data-ui="pressed" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=browse state=focus"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" data-ui="focus" role="listitem" tabindex="0">
+  
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=select state=focus"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=select" data-ui="focus" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"></span>
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=selected state=focus"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=selected" data-ui="focus" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=browse state=disabled"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=browse" data-ui="disabled" role="listitem" tabindex="0">
+  
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=select state=disabled"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=select" data-ui="disabled" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"></span>
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+<div data-spec="mode=selected state=disabled"><div data-component="bookmark-row" class="bookmark-row" data-variant="mode=selected" data-ui="disabled" role="listitem" tabindex="0">
+  <span class="bookmark-row__check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+  <span class="bookmark-row__tile" aria-hidden="true">A</span>
+  <span class="bookmark-row__text"><span class="bookmark-row__title">Ardia · a free Arc alternative for Mac, built on Chromium</span><span class="bookmark-row__url">ardia.dev</span></span>
+</div></div>
+</section>
+<section class="wf-theme l-cluster l-start" data-theme="dark" data-theme-copy></section>
+<script data-wf-themes>
+  (() => {
+    const panels = [...document.querySelectorAll('section.wf-theme')];
+    const source = panels.find((p) => p.dataset.themeSource !== undefined);
+    for (const p of panels) if (source && p !== source) p.innerHTML = source.innerHTML;
+    const only = new URLSearchParams(location.search).get('theme');
+    if (only && panels.some((p) => p.dataset.theme === only)) for (const p of panels) p.hidden = p.dataset.theme !== only;
+  })();
+</script>
+</body>
+</html>

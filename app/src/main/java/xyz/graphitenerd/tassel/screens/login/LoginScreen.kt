@@ -1,266 +1,176 @@
 package xyz.graphitenerd.tassel.screens.login
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.compose.foundation.Image
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.OutlinedButton
-import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.firebase.ui.auth.FirebaseAuthUIActivityResultContract
-import com.google.firebase.auth.FirebaseAuth
-import xyz.graphitenerd.tassel.R
-import xyz.graphitenerd.tassel.screens.AuthViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import xyz.graphitenerd.tassel.screens.AccountViewModel
+import xyz.graphitenerd.tassel.ui.components.ButtonTone
+import xyz.graphitenerd.tassel.ui.components.Notice
+import xyz.graphitenerd.tassel.ui.components.NoticeTone
+import xyz.graphitenerd.tassel.ui.components.TasselButton
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
+/** The one way in: continue with a Google account. [onSignedIn] runs once the sign-in is done. */
 @Composable
 fun LoginScreen(
-    authViewModel: AuthViewModel,
-    onBackClick: () -> Unit = {},
-    onSignInSuccess: () -> Unit = {}
+    account: AccountViewModel,
+    onSignedIn: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    var isSignedIn by remember { mutableStateOf(authViewModel.hasUser()) }
-    val currentUser = FirebaseAuth.getInstance().currentUser
-
-    val signInLauncher = rememberLauncherForActivityResult(
-        contract = FirebaseAuthUIActivityResultContract()
-    ) { result ->
-        authViewModel.onSignInResult(result)
-        isSignedIn = authViewModel.hasUser()
-        if (isSignedIn) {
-            onSignInSuccess()
-        }
+    val state by account.login.collectAsStateWithLifecycle()
+    // The Activity: Credential Manager shows its account picker over it.
+    val context = LocalContext.current
+    val signedIn by rememberUpdatedState(onSignedIn)
+    LaunchedEffect(state.phase) {
+        if (state.phase == LoginPhase.Done) signedIn()
     }
+    val addAccount = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { account.onAccountAdded() }
 
-    Column(
-        modifier = Modifier
+    LoginContent(
+        state = state,
+        onContinue = { account.signIn(context) },
+        onAddAccount = {
+            val intent = Intent(AndroidSettings.ACTION_ADD_ACCOUNT)
+                .putExtra(AndroidSettings.EXTRA_ACCOUNT_TYPES, arrayOf(GOOGLE_ACCOUNT_TYPE))
+            try {
+                addAccount.launch(intent)
+            } catch (_: ActivityNotFoundException) {
+                account.onAccountAdded()
+            }
+        },
+        modifier = modifier
+    )
+}
+
+/**
+ * The sign-in screen for a given [state]: the mark, the name, one button and the line that says
+ * what is kept in the account. A closed picker or a failure shows a notice above it.
+ */
+@Composable
+fun LoginContent(
+    state: LoginUiState,
+    onContinue: () -> Unit,
+    onAddAccount: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = tasselColors()
+    val phase = state.phase
+    BoxWithConstraints(
+        modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(colors.ground)
+            .semantics { paneTitle = LoginCopy.PANE }
     ) {
-        TopAppBar(
-            title = {
-                Text(
-                    text = if (isSignedIn) "Account" else "Sign In",
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Medium
-                )
-            },
-            navigationIcon = {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = Color.Black
-                    )
-                }
-            },
-            backgroundColor = Color.White,
-            contentColor = Color.Black,
-            elevation = 0.dp
-        )
-
-        Divider(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            color = Color.Black
-        )
-
+        // Centred in the window, and scrollable when large text makes it taller than the window.
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight),
             verticalArrangement = Arrangement.Center
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.tassel_app_icon),
-                contentDescription = "Tassel Logo",
-                modifier = Modifier.size(120.dp)
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = "Welcome to Tassel",
-                style = MaterialTheme.typography.h5,
-                fontWeight = FontWeight.Bold,
-                color = Color.Black
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Sign in to sync your bookmarks across devices",
-                style = MaterialTheme.typography.body1,
-                color = Color.Gray,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 32.dp)
-            )
-
-            Spacer(modifier = Modifier.height(48.dp))
-
-            if (isSignedIn && currentUser != null) {
-                SignedInContent(
-                    displayName = currentUser.displayName ?: currentUser.email ?: "User",
-                    email = currentUser.email ?: "",
-                    onSignOut = {
-                        authViewModel.signOut()
-                        isSignedIn = false
-                    }
+            val notice = when (phase) {
+                LoginPhase.Cancelled -> LoginCopy.PICKER_CLOSED
+                LoginPhase.Failed -> LoginCopy.FAILED
+                else -> null
+            }
+            if (notice != null) {
+                Notice(title = LoginCopy.NOT_FINISHED, body = notice, tone = NoticeTone.Error)
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = DesignTokens.Space.space5,
+                        vertical = DesignTokens.Space.space6
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space3)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.BookmarkAdd,
+                    contentDescription = null,
+                    tint = colors.textSecondary,
+                    modifier = Modifier.size(DesignTokens.Size.sizeIcon)
                 )
-            } else {
-                SignInButtons(
-                    onSignIn = {
-                        signInLauncher.launch(authViewModel.signInIntent)
-                    }
+                Text(
+                    text = LoginCopy.TITLE,
+                    color = colors.text,
+                    fontSize = DesignTokens.Type.textLg,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.semantics { heading() }
                 )
+                Text(
+                    text = when (phase) {
+                        LoginPhase.NoAccount -> LoginCopy.NO_ACCOUNT_BODY
+                        LoginPhase.Cancelled, LoginPhase.Failed -> LoginCopy.RETRY_BODY
+                        else -> LoginCopy.BODY
+                    },
+                    color = colors.textSecondary,
+                    fontSize = DesignTokens.Type.textSm,
+                    textAlign = TextAlign.Center
+                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2)
+                ) {
+                    TasselButton(
+                        text = when (phase) {
+                            LoginPhase.SigningIn -> LoginCopy.SIGNING_IN
+                            LoginPhase.NoAccount -> LoginCopy.ADD_ACCOUNT
+                            LoginPhase.Cancelled, LoginPhase.Failed -> LoginCopy.TRY_AGAIN
+                            else -> LoginCopy.CONTINUE
+                        },
+                        onClick = if (phase == LoginPhase.NoAccount) onAddAccount else onContinue,
+                        modifier = Modifier.fillMaxWidth(),
+                        tone = ButtonTone.Filled,
+                        enabled = phase != LoginPhase.SigningIn
+                    )
+                    Text(
+                        text = LoginCopy.CONSENT,
+                        color = colors.textSecondary,
+                        fontSize = DesignTokens.Type.textSm,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }
 }
 
-@Composable
-private fun SignInButtons(
-    onSignIn: () -> Unit
-) {
-    Button(
-        onClick = onSignIn,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(50.dp),
-        colors = ButtonDefaults.buttonColors(
-            backgroundColor = Color.Black,
-            contentColor = Color.White
-        ),
-        shape = RoundedCornerShape(25.dp)
-    ) {
-        Text(
-            text = "Sign in with Google",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium
-        )
-    }
-
-    Spacer(modifier = Modifier.height(16.dp))
-
-    OutlinedButton(
-        onClick = onSignIn,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(50.dp),
-        shape = RoundedCornerShape(25.dp),
-        colors = ButtonDefaults.outlinedButtonColors(
-            backgroundColor = Color.White,
-            contentColor = Color.Black
-        )
-    ) {
-        Text(
-            text = "Sign in with Email",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium
-        )
-    }
-
-    Spacer(modifier = Modifier.height(32.dp))
-
-    Text(
-        text = "By signing in, you agree to sync your bookmarks securely with Firebase",
-        style = MaterialTheme.typography.caption,
-        color = Color.Gray,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(horizontal = 16.dp)
-    )
-}
-
-@Composable
-private fun SignedInContent(
-    displayName: String,
-    email: String,
-    onSignOut: () -> Unit
-) {
-    Text(
-        text = "Signed in as",
-        style = MaterialTheme.typography.body2,
-        color = Color.Gray
-    )
-
-    Spacer(modifier = Modifier.height(8.dp))
-
-    Text(
-        text = displayName,
-        style = MaterialTheme.typography.h6,
-        fontWeight = FontWeight.Bold,
-        color = Color.Black
-    )
-
-    Text(
-        text = email,
-        style = MaterialTheme.typography.body2,
-        color = Color.Gray
-    )
-
-    Spacer(modifier = Modifier.height(24.dp))
-
-    OutlinedButton(
-        onClick = onSignOut,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(50.dp),
-        shape = RoundedCornerShape(25.dp),
-        colors = ButtonDefaults.outlinedButtonColors(
-            backgroundColor = Color.White,
-            contentColor = Color.Black
-        )
-    ) {
-        Text(
-            text = "Sign Out",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun SignInButtonsPreview() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.White)
-            .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        SignInButtons(
-            onSignIn = {}
-        )
-    }
-}
+/** The account type of Google accounts, for the system's Add account screen. */
+private const val GOOGLE_ACCOUNT_TYPE = "com.google"

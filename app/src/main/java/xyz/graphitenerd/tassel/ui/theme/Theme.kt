@@ -1,44 +1,28 @@
 package xyz.graphitenerd.tassel.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.darkColors
-import androidx.compose.material.lightColors
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorPalette = darkColors(
-    primary = Purple200,
-    primaryVariant = Purple700,
-    secondary = Teal200
-)
+/** The one transparent value, for clear fills. UI code outside the theme uses no colour literal. */
+val ClearColor = Color.Transparent
 
-private val LightColorPalette = lightColors(
-    primary = Purple500,
-    primaryVariant = Purple700,
-    secondary = Teal200
-
-    /* Other default colors to override
-    background = Color.White,
-    surface = Color.White,
-    onPrimary = Color.White,
-    onSecondary = Color.Black,
-    onBackground = Color.Black,
-    onSurface = Color.Black,
-    */
-)
-
+/**
+ * The app theme: the colour roles and the Material 3 theme built from the same tokens. Raised
+ * surfaces keep their token colour in dark, because the scheme's surface tint is the surface.
+ */
 @Composable
-fun TasselTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable() () -> Unit) {
-    val colors = if (darkTheme) {
-        DarkColorPalette
-    } else {
-        LightColorPalette
+fun TasselTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    CompositionLocalProvider(
+        LocalTasselColors provides if (darkTheme) DarkTasselColors else LightTasselColors
+    ) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) TasselDarkColorScheme else TasselLightColorScheme,
+            typography = TasselTypography,
+            shapes = TasselShapes,
+            content = content
+        )
     }
-
-    MaterialTheme(
-        colors = colors,
-        typography = Typography,
-        shapes = Shapes,
-        content = content
-    )
 }

@@ -1,71 +1,110 @@
 plugins {
-    id 'com.android.application'
-    id 'kotlin-android'
-    id 'kotlin-parcelize'
-    id 'kotlin-kapt'
-    id 'dagger.hilt.android.plugin'
-    id 'org.jetbrains.kotlin.plugin.serialization' version '1.7.10'
-    // Add the Crashlytics Gradle plugin
-    id 'com.google.firebase.crashlytics'
-    // Add the Performance Monitoring Gradle plugin
-    id 'com.google.firebase.firebase-perf'
-    id 'com.google.gms.google-services'
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.crashlytics)
+    alias(libs.plugins.firebase.perf)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.androidx.room3)
+    alias(libs.plugins.roborazzi)
+}
+
+// Release signing comes from the user-level ~/.gradle/gradle.properties, or from TASSEL_*
+// environment variables; nothing secret lives in the repository.
+def signingValue = { String name ->
+    providers.gradleProperty(name)
+        .orElse(providers.environmentVariable("TASSEL_" + name))
+        .getOrNull()
+}
+def keystoreFile = signingValue("KEYSTORE_FILE")
+def keystorePassword = signingValue("KEYSTORE_PASSWORD")
+def signingKeyAlias = signingValue("SIGNING_KEY_ALIAS")
+def signingKeyPassword = signingValue("SIGNING_KEY_PASSWORD")
+def signingValues = [
+    KEYSTORE_FILE: keystoreFile,
+    KEYSTORE_PASSWORD: keystorePassword,
+    SIGNING_KEY_ALIAS: signingKeyAlias,
+    SIGNING_KEY_PASSWORD: signingKeyPassword
+]
+def hasReleaseSigning = signingValues.values().every { it != null && !it.isEmpty() }
+def missingSigning = signingValues.findAll { it.value == null || it.value.isEmpty() }.keySet()
+
+// With no signing values at all a release builds unsigned, on purpose. With only some of them it
+// stops, so a typo in one name never ships an unsigned build that looks signed.
+gradle.taskGraph.whenReady { graph ->
+    def release = graph.allTasks.any { it.project == project && it.name ==~ /(assemble|bundle|package)Release/ }
+    if (release && !hasReleaseSigning && missingSigning.size() < signingValues.size()) {
+        throw new GradleException(
+            "Release signing is incomplete: set " + missingSigning.join(", ") +
+                " in ~/.gradle/gradle.properties or as TASSEL_<name> environment variables."
+        )
+    }
 }
 
 android {
+    namespace = "xyz.graphitenerd.tassel"
+    compileSdk = 37
+    compileSdkMinor = 1
+
     signingConfigs {
-        release {
-            storeFile file(KEYSTORE_FILE)
-            storePassword KEYSTORE_PASSWORD
-            keyAlias SIGNING_KEY_ALIAS
-            keyPassword SIGNING_KEY_PASSWORD
-//            storeFile file(project.property("KEYSTORE_FILE").toString())
-//            storePassword project.property("KEYSTORE_PASSWORD").toString()
-//            keyAlias project.property("SIGNING_KEY_ALIAS").toString()
-//            keyPassword project.property("SIGNING_KEY_PASSWORD").toString()
+        if (hasReleaseSigning) {
+            release {
+                storeFile = file(keystoreFile)
+                storePassword = keystorePassword
+                keyAlias = signingKeyAlias
+                keyPassword = signingKeyPassword
+            }
         }
     }
-    compileSdk 36
 
     defaultConfig {
-        applicationId "xyz.graphitenerd.tassel"
-        minSdk 23
-        targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        applicationId = "xyz.graphitenerd.tassel"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0"
 
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
-            useSupportLibrary true
-        }
-
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments += ["room.schemaLocation":
-                                      "$projectDir/schemas".toString()]
-            }
+            useSupportLibrary = true
         }
     }
 
     buildTypes {
         release {
-            minifyEnabled true
-            shrinkResources true
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
-            debuggable false
-            profileable false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.release
+            }
+            debuggable = false
+            profileable = false
         }
         debug {
-            signingConfig signingConfigs.release
-            debuggable true
+            // The Android debug key, so debug builds never depend on the release secrets.
+            signingConfig = signingConfigs.debug
+            debuggable = true
         }
         benchmark {
             initWith buildTypes.release
-            signingConfig signingConfigs.release
+            signingConfig = signingConfigs.debug
             matchingFallbacks = ['release']
-            debuggable false
-            profileable true
+            debuggable = false
+            profileable = true
+        }
+        // Release without minification, so the baseline profile records the real class and
+        // method names; R8 rewrites the profile for the minified builds.
+        profileGen {
+            initWith buildTypes.release
+            signingConfig = signingConfigs.debug
+            matchingFallbacks = ['release']
+            minifyEnabled = false
+            shrinkResources = false
+            debuggable = false
+            profileable = true
         }
     }
 
@@ -75,139 +114,159 @@ android {
         }
     }
 
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
+    // The migration tests read the exported schemas as assets. Room's Gradle plugin adds them
+    // only to the device tests, and local tests see only the assets of the variant they test, so
+    // debug builds carry them (a few KB); release builds do not.
+    sourceSets {
+        debug {
+            assets.srcDirs += files("$projectDir/schemas")
+        }
     }
-    kotlinOptions {
-        jvmTarget = '11'
-        freeCompilerArgs += "-Xcontext-receivers"
-//        useIR = true
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
-        compose true
+        compose = true
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion "1.5.15"
-    }
-    packagingOptions {
+    packaging {
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
         }
     }
-    namespace 'xyz.graphitenerd.tassel'
+}
+
+room3 {
+    schemaDirectory("$projectDir/schemas")
+}
+
+// Screenshot goldens live beside the unit tests that draw them.
+roborazzi {
+    outputDir = file("src/test/screenshots")
+}
+
+composeCompiler {
+    if (providers.gradleProperty("myapp.enableComposeCompilerReports").getOrElse("false") == "true") {
+        reportsDestination = layout.buildDirectory.dir("compose_metrics")
+        metricsDestination = layout.buildDirectory.dir("compose_metrics")
+    }
 }
 
 dependencies {
 
-    implementation 'androidx.core:core-ktx:1.13.1'
-    implementation 'androidx.appcompat:appcompat:1.7.0'
-    implementation 'com.google.android.material:material:1.12.0'
-    implementation "androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle_version"
-    implementation "androidx.lifecycle:lifecycle-runtime-compose:$lifecycle_version"
-    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.6'
-    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version"
+    implementation libs.androidx.core.ktx
+    implementation libs.androidx.appcompat
+    implementation libs.google.material
+    implementation libs.androidx.lifecycle.viewmodel.compose
+    implementation libs.androidx.lifecycle.runtime.compose
+    implementation libs.androidx.lifecycle.runtime.ktx
+    implementation libs.androidx.lifecycle.viewmodel.ktx
 
 //    compose
-    implementation "androidx.compose.ui:ui:$compose_version"
-    implementation "androidx.compose.material:material:$compose_version"
-    implementation "androidx.compose.foundation:foundation:$compose_version"
-    implementation "androidx.compose.runtime:runtime:$compose_version"
-    implementation "androidx.compose.ui:ui:$compose_version"
-    implementation "androidx.compose.material:material-icons-extended:$compose_version"
-    implementation "androidx.compose.ui:ui-tooling-preview:$compose_version"
-    implementation "androidx.compose.runtime:runtime-tracing:1.0.0-beta01"
-    implementation "androidx.compose.material3:material3:1.3.1"
-    debugImplementation "androidx.compose.ui:ui-test-manifest:$compose_version"
+    implementation platform(libs.compose.bom)
+    implementation libs.compose.ui
+    implementation libs.compose.foundation
+    implementation libs.compose.runtime
+    implementation libs.compose.material.icons.extended
+    implementation libs.compose.ui.tooling.preview
+    implementation libs.compose.runtime.tracing
+    implementation libs.compose.material3
+    implementation libs.compose.material3.adaptive
 
 //    compose interop
-    implementation 'androidx.activity:activity-compose:1.9.2'
-    implementation "androidx.navigation:navigation-compose:2.8.1"
-    implementation 'androidx.hilt:hilt-navigation-compose:1.2.0'
+    implementation libs.androidx.activity.compose
+    implementation libs.androidx.navigation3.runtime
+    implementation libs.androidx.navigation3.ui
+    implementation libs.androidx.lifecycle.viewmodel.navigation3
+    implementation libs.androidx.hilt.lifecycle.viewmodel.compose
+
+//    app and screen state
+    implementation libs.appstate.statestore
+    implementation libs.appstate.statestore.datastore
+    implementation libs.appstate.transform
 
 //    coil
-    implementation "io.coil-kt:coil-compose:2.2.2"
-    implementation("io.coil-kt:coil-svg:2.2.2")
+    implementation libs.coil.compose
+    implementation libs.coil.svg
+    implementation libs.coil.network.okhttp
 
 //    hilt
-    implementation "com.google.dagger:hilt-android:2.48"
-    kapt "com.google.dagger:hilt-compiler:2.48"
-    kapt 'androidx.hilt:hilt-compiler:1.2.0'
-    implementation 'androidx.hilt:hilt-work:1.0.0'
+    implementation libs.hilt.android
+    ksp libs.hilt.compiler
+    ksp libs.androidx.hilt.compiler
+    implementation libs.androidx.hilt.work
 
 //    room
-    kapt "androidx.room:room-compiler:$room_version"
-    implementation "androidx.room:room-runtime:$room_version"
-    implementation "androidx.room:room-paging:$room_version"
-    implementation "androidx.room:room-ktx:$room_version"
+    ksp libs.room3.compiler
+    implementation libs.room3.runtime
+    implementation libs.room3.paging
+    implementation libs.sqlite.bundled
 
 //    firebase
-    implementation platform('com.google.firebase:firebase-bom:33.3.0')
-    implementation 'com.google.firebase:firebase-auth-ktx'
-    implementation 'com.google.firebase:firebase-firestore-ktx'
-    implementation 'com.firebaseui:firebase-ui-auth:7.2.0'
-    implementation 'com.google.firebase:firebase-crashlytics'
-    implementation 'com.google.firebase:firebase-analytics'
-    implementation 'com.google.firebase:firebase-perf'
+    implementation platform(libs.firebase.bom)
+    implementation libs.firebase.auth
+    implementation libs.firebase.firestore
+    implementation libs.firebase.crashlytics
+    implementation libs.firebase.analytics
+    implementation libs.firebase.perf
 
-    implementation("br.com.devsrsouza.compose.icons.android:font-awesome:1.0.0")
+//    sign-in with Google through Credential Manager
+    implementation libs.androidx.credentials
+    implementation libs.androidx.credentials.play.services
+    implementation libs.googleid
+    implementation libs.kotlinx.coroutines.play.services
 
-    implementation 'com.chimbori.crux:crux:3.0.1'
+
+    implementation libs.androidx.paging.runtime.ktx
+    implementation libs.androidx.paging.compose
 
 
-    def paging_version = "3.1.1"
 
-    implementation "androidx.paging:paging-runtime-ktx:3.3.2"
-    implementation "androidx.paging:paging-compose:3.3.2"
+    implementation libs.kotlinx.serialization.json
 
-    implementation 'io.github.boguszpawlowski.chassis:chassis:0.1.0'
+    implementation libs.androidx.work.runtime.ktx
+    implementation libs.androidx.work.multiprocess
 
-    implementation "cafe.adriel.bonsai:bonsai-core:1.2.0"
+    implementation libs.unfurl
+    implementation libs.jsoup
+    implementation libs.coroutines.okhttp
 
-    implementation "com.google.accompanist:accompanist-systemuicontroller:0.26.3-beta"
+    implementation libs.androidx.profileinstaller
 
-    implementation 'com.valentinilk.shimmer:compose-shimmer:1.0.3'
+    testImplementation libs.junit
 
-    implementation "me.saket.swipe:swipe:1.0.0"
+    testImplementation libs.mockito.core
+    testImplementation libs.mockito.kotlin
 
-    implementation "me.saket.cascade:cascade-compose:2.3.0"
+    testImplementation libs.kotlinx.coroutines.test
 
-    implementation "org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3"
+    testImplementation libs.robolectric
+    testImplementation libs.room3.testing
+    testImplementation libs.coil.test
+    testImplementation libs.appstate.transform.testing
+    testImplementation platform(libs.compose.bom)
+    testImplementation libs.compose.ui.test.junit4
+    testImplementation libs.roborazzi
+    testImplementation libs.roborazzi.compose
+    testImplementation libs.roborazzi.junit.rule
 
-    implementation "androidx.work:work-runtime-ktx:2.7.1"
-    implementation "androidx.work:work-multiprocess:2.7.1"
+    androidTestImplementation libs.androidx.test.ext.junit
+    androidTestImplementation libs.androidx.test.espresso.core
+    androidTestImplementation platform(libs.compose.bom)
+    androidTestImplementation libs.compose.ui.test.junit4
 
-    implementation "com.github.alorma.compose-settings:ui-tiles:2.6.0"
-    implementation "com.github.alorma.compose-settings:ui-tiles-extended:2.6.0"
-
-    implementation "me.saket.unfurl:unfurl:2.2.0"
-    implementation("ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0")
-
-    testImplementation 'junit:junit:4.13.2'
-
-    testImplementation "org.mockito:mockito-core:4.0.0"
-    testImplementation "org.mockito.kotlin:mockito-kotlin:4.0.0"
-
-    testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.6.4"
-
-    testImplementation 'org.robolectric:robolectric:4.8'
-    testImplementation "androidx.compose.ui:ui-test-junit4:$compose_version"
-
-    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
-    androidTestImplementation "androidx.compose.ui:ui-test-junit4:$compose_version"
-
-    debugImplementation "androidx.compose.ui:ui-tooling:$compose_version"
-    debugImplementation "androidx.compose.ui:ui-test-manifest:$compose_version"
-
-//    implementation project(":beaverlib")
-//    implementation project(':bonsai')
+    debugImplementation libs.compose.ui.tooling
+    debugImplementation libs.compose.ui.test.manifest
 }
 
 tasks.withType(Test).configureEach {
     testLogging {
-        exceptionFormat "full"
+        exceptionFormat = "full"
         events "started", "skipped", "passed", "failed"
-        showStandardStreams true
+        showStandardStreams = true
     }
 }
+
+// Fails the build when a retired library comes back onto a runtime classpath.
+apply from: "../buildscripts/dependency-gate.gradle"

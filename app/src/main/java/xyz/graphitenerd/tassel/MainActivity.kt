@@ -1,114 +1,75 @@
 package xyz.graphitenerd.tassel
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.DrawerValue
-import androidx.compose.material.ModalDrawer
-import androidx.compose.material.rememberDrawerState
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
-import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.rememberNavBackStack
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
-import xyz.graphitenerd.tassel.screens.Screens
-import xyz.graphitenerd.tassel.screens.TasselNavHost
-import xyz.graphitenerd.tassel.ui.BottomNavButton
-import xyz.graphitenerd.tassel.ui.NavDrawerContent
+import javax.inject.Inject
+import xyz.graphitenerd.tassel.data.appstate.NavigationSettings
+import xyz.graphitenerd.tassel.data.appstate.ThemeSettings
+import xyz.graphitenerd.tassel.navigation.TasselApp
+import xyz.graphitenerd.tassel.navigation.TasselRoute
+import xyz.graphitenerd.tassel.navigation.tasselSavedStateConfiguration
+import xyz.graphitenerd.tassel.screens.AccountViewModel
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
+import xyz.graphitenerd.tassel.ui.theme.resolveDarkTheme
+import xyz.graphitenerd.tassel.ui.theme.tasselNavigationBarStyle
+import xyz.graphitenerd.tassel.ui.theme.tasselStatusBarStyle
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    @Inject
+    lateinit var themeSettings: ThemeSettings
+
+    @Inject
+    lateinit var navigationSettings: NavigationSettings
+
+    /** Whether the app draws dark now; the system bar styles read it for their icon colour. */
+    private var appDark = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val systemDark = resources.configuration.uiMode and
+            Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        appDark = resolveDarkTheme(themeSettings.choice.value, systemDark)
+        drawEdgeToEdge()
 
         setContent {
+            val dark = resolveDarkTheme(themeSettings.choice.value, isSystemInDarkTheme())
+            val backStack = rememberNavBackStack(tasselSavedStateConfiguration, TasselRoute.Recents)
 
-            // Remember a SystemUiController
-            val systemUiController = rememberSystemUiController()
-            val useDarkIcons = !isSystemInDarkTheme()
-            val navController = rememberNavController()
-            val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-            val scope = rememberCoroutineScope()
-
-            DisposableEffect(systemUiController, useDarkIcons) {
-                systemUiController.setSystemBarsColor(
-                    color = Color.White,
-                    darkIcons = useDarkIcons
-                )
-                onDispose { }
+            // The bar icons follow the app's theme, which the person may set apart from the system.
+            LaunchedEffect(dark) {
+                appDark = dark
+                drawEdgeToEdge()
             }
-            TasselTheme {
-                ModalDrawer(
-                    drawerState = drawerState,
-                    gesturesEnabled = drawerState.isOpen,
-                    drawerContent = {
-                        NavDrawerContent(
-                            onSettingsClick = {
-                                navController.navigate(Screens.SETTINGS.name)
-                            },
-                            onAboutClick = {
-                                // TODO: Navigate to About screen
-                            },
-                            onCloseDrawer = {
-                                scope.launch { drawerState.close() }
-                            }
-                        )
-                    }
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .padding(0.dp)
-                            .fillMaxHeight(),
-                        contentAlignment = Alignment.BottomCenter
-                    ) {
-
-                        TasselNavHost(
-                            navController = navController,
-                            onOpenDrawer = {
-                                scope.launch { drawerState.open() }
-                            }
-                        )
-
-                        val currentRoute = navController
-                            .currentBackStackEntryAsState()
-                            .value?.destination?.route
-                        
-                        val showBottomNav = currentRoute != null && 
-                            (currentRoute == Screens.RECENTS.name || 
-                             currentRoute == Screens.FOLDERS.name)
-                        
-                        AnimatedVisibility(visible = showBottomNav) {
-                            Box(
-                                modifier = Modifier
-                                    .background(color = Color(0xff, 0xff, 0xff, 128))
-                                    .fillMaxWidth()
-                                    .height(72.dp),
-                                contentAlignment = Alignment.TopCenter
-                            ) {
-                                BottomNavButton(
-                                    navController
-                                )
-                            }
-                        }
-                    }
-                }
+            TasselTheme(darkTheme = dark) {
+                // The same activity-wide account the screens read; it follows the auth state.
+                val account = hiltViewModel<AccountViewModel>()
+                val signedIn by account.signedIn.collectAsStateWithLifecycle()
+                TasselApp(
+                    backStack = backStack,
+                    form = navigationSettings.wideNavForm.value,
+                    signedIn = signedIn,
+                    onSignOut = account::signOut
+                )
             }
         }
+    }
+
+    private fun drawEdgeToEdge() {
+        enableEdgeToEdge(
+            statusBarStyle = tasselStatusBarStyle { appDark },
+            navigationBarStyle = tasselNavigationBarStyle { appDark }
+        )
     }
 }

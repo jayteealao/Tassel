@@ -1,11 +1,23 @@
-apply plugin: "io.gitlab.arturbosch.detekt"
+// detekt runs from its command-line release: the detekt Gradle plugin before 2.0 cannot
+// configure modules that use the Android Gradle Plugin's built-in Kotlin support.
+configurations {
+    detekt
+}
 
-detekt {
-    config = files("${rootProject.projectDir}/config/detekt/detekt.yml")
+dependencies {
+    detekt rootProject.extensions.getByType(VersionCatalogsExtension).named("libs").findLibrary("detekt-cli").get()
+}
 
-    reports {
-        html.enabled = true
-        xml.enabled = true
-        txt.enabled = true
-    }
+def detektInputs = ["src/main/java", "src/test/java"].findAll { file(it).exists() }
+
+tasks.register("detekt", JavaExec) {
+    group = "verification"
+    description = "Runs detekt over the Kotlin sources of this module."
+    mainClass = "io.gitlab.arturbosch.detekt.cli.Main"
+    classpath = configurations.detekt
+    args = [
+        "--input", detektInputs.join(","),
+        "--config", "${rootProject.projectDir}/config/detekt/detekt.yml",
+        "--report", "html:${layout.buildDirectory.get().asFile}/reports/detekt.html",
+    ]
 }

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wf:screen" content="login">
+<title>Sign in</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../layout.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* Placement only: arrange with the l-* primitives of layout.css and the components; every value is a token. */
+  body { margin: 0; font-family: var(--font-body); background: var(--ground); color: var(--text); }
+  body [data-state] { display: none; }
+  html[data-state="default"] [data-state~="default"], html[data-state="empty"] [data-state~="empty"],
+  html[data-state="loading"] [data-state~="loading"], html[data-state="error"] [data-state~="error"],
+  html[data-state="worst"] [data-state~="worst"] { display: block; }
+</style>
+<!-- The only script of the page: the canvas then draws the page with no frame. A control that opens, closes or switches a part changes a class, a data value or a state attribute in an inline handler: onclick="this.closest('.shell').classList.toggle('open')". -->
+<script>
+  // The canvas and the checks open a state with ?state=<name>.
+  document.documentElement.dataset.state = new URLSearchParams(location.search).get('state') || 'default';
+</script>
+</head>
+<body>
+<main>
+  <section data-state="default">
+<div class="app-frame" data-component="app-frame" data-variant="width=compact"><main class="app-frame__body l-center"><div data-component="empty-state" class="empty-state"><span class="empty-state__mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11v6.97l-5-2.14-5 2.14V5h6V3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V11h-2zm4-4h-2v2h-2V7h-2V5h2V3h2v2h2v2z"/></svg></span><p class="empty-state__title">Tassel</p><p class="empty-state__body">A quiet place to file links. Sign in so your bookmarks sync between your devices.</p><div class="l-stack"><a data-component="button" class="button" data-variant="tone=filled" href="recents.html">Continue with Google</a><p class="empty-state__body">Tassel keeps your bookmarks and folders in your account’s storage (Google Firebase). Nothing else is shared.</p></div></div></main></div>
+  </section>
+  <section data-state="empty">
+<div class="app-frame" data-component="app-frame" data-variant="width=compact"><main class="app-frame__body l-center"><div data-component="empty-state" class="empty-state"><span class="empty-state__mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11v6.97l-5-2.14-5 2.14V5h6V3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V11h-2zm4-4h-2v2h-2V7h-2V5h2V3h2v2h2v2z"/></svg></span><p class="empty-state__title">Tassel</p><p class="empty-state__body">This phone has no Google account yet. Add one, then sign in to sync your bookmarks.</p><div class="l-stack"><a data-component="button" class="button" data-variant="tone=filled" href="recents.html">Add a Google account</a><p class="empty-state__body">Tassel keeps your bookmarks and folders in your account’s storage (Google Firebase). Nothing else is shared.</p></div></div></main></div>
+  </section>
+  <section data-state="loading">
+<div class="app-frame" data-component="app-frame" data-variant="width=compact"><main class="app-frame__body l-center"><div data-component="empty-state" class="empty-state"><span class="empty-state__mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11v6.97l-5-2.14-5 2.14V5h6V3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V11h-2zm4-4h-2v2h-2V7h-2V5h2V3h2v2h2v2z"/></svg></span><p class="empty-state__title">Tassel</p><p class="empty-state__body">A quiet place to file links. Sign in so your bookmarks sync between your devices.</p><div class="l-stack"><button data-component="button" class="button" data-variant="tone=filled" disabled>Signing in…</button><p class="empty-state__body">Tassel keeps your bookmarks and folders in your account’s storage (Google Firebase). Nothing else is shared.</p></div></div></main></div>
+  </section>
+  <section data-state="error">
+<div class="app-frame" data-component="app-frame" data-variant="width=compact"><main class="app-frame__body l-center"><div data-component="notice" class="notice" data-variant="tone=error" role="alert"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg><span class="notice__text"><span class="notice__title">Sign-in didn’t finish</span><span>The account picker closed before you chose an account.</span></span></div><div data-component="empty-state" class="empty-state"><span class="empty-state__mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11v6.97l-5-2.14-5 2.14V5h6V3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V11h-2zm4-4h-2v2h-2V7h-2V5h2V3h2v2h2v2z"/></svg></span><p class="empty-state__title">Tassel</p><p class="empty-state__body">Your bookmarks are safe on this phone. Sign in to sync them.</p><div class="l-stack"><a data-component="button" class="button" data-variant="tone=filled" href="recents.html">Try again</a><p class="empty-state__body">Tassel keeps your bookmarks and folders in your account’s storage (Google Firebase). Nothing else is shared.</p></div></div></main></div>
+  </section>
+  <section data-state="worst">
+<div class="app-frame" data-component="app-frame" data-variant="width=compact"><main class="app-frame__body l-center"><div data-component="empty-state" class="empty-state"><span class="empty-state__mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11v6.97l-5-2.14-5 2.14V5h6V3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V11h-2zm4-4h-2v2h-2V7h-2V5h2V3h2v2h2v2z"/></svg></span><p class="empty-state__title">Tassel</p><p class="empty-state__body">A quiet place to file links. Sign in so your bookmarks sync between your phone, your tablet and any other device signed in to the same Google account.</p><div class="l-stack"><a data-component="button" class="button" data-variant="tone=filled" href="recents.html">Continue with Google</a><p class="empty-state__body">Tassel keeps your bookmarks and folders in your account’s storage (Google Firebase). Nothing else is shared.</p></div></div></main></div>
+  </section>
+</main>
+</body>
+</html>

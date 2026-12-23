@@ -1,0 +1,98 @@
+// The dependency gate: fails the build when a resolved runtime classpath of the app holds a library
+// that the app has left behind (Material 2, font-awesome and the other retired libraries).
+//
+//   ./gradlew :app:checkDependencyGate
+//   ./gradlew :app:checkDependencyGate -PdependencyGateSeed=<group:module:version>
+//
+// The seed resolves one more coordinate through a detached configuration, to prove that the gate
+// fails on a banned library.
+
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedComponentResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+
+abstract class DependencyGateTask extends DefaultTask {
+
+    /** Banned modules, as `group:module`. */
+    @Input
+    abstract ListProperty<String> getBannedModules()
+
+    /** Banned groups: every module of the group is banned. */
+    @Input
+    abstract ListProperty<String> getBannedGroups()
+
+    /** The root component of each checked configuration, by configuration name. */
+    @Input
+    abstract MapProperty<String, ResolvedComponentResult> getRoots()
+
+    @TaskAction
+    void check() {
+        def modules = bannedModules.get().toSet()
+        def groups = bannedGroups.get().toSet()
+        def found = []
+        roots.get().each { String configuration, ResolvedComponentResult root ->
+            // Breadth first, so the path shown is the shortest one to the banned library.
+            def seen = [root.id] as Set
+            def queue = [[root, []]] as LinkedList
+            while (!queue.isEmpty()) {
+                def (ResolvedComponentResult component, List<String> path) = queue.removeFirst()
+                component.dependencies.each { dependency ->
+                    if (!(dependency instanceof ResolvedDependencyResult)) return
+                    def selected = ((ResolvedDependencyResult) dependency).selected
+                    if (!seen.add(selected.id)) return
+                    def id = selected.id
+                    def nextPath = path
+                    if (id instanceof ModuleComponentIdentifier) {
+                        def coordinate = "${id.group}:${id.module}:${id.version}".toString()
+                        nextPath = path + [coordinate]
+                        if (id.group in groups || "${id.group}:${id.module}".toString() in modules) {
+                            found << "$coordinate in $configuration (via ${nextPath.join(' -> ')})"
+                        }
+                    }
+                    queue << [selected, nextPath]
+                }
+            }
+        }
+        if (!found.isEmpty()) {
+            throw new GradleException(
+                "Banned libraries are on the classpath:\n" + found.collect { "  - $it" }.join("\n")
+            )
+        }
+        logger.lifecycle("Dependency gate: no banned library in ${roots.get().keySet().join(', ')}")
+    }
+}
+
+tasks.register("checkDependencyGate", DependencyGateTask) { task ->
+    group = "verification"
+    description = "Fails when a resolved runtime classpath holds a retired library."
+    bannedModules.set([
+        "androidx.compose.material:material",
+        "com.google.accompanist:accompanist-systemuicontroller",
+    ])
+    bannedGroups.set([
+        "me.saket.cascade",
+        "me.saket.swipe",
+        "cafe.adriel.bonsai",
+        "com.github.alorma.compose-settings",
+        "com.github.alorma",
+        "com.chimbori.crux",
+        "br.com.devsrsouza.compose.icons.android",
+        "br.com.devsrsouza.compose.icons",
+        "com.valentinilk.shimmer",
+        "io.github.boguszpawlowski.chassis",
+        "com.firebaseui",
+    ])
+    ["debug", "release", "benchmark", "profileGen"].each { buildType ->
+        def name = "${buildType}RuntimeClasspath".toString()
+        if (project.configurations.findByName(name) != null) {
+            roots.put(name, project.configurations.named(name).flatMap { it.incoming.resolutionResult.rootComponent })
+        }
+    }
+    def seed = providers.gradleProperty("dependencyGateSeed").getOrNull()
+    if (seed != null) {
+        def seeded = project.configurations.detachedConfiguration(project.dependencies.create(seed))
+        roots.put("dependencyGateSeed", seeded.incoming.resolutionResult.rootComponent)
+    }
+}
+
+tasks.named("check").configure { dependsOn("checkDependencyGate") }

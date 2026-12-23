@@ -1,0 +1,807 @@
+{
+  "color": {
+    "ground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$description": "page background: white, as the current app",
+      "$extensions": {
+        "dev.sdlc.css": "#FFFFFF"
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$description": "rows, the top bar and fields (one plane with the ground)",
+      "$extensions": {
+        "dev.sdlc.css": "#FFFFFF"
+      }
+    },
+    "surface-raised": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$description": "sheets, menus and dialogs",
+      "$extensions": {
+        "dev.sdlc.css": "#FFFFFF"
+      }
+    },
+    "surface-sunken": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.949,
+          0.949,
+          0.941
+        ],
+        "alpha": 1,
+        "hex": "#f2f2f0"
+      },
+      "$description": "pressed and hovered rows, disabled fills and loading placeholders",
+      "$extensions": {
+        "dev.sdlc.css": "#F2F2F0"
+      }
+    },
+    "text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.078,
+          0.078,
+          0.078
+        ],
+        "alpha": 1,
+        "hex": "#141414"
+      },
+      "$description": "body text, titles and icons",
+      "$extensions": {
+        "dev.sdlc.css": "#141414"
+      }
+    },
+    "text-secondary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.369,
+          0.369,
+          0.353
+        ],
+        "alpha": 1,
+        "hex": "#5e5e5a"
+      },
+      "$description": "URLs, counts and metadata",
+      "$extensions": {
+        "dev.sdlc.css": "#5E5E5A"
+      }
+    },
+    "text-on-accent": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#ffffff"
+      },
+      "$description": "text and icons on the accent",
+      "$extensions": {
+        "dev.sdlc.css": "#FFFFFF"
+      }
+    },
+    "accent": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.078,
+          0.078,
+          0.078
+        ],
+        "alpha": 1,
+        "hex": "#141414"
+      },
+      "$description": "primary action, current tab, selection (ink fill)",
+      "$extensions": {
+        "dev.sdlc.css": "#141414"
+      }
+    },
+    "accent-soft": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.949,
+          0.949,
+          0.941
+        ],
+        "alpha": 1,
+        "hex": "#f2f2f0"
+      },
+      "$description": "the ground of a selected row",
+      "$extensions": {
+        "dev.sdlc.css": "#F2F2F0"
+      }
+    },
+    "border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.078,
+          0.078,
+          0.078
+        ],
+        "alpha": 1,
+        "hex": "#141414"
+      },
+      "$description": "card borders and control outlines",
+      "$extensions": {
+        "dev.sdlc.css": "#141414"
+      }
+    },
+    "hairline": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.078,
+          0.078,
+          0.078
+        ],
+        "alpha": 1,
+        "hex": "#141414"
+      },
+      "$description": "the 1 dp ink rule under rows and bars, as the current app",
+      "$extensions": {
+        "dev.sdlc.css": "#141414"
+      }
+    },
+    "focus": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.078,
+          0.078,
+          0.078
+        ],
+        "alpha": 1,
+        "hex": "#141414"
+      },
+      "$description": "focus ring",
+      "$extensions": {
+        "dev.sdlc.css": "#141414"
+      }
+    },
+    "error": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.702,
+          0.149,
+          0.118
+        ],
+        "alpha": 1,
+        "hex": "#b3261e"
+      },
+      "$description": "state color: error",
+      "$extensions": {
+        "dev.sdlc.css": "#B3261E"
+      }
+    },
+    "warning": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.541,
+          0.325,
+          0
+        ],
+        "alpha": 1,
+        "hex": "#8a5300"
+      },
+      "$description": "reserved; not used: the app shows no warning state",
+      "$extensions": {
+        "dev.sdlc.css": "#8A5300"
+      }
+    },
+    "success": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.18,
+          0.42,
+          0.204
+        ],
+        "alpha": 1,
+        "hex": "#2e6b34"
+      },
+      "$description": "reserved; not used: a success is said in ink with a check icon",
+      "$extensions": {
+        "dev.sdlc.css": "#2E6B34"
+      }
+    },
+    "info": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.043,
+          0.388,
+          0.522
+        ],
+        "alpha": 1,
+        "hex": "#0b6385"
+      },
+      "$description": "reserved; not used: an info notice is drawn in ink",
+      "$extensions": {
+        "dev.sdlc.css": "#0B6385"
+      }
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.078,
+          0.078,
+          0.078
+        ],
+        "alpha": 0.4,
+        "hex": "#141414"
+      },
+      "$description": "the dim behind sheets and dialogs",
+      "$extensions": {
+        "dev.sdlc.css": "#14141466"
+      }
+    }
+  },
+  "font": {
+    "font-body": {
+      "$type": "fontFamily",
+      "$value": [
+        "Roboto",
+        "system-ui",
+        "sans-serif"
+      ],
+      "$description": "body text, labels and data",
+      "$extensions": {
+        "dev.sdlc.css": "Roboto, system-ui, sans-serif"
+      }
+    },
+    "font-display": {
+      "$type": "fontFamily",
+      "$value": [
+        "Roboto",
+        "system-ui",
+        "sans-serif"
+      ],
+      "$description": "screen and section titles",
+      "$extensions": {
+        "dev.sdlc.css": "Roboto, system-ui, sans-serif"
+      }
+    },
+    "font-mono": {
+      "$type": "fontFamily",
+      "$value": [
+        "monospace"
+      ],
+      "$description": "not used in the UI; reserved",
+      "$extensions": {
+        "dev.sdlc.css": "monospace"
+      }
+    }
+  },
+  "type": {
+    "text-xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "captions and badges",
+      "$extensions": {
+        "dev.sdlc.css": "12px"
+      }
+    },
+    "text-sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "metadata, URLs and secondary labels",
+      "$extensions": {
+        "dev.sdlc.css": "14px"
+      }
+    },
+    "text-md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "body, row titles and controls",
+      "$extensions": {
+        "dev.sdlc.css": "16px"
+      }
+    },
+    "text-lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 19,
+        "unit": "px"
+      },
+      "$description": "section and sheet titles",
+      "$extensions": {
+        "dev.sdlc.css": "19px"
+      }
+    },
+    "text-xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 23,
+        "unit": "px"
+      },
+      "$description": "screen titles",
+      "$extensions": {
+        "dev.sdlc.css": "23px"
+      }
+    }
+  },
+  "weight": {
+    "weight-regular": {
+      "$type": "fontWeight",
+      "$value": 400,
+      "$description": "body and metadata",
+      "$extensions": {
+        "dev.sdlc.css": "400"
+      }
+    },
+    "weight-medium": {
+      "$type": "fontWeight",
+      "$value": 500,
+      "$description": "row titles and buttons",
+      "$extensions": {
+        "dev.sdlc.css": "500"
+      }
+    },
+    "weight-bold": {
+      "$type": "fontWeight",
+      "$value": 700,
+      "$description": "screen titles and labels",
+      "$extensions": {
+        "dev.sdlc.css": "700"
+      }
+    },
+    "weight-black": {
+      "$type": "fontWeight",
+      "$value": 900,
+      "$description": "folder names in capitals (as the current app), the site letter of a row tile, the matched words of a search",
+      "$extensions": {
+        "dev.sdlc.css": "900"
+      }
+    }
+  },
+  "leading": {
+    "leading-tight": {
+      "$type": "number",
+      "$value": 1.25,
+      "$description": "titles",
+      "$extensions": {
+        "dev.sdlc.css": "1.25"
+      }
+    },
+    "leading-body": {
+      "$type": "number",
+      "$value": 1.45,
+      "$description": "body and rows",
+      "$extensions": {
+        "dev.sdlc.css": "1.45"
+      }
+    }
+  },
+  "space": {
+    "space-1": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "icon-to-label gaps",
+      "$extensions": {
+        "dev.sdlc.css": "4px"
+      }
+    },
+    "space-2": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "within a row",
+      "$extensions": {
+        "dev.sdlc.css": "8px"
+      }
+    },
+    "space-3": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "row padding",
+      "$extensions": {
+        "dev.sdlc.css": "12px"
+      }
+    },
+    "space-4": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "screen gutter, card padding",
+      "$extensions": {
+        "dev.sdlc.css": "16px"
+      }
+    },
+    "space-5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "between groups",
+      "$extensions": {
+        "dev.sdlc.css": "24px"
+      }
+    },
+    "space-6": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "between sections, empty-state spacing",
+      "$extensions": {
+        "dev.sdlc.css": "32px"
+      }
+    },
+    "gutter": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "the screen gutter of the current app (20 dp)",
+      "$extensions": {
+        "dev.sdlc.css": "20px"
+      }
+    }
+  },
+  "size": {
+    "size-target": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "the smallest touch target",
+      "$extensions": {
+        "dev.sdlc.css": "48px"
+      }
+    },
+    "size-control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "the height of buttons, fields and rows",
+      "$extensions": {
+        "dev.sdlc.css": "48px"
+      }
+    },
+    "size-icon": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "an icon",
+      "$extensions": {
+        "dev.sdlc.css": "24px"
+      }
+    },
+    "size-favicon": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "a favicon in a row",
+      "$extensions": {
+        "dev.sdlc.css": "20px"
+      }
+    },
+    "measure": {
+      "$type": "dimension",
+      "$value": "70ch",
+      "$description": "the longest line of text",
+      "$extensions": {
+        "dev.sdlc.css": "70ch"
+      }
+    }
+  },
+  "shadow": {
+    "shadow-raised": {
+      "$type": "shadow",
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0.078,
+            0.078,
+            0.078
+          ],
+          "alpha": 1,
+          "hex": "#141414"
+        },
+        "offsetX": {
+          "value": 3,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 3,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "the hard offset of the bottom bar buttons and the primary button",
+      "$extensions": {
+        "dev.sdlc.css": "3px 3px 0 0 #141414"
+      }
+    },
+    "shadow-pressed": {
+      "$type": "shadow",
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0.078,
+            0.078,
+            0.078
+          ],
+          "alpha": 1,
+          "hex": "#141414"
+        },
+        "offsetX": {
+          "value": 1,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "a raised button or bar button while pressed",
+      "$extensions": {
+        "dev.sdlc.css": "1px 1px 0 0 #141414"
+      }
+    },
+    "shadow-overlay": {
+      "$type": "shadow",
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0.078,
+            0.078,
+            0.078
+          ],
+          "alpha": 0.161,
+          "hex": "#141414"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 8,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 24,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "menus, sheets and dialogs",
+      "$extensions": {
+        "dev.sdlc.css": "0 8px 24px 0 #14141429"
+      }
+    }
+  },
+  "radius": {
+    "radius-sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "buttons, fields and the nav buttons",
+      "$extensions": {
+        "dev.sdlc.css": "8px"
+      }
+    },
+    "radius-md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "cards and panels (the current folder card)",
+      "$extensions": {
+        "dev.sdlc.css": "8px"
+      }
+    },
+    "radius-lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "the top corners of sheets, dialogs",
+      "$extensions": {
+        "dev.sdlc.css": "16px"
+      }
+    },
+    "radius-full": {
+      "$type": "dimension",
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      },
+      "$description": "chips, the search field and avatars",
+      "$extensions": {
+        "dev.sdlc.css": "999px"
+      }
+    },
+    "border-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "card and control borders",
+      "$extensions": {
+        "dev.sdlc.css": "2px"
+      }
+    },
+    "hairline-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$description": "dividers",
+      "$extensions": {
+        "dev.sdlc.css": "1px"
+      }
+    }
+  },
+  "motion": {
+    "duration-fast": {
+      "$type": "duration",
+      "$value": {
+        "value": 100,
+        "unit": "ms"
+      },
+      "$description": "press feedback and toggles",
+      "$extensions": {
+        "dev.sdlc.css": "100ms"
+      }
+    },
+    "duration-base": {
+      "$type": "duration",
+      "$value": {
+        "value": 250,
+        "unit": "ms"
+      },
+      "$description": "sheets, snackbars and row settling",
+      "$extensions": {
+        "dev.sdlc.css": "250ms"
+      }
+    },
+    "duration-slow": {
+      "$type": "duration",
+      "$value": {
+        "value": 400,
+        "unit": "ms"
+      },
+      "$description": "screen transitions",
+      "$extensions": {
+        "dev.sdlc.css": "400ms"
+      }
+    },
+    "ease-standard": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.2,
+        0,
+        0,
+        1
+      ],
+      "$description": "most movement",
+      "$extensions": {
+        "dev.sdlc.css": "cubic-bezier(0.2, 0, 0, 1)"
+      }
+    },
+    "ease-exit": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.3,
+        0,
+        1,
+        1
+      ],
+      "$description": "leaving the screen",
+      "$extensions": {
+        "dev.sdlc.css": "cubic-bezier(0.3, 0, 1, 1)"
+      }
+    }
+  }
+}

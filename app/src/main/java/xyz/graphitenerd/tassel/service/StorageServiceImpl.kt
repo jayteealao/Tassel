@@ -10,12 +10,13 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.toObject
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
-import javax.inject.Inject
-import javax.inject.Singleton
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 @Singleton
 open class StorageServiceImpl @Inject constructor(
@@ -56,8 +57,9 @@ open class StorageServiceImpl @Inject constructor(
         onDocumentEvent: (Boolean, Bookmark) -> Unit,
         onError: (Throwable) -> Unit
     ) {
-
-        val query = firestore.collection(APPDATA_COLLECTION).document(userId).collection("Bookmarks").orderBy("creationDate")
+        val query = firestore.collection(
+            APPDATA_COLLECTION
+        ).document(userId).collection("Bookmarks").orderBy("creationDate")
 
         listenerRegistration = query.addSnapshotListener { value, error ->
             if (error != null) {
@@ -80,11 +82,14 @@ open class StorageServiceImpl @Inject constructor(
     }
 
     override suspend fun syncBookmarksToFirebase(
-        getLocalBookmark: (Long) -> List<Bookmark>,
+        getLocalBookmark: suspend (Long) -> List<Bookmark>,
         onError: (Throwable) -> Unit
     ) {
         var bookmark: Bookmark?
-        bookmarksRef?.orderBy("creationDate", Query.Direction.DESCENDING)?.limit(1)?.get(Source.SERVER)?.addOnSuccessListener { querySnapshot ->
+        bookmarksRef?.orderBy(
+            "creationDate",
+            Query.Direction.DESCENDING
+        )?.limit(1)?.get(Source.SERVER)?.addOnSuccessListener { querySnapshot ->
             bookmark = querySnapshot.toBookmarks().firstOrNull()
             scope.launch {
                 getLocalBookmark(bookmark?.creationDate ?: 0).forEach {
@@ -98,23 +103,26 @@ open class StorageServiceImpl @Inject constructor(
 
     override fun syncBookmarksFromFirebase(
         onError: (Throwable) -> Unit,
-        onResult: (List<Bookmark>) -> Unit,
-        ) {
+        onResult: (List<Bookmark>) -> Unit
+    ) {
         bookmarksRef?.count()?.get(AggregateSource.SERVER)?.addOnSuccessListener {
             val count = it.count.toInt()
             Log.d("sync storage service", "count: $count")
         }
-        bookmarksRef?.orderBy("creationDate", Query.Direction.DESCENDING)?.get(Source.SERVER)?.addOnSuccessListener { querySnapshot ->
+        bookmarksRef?.orderBy(
+            "creationDate",
+            Query.Direction.DESCENDING
+        )?.get(Source.SERVER)?.addOnSuccessListener { querySnapshot ->
             val bookmarks = querySnapshot.toBookmarks()
             onResult(bookmarks)
-            }?.addOnFailureListener {
+        }?.addOnFailureListener {
 //            Log.d("sync", "error: ${it.message}")
         }
     }
 
     override fun syncFoldersFromFirebase(
         onError: (Throwable) -> Unit,
-        onResult: (List<BookmarkFolder>) -> Unit,
+        onResult: (List<BookmarkFolder>) -> Unit
     ) {
         foldersRef.orderBy("parentId", Query.Direction.ASCENDING).get(Source.SERVER)
             .addOnSuccessListener { querySnapshot ->
@@ -129,7 +137,6 @@ open class StorageServiceImpl @Inject constructor(
             scope.launch {
                 foldersRef.document(it.id.toString()).set(it).addOnSuccessListener {
 //                    Log.d("","folder synced")
-
                 }
             }
         }
@@ -148,7 +155,6 @@ open class StorageServiceImpl @Inject constructor(
             foldersRef.document(folder.id.toString()).set(folder)
         }
     }
-
 
 //    override fun getTask(
 //        taskId: String,
@@ -223,32 +229,48 @@ open class StorageServiceImpl @Inject constructor(
     }
 }
 
-fun QuerySnapshot.toBookmarks(): List<Bookmark> {
-    return this.documents.map {
-        val data = it.data
-        Bookmark(
-            id = it.id.toLong(),
-            rawUrl = data?.get("rawUrl").toString(),
-            url = data?.get("url").toString(),
-            title = data?.get("title").toString(),
-            desc = data?.get("desc").toString(),
-            imageUrl = data?.get("imageUrl").toString(),
-            name = data?.get("name").toString(),
-            mediaType = data?.get("mediaType").toString(),
-            favIcon = data?.get("favIcon").toString(),
-            folderId = data?.get("folderId").toString().toLong(),
-            creationDate = data?.get("creationDate").toString().toLong(),
-        )
+fun QuerySnapshot.toBookmarks(): List<Bookmark> =
+    documents.mapNotNull { bookmarkFromCloud(it.id, it.data) }
+
+/**
+ * The bookmark that cloud document [id] with fields [data] holds, or null when it has no link.
+ * An absent or blank text field stays null (never the text "null"), an absent folder is Home, and
+ * an absent creation date is now.
+ */
+internal fun bookmarkFromCloud(id: String, data: Map<String, Any?>?): Bookmark? {
+    fun text(key: String) = (data?.get(key) as? String)?.takeIf { it.isNotBlank() }
+    fun number(key: String) = when (val value = data?.get(key)) {
+        is Number -> value.toLong()
+        is String -> value.toLongOrNull()
+        else -> null
     }
+    val rawUrl = text("rawUrl") ?: return null
+    return Bookmark(
+        id = id.toLongOrNull() ?: return null,
+        rawUrl = rawUrl,
+        url = text("url"),
+        title = text("title"),
+        desc = text("desc"),
+        imageUrl = text("imageUrl"),
+        name = text("name"),
+        mediaType = text("mediaType"),
+        favIcon = text("favIcon"),
+        folderId = number("folderId") ?: HOME_FOLDER_ID,
+        creationDate = number("creationDate") ?: System.currentTimeMillis()
+    )
 }
 
-fun QuerySnapshot.toFolders(): List<BookmarkFolder> {
-    return this.documents.map {
-        val data = it.data
-        BookmarkFolder(
-            id = it.id.toLong(),
-            name = data?.get("name").toString(),
-            parentId = if (data?.get("parentId") == null) null else data.get("parentId").toString().toLong()
-        )
-    }
+fun QuerySnapshot.toFolders(): List<BookmarkFolder> = this.documents.map {
+    val data = it.data
+    BookmarkFolder(
+        id = it.id.toLong(),
+        name = data?.get("name").toString(),
+        parentId = if (data?.get("parentId") ==
+            null
+        ) {
+            null
+        } else {
+            data.get("parentId").toString().toLong()
+        }
+    )
 }
