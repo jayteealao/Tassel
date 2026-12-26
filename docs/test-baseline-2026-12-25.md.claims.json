@@ -1,0 +1,316 @@
+{
+ "claims": [
+  {
+   "claim": "App, test and build files at 4740545 are the same as at db20d0a; only documents differ",
+   "source": "git diff --stat db20d0a 4740545 => AGENTS.md, CLAUDE.md, docs/slop-catalog-2026-12-25.md, docs/slop-catalog-2026-12-25.md.claims.json; 4 files changed, 703 insertions(+)"
+  },
+  {
+   "claim": "The ten runs were made on 2026-12-26 at commit 4740545",
+   "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-1.json:4"
+  },
+  {
+   "claim": "One run forces :app:testDebugUnitTest to run again",
+   "source": ".ai/run/test-purge-slop-perf/harness/suite-runs.mjs:277"
+  },
+  {
+   "claim": "Everything else was already compiled in a run (1 task executed, 40 up to date)",
+   "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-1.log:1427"
+  },
+  {
+   "claim": "The test task time is the time Gradle reports for the task in its profile",
+   "source": ".ai/run/test-purge-slop-perf/harness/suite-runs.mjs:221"
+  },
+  {
+   "claim": "The plain test run draws the screenshots but compares nothing",
+   "source": "git show 4740545:.github/workflows/android_build.yml => # The plain test run draws the screenshots but compares nothing; this compares them with the"
+  },
+  {
+   "claim": "A run holds 326 tests in 56 classes",
+   "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-1.json'));console.log(r.tests.total,Object.keys(r.classSeconds).length)\" => 326 56"
+  },
+  {
+   "claim": "Run 1: test task 82.0 s, whole command 108.5 s, CPU 100%, 0 failed",
+   "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-1.json'));console.log(r.testTaskSeconds,r.wallSeconds,r.cpuPercentDuringRun,r.tests.failed)\" => 82.05 108.55 100 0"
+  },
+  {
+   "claim": "Run 2: test task 55.3 s, whole command 84.1 s, CPU 100%, 0 failed",
+   "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-2.json'));console.log(r.testTaskSeconds,r.wallSeconds,r.cpuPercentDuringRun,r.tests.failed)\" => 55.309 84.118 100 0"
+  },
+  {
+   "claim": "Run 3: test task 57.5 s, whole command 80.7 s, CPU 100%, 0 failed",
+   "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-3.json'));console.log(r.testTaskSeconds,r.wallSeconds,r.cpuPercentDuringRun,r.tests.failed)\" => 57.484 80.74 100 0"
+  },
+  {
+   "claim": "Run 4: test task 99.1 s, whole command 125.0 s, CPU 100%, 0 failed",
+   "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-4.json'));console.log(r.testTaskSeconds,r.wallSeconds,r.cpuPercentDuringRun,r.tests.failed)\" => 99.1 125.016 100 0"
+  },
+  {
+   "claim": "Run 5: test task 80.9 s, whole command 130.9 s, CPU 100%, 0 failed",
+   "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-5.json'));console.log(r.testTaskSeconds,r.wallSeconds,r.cpuPercentDuringRun,r.tests.failed)\" => 80.86 130.88 100 0"
+  },
+  {
+   "claim": "Run 6: test task 76.2 s, whole command 100.1 s, CPU 100%, 1 failed",
+   "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-6.json'));console.log(r.testTaskSeconds,r.wallSeconds,r.cpuPercentDuringRun,r.tests.failed)\" => 76.17 100.061 100 1"
+  },
+  {
+   "claim": "Run 7: test task 120.4 s, whole command 156.3 s, CPU 100%, 1 failed",
+   "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-7.json'));console.log(r.testTaskSeconds,r.wallSeconds,r.cpuPercentDuringRun,r.tests.failed)\" => 120.38 156.306 100 1"
+  },
+  {
+   "claim": "Run 8: test task 69.4 s, whole command 91.2 s, CPU 100%, 1 failed",
+   "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-8.json'));console.log(r.testTaskSeconds,r.wallSeconds,r.cpuPercentDuringRun,r.tests.failed)\" => 69.38 91.197 100 1"
+  },
+  {
+   "claim": "Run 9: test task 68.7 s, whole command 92.0 s, CPU 95%, 0 failed",
+   "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-9.json'));console.log(r.testTaskSeconds,r.wallSeconds,r.cpuPercentDuringRun,r.tests.failed)\" => 68.68 92.049 95 0"
+  },
+  {
+   "claim": "Run 10: test task 50.8 s, whole command 52.9 s, CPU 92%, 0 failed",
+   "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-10.json'));console.log(r.testTaskSeconds,r.wallSeconds,r.cpuPercentDuringRun,r.tests.failed)\" => 50.804 52.901 92 0"
+  },
+  {
+   "claim": "The CPU was at 92 to 100 percent just before each run",
+   "source": "rg -A2 \"loadStart\" .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.json\" => cpuPercent per run 1 to 10: 100 100 100 100 100 100 100 100 99 92"
+  },
+  {
+   "claim": "Test task: median 72.8 s, 50.8 to 120.4 s, standard deviation 21.3 s",
+   "source": "node -e \"const r=[];for(let i=1;i<11;i++)r.push(JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-'+i+'.json')).testTaskSeconds);r.sort((a,b)=>a-b);const m=r.reduce((a,b)=>a+b)/10;console.log((r[4]+r[5])/2,r[0],r[9],Math.sqrt(r.reduce((s,v)=>s+(v-m)**2,0)/9).toFixed(1))\" => 72.775 50.804 120.38 21.3"
+  },
+  {
+   "claim": "Whole command: median 96.1 s, 52.9 to 156.3 s, standard deviation 29.4 s",
+   "source": "node -e \"const r=[];for(let i=1;i<11;i++)r.push(JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-'+i+'.json')).wallSeconds);r.sort((a,b)=>a-b);const m=r.reduce((a,b)=>a+b)/10;console.log((r[4]+r[5])/2,r[0],r[9],Math.sqrt(r.reduce((s,v)=>s+(v-m)**2,0)/9).toFixed(1))\" => 96.055 52.901 156.306 29.4"
+  },
+  {
+   "claim": "The seven passed runs have a median test task time of 68.7 s",
+   "source": "testTaskSeconds in .ai/run/test-purge-slop-perf/suite/baseline/run-{1,2,3,4,5,9,10}.json => sorted 50.804 55.309 57.484 68.68 80.86 82.05 99.1; middle 68.68"
+  },
+  {
+   "claim": "FolderViewModelTest: median 15.4 s, 15.3 to 16.7 s; the eight classes of the table are the slowest by median",
+   "source": "rg \"tassel.FolderViewModelTest\" .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.json\" => sorted 15.272 15.277 15.311 15.365 15.431 15.467 15.756 15.777 16.391 16.682"
+  },
+  {
+   "claim": "BookmarkFormScreenTest: median 5.8 s, 4.1 to 12.6 s; the eight classes of the table are the slowest by median",
+   "source": "rg \"tassel.BookmarkFormScreenTest\" .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.json\" => sorted 4.115 4.927 5.035 5.053 5.65 5.971 6.369 6.776 12.521 12.646"
+  },
+  {
+   "claim": "FolderMoveUndoTest: median 5.2 s, 5.1 to 5.6 s; the eight classes of the table are the slowest by median",
+   "source": "rg \"tassel.FolderMoveUndoTest\" .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.json\" => sorted 5.126 5.155 5.176 5.196 5.212 5.261 5.317 5.378 5.441 5.554"
+  },
+  {
+   "claim": "AccountViewModelTest: median 4.0 s, 1.9 to 19.7 s; the eight classes of the table are the slowest by median",
+   "source": "rg \"tassel.AccountViewModelTest\" .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.json\" => sorted 1.888 1.971 3.177 3.772 3.846 4.152 5.879 5.986 8.27 19.748"
+  },
+  {
+   "claim": "NewBookmarkFormRaceTest: median 3.3 s, 2.2 to 17.7 s; the eight classes of the table are the slowest by median",
+   "source": "rg \"tassel.NewBookmarkFormRaceTest\" .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.json\" => sorted 2.189 2.47 2.731 2.809 2.946 3.689 3.993 5.392 14.42 17.669"
+  },
+  {
+   "claim": "ShareFolderMoveSyncTest: median 3.1 s, 3.0 to 3.2 s; the eight classes of the table are the slowest by median",
+   "source": "rg \"tassel.ShareFolderMoveSyncTest\" .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.json\" => sorted 3.041 3.042 3.05 3.054 3.058 3.075 3.089 3.1 3.133 3.153"
+  },
+  {
+   "claim": "DeleteUndoOnceTest: median 2.0 s, 1.4 to 4.6 s; the eight classes of the table are the slowest by median",
+   "source": "rg \"tassel.DeleteUndoOnceTest\" .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.json\" => sorted 1.353 1.534 1.705 1.805 1.848 2.153 2.42 2.484 3.747 4.623"
+  },
+  {
+   "claim": "FolderBottomSheetTest: median 1.4 s, 1.0 to 4.5 s; the eight classes of the table are the slowest by median",
+   "source": "rg \"tassel.FolderBottomSheetTest\" .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.json\" => sorted 0.985 0.997 1.025 1.181 1.36 1.472 1.661 2.314 3.359 4.543"
+  },
+  {
+   "claim": "Run 51558055248 took 506 s from its start to its last update",
+   "source": "gh run view 51558055248 --json startedAt,updatedAt --jq \"((.updatedAt|fromdate)-(.startedAt|fromdate))\" => 506"
+  },
+  {
+   "claim": "Step times of run 51558055248: 250 Build Project; 140 Run unit tests; 59 Verify screenshot goldens; 19 Style checks (ktlint, detekt); 16 Post Gradle cache; 2 Check for retired libraries; 3 Upload apk; every other step is at most 3 s",
+   "source": "gh run view 51558055248 --json jobs --jq \".jobs[].steps[]|[((.completedAt|fromdate)-(.startedAt|fromdate)),.name]|@tsv\" => 250 Build Project; 140 Run unit tests; 59 Verify screenshot goldens; 19 Style checks (ktlint, detekt); 16 Post Gradle cache; 2 Check for retired libraries; 3 Upload apk"
+  },
+  {
+   "claim": "Run 51558025187 took 482 s from its start to its last update",
+   "source": "gh run view 51558025187 --json startedAt,updatedAt --jq \"((.updatedAt|fromdate)-(.startedAt|fromdate))\" => 482"
+  },
+  {
+   "claim": "Step times of run 51558025187: 246 Build Project; 140 Run unit tests; 60 Verify screenshot goldens; 19 Style checks (ktlint, detekt); 0 Post Gradle cache; 2 Check for retired libraries; 2 Upload apk; every other step is at most 3 s",
+   "source": "gh run view 51558025187 --json jobs --jq \".jobs[].steps[]|[((.completedAt|fromdate)-(.startedAt|fromdate)),.name]|@tsv\" => 246 Build Project; 140 Run unit tests; 60 Verify screenshot goldens; 19 Style checks (ktlint, detekt); 0 Post Gradle cache; 2 Check for retired libraries; 2 Upload apk"
+  },
+  {
+   "claim": "Run 49059020790 took 587 s from its start to its last update",
+   "source": "gh run view 49059020790 --json startedAt,updatedAt --jq \"((.updatedAt|fromdate)-(.startedAt|fromdate))\" => 587"
+  },
+  {
+   "claim": "Step times of run 49059020790: 307 Build Project; 170 Run unit tests; 71 Verify screenshot goldens; 25 Style checks (ktlint, detekt); 0 Post Gradle cache; 2 Check for retired libraries; 2 Upload apk; every other step is at most 3 s",
+   "source": "gh run view 49059020790 --json jobs --jq \".jobs[].steps[]|[((.completedAt|fromdate)-(.startedAt|fromdate)),.name]|@tsv\" => 307 Build Project; 170 Run unit tests; 71 Verify screenshot goldens; 25 Style checks (ktlint, detekt); 0 Post Gradle cache; 2 Check for retired libraries; 2 Upload apk"
+  },
+  {
+   "claim": "Run 51558032435 took 262 s from its start to its last update",
+   "source": "gh run view 51558032435 --json startedAt,updatedAt --jq \"((.updatedAt|fromdate)-(.startedAt|fromdate))\" => 262"
+  },
+  {
+   "claim": "Step times of run 51558032435: 235 Build debug APK; 7 Set up Android SDK; 3 Upload build outputs on success; every other step is at most 4 s",
+   "source": "gh run view 51558032435 --json jobs --jq \".jobs[].steps[]|[((.completedAt|fromdate)-(.startedAt|fromdate)),.name]|@tsv\" => 235 Build debug APK; 7 Set up Android SDK; 3 Upload build outputs on success"
+  },
+  {
+   "claim": "Run 49059025345 took 248 s from its start to its last update",
+   "source": "gh run view 49059025345 --json startedAt,updatedAt --jq \"((.updatedAt|fromdate)-(.startedAt|fromdate))\" => 248"
+  },
+  {
+   "claim": "Step times of run 49059025345: 214 Build debug APK; 11 Set up Android SDK; 4 Upload build outputs on success; every other step is at most 4 s",
+   "source": "gh run view 49059025345 --json jobs --jq \".jobs[].steps[]|[((.completedAt|fromdate)-(.startedAt|fromdate)),.name]|@tsv\" => 214 Build debug APK; 11 Set up Android SDK; 4 Upload build outputs on success"
+  },
+  {
+   "claim": "Run 49046889769 took 248 s from its start to its last update",
+   "source": "gh run view 49046889769 --json startedAt,updatedAt --jq \"((.updatedAt|fromdate)-(.startedAt|fromdate))\" => 248"
+  },
+  {
+   "claim": "Step times of run 49046889769: 218 Build debug APK; 11 Set up Android SDK; 2 Upload build outputs on success; every other step is at most 4 s",
+   "source": "gh run view 49046889769 --json jobs --jq \".jobs[].steps[]|[((.completedAt|fromdate)-(.startedAt|fromdate)),.name]|@tsv\" => 218 Build debug APK; 11 Set up Android SDK; 2 Upload build outputs on success"
+  },
+  {
+   "claim": "These six runs are the last three green runs of each workflow",
+   "source": "gh run list --limit 300 --created \"2026-11-26..2026-12-26\" --json databaseId,workflowName,conclusion,headBranch,headSha,startedAt => newest successes: Android Build 51558055248, 51558025187, 49059020790; PR Build Check 51558032435, 49059025345, 49046889769"
+  },
+  {
+   "claim": "Android Build starts on every push",
+   "source": "git show 4740545:.github/workflows/android_build.yml => on: push"
+  },
+  {
+   "claim": "PR Build Check starts when a pull request is opened or updated, and runs clean assembleDebug",
+   "source": "git show 4740545:.github/workflows/pr_check.yml => types: [opened, synchronize, reopened]; ./gradlew --no-daemon clean assembleDebug 2>&1 | tee build-log.txt"
+  },
+  {
+   "claim": "The style check step cannot fail the build",
+   "source": "git show 4740545:.github/workflows/android_build.yml => continue-on-error: true"
+  },
+  {
+   "claim": "On 12-24 commit db20d0a was built three times: branch, pull request and master",
+   "source": "gh run list --limit 300 --created \"2026-11-26..2026-12-26\" --json databaseId,workflowName,conclusion,headBranch,headSha,startedAt => 51558055248 master db20d0a; 51558032435 PR Build Check db20d0a; 51558025187 feat/app-polish db20d0a"
+  },
+  {
+   "claim": "test ran 41 of 41 tasks again after assembleDebug, compileDebugKotlin included",
+   "source": "gh run view 51558055248 --log => 09:47:40 > Task :app:compileDebugKotlin (no UP-TO-DATE); 09:49:13 41 actionable tasks: 41 executed"
+  },
+  {
+   "claim": "In run 51558055248 about 68 s passed in the test step before the tests could start",
+   "source": "gh run view 51558055248 --log => 09:46:53.4 ##[group]Run ./gradlew test --stacktrace; 09:48:01.5 > Task :app:transformDebugUnitTestClassesWithAsm (the last task before testDebugUnitTest)"
+  },
+  {
+   "claim": "In run 51558025187 about 67 s passed in the test step before the tests could start",
+   "source": "gh run view 51558025187 --log => 09:46:36.6 ##[group]Run ./gradlew test --stacktrace; 09:47:43.4 > Task :app:transformDebugUnitTestClassesWithAsm (the last task before testDebugUnitTest)"
+  },
+  {
+   "claim": "In run 49059020790 about 88 s passed in the test step before the tests could start",
+   "source": "gh run view 49059020790 --log => 03:02:51.5 ##[group]Run ./gradlew test --stacktrace; 03:04:19.4 > Task :app:transformDebugUnitTestClassesWithAsm (the last task before testDebugUnitTest)"
+  },
+  {
+   "claim": "The screenshot step runs the whole suite a second time",
+   "source": "gh run view 51558055248 --log => 652 lines with a test that PASSED, which is 2 x 326; > Task :app:testDebugUnitTest runs again after ##[group]Run ./gradlew :app:verifyRoborazziDebug --stacktrace"
+  },
+  {
+   "claim": "test runs only the debug variant",
+   "source": "gh run view 51558055248 --log => the only unit test tasks in it are :app:testDebugUnitTest and :benchmark:test UP-TO-DATE"
+  },
+  {
+   "claim": "None of the six runs had a Gradle cache",
+   "source": "gh run view <each of the six ids> --log => Failed to restore gradle-home-v1|...: Error: Cache service responded with 400; Gradle User Home cache not found. Will initialize empty."
+  },
+  {
+   "claim": "20 runs from 2026-11-26 to 2026-12-26: 10 passed, 10 failed",
+   "source": "gh api \"repos/{owner}/{repo}/actions/runs?created=2026-11-26..2026-12-26&per_page=100\" => total_count 20; Android Build failure 9, success 3; PR Build Check failure 1, success 7"
+  },
+  {
+   "claim": "Run 46256792301 failed because upload-artifact v2 is no longer accepted; nothing ran",
+   "source": "gh run view 46256792301 --log => ##[error]This request has been automatically failed because it uses a deprecated version of `actions/upload-artifact: v2`."
+  },
+  {
+   "claim": "Run 46256795616 failed because upload-artifact v2 is no longer accepted; nothing ran",
+   "source": "gh run view 46256795616 --log => ##[error]This request has been automatically failed because it uses a deprecated version of `actions/upload-artifact: v2`."
+  },
+  {
+   "claim": "The two runs of 11-29 are the same commit on two branches",
+   "source": "gh run list --limit 300 --created \"2026-11-26..2026-12-26\" --json databaseId,workflowName,conclusion,headBranch,headSha,startedAt => 46256792301 master e0a4643; 46256795616 feature/create-folder-flow e0a4643"
+  },
+  {
+   "claim": "The upload-artifact fault was fixed in the workflow",
+   "source": "git show d5d24e4 -- .github/workflows/android_build.yml => -        uses: actions/upload-artifact@v2 / +        uses: actions/upload-artifact@v4"
+  },
+  {
+   "claim": "Run 49019911676 failed on google-services.json",
+   "source": "gh run view 49019911676 --log => > Task :app:processDebugGoogleServices FAILED; > Malformed root json at .../app/google-services.json"
+  },
+  {
+   "claim": "A missing secret had replaced google-services.json with an empty file, fixed in the workflow",
+   "source": "git show 256e929 => The repository has no such secret, so the step wrote an empty file and the debug build failed in processDebugGoogleServices."
+  },
+  {
+   "claim": "Run 49019924277: NewBookmarkFormRaceTest and ShareSheetTest failed",
+   "source": "gh run view 49019924277 --log => NewBookmarkFormRaceTest > every_edit_form_shows_the_bookmarks_own_folder FAILED; ShareSheetTest > a_settled_card_closes_after_the_pause_and_a_touch_starts_it_again FAILED; 322 tests completed, 2 failed"
+  },
+  {
+   "claim": "The bug found by NewBookmarkFormRaceTest was in the app and was fixed in c5d72bb",
+   "source": "git show --stat c5d72bb => .../tassel/screens/create/NewBookmarkViewModel.kt | 20 +++++++++++++-------"
+  },
+  {
+   "claim": "Run 49024415257 failed only on ShareSheetTest",
+   "source": "gh run view 49024415257 --log => ShareSheetTest > a_settled_card_closes_after_the_pause_and_a_touch_starts_it_again FAILED; 322 tests completed, 1 failed"
+  },
+  {
+   "claim": "Run 49024916490, attempt 2, failed only on ShareSheetTest",
+   "source": "gh run view 49024916490 --log => ShareSheetTest > a_settled_card_closes_after_the_pause_and_a_touch_starts_it_again FAILED; 323 tests completed, 1 failed"
+  },
+  {
+   "claim": "Attempt 1 of run 49024916490 failed on a 429 from Maven Central for a Gradle plugin",
+   "source": "gh run view 49024916490 --attempt 1 --log => Could not GET 'https://repo.maven.apache.org/maven2/com/gradle/develocity-gradle-plugin/4.4.2/develocity-gradle-plugin-4.4.2.pom'. Received status code 429 from server: Too Many Requests"
+  },
+  {
+   "claim": "Run 49025801802 failed only on BookmarkFormScreenTest",
+   "source": "gh run view 49025801802 --log => BookmarkFormScreenTest > thePreviewShowsTheRealRowItsNotesAndItsLoadingState FAILED; 323 tests completed, 1 failed"
+  },
+  {
+   "claim": "Run 49043024960: 47 screenshot tests failed",
+   "source": "gh run view 49043024960 --log => 323 tests completed, 47 failed"
+  },
+  {
+   "claim": "In run 49043024960 at most 0.043% of the pixels of an image differ, by at most 4 of 255",
+   "source": "gh run download 49043024960 -n screenshot-differences, each *_actual.png compared with git show c410fc8:app/src/test/screenshots/<name>.png => 47 images; largest 0.0427% smart_collection_dark.png, max 4"
+  },
+  {
+   "claim": "The images were made on Windows and compared on Linux",
+   "source": "git show a3edd42 => The goldens are recorded on Windows and compared on Linux in CI"
+  },
+  {
+   "claim": "Run 49046885836 failed only on TransformRestoreTest",
+   "source": "gh run view 49046885836 --log => TransformRestoreTest > saveable_state_comes_back_on_a_handle_restored_from_its_bundle FAILED; 323 tests completed, 1 failed"
+  },
+  {
+   "claim": "Run 51422056452 failed on a 429 from Maven Central for a Robolectric file",
+   "source": "gh run view 51422056452 --log => Could not GET 'https://repo.maven.apache.org/maven2/org/robolectric/nativeruntime-dist-compat/1.0.20/nativeruntime-dist-compat-1.0.20.jar'. Received status code 429 from server: Too Many Requests"
+  },
+  {
+   "claim": "The flaky and wrong tests were fixed by changes to test files only",
+   "source": "git show --name-only --format=%h 01775b1 c410fc8 a3edd42 3de1b45 => every path starts with app/src/test/"
+  },
+  {
+   "claim": "Run 6 failed on AppStateStoreTest.stored_settings_come_back_and_unkept_state_does_not with a 10 s timeout",
+   "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-6.log:98"
+  },
+  {
+   "claim": "Run 7 failed on AppStateStoreTest.stored_settings_come_back_and_unkept_state_does_not with a 10 s timeout",
+   "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-7.log:63"
+  },
+  {
+   "claim": "Run 8 failed on AppStateStoreTest.stored_settings_come_back_and_unkept_state_does_not with a 10 s timeout",
+   "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-8.log:63"
+  },
+  {
+   "claim": "No other test failed in the ten runs; runs 1 to 5, 9 and 10 had no failure",
+   "source": "rg \" FAILED\"  .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.log\" => only AppStateStoreTest > stored_settings_come_back_and_unkept_state_does_not and the task :app:testDebugUnitTest, in run-6.log, run-7.log and run-8.log"
+  },
+  {
+   "claim": "The test was waiting for the settings file to hold the new values",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:55"
+  },
+  {
+   "claim": "Earlier work found that a setting changed right after start-up can be lost; the cause is not proven and no fix was made",
+   "source": ".ai/run/test-purge-slop-perf/orchestrate/result-6.json:3 (search for \"OPEN, real fault found but NOT fixed\")"
+  }
+ ]
+}
