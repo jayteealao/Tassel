@@ -1,18 +1,19 @@
 # Slop audit of the whole codebase, 2026-12-25
 
-**About 4,050 lines can go, in 249 places in 119 files.** Nothing has been removed or fixed yet. 1,233 of those lines are one generated report and 483 are test data that no test reads. That leaves about 2,340 lines of code, settings, drawings and comments.
+**About 4,040 lines can go, in 250 places in 119 files.** Nothing has been removed or fixed yet. 1,233 of those lines are one generated report and 483 are test data that no test reads. That leaves about 2,320 lines of code, settings, drawings and comments.
 
 | | Places | Lines that can go |
 |---|---|---|
-| Can go now, low risk | 201 | 3,519 |
-| Can go now, medium risk: test first | 18 | 342 |
-| Waits for you: sign-in, cloud copy or deleting data | 30 | 193 |
-| **Total** | **249** | **4,054** |
+| Can go now, low risk | 191 | 3,450 |
+| Can go now, medium risk: test or look first | 22 | 357 |
+| Waits for you: sign-in, cloud copy or deleting data | 37 | 230 |
+| **Total** | **250** | **4,037** |
 
 **The audit also found 43 real bugs. None of them was fixed at commit `e57ed66`.** The worst ones lose or change bookmarks, most of them only for people who sign in. Start with section 4.
 
 - "Slop" is code that nobody needs. The kinds are defined in [slop-catalog-2026-12-25.md](slop-catalog-2026-12-25.md).
-- Every place, with its exact lines, is in [slop-audit-2026-12-25.json](slop-audit-2026-12-25.json). Line numbers are those of commit `e57ed66`.
+- Every place, with its exact lines, is in [slop-audit-2026-12-25.json](slop-audit-2026-12-25.json). Line numbers are those of commit `e57ed66`; no code or workflow has been committed since. Your own changes in two workflow files, not committed yet, move their later lines down by 5.
+- **Read the `what` text of a place before you touch it.** Many places are changes and not plain removals. The text says what comes in their place and what must stay.
 - Whole test functions are not counted here. They are in [test-verdicts-2026-12-25.md](test-verdicts-2026-12-25.md).
 
 ## 1. What kinds of slop are there?
@@ -20,12 +21,12 @@
 | Kind | What it means | Places | Lines |
 |---|---|---|---|
 | `SLOP-FILES` | A file that nothing reads | 5 | 1,757 |
-| `SLOP-DEAD` | Code or settings that nothing uses | 109 | 1,400 |
-| `SLOP-DUP` | The same thing written several times | 100 | 699 |
+| `SLOP-DEAD` | Code or settings that nothing uses | 109 | 1,391 |
+| `SLOP-DUP` | The same thing written several times | 101 | 695 |
 | `SLOP-WRAP` | A wrapper that adds nothing | 9 | 66 |
 | `SLOP-COMMENT` | A comment that repeats the code | 7 | 54 |
 | `SLOP-GATE` | A check that cannot stop anything | 1 | 31 |
-| `SLOP-OPTION` | An option that nobody sets | 7 | 23 |
+| `SLOP-OPTION` | An option that nobody sets | 7 | 19 |
 | `SLOP-ABSTRACT` | Structure that nobody needs yet | 2 | 10 |
 | `SLOP-LEGACY` | Support for something old that is gone | 2 | 4 |
 | `SLOP-HISTORY` | A comment that tells an old story | 1 | 4 |
@@ -33,26 +34,33 @@
 | `SLOP-IMPOSSIBLE` | Handling for a case that cannot happen | 1 | 3 |
 | `SLOP-SWALLOW` | An error that disappears | 3 | 0 |
 
-By area: app code 1,090 lines, tests 825, build files 407, drawings and other resources 393, CI 106, and the generated report 1,233.
+By area: app code 1,071 lines, tests 825, build files 409, drawings and other resources 393, CI 106, and the generated report 1,233.
 
-Seven places count 0 lines, because they need a change and not a removal. Three of those are errors that disappear without a trace.
+Ten places count 0 lines, because they need a change and not a removal, or because the change adds as much as it takes away. Three of those are errors that disappear without a trace.
 
 ## 2. What can go, and how risky is it?
 
 | Group | Places | Lines | Risk |
 |---|---|---|---|
 | A. Files that nothing uses | 18 | 2,171 | Low |
-| B. Build files, style rules, manifest | 29 | 375 | Low |
+| B. Build files, style rules, manifest | 30 | 377 | Low |
 | C. CI steps | 13 | 106 | Low |
 | D. WorkManager | 4 | 115 | Medium |
 | E. Two collections that cannot be opened | 4 | 70 | Medium |
-| F. Dead code in the app | 44 | 278 | Low |
-| G. Duplicates and wrappers in the app | 38 | 299 | Low |
-| H. Link preview, saved "last folder" | 4 | 79 | Medium |
+| F. Dead code in the app | 41 | 264 | Low; S169 is medium |
+| G. Duplicates and wrappers in the app | 36 | 277 | Low; S115, S136, S137 and S144 are medium |
+| H. Link preview, saved "last folder" | 2 | 59 | Medium |
 | I. Settings of the release build | 2 | 43 | Medium |
-| J. Shared test code | 59 | 290 | Low |
-| K. Wait helpers and similar in tests | 4 | 35 | Medium |
-| L. Waits for you | 30 | 193 | See below |
+| J. Shared test code | 58 | 282 | Low |
+| K. Wait helpers and similar in tests | 5 | 43 | Medium |
+| L. Waits for you | 37 | 230 | See below |
+
+**Where you could notice a change in the app:**
+
+- **S169, the folder sheet.** One of its lines is the "Try again" button after a failed move. If the line is only removed, the button disappears, and no test looks for it. The line must call the move again instead. Write a test for the button first.
+- **S144, the Back button.** The round mark while you press grows from 40 to 48 dp, as on the other bar buttons. No test looks at it.
+- **S115, S136 and S137, the section headings.** They look the same. TalkBack, the screen reader, marks a larger area around them. No test looks at that area.
+- **S095 and S106, the link preview.** Done without care, S095 loses the site name of long pages. S106 also mends bug 19.
 
 **Some places must go together or in a fixed order**, or the build breaks. The `what` text of each place in the JSON names the others and the lines to edit with it. The largest sets:
 
@@ -62,11 +70,13 @@ Seven places count 0 lines, because they need a change and not a removal. Three 
 | The unused upload of all bookmarks (waits) | S060, S064, S065, S070, S077, S080, part of S181 |
 | WorkManager | S022, S026, S046, S094 |
 | The two hidden collections | S061, S066, S092, S182 |
+| The retry of the folder sheet | S170 first or with them; S168 and S169 as one change; S171 after S170 |
+| The form that adds a bookmark (waits) | S104, S111 and S112 as one change; S105, then S106 |
 | The placeholder drawing: `BookmarkCard.kt:242` still loads it | S157 first, then S158 |
 
 **A. Files that nothing uses.** The largest is `app/tmp/full-r8-config.txt` (1,233 lines), a report of an old build. Next is `bookmarkfoldercsvjson.json` (397 lines) in the test resources, a test data file that no test reads. The rest is `bookmarkcsvjson.json`, seven drawings, two SVG files, two theme files and four Kotlin files. One drawing, `placeholder.xml` (S158), can only go with or after S157 of group F.
 
-**B. Build files, style rules, manifest.** 300 lines are in `config/detekt/detekt.yml`: 89 rules that are switched off, 13 rules that can never run here, and old comments. The rest is unused libraries, repeated default settings, and a Wi-Fi permission that nothing uses.
+**B. Build files, style rules, manifest.** 302 lines are in `config/detekt/detekt.yml`: 89 rules that are switched off, 13 rules that can never run here, a check that ktlint has too, and old comments. The rest is unused libraries, repeated default settings, an old setting for resource names (S031), and a Wi-Fi permission that nothing uses.
 
 **C. CI steps.** The largest are the signing steps in two workflows that only make debug builds. In Android Build, the unit test step repeats the work of the screenshot step after it.
 
@@ -76,17 +86,24 @@ Seven places count 0 lines, because they need a change and not a removal. Three 
 
 **F. Dead code in the app.** Mostly in `StorageServiceImpl.kt` (71 lines, 65 of them commented-out sample code), then functions without a caller in the two repositories, the DAOs and the view models.
 
-**G. Duplicates and wrappers.** The thin line between rows is written out by hand 14 times (57 lines, without the copy in the search header). The search header exists twice (34). The folder sheet has two versions (27). The small icon button is written out four times.
+**G. Duplicates and wrappers.** The thin line between rows is written out by hand 14 times (57 lines, without the copy in the search header). The search header exists twice (34). The folder sheet has two versions (27). The small icon button is written out four times; one of the four is the Delete button and waits.
 
 **H. Two changes to test first.**
-- `OpenGraphunfurlExtension.kt` copies the page download of the library it uses, and the Add form has its own copy of the preview fetch (70 lines). No test covers this, so write one first.
+- `OpenGraphunfurlExtension.kt` copies the page download of the library it uses (50 lines). No test covers this, so write one first. The Add form has its own copy of the preview fetch; that part is in the save and waits (group L).
 - A saved "last folder" setting is never read (9 lines). Three tests use it and must move to another setting.
 
 **I. Settings of the release build.** 40 lines of `proguard-rules.pro` repeat rules that a library brings itself. The `profileable` entry in the manifest is on in release builds although the build file switches it off. Test a real release build after this change.
 
 **J and K. Shared test code.** 28 test files each set the same Android version (82 lines); one line in `robolectric.properties` can do it. The other places are copied helpers. Two more test files repeat it, but the test list removes all their tests.
 
-**L. Waits for you.** These lines look as unneeded as the rest. They wait because they are part of sign-in, read or write the cloud copy, or run a delete or its Undo. Code that only they use waits with them. No place changes the database tables. Commented-out code does not wait, because it never runs.
+**L. Waits for you.** These lines look as unneeded as the rest. One rule decides which places wait. **A place waits when its edit touches code that signs in or out, reads or writes the cloud copy, changes a table or a database update, or starts, carries out or undoes a deletion of your data.** I applied it to each place like this:
+
+- **Functions:** a line waits when it is in a function that does one of these things, or that directly calls the function that does it. So the save of the Add form waits, because it calls the upload.
+- **Screens:** the button, row or message that starts or undoes a deletion waits. So does the row in Settings for signing in and out.
+- **What belongs to it:** a place also waits when it is one change with such a place, or exists only for one.
+- **What does not wait:** commented-out code, because it never runs. A screen around a move of bookmarks or folders does not wait either (S119, S125, S175, S176): a move deletes nothing, and the code that uploads it is not touched.
+
+No place changes the database tables.
 
 | Place | Lines |
 |---|---|
@@ -96,12 +113,15 @@ Seven places count 0 lines, because they need a change and not a removal. Three 
 | The "Deleted" message with Undo, written twice, `SmartCollectionScreen.kt:90-106` | 10 |
 | Three needless wrappers around the call that deletes a bookmark: Recents, Search, collections | 10 |
 | A folder upload that nothing calls, `FolderRepository.kt:94-98` | 6 |
-| Setting the signed-in user, written out in both repositories | 8 |
+| Setting the signed-in user, written out in both repositories | 3 |
 | A count query at each sign-in whose answer is only logged, `StorageServiceImpl.kt:108-111` | 6 |
 | `deleteFolder(folder)`, never called | 3 |
 | Test versions of these functions, `FakeRepository.kt` | 9 |
-| An account label that is never shown, in Settings | 5 |
+| An account label that is never shown, in Settings | 1 |
 | The parent folder stored twice for an undo | 2 |
+| The save of the Add form: its own copy of the preview fetch and a "saved" mark that no screen reads, `NewBookmarkViewModel.kt`, `AddBookmarkUiState.kt` | 25 |
+| The Delete button of the selection bar and its three neighbours, `SelectionTopBar.kt:85-101` | 16 |
+| A function that only renames an event, called in the delete of a selection, `FolderViewModel.kt:256-260` | 5 |
 | Uploads that fail without a trace, `StorageServiceImpl.kt:145-157`, the step after sign-in, `TasselNavDisplay.kt:166`, and a share card that hides a failed Undo or upload, `ShareViewModel.kt:288-299` | 0 |
 
 Decide on bugs 1 and 2 before you remove the unused upload: their repair may need it.
@@ -215,7 +235,7 @@ The agents reported 161 bugs. Many were the same bug seen from several files. Th
 | 39 | A manual PR check builds the chosen branch, not the pull request, but posts the result on the pull request | `pr_check.yml:24-25, 100` | Shown |
 | 40 | Four tests always wait their full five seconds, because they compare a set with a list | `FolderViewModelTest.kt:344`, `FolderMoveUndoTest.kt:183` | Shown |
 | 41 | The style check skips three Kotlin files | `buildscripts/detekt.gradle:11` | Shown |
-| 43 | The Gradle cache does not work in CI. Loading it fails with error 400, saving fails too, and the repo has no saved cache. So each run downloads everything again. | `android_build.yml:27`, `pr_check.yml:39`, `manual-release.yml:35` | Shown |
+| 43 | The Gradle cache does not work in CI. Loading it fails with error 400, saving fails too, and the repo has no saved cache. So each run downloads everything again. | `android_build.yml:22`, `pr_check.yml:34`, `manual-release.yml:35` | Shown |
 
 ### Reports that I dropped
 
@@ -237,7 +257,7 @@ The agents reported 161 bugs. Many were the same bug seen from several files. Th
 - A preview that failed is not tried again for the same link, `NewBookmarkViewModel.kt:229`.
 - An email address counts as a web link, `LinkCheck.kt:29`.
 - "Try again" after a failed search shows no sign of work, `BookmarkViewModel.kt:365-368`.
-- A pull request from a fork would fail at its comment step, `pr_check.yml:172`; there has been none.
+- A pull request from a fork would fail at its comment step, `pr_check.yml:167`; there has been none.
 
 **About the tests, not the app:**
 - The screenshot check allows 2,586 changed pixels in `search_light.png`, and its back arrow has 542, so a missing icon can pass, `ScreenshotTolerance.kt:33`. For group G, look at the icons yourself.
@@ -248,9 +268,10 @@ The agents reported 161 bugs. Many were the same bug seen from several files. Th
 - **Searching:** 4 more agents searched across the files: for duplicates, dead code, build and CI, and cost and speed.
 - **Checking:** a second agent gave its own verdict on each of the 283 findings, with its proof.
 - **283 findings:** 267 were judged not needed, 9 needed and 7 unsure. Many described the same lines, so I merged them.
-- **Counting:** each line counts once. For a duplicate, one copy stays, and the count is what is left after the merge. For merges the number is therefore an estimate.
+- **Counting:** each line counts once. For a duplicate, one copy stays, and the count is what is left after the merge. For merges the number is therefore an estimate. It is a little high, because the lines of a new shared function are not taken off everywhere.
 - **Overlap with the test list:** five findings are not counted here, because the test list already covers those lines.
-- **Checked:** a script found the quoted text of every place inside its own lines at commit `e57ed66`. A separate checker opened every medium-risk place, every place that waited at that time, more than 40 others and all 41 bugs of the first version. This version corrects what it found.
+- **Checked:** a script found the quoted text of every place inside its own lines at commit `e57ed66`. A separate checker opened every medium-risk place, every place that waited at that time, more than 40 others and all 41 bugs of the first version. A second checker found that some short texts had lost a condition or the right reason of the full finding.
+- **Compared again:** I then compared all 263 entries of the list, one by one, with their full findings and with the code. The text, lines, risk or waiting mark of 138 changed, and one place was added (S264).
 - **Order:** the sets in section 2 come from a search for each removed name in the rest of the code, not from a build.
 - **Main limit:** the findings come from reading. Nothing was removed, built or run to test them. Each group still needs a build, the full test suite and the screenshot check after its removal.
 

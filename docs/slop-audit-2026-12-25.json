@@ -27,7 +27,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "89 rules that are switched off; a rule that is not listed is off anyway",
+  "what": "89 rules that are switched off; a rule that is not listed is off anyway. With the headers of two rule sets that are then empty.",
   "raw": [
    "F272",
    "F274"
@@ -62,10 +62,27 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "Settings that detekt 1.23.8 says it ignores, and three rules for library authors",
+  "what": "Settings that detekt 1.23.8 says it ignores, and three rules for library authors. The three rules shut out every file. Keep ignoreOverridden in the other rules, which still read it.",
   "raw": [
    "F274",
    "F275"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S264",
+  "type": "SLOP-DUP",
+  "file": "config/detekt/detekt.yml",
+  "lines": "514-515",
+  "removable-lines": 2,
+  "snippet": "NewLineAtEndOfFile:",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "A check for the last empty line of a file. ktlint has the same check and reports the same four files.",
+  "raw": [
+   "F276"
   ],
   "group": "B build files, lint rules, manifest"
  },
@@ -80,7 +97,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "CI",
-  "what": "Restores a release signing key, but this workflow only makes a debug build",
+  "what": "Restores a release signing key, but this workflow only makes a debug build. Keep the GitHub secrets: manual-release.yml reads some of them.",
   "raw": [
    "F001",
    "F002"
@@ -115,7 +132,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "CI",
-  "what": "--scan sends nothing without accepted terms",
+  "what": "--scan sends nothing without accepted terms. Remove only this flag; the line stays.",
   "raw": [
    "F004"
   ],
@@ -132,7 +149,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "CI",
-  "what": "The whole test suite runs, and runs again in the screenshot step. Reword the comment at lines 54-55, which names this step.",
+  "what": "The whole test suite runs, and runs again in the screenshot step. Reword the comment at lines 49-50, which names this step.",
   "raw": [
    "F005"
   ],
@@ -183,7 +200,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "CI",
-  "what": "Installs jq, which the runner has",
+  "what": "Installs jq, which the runner has. Keep line 87, the check itself.",
   "raw": [
    "F010"
   ],
@@ -254,7 +271,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "CI",
-  "what": "Restores google-services.json, which git already holds",
+  "what": "A step that puts google-services.json in place from a secret that is not set. The build uses the file that git holds.",
   "raw": [
    "F018"
   ],
@@ -271,7 +288,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "CI",
-  "what": "A build status that nothing reads",
+  "what": "A build status that nothing reads. Keep \"set -o pipefail\" and the tee: without them a failed build would pass.",
   "raw": [
    "F019",
    "F020"
@@ -289,7 +306,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "CI",
-  "what": "A second error filter for a case without a pull request",
+  "what": "Prints the error lines a second time, in a run without a pull request. The build step has already printed the whole log. Keep the return at line 127.",
   "raw": [
    "F021"
   ],
@@ -306,7 +323,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "useSupportLibrary, which changes nothing at minSdk 24",
+  "what": "useSupportLibrary, which changes nothing at minSdk 24. The setting only matters below Android 5, and the app needs Android 7.",
   "raw": [
    "F024"
   ],
@@ -323,7 +340,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "Build type settings that repeat the default",
+  "what": "Build type settings that repeat the default. Keep profileable = true at lines 96 and 107.",
   "raw": [
    "F025"
   ],
@@ -340,7 +357,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "appcompat, used only by unused styles. Remove S056 and S058 in the same change: their styles inherit from this library.",
+  "what": "appcompat, used only by unused styles. Remove S056 and S058 in the same change: their styles inherit from this library. The version that other libraries bring is a little older.",
   "raw": [
    "F027"
   ],
@@ -357,7 +374,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "Two lifecycle libraries that nothing imports. S025 goes with it or after it.",
+  "what": "Two lifecycle libraries that are empty: their code moved into the base libraries, which the two -compose libraries bring. S025 goes with it or after it.",
   "raw": [
    "F028"
   ],
@@ -393,7 +410,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "Roborazzi JUnit rule that no test uses. S025 goes with it or after it.",
+  "what": "Roborazzi JUnit rule that no test uses. S025 goes with it or after it. An older version of the test library androidx.test.ext:junit may then be used, so run the whole test suite.",
   "raw": [
    "F031"
   ],
@@ -410,7 +427,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "Compose device-test libraries that no device test uses",
+  "what": "Compose device-test libraries that no device test uses. Keep lines 254-255 (S250).",
   "raw": [
    "F033"
   ],
@@ -446,7 +463,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "build files",
-  "what": "Catalog entries of WorkManager. S022, S026, S046 and S094 are one change.",
+  "what": "Catalog entries of WorkManager. S022, S026, S046 and S094 are one change. Keep the version androidxHilt, which another library uses.",
   "raw": [
    "F280"
   ],
@@ -515,7 +532,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "Checkstyle setting that ktlint does not use",
+  "what": "ktlint writes a checkstyle report that nothing reads. Keep the plain and the html report.",
   "raw": [
    "F270"
   ],
@@ -532,7 +549,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "Properties that repeat the default",
+  "what": "Line 6 repeats the default. Line 7 does not: it switches back to the old way, in which the app also gets the resource names of every library. No code uses those names. Nothing in the app changes; a name that is missing would stop the build.",
   "raw": [
    "F277",
    "F278"
@@ -567,7 +584,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "Espresso, which no benchmark uses",
+  "what": "Espresso, which no benchmark uses. CI does not build this module, so build :benchmark once after the change.",
   "raw": [
    "F264"
   ],
@@ -601,7 +618,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "build files",
-  "what": "Serialization keep rules that the library already ships",
+  "what": "Serialization keep rules that the library already ships. After the change, test a new release build: the theme after a restart, and the screen that comes back.",
   "raw": [
    "F035"
   ],
@@ -618,7 +635,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "Rules for libraries the app does not have",
+  "what": "Two warning filters that libraries bring themselves: firebase-auth has the one for rx, firebase-firestore the one for okio. The app has no rx, but okio is in it.",
   "raw": [
    "F037"
   ],
@@ -635,7 +652,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "Rules for libraries the app does not have",
+  "what": "Keep rules for OkHttp 2, which the app does not have (it uses OkHttp 4). Keep line 67: a library may still name the old classes.",
   "raw": [
    "F036",
    "F038"
@@ -687,7 +704,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "resources",
-  "what": "Drawing outside the app sources",
+  "what": "Drawing outside the app sources, so it is not in the app. The same shape is in tassel_app_icon.xml, which stays.",
   "raw": [
    "F022"
   ],
@@ -704,7 +721,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "resources",
-  "what": "Drawing outside the app sources",
+  "what": "Drawing outside the app sources, so it is not in the app. With S052, only the git history keeps this drawing.",
   "raw": [
    "F023"
   ],
@@ -721,7 +738,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "resources",
-  "what": "A Wi-Fi permission that nothing uses",
+  "what": "A Wi-Fi permission that nothing uses. Android then no longer lists it among the permissions of the app.",
   "raw": [
    "F042"
   ],
@@ -738,7 +755,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "resources",
-  "what": "Manifest settings without effect. Move the closing > to line 17.",
+  "what": "Two manifest settings without effect: the network settings file already allows plain http, and Android then ignores line 18; line 19 only silences a check. Move the closing > to line 17. Keep network_security_config.xml.",
   "raw": [
    "F043"
   ],
@@ -755,7 +772,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "resources",
-  "what": "profileable flag; it changes the shipped app",
+  "what": "profileable flag; it changes the shipped app. build.gradle:96 and 107 keep it for the two measuring builds; check their merged manifests.",
   "raw": [
    "F044"
   ],
@@ -806,7 +823,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "resources",
-  "what": "Activity labels that nobody sees. With it or after it: S048.",
+  "what": "Two activity labels with the same text as the app name. Without them Android shows the app name, so the launcher and the share list look the same. With it or after it: S048.",
   "raw": [
    "F218"
   ],
@@ -981,7 +998,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "resources",
-  "what": "Theme entries that Compose never reads. In the same change, point AndroidManifest.xml:58 at Theme.Tassel and give the style at line 16 the parent Theme.Tassel.",
+  "what": "Theme.Tassel.NoActionBar repeats what its parent already sets. In the same change, point AndroidManifest.xml:58 at Theme.Tassel and give the style at line 16 the parent Theme.Tassel.",
   "raw": [
    "F222"
   ],
@@ -1053,7 +1070,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "app code",
-  "what": "Queries of two collections that no screen shows. S061, S066, S092 and S182 are one change.",
+  "what": "Queries of two collections that no screen shows. S061, S066, S092 and S182 are one change. Keep the columns openCount and last_opened, and incrementOpenCount, which also marks a bookmark as read.",
   "raw": [
    "F059",
    "F084",
@@ -1149,7 +1166,7 @@
   "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "syncBookmarksToCloud, never called; decide with bug 2. S060, S064, S065, S070, S077, S080 and lines 109-110 and 118 of S181 are one change.",
+  "what": "syncBookmarksToCloud, never called; decide with bug 2. S060, S064, S065, S070, S077, S080 and lines 109-110 and 118 of S181 are one change. Keep syncUnsyncedBookmarks, which a move uses.",
   "raw": [
    "F057"
   ],
@@ -1177,13 +1194,13 @@
   "type": "SLOP-DUP",
   "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt",
   "lines": "72-73,75-77,126-128",
-  "removable-lines": 4,
+  "removable-lines": 2,
   "snippet": "if (accountService.hasUser() and !storageService.isUserSet()) {",
   "defended": false,
   "waits-for-person": true,
   "risk": "medium",
   "area": "app code",
-  "what": "Sets the signed-in user; same steps in FolderRepository. One change with S068: both use one new helper, and every call stays.",
+  "what": "Sets the signed-in user; same steps in FolderRepository. One change with S068: both use one new helper, and every call stays. The helper must ask isUserSet() also when nobody is signed in: BookmarkViewModelTest.kt:113 checks that. The helper takes back about 5 lines, so S067 and S068 save 3 together.",
   "raw": [
    "F061"
   ],
@@ -1194,13 +1211,13 @@
   "type": "SLOP-DUP",
   "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderRepository.kt",
   "lines": "25-29,61-63,125",
-  "removable-lines": 4,
+  "removable-lines": 1,
   "snippet": "if (accountService.hasUser() and !storageService.isUserSet()) {",
   "defended": false,
   "waits-for-person": true,
   "risk": "medium",
   "area": "app code",
-  "what": "Sets the signed-in user; same steps in BookmarkRepository. One change with S067: both use one new helper, and every call stays.",
+  "what": "Sets the signed-in user; same steps in BookmarkRepository. One change with S067: both use one new helper, and every call stays. The helper must ask isUserSet() also when nobody is signed in: BookmarkViewModelTest.kt:113 checks that. The helper takes back about 5 lines, so S067 and S068 save 3 together.",
   "raw": [
    "F062"
   ],
@@ -1362,7 +1379,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "app code",
-  "what": "A saved \"last folder\" that nothing reads. Edit line 55 and the three tests of AppStateStoreTest in the same change.",
+  "what": "A saved \"last folder\" that nothing reads. Edit line 55 and the three tests of AppStateStoreTest in the same change. They guard saved settings, so they move to the two settings that are in use.",
   "raw": [
    "F048",
    "F049"
@@ -1414,7 +1431,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Commented-out code and comments that say nothing",
+  "what": "Commented-out code and comments that say nothing. Keep the empty failure listener at lines 118-120 or give it a log; the USER_ID constant is S082.",
   "raw": [
    "F145",
    "F152",
@@ -1433,7 +1450,7 @@
   "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "The unused listener (a live reader of the cloud copy). One change with S076.",
+  "what": "The unused listener (a live reader of the cloud copy). One change with S076. Keep the R8 rule for the model classes.",
   "raw": [
    "F146",
    "F147"
@@ -1468,7 +1485,7 @@
   "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "A count query whose answer only goes to the log. If S083 adds a log, the import at line 3 stays.",
+  "what": "A count query whose answer only goes to the log. If S083 adds a log, the import at line 3 stays. The download below it gives the same number.",
   "raw": [
    "F149"
   ],
@@ -1502,7 +1519,7 @@
   "waits-for-person": true,
   "risk": "medium",
   "area": "app code",
-  "what": "Two uploads drop their failure without a trace (mend, not delete)",
+  "what": "Two uploads drop their failure without a trace (mend, not delete). Add a failure listener that logs; a folder has no mark that its upload failed.",
   "raw": [
    "F151"
   ],
@@ -1519,7 +1536,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "A network client that nothing asks for",
+  "what": "A network client that nothing asks for. Keep providesFirestore in the same file and the two OkHttp libraries, which other code uses.",
   "raw": [
    "F074"
   ],
@@ -1536,7 +1553,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "A module with only commented-out lines",
+  "what": "A module with only commented-out lines. The bindings in use are in StorageModule below it.",
   "raw": [
    "F075"
   ],
@@ -1553,7 +1570,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "An empty marker interface. In the same change, edit Bookmark.kt:44 and NewBookmarkViewModel.kt:36-37, 66-67 and, if S109 has not gone yet, 414; no database column changes.",
+  "what": "An empty marker interface. In the same change, edit Bookmark.kt:44 and NewBookmarkViewModel.kt:36-37, 66-67 and, if S109 has not gone yet, 414; no database column changes. The two \"as? Bookmark\" casts in the save may stay.",
   "raw": [
    "F076"
   ],
@@ -1604,7 +1621,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Comment that repeats the names",
+  "what": "Two comment lines that repeat the names. Keep the line about subfolders.",
   "raw": [
    "F078"
   ],
@@ -1621,7 +1638,7 @@
   "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "originalParentId repeats the folder in the same object. Edit FolderViewModel.kt:311 and 345 in the same change.",
+  "what": "originalParentId repeats the folder in the same object. Edit FolderViewModel.kt:311 and 345 in the same change. Undo then reads deleted.folder.parentId, or Home when it is empty.",
   "raw": [
    "F079",
    "F115"
@@ -1639,7 +1656,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "A description that no screen shows. If S092 stays, lines 81 and 111 go too.",
+  "what": "A description that no screen shows, and an unused import (line 3). If S092 stays, lines 81 and 111 go too.",
   "raw": [
    "F081",
    "F082",
@@ -1658,7 +1675,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "app code",
-  "what": "Two collections that no screen shows. S061, S066, S092 and S182 are one change.",
+  "what": "Two collections that no screen shows. S061, S066, S092 and S182 are one change. getAll() and getFeatured() are then the same list.",
   "raw": [
    "F059",
    "F084",
@@ -1711,7 +1728,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "app code",
-  "what": "Own copy of the page download of the link preview library. Write a test first.",
+  "what": "Own copy of the page download of the link preview library, and the page is downloaded twice. Write a test first. In its place, extend the class of the library, download once and use that page for both. Give it a high byte limit: with the default of 32 KB, the site name and the media type of long pages would be lost.",
   "raw": [
    "F201",
    "F202",
@@ -1782,7 +1799,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "New names for three icons. Edit ShareSheet.kt:54, 263 and 309 in the same change.",
+  "what": "New names for three icons. Edit ShareSheet.kt:54, 263 and 309 in the same change. That file then needs the icon imports.",
   "raw": [
    "F191"
   ],
@@ -1852,7 +1869,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The same state, published a second time. Edit RecentsScreen.kt:115, 217, 221, 234 and SearchScreenshotTest.kt:31, 128 in the same change.",
+  "what": "The same state, published a second time. In its place, the screen reads showSearchResults. Edit RecentsScreen.kt:115, 217, 221, 234 and SearchScreenshotTest.kt:31, 128 in the same change.",
   "raw": [
    "F126"
   ],
@@ -1866,15 +1883,15 @@
   "removable-lines": 4,
   "snippet": "fun clearSavedState() {",
   "defended": false,
-  "waits-for-person": false,
+  "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "clearSavedState, never called. S104, S111 and S112 are one change.",
+  "what": "clearSavedState, never called. S104, S111 and S112 are one change, and S112 waits.",
   "raw": [
    "F101",
    "F102"
   ],
-  "group": "F dead code in the app"
+  "group": "K waits for the owner"
  },
  {
   "id": "S105",
@@ -1884,14 +1901,14 @@
   "removable-lines": 11,
   "snippet": "val unfurlResult = runCatching { unfurler.unfurl(url) }",
   "defended": false,
-  "waits-for-person": false,
+  "waits-for-person": true,
   "risk": "medium",
   "area": "app code",
-  "what": "The same preview fetch as in fetchMetadataForUrl (lines 228-251), written again for a save without a matching preview. Before S106 or with it: both copies use the fetcher that S106 removes. Write a test first.",
+  "what": "The same preview fetch as in fetchMetadataForUrl (lines 228-251), written again for a save without a matching preview. Before S106 or with it: both copies use the fetcher that S106 removes. Write a test first. The new function returns nothing when the page cannot be read, so a save never fails because of the page. The title rule of line 308 stays in the save. It waits because the save writes the cloud copy.",
   "raw": [
    "F100"
   ],
-  "group": "H link preview"
+  "group": "K waits for the owner"
  },
  {
   "id": "S106",
@@ -1901,14 +1918,14 @@
   "removable-lines": 9,
   "snippet": "private val unfurler = Unfurler(",
   "defended": false,
-  "waits-for-person": false,
+  "waits-for-person": true,
   "risk": "medium",
   "area": "app code",
-  "what": "A second link preview fetcher; LinkPreviewer does the same. With or after S105, whose line 303 uses this fetcher; line 229 changes too.",
+  "what": "A second link preview fetcher; LinkPreviewer does the same. With or after S105, whose line 303 uses this fetcher; line 229 changes too. A page without a picture then stores nothing in place of the text \"null\" (bug 19). It waits because its edit is in the save too, which writes the cloud copy.",
   "raw": [
    "F106"
   ],
-  "group": "H link preview"
+  "group": "K waits for the owner"
  },
  {
   "id": "S107",
@@ -1921,7 +1938,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Same folder lookup as lines 351-367. Both functions call one new helper.",
+  "what": "Same folder lookup as lines 351-367. Both functions call one new helper. Use the form of these lines, which needs no stored Home row.",
   "raw": [
    "F103"
   ],
@@ -1948,14 +1965,14 @@
   "id": "S109",
   "type": "SLOP-DEAD",
   "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt",
-  "lines": "174-183,412-416",
-  "removable-lines": 15,
+  "lines": "6,174-183,412-416",
+  "removable-lines": 16,
   "snippet": "FormEvent.Reset -> {",
   "defended": false,
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Reset of the form, never asked for. One change with S110; edit NewBookmarkViewmodelUnitTest.kt:143.",
+  "what": "Reset of the form, which only a test asks for. One change with S110; edit NewBookmarkViewmodelUnitTest.kt:143. The import at line 6 goes too.",
   "raw": [
    "F105"
   ],
@@ -1986,31 +2003,31 @@
   "removable-lines": 1,
   "snippet": "val bookmarkSaved: Boolean = false",
   "defended": false,
-  "waits-for-person": false,
+  "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "bookmarkSaved, which no screen reads. S104, S111 and S112 are one change; edit NewBookmarkViewmodelUnitTest.kt:366, 401 and 433.",
+  "what": "bookmarkSaved, which no screen reads. S104, S111 and S112 are one change, and S112 waits. Edit NewBookmarkViewmodelUnitTest.kt:366, 401 and 433; the test at 433 then needs a check that nothing was stored.",
   "raw": [
    "F098"
   ],
-  "group": "F dead code in the app"
+  "group": "K waits for the owner"
  },
  {
   "id": "S112",
   "type": "SLOP-DEAD",
   "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt",
   "lines": "321",
-  "removable-lines": 1,
+  "removable-lines": 0,
   "snippet": "_uiState.value = _uiState.value.copy(isSaving = false, bookmarkSaved = true)",
   "defended": false,
-  "waits-for-person": false,
+  "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "Sets bookmarkSaved, which no screen reads. S104, S111 and S112 are one change.",
+  "what": "Edit this line, do not remove it: it also ends \"saving\". It becomes copy(isSaving = false); only bookmarkSaved, which no screen reads, goes. S104, S111 and S112 are one change. It waits because the save writes the cloud copy.",
   "raw": [
    "F098"
   ],
-  "group": "F dead code in the app"
+  "group": "K waits for the owner"
  },
  {
   "id": "S113",
@@ -2055,9 +2072,9 @@
   "snippet": "fontSize = DesignTokens.Type.textMd,\nfontWeight = FontWeight.Bold,\nmodifier = Modifier\n.padding(top = DesignTokens.Space.space5",
   "defended": false,
   "waits-for-person": false,
-  "risk": "low",
+  "risk": "medium",
   "area": "app code",
-  "what": "Section heading written again. The heading of FolderScreen.kt:537 becomes shared first; S115, S136 and S137 then use it.",
+  "what": "Section heading written again. The heading of FolderScreen.kt:537 becomes shared first; S115, S136 and S137 then use it. The text stays in its place, but TalkBack then marks a wider and taller area for the heading. To keep the width, only FolderScreen.kt passes fillMaxWidth. No test looks at this area.",
   "raw": [
    "F096"
   ],
@@ -2074,7 +2091,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The thin rule, written by hand. Make the shared rule first; each copy can then go alone.",
+  "what": "The thin rule, written by hand. Make the shared rule first, as a plain Box to which the caller passes the side space; each copy can then go alone. No side space here.",
   "raw": [
    "F097",
    "F173",
@@ -2129,7 +2146,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Two calls without effect",
+  "what": "Two calls without effect. The lists follow the database by themselves. Correct the comment at lines 366-369 too.",
   "raw": [
    "F111",
    "F116"
@@ -2162,14 +2179,14 @@
   "removable-lines": 5,
   "snippet": "* Clear all selections and exit selection mode.",
   "defended": false,
-  "waits-for-person": false,
+  "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "A function that only renames an event. Replace its calls at lines 330 and 372.",
+  "what": "A function that only renames an event. Replace its calls at lines 330 and 372 with onEvent(FolderEvent.ClearSelection). It waits because line 330 is in the function that deletes the selection.",
   "raw": [
    "F113"
   ],
-  "group": "G duplicates and wrappers in the app"
+  "group": "K waits for the owner"
  },
  {
   "id": "S122",
@@ -2182,7 +2199,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Same steps as showSettings()",
+  "what": "Same steps as showSettings(). In its place: onSettingsClick = backStack::showSettings.",
   "raw": [
    "F087"
   ],
@@ -2199,7 +2216,7 @@
   "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "Same steps as an existing function, after sign-in",
+  "what": "Same steps as showRecents(). In its place: onSignedIn = backStack::showRecents. It runs after sign-in.",
   "raw": [
    "F088"
   ],
@@ -2216,7 +2233,7 @@
   "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "The delete message with Undo, written twice (it offers the Undo of a delete). One shared effect with RecentsScreen.kt:146-162.",
+  "what": "The delete message with Undo, written twice (it offers the Undo of a delete). One shared effect with RecentsScreen.kt:146-162. Leave FolderScreen.kt out: its message works differently.",
   "raw": [
    "F089",
    "F127"
@@ -2234,7 +2251,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The move message with Undo, written twice. One shared effect with RecentsScreen.kt:164-184.",
+  "what": "The move message with Undo, written twice. One shared effect with RecentsScreen.kt:164-184. It moves things back and restores nothing that was deleted, so it does not wait.",
   "raw": [
    "F107",
    "F128"
@@ -2252,7 +2269,7 @@
   "waits-for-person": true,
   "risk": "medium",
   "area": "app code",
-  "what": "The bookmark row, written four times (the row holds the swipe that deletes a bookmark). S126, S127 and S128 are one change that makes one shared row; the long press differs and stays with each screen.",
+  "what": "The bookmark row, written four times (the row holds the swipe that deletes a bookmark). S126, S127 and S128 are one change that makes one shared row. A long press while selecting does something else on each screen, so each screen passes its own.",
   "raw": [
    "F091",
    "F131"
@@ -2270,7 +2287,7 @@
   "waits-for-person": true,
   "risk": "medium",
   "area": "app code",
-  "what": "The bookmark row, written four times (the row holds the swipe that deletes a bookmark). S126, S127 and S128 are one change that makes one shared row.",
+  "what": "The bookmark row, written four times (the row holds the swipe that deletes a bookmark). S126, S127 and S128 are one change that makes one shared row. A long press while selecting does something else on each screen, so each screen passes its own.",
   "raw": [
    "F108",
    "F131"
@@ -2288,7 +2305,7 @@
   "waits-for-person": true,
   "risk": "medium",
   "area": "app code",
-  "what": "The bookmark row, written four times (the row holds the swipe that deletes a bookmark). S126, S127 and S128 are one change that makes one shared row.",
+  "what": "The bookmark row, written four times (the row holds the swipe that deletes a bookmark). S126, S127 and S128 are one change that makes one shared row. A long press while selecting does something else on each screen, so each screen passes its own.",
   "raw": [
    "F134",
    "F131"
@@ -2306,7 +2323,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The search header, written twice. The copy in RecentsScreen.kt becomes the shared one; line 82 calls it.",
+  "what": "The search header, written twice. The copy in RecentsScreen.kt becomes the shared one; line 82 calls it. Only the search bar differs: Recents passes onOpen, Search passes onClear and the focus.",
   "raw": [
    "F132",
    "F137"
@@ -2324,7 +2341,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The result line, written twice",
+  "what": "The result line, written twice. In its place, one private function that takes the text; both list items stay, so that each line is read aloud.",
   "raw": [
    "F136"
   ],
@@ -2335,13 +2352,13 @@
   "type": "SLOP-OPTION",
   "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt",
   "lines": "225,254,269,351,364",
-  "removable-lines": 4,
+  "removable-lines": 2,
   "snippet": "SearchBlock(searchScreenState, onEvent, smartCollections, onCollectionClick)",
   "defended": false,
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "A search state passed down and never read. Edit line 269 in the same change.",
+  "what": "A search state passed down and never read. Edit line 269 in the same change. With S129, lines 351 and 364 stay, because the shared header needs the state for Search; so only lines 225 and 254 are counted.",
   "raw": [
    "F129",
    "F133"
@@ -2410,7 +2427,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The thin rule, written by hand. Make the shared rule first; each copy can then go alone.",
+  "what": "The thin rule, written by hand. Make the shared rule first, as a plain Box to which the caller passes the side space; each copy can then go alone. Here with side space.",
   "raw": [
    "F173",
    "F182"
@@ -2426,9 +2443,9 @@
   "snippet": "fontSize = DesignTokens.Type.textMd,\nfontWeight = FontWeight.Bold,",
   "defended": false,
   "waits-for-person": false,
-  "risk": "low",
+  "risk": "medium",
   "area": "app code",
-  "what": "Section heading written again. The heading of FolderScreen.kt:537 becomes shared first; S115, S136 and S137 then use it.",
+  "what": "Section heading written again. The heading of FolderScreen.kt:537 becomes shared first; S115, S136 and S137 then use it. The text stays in its place, but TalkBack then marks a wider and taller area for the heading. To keep the width, only FolderScreen.kt passes fillMaxWidth. No test looks at this area.",
   "raw": [
    "F090"
   ],
@@ -2443,9 +2460,9 @@
   "snippet": "private fun SectionLabel(text: String) {",
   "defended": false,
   "waits-for-person": false,
-  "risk": "low",
+  "risk": "medium",
   "area": "app code",
-  "what": "Section heading written again. The heading of FolderScreen.kt:537 becomes shared first; S115, S136 and S137 then use it.",
+  "what": "Section heading written again. The heading of FolderScreen.kt:537 becomes shared first; S115, S136 and S137 then use it. The caller passes the side space. The text stays in its place, but TalkBack then marks a wider and taller area for the heading. To keep the width, only FolderScreen.kt passes fillMaxWidth. No test looks at this area.",
   "raw": [
    "F138"
   ],
@@ -2456,13 +2473,13 @@
   "type": "SLOP-DEAD",
   "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/settings/SettingsViewModel.kt",
   "lines": "45",
-  "removable-lines": 1,
+  "removable-lines": 0,
   "snippet": "data class SignedIn(val label: String) : SettingsAccount",
   "defended": false,
   "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "An account label that is never shown. One change with S139; edit SettingsScreenshotTest.kt:25.",
+  "what": "Edit this line, do not remove it: SignedIn stays in use at SettingsScreen.kt:51 and 117. Only its label, which is never shown, goes: data object SignedIn. One change with S139; edit SettingsScreenshotTest.kt:25. It waits because the Settings row for signing in and out is drawn from it.",
   "raw": [
    "F139",
    "F140"
@@ -2473,14 +2490,14 @@
   "id": "S139",
   "type": "SLOP-DEAD",
   "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/settings/SettingsScreen.kt",
-  "lines": "49-54",
-  "removable-lines": 4,
+  "lines": "49,51",
+  "removable-lines": 1,
   "snippet": "SettingsAccount.SignedIn(\"Signed in with Google\")",
   "defended": false,
   "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "Builds the label that is never shown. One change with S138.",
+  "what": "The comment about the label goes, and line 51 becomes SettingsAccount.SignedIn. One change with S138.",
   "raw": [
    "F139"
   ],
@@ -2497,7 +2514,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The hard shadow, written again. Make one shared shadow with TasselButton.kt:101-109 first.",
+  "what": "The hard shadow, written again. Make one shared shadow with TasselButton.kt:101-109 first. Keep it before the clip, or the shadow is cut off.",
   "raw": [
    "F141"
   ],
@@ -2531,7 +2548,7 @@
   "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "Drops the exception without a log (mend, not delete) (it runs the Undo of a save, which deletes, and the upload on close)",
+  "what": "Drops the exception without a log (mend, not delete). Log it in the catch, and keep the catch: a test needs it. It runs the Undo of a save, which deletes, and the upload on close.",
   "raw": [
    "F143"
   ],
@@ -2548,7 +2565,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The thin rule, written by hand. Make the shared rule first; each copy can then go alone.",
+  "what": "The thin rule, written by hand. Make the shared rule first, as a plain Box to which the caller passes the side space; each copy can then go alone. Here with side space.",
   "raw": [
    "F182",
    "F184",
@@ -2565,9 +2582,9 @@
   "snippet": "IconButton(onClick = onBack, modifier = Modifier.focusOutline()) {",
   "defended": false,
   "waits-for-person": false,
-  "risk": "low",
+  "risk": "medium",
   "area": "app code",
-  "what": "Back button that repeats BarIconButton",
+  "what": "Back button that repeats BarIconButton. In its place: BarIconButton with the same icon, name and click. The picture at rest stays, but the round mark while you press grows from 40 to 48 dp, as on Close and Menu; DESIGN.md:113 asks for 48. No test looks at it.",
   "raw": [
    "F183"
   ],
@@ -2584,7 +2601,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Search button that repeats BarIconButton. Edit the calls at lines 301 and 306.",
+  "what": "Search button that repeats BarIconButton. Edit the calls at lines 301 and 306. The colour stays the same.",
   "raw": [
    "F185"
   ],
@@ -2601,7 +2618,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The thin rule, written by hand. Make the shared rule first; each copy can then go alone.",
+  "what": "The thin rule, written by hand. Make the shared rule first, as a plain Box to which the caller passes the side space; each copy can then go alone. No side space here.",
   "raw": [
    "F186",
    "F173"
@@ -2619,7 +2636,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The thin rule, written by hand. Make the shared rule first; each copy can then go alone.",
+  "what": "The thin rule, written by hand. Make the shared rule first, as a plain Box to which the caller passes the side space; each copy can then go alone. No side space here.",
   "raw": [
    "F189",
    "F173"
@@ -2637,7 +2654,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The thin rule, written by hand. Make the shared rule first; each copy can then go alone.",
+  "what": "The thin rule, written by hand. Make the shared rule first, as a plain Box to which the caller passes the side space; each copy can then go alone. No side space here.",
   "raw": [
    "F165",
    "F173"
@@ -2655,7 +2672,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The thin rule, written by hand. Make the shared rule first; each copy can then go alone.",
+  "what": "The thin rule, written by hand. Make the shared rule first, as a plain Box to which the caller passes the side space; each copy can then go alone. The first copy has no side space, the second has it.",
   "raw": [
    "F170",
    "F173"
@@ -2673,7 +2690,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The thin rule, written by hand. Make the shared rule first; each copy can then go alone.",
+  "what": "The thin rule, written by hand. Make the shared rule first, as a plain Box to which the caller passes the side space; each copy can then go alone. No side space here.",
   "raw": [
    "F155",
    "F173"
@@ -2691,7 +2708,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The thin rule, written by hand. Make the shared rule first; each copy can then go alone.",
+  "what": "The thin rule, written by hand. Make the shared rule first, as a plain Box to which the caller passes the side space; each copy can then go alone. Here with side space.",
   "raw": [
    "F177",
    "F173"
@@ -2706,14 +2723,14 @@
   "removable-lines": 16,
   "snippet": "/** A 48 dp action of the selection bar; [label] is its spoken name. */",
   "defended": false,
-  "waits-for-person": false,
+  "waits-for-person": true,
   "risk": "low",
   "area": "app code",
-  "what": "Same body as BarIconButton. Edit the calls at lines 56, 70, 72 and 73.",
+  "what": "Same body as BarIconButton. Edit the calls at lines 56, 70, 72 and 73. It waits because line 73 is the Delete button.",
   "raw": [
    "F178"
   ],
-  "group": "G duplicates and wrappers in the app"
+  "group": "K waits for the owner"
  },
  {
   "id": "S153",
@@ -2726,7 +2743,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The hard shadow, written again. Make one shared shadow with TasselButton.kt:101-109 first.",
+  "what": "The hard shadow, written again. Make one shared shadow with TasselButton.kt:101-109 first. Keep it before the clip, or the shadow is cut off. TasselButton still draws no shadow when it is off or only text.",
   "raw": [
    "F179"
   ],
@@ -2737,13 +2754,13 @@
   "type": "SLOP-DUP",
   "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/ToggleViewButton.kt",
   "lines": "271",
-  "removable-lines": 1,
+  "removable-lines": 0,
   "snippet": "private const val PRESSED_WASH = 0.16f",
   "defended": false,
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Second copy of a colour strength. Use the constant of TasselButton.kt:165, opened to the module.",
+  "what": "Second copy of a colour strength. Use the constant of TasselButton.kt:165, opened to the module. The import that this needs takes the saved line back.",
   "raw": [
    "F181"
   ],
@@ -2760,7 +2777,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Repeats the choice just above",
+  "what": "Repeats the choice just above. In its place: if (enabled && tone == ButtonTone.Outlined) colors.border else fill.",
   "raw": [
    "F192"
   ],
@@ -2777,7 +2794,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Two colours that nothing draws. Edit ContrastTest.kt:56 in the same change.",
+  "what": "Two colours that nothing draws. Edit ContrastTest.kt:56 in the same change. DESIGN.md calls both colours \"reserved; not used\".",
   "raw": [
    "F200"
   ],
@@ -2787,14 +2804,14 @@
   "id": "S157",
   "type": "SLOP-OPTION",
   "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/BookmarkCard.kt",
-  "lines": "179,230-231,238,242,248-249",
+  "lines": "33,50,179,230-231,238,242,248-249",
   "removable-lines": 7,
   "snippet": "showPlaceholder = false,",
   "defended": false,
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "An option that the app never uses. Before S158, or in the same change.",
+  "what": "showPlaceholder: the app always passes false, so the placeholder is never drawn. Reword the comment at lines 230-231. Before S158, or in the same change.",
   "raw": [
    "F157",
    "F158"
@@ -2830,7 +2847,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Reads the same address twice",
+  "what": "Reads the same address twice. One private function reads the address for both; bookmarkHost still gives the plain text when there is no host.",
   "raw": [
    "F156"
   ],
@@ -2898,7 +2915,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The selection tick, written twice. Before S177 and S178.",
+  "what": "The selection tick, written twice. Before S177 and S178. One shared function in SelectionCheckbox.kt, also for BookmarkCard.kt:109-117. Leave the tick at FolderCard.kt:223, which is another one.",
   "raw": [
    "F169"
   ],
@@ -2949,7 +2966,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Name and count, written twice",
+  "what": "Name and count, written twice. In its place, one private function. Keep two differences: at most two lines for the name in the folder list, and the spoken name in the sheet.",
   "raw": [
    "F172"
   ],
@@ -2983,7 +3000,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Two versions of the same function. With or after S170, so that the onRetry of ShareSheet.kt goes first.",
+  "what": "Two versions of the same function. With or after S170, so that the onRetry of ShareSheet.kt goes first. The one that stays takes the events and keeps the comment at lines 76-80.",
   "raw": [
    "F162"
   ],
@@ -2993,14 +3010,14 @@
   "id": "S169",
   "type": "SLOP-OPTION",
   "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderBottomSheet.kt",
-  "lines": "184,234,295,312",
-  "removable-lines": 4,
+  "lines": "145,184,234,295,312",
+  "removable-lines": 2,
   "snippet": "onRetry: () -> Unit,",
   "defended": false,
   "waits-for-person": false,
-  "risk": "low",
+  "risk": "medium",
   "area": "app code",
-  "what": "A retry button that can never appear. With S168 and S170; edit FolderBottomSheetTest.kt:96 and FolderSheetScreenshotTest.kt:75.",
+  "what": "onRetry passed down through the sheet. Edit, do not only remove: line 312 is the Try again button after a failed move, which Recents, Folders and collections use. Lines 145 and 184 go; lines 234, 295 and 312 pass onConfirm in place of onRetry. Without that, the button disappears and no test would see it, so first write a test for it. One change with S168 and S170; edit FolderBottomSheetTest.kt:96 and FolderSheetScreenshotTest.kt:75.",
   "raw": [
    "F163"
   ],
@@ -3017,7 +3034,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "A retry button that can never appear. With or before S169 and S171.",
+  "what": "The retry of the share window, which can never run: its sheet moves nothing, and after a failed load Try again opens the folder again (FolderBottomSheet.kt:321). With or before S169 and S171.",
   "raw": [
    "F163",
    "F196"
@@ -3052,7 +3069,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Close button that repeats BarIconButton",
+  "what": "Close button that repeats BarIconButton. The drawing stays the same.",
   "raw": [
    "F164"
   ],
@@ -3069,7 +3086,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "A field that is written and never read. Edit FolderSheetController.kt:125, FolderViewModel.kt:379 and three tests in the same change.",
+  "what": "A field that is written and never read. Edit FolderSheetController.kt:125, FolderViewModel.kt:379 and three tests in the same change. The test at FolderViewModelTest.kt:127 can check returnMode == null.",
   "raw": [
    "F197"
   ],
@@ -3086,7 +3103,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Texts that no screen uses. Edit NewBookmarkViewmodelUnitTest.kt:189 and 199 in the same change.",
+  "what": "Texts that no screen uses. Edit NewBookmarkViewmodelUnitTest.kt:189 and 199 in the same change. The two tests then check the folder name alone.",
   "raw": [
    "F198",
    "F199"
@@ -3104,7 +3121,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "A field that nothing reads. Edit FolderScreenTest.kt:199 in the same change.",
+  "what": "A field that nothing reads. Edit FolderScreenTest.kt:199 in the same change. Reword the comment at line 21.",
   "raw": [
    "F193"
   ],
@@ -3133,13 +3150,13 @@
   "type": "SLOP-DEAD",
   "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/SelectionCheckbox.kt",
   "lines": "3-7,18",
-  "removable-lines": 6,
-  "snippet": "import androidx.compose.animation.AnimatedVisibility\nimport androidx.compose.animation.fadeIn",
+  "removable-lines": 1,
+  "snippet": "import androidx.compose.ui.draw.clip",
   "defended": false,
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Unused imports. After S163, which may use five of these imports again.",
+  "what": "Unused imports. After S163, which needs lines 3-7 again; so only line 18 is counted.",
   "raw": [
    "F175"
   ],
@@ -3156,7 +3173,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Comment that repeats the parameters. After S163, so that the text fits the final code.",
+  "what": "Comment that repeats the parameters. After S163, so that the text fits the final code. One line stays.",
   "raw": [
    "F176"
   ],
@@ -3173,7 +3190,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "The same button, written twice",
+  "what": "The same button, written twice. In its place, one FlowRow with the first button and then the second one. Keep the case without a button, and the comment at line 79. The reference screenshots of the empty lists show it.",
   "raw": [
    "F160"
   ],
@@ -3190,7 +3207,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "Fake versions of functions that nothing calls. S059, S062, S063, S069, S102, S180, S261, S262 and S263 are one change.",
+  "what": "Fake versions of functions that nothing calls. S059, S062, S063, S069, S102, S180, S261, S262 and S263 are one change. Keep summaries(), which is in use.",
   "raw": [
    "F229",
    "F050",
@@ -3283,7 +3300,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "Colour pairs that repeat other pairs. Keep the checks of error and success at lines 55-56 until S156 goes.",
+  "what": "Two pairs repeat the stricter checks at lines 55-56 (error and success). The other two, info and warning, are the only check of two colours that the app does not draw. Keep lines 55-56 until S156 goes, which removes line 56.",
   "raw": [
    "F225"
   ],
@@ -3300,7 +3317,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The \"all loaded\" value, written again. The value at FakeRepository.kt:302 becomes shared first.",
+  "what": "The \"all loaded\" value, written again. The value at FakeRepository.kt:302 becomes shared first. Give it a clear name.",
   "raw": [
    "F226"
   ],
@@ -3317,7 +3334,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The \"all loaded\" value, written again. The value at FakeRepository.kt:302 becomes shared first.",
+  "what": "The \"all loaded\" value, written again. The value at FakeRepository.kt:302 becomes shared first. Give it a clear name.",
   "raw": [
    "F252"
   ],
@@ -3334,7 +3351,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The \"all loaded\" value, written again. The value at FakeRepository.kt:302 becomes shared first.",
+  "what": "The \"all loaded\" value, written again. The value at FakeRepository.kt:302 becomes shared first. Give it a clear name.",
   "raw": [
    "F257"
   ],
@@ -3351,7 +3368,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The \"all loaded\" value, written again. The value at FakeRepository.kt:302 becomes shared first.",
+  "what": "The \"all loaded\" value, written again. The value at FakeRepository.kt:302 becomes shared first. Give it a clear name.",
   "raw": [
    "F251"
   ],
@@ -3402,7 +3419,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The same setup, written again. The builder of FolderMoveUndoTest.kt:174 becomes shared first.",
+  "what": "The same setup, written again. The builder of FolderMoveUndoTest.kt:174 becomes shared first. It takes the repository, the dispatcher and the saved state.",
   "raw": [
    "F227"
   ],
@@ -3419,7 +3436,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The same setup, written again. The builder of FolderMoveUndoTest.kt:174 becomes shared first.",
+  "what": "The same setup, written again. The builder of FolderMoveUndoTest.kt:174 becomes shared first. It takes the repository, the dispatcher and the saved state.",
   "raw": [
    "F250"
   ],
@@ -3436,7 +3453,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The same setup, written again. The builder of FolderMoveUndoTest.kt:174 becomes shared first.",
+  "what": "The same setup, written again. The builder of FolderMoveUndoTest.kt:174 becomes shared first. It takes the repository, the dispatcher and the saved state. Keep the viewModel { } block around it.",
   "raw": [
    "F253"
   ],
@@ -3453,7 +3470,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The same setup, written again. The builder of FolderMoveUndoTest.kt:174 becomes shared first.",
+  "what": "The same setup, written again. The builder of FolderMoveUndoTest.kt:174 becomes shared first. It takes the repository, the dispatcher and the saved state.",
   "raw": [
    "F227"
   ],
@@ -3470,7 +3487,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The same wait helper, written again. The helper of RecentsScreenTest.kt:252 becomes shared first.",
+  "what": "The same wait helper, written again. The helper of RecentsScreenTest.kt:252 becomes shared first. Keep the comment that gives the reason for the wait.",
   "raw": [
    "F228"
   ],
@@ -3487,7 +3504,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The same wait helper, written again. The helper of RecentsScreenTest.kt:252 becomes shared first.",
+  "what": "The same wait helper, written again. The helper of RecentsScreenTest.kt:252 becomes shared first. Keep the comment that gives the reason for the wait.",
   "raw": [
    "F234",
    "F245"
@@ -3505,7 +3522,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The same wait helper, written again. The helper of RecentsScreenTest.kt:252 becomes shared first.",
+  "what": "The same wait helper, written again. The helper of RecentsScreenTest.kt:252 becomes shared first. Keep the comment that gives the reason for the wait.",
   "raw": [
    "F254"
   ],
@@ -3522,7 +3539,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The same wait helper, written again. The helper of RecentsScreenTest.kt:252 becomes shared first, with awaitGone, which SelectionScopeTest.kt:182 keeps.",
+  "what": "The same two wait helpers, written again. awaitText of RecentsScreenTest.kt:252 and awaitGone of SelectionScopeTest.kt:182 become shared first. Keep the comment that gives the reason for the wait.",
   "raw": [
    "F256"
   ],
@@ -3539,7 +3556,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "tests",
-  "what": "The same wait helper, written again. The helper of FolderViewModelTest.kt:348-364 becomes shared first; mend bug 40 before.",
+  "what": "The same wait helper, written again. The helper of FolderViewModelTest.kt:348-364 becomes shared first; mend bug 40 before. The shared one should fail when the time is up, so a wait that never holds shows.",
   "raw": [
    "F240",
    "F248",
@@ -3558,7 +3575,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "tests",
-  "what": "The same wait helper, written again. The helper of FolderViewModelTest.kt:348-364 becomes shared first; mend bug 40 before.",
+  "what": "The same settle(), written again. The one of FolderViewModelTest.kt:348-364 becomes shared first; mend bug 40 before. The other waits of this file differ on purpose and stay.",
   "raw": [
    "F233",
    "F240"
@@ -3574,13 +3591,13 @@
   "snippet": "val deadline = System.nanoTime() + 5_000_000_000L",
   "defended": false,
   "waits-for-person": false,
-  "risk": "low",
+  "risk": "medium",
   "area": "tests",
-  "what": "The same wait helper, written again. The helper of FolderViewModelTest.kt:348-364 becomes shared first; mend bug 40 before.",
+  "what": "A wait helper that does nearly the same as the one of FolderViewModelTest.kt:348-364, which becomes shared first. The shared one also lets test time pass, which this one does not. Mend bug 40 before: a wait of this test never holds.",
   "raw": [
    "F233"
   ],
-  "group": "J test support code"
+  "group": "J2 test helpers with other waits"
  },
  {
   "id": "S203",
@@ -3593,7 +3610,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The Android version for the test, set in each file. Only after sdk=31 is in robolectric.properties.",
+  "what": "The Android version for the test, set in each file. Only after sdk=31 is in robolectric.properties. The new line there is taken off here.",
   "raw": [
    "F231"
   ],
@@ -4035,7 +4052,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The Android version for the test, set in each file. Only after sdk=31 is in robolectric.properties.",
+  "what": "The Android version for the test, set in each file. Only after sdk=31 is in robolectric.properties. Keep the import of Config, which line 168 uses.",
   "raw": [
    "F231"
   ],
@@ -4087,7 +4104,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The same sheet setup, written twice. With or after S231.",
+  "what": "The same sheet setup, written twice. With or after S231. What is around the sheet differs on purpose and stays in each file.",
   "raw": [
    "F236"
   ],
@@ -4104,7 +4121,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "tests",
-  "what": "A copy of the app drawer; a change in the app would not show in the picture. The app drawer in TasselApp.kt:56-73 becomes shared first.",
+  "what": "A copy of the app drawer; a change in the app would not show in the picture. The app drawer in TasselApp.kt:56-73 becomes shared first. Keep its drawerState and windowInsets. If the two drawer pictures then differ, look before you record them again.",
   "raw": [
    "F247"
   ],
@@ -4155,7 +4172,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "tests",
-  "what": "The same wait loop, written again",
+  "what": "The same wait loop as formWhen (lines 167-176), written again. One helper in this file. Keep its 30 seconds and its message; save() still runs everything once before its first check.",
   "raw": [
    "F244"
   ],
@@ -4172,7 +4189,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The same six bookmarks, written again. The list in FolderScreenshotTest.kt becomes shared first.",
+  "what": "The same six bookmarks, written again. The list in FolderScreenshotTest.kt becomes shared first. A later change of these six then changes the pictures of both screens.",
   "raw": [
    "F258"
   ],
@@ -4189,7 +4206,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "Comment that tells an old story as if it were still true",
+  "what": "Comment that tells an old story as if it were still true: no test starts MainApplication any more. Mend it: keep the rule and its reason, drop the old cause and the CI story.",
   "raw": [
    "F259"
   ],
@@ -4206,7 +4223,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The slow swipe, written twice. The copy in RecentsScreenTest.kt:237-246 becomes shared first.",
+  "what": "The slow swipe, written twice. The copy in RecentsScreenTest.kt:237-246 becomes shared first. It takes the row and the test rule. Keep the reason for the hold.",
   "raw": [
    "F260"
   ],
@@ -4223,7 +4240,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "A check that cannot fail",
+  "what": "A check that cannot fail: the line above already checks the exact text.",
   "raw": [
    "F237"
   ],
@@ -4240,7 +4257,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "A check that cannot fail. Keep the single() call of line 136.",
+  "what": "A check that cannot fail: line 136 already asks for parent 2. Keep the single() call of line 136.",
   "raw": [
    "F238"
   ],
@@ -4274,7 +4291,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "Folder tree that no test reads",
+  "what": "Test data file that no test reads",
   "raw": [
    "F262"
   ],
@@ -4291,7 +4308,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "Writes a file that nothing uses",
+  "what": "Makes a second file that nothing uses. Only this line goes; it can only be tried on a device.",
   "raw": [
    "F265"
   ],
@@ -4308,7 +4325,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "The scroll loop, written twice. The loop of RecentsScrollBenchmark.kt:44-50 becomes shared first.",
+  "what": "The scroll loop, written twice. The loop of RecentsScrollBenchmark.kt:44-50 becomes shared first. Keep both counts. Only a device can show the timing.",
   "raw": [
    "F266"
   ],
@@ -4325,7 +4342,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "tests",
-  "what": "Skips a step without a word when the tab is not found (mend)",
+  "what": "Skips a step without a word when the Folders tab is not found (mend). Fail with a message in its place; it can only be tried on a device.",
   "raw": [
    "F267"
   ],
@@ -4396,7 +4413,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "build files",
-  "what": "The device tests use these two libraries",
+  "what": "The device tests use these two libraries; the second one brings the test runner",
   "verdict": "needed",
   "raw": [
    "F032"
@@ -4448,7 +4465,7 @@
   "removable-lines": 0,
   "snippet": "<vector xmlns:android=\"http://schemas.android.com/apk/res/android\"",
   "defended": true,
-  "waits-for-person": true,
+  "waits-for-person": false,
   "risk": "medium",
   "area": "resources",
   "what": "PRODUCT.md names this file as one that stays",
@@ -4469,7 +4486,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "build files",
-  "what": "These rules find things that ktlint does not",
+  "what": "These rules find things that ktlint does not. The third rule of the same finding does not: see S264",
   "verdict": "needed",
   "raw": [
    "F276"

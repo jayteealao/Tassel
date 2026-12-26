@@ -1,32 +1,32 @@
 {
  "claims": [
   {
-   "claim": "About 4,050 lines (4,054) can go, in 249 places in 119 files",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a),new Set(a.map(r=>r.file)).size)\" => 249 4054 119"
+   "claim": "About 4,040 lines (4,037) can go, in 250 places in 119 files",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a),new Set(a.map(r=>r.file)).size)\" => 250 4037 119"
   },
   {
    "claim": "One generated report is 1,233 lines and test data that no test reads is 483 lines",
    "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/full-r8/.test(r.file))),n(a.filter(r=>/test.resources/.test(r.file))))\" => 1 1233 2 483"
   },
   {
-   "claim": "About 2,340 lines are left without the report and the test data",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(4054-1233-483)\" => 2338"
+   "claim": "About 2,320 lines are left without the report and the test data",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(4037-1233-483)\" => 2321"
   },
   {
-   "claim": "Low risk: 201 places, 3,519 lines; medium risk: 18 places, 342 lines; waits for the owner: 30 places, 193 lines",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);const w=r=>r['waits-for-person'],m=r=>/^[DEHI] |^F2|^G2|^J2/.test(r.group);console.log(n(a.filter(r=>!w(r)&&!m(r))),n(a.filter(r=>!w(r)&&m(r))),n(a.filter(w)))\" => 201 3519 18 342 30 193"
+   "claim": "Low risk: 191 places, 3,450 lines; medium risk: 22 places, 357 lines; waits for the owner: 37 places, 230 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);const w=r=>r['waits-for-person'],m=r=>r.risk==='medium';console.log(n(a.filter(r=>!w(r)&&!m(r))),n(a.filter(r=>!w(r)&&m(r))),n(a.filter(w)))\" => 191 3450 22 357 37 230"
   },
   {
    "claim": "SLOP-FILES: 5 places, 1,757 lines",
    "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-FILES')))\" => 5 1757"
   },
   {
-   "claim": "SLOP-DEAD: 109 places, 1,400 lines",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-DEAD')))\" => 109 1400"
+   "claim": "SLOP-DEAD: 109 places, 1,391 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-DEAD')))\" => 109 1391"
   },
   {
-   "claim": "SLOP-DUP: 100 places, 699 lines",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-DUP')))\" => 100 699"
+   "claim": "SLOP-DUP: 101 places, 695 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-DUP')))\" => 101 695"
   },
   {
    "claim": "SLOP-WRAP: 9 places, 66 lines",
@@ -41,8 +41,8 @@
    "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-GATE')))\" => 1 31"
   },
   {
-   "claim": "SLOP-OPTION: 7 places, 23 lines",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-OPTION')))\" => 7 23"
+   "claim": "SLOP-OPTION: 7 places, 19 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-OPTION')))\" => 7 19"
   },
   {
    "claim": "SLOP-ABSTRACT: 2 places, 10 lines",
@@ -69,20 +69,20 @@
    "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-SWALLOW')))\" => 3 0"
   },
   {
-   "claim": "By area: app code 1,090 lines, tests 825, build files 407, resources 393, CI 106, the generated report 1,233",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(['app code','tests','build files','resources','CI','generated report'].map(k=>k+' '+n(a.filter(r=>r.area===k))).join(', '))\" => app code 123 1090, tests 67 825, build files 25 407, resources 20 393, CI 13 106, generated report 1 1233"
+   "claim": "By area: app code 1,071 lines, tests 825, build files 409, resources 393, CI 106, the generated report 1,233",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(['app code','tests','build files','resources','CI','generated report'].map(k=>k+' '+n(a.filter(r=>r.area===k))).join(', '))\" => app code 123 1071, tests 67 825, build files 26 409, resources 20 393, CI 13 106, generated report 1 1233"
   },
   {
-   "claim": "Seven places count 0 lines, and three of those are errors that disappear",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>!r['removable-lines']).length,a.filter(r=>!r['removable-lines']&&r.type==='SLOP-SWALLOW').length)\" => 7 3"
+   "claim": "Ten places count 0 lines, and three of those are errors that disappear",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>!r['removable-lines']).length,a.filter(r=>!r['removable-lines']&&r.type==='SLOP-SWALLOW').length)\" => 10 3"
   },
   {
    "claim": "A. Files that nothing uses: 18 places, 2,171 lines, low risk",
    "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^A /.test(r.group))),[...new Set(a.filter(r=>/^A /.test(r.group)).map(r=>r.risk))].join('+'))\" => 18 2171 low"
   },
   {
-   "claim": "B. Build files, style rules, manifest: 29 places, 375 lines, low risk",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^B /.test(r.group))),[...new Set(a.filter(r=>/^B /.test(r.group)).map(r=>r.risk))].join('+'))\" => 29 375 low"
+   "claim": "B. Build files, style rules, manifest: 30 places, 377 lines, low risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^B /.test(r.group))),[...new Set(a.filter(r=>/^B /.test(r.group)).map(r=>r.risk))].join('+'))\" => 30 377 low"
   },
   {
    "claim": "C. CI steps: 13 places, 106 lines, low risk",
@@ -97,32 +97,32 @@
    "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^E /.test(r.group))),[...new Set(a.filter(r=>/^E /.test(r.group)).map(r=>r.risk))].join('+'))\" => 4 70 medium"
   },
   {
-   "claim": "F. Dead code in the app: 44 places, 278 lines, low risk",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^F /.test(r.group))),[...new Set(a.filter(r=>/^F /.test(r.group)).map(r=>r.risk))].join('+'))\" => 44 278 low"
+   "claim": "F. Dead code in the app: 41 places, 264 lines, low risk; S169 is medium",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^F /.test(r.group))),a.filter(r=>/^F /.test(r.group)&&r.risk==='medium').map(r=>r.id).join('+'))\" => 41 264 S169"
   },
   {
-   "claim": "G. Duplicates and wrappers in the app: 38 places, 299 lines, low risk",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^G /.test(r.group))),[...new Set(a.filter(r=>/^G /.test(r.group)).map(r=>r.risk))].join('+'))\" => 38 299 low"
+   "claim": "G. Duplicates and wrappers in the app: 36 places, 277 lines, low risk; S115, S136, S137 and S144 are medium",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^G /.test(r.group))),a.filter(r=>/^G /.test(r.group)&&r.risk==='medium').map(r=>r.id).join('+'))\" => 36 277 S115+S136+S137+S144"
   },
   {
-   "claim": "H. Link preview, last folder: 4 places, 79 lines, medium risk",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^(H |F2|G2)/.test(r.group))),[...new Set(a.filter(r=>/^(H |F2|G2)/.test(r.group)).map(r=>r.risk))].join('+'))\" => 4 79 medium"
+   "claim": "H. Link preview, last folder: 2 places, 59 lines, medium risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^(H |F2|G2)/.test(r.group))),[...new Set(a.filter(r=>/^(H |F2|G2)/.test(r.group)).map(r=>r.risk))].join('+'))\" => 2 59 medium"
   },
   {
    "claim": "I. Settings of the release build: 2 places, 43 lines, medium risk",
    "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^I /.test(r.group))),[...new Set(a.filter(r=>/^I /.test(r.group)).map(r=>r.risk))].join('+'))\" => 2 43 medium"
   },
   {
-   "claim": "J. Shared test code: 59 places, 290 lines, low risk",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^J /.test(r.group))),[...new Set(a.filter(r=>/^J /.test(r.group)).map(r=>r.risk))].join('+'))\" => 59 290 low"
+   "claim": "J. Shared test code: 58 places, 282 lines, low risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^J /.test(r.group))),[...new Set(a.filter(r=>/^J /.test(r.group)).map(r=>r.risk))].join('+'))\" => 58 282 low"
   },
   {
-   "claim": "K. Wait helpers and similar in tests: 4 places, 35 lines, medium risk",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^J2/.test(r.group))),[...new Set(a.filter(r=>/^J2/.test(r.group)).map(r=>r.risk))].join('+'))\" => 4 35 medium"
+   "claim": "K. Wait helpers and similar in tests: 5 places, 43 lines, medium risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^J2/.test(r.group))),[...new Set(a.filter(r=>/^J2/.test(r.group)).map(r=>r.risk))].join('+'))\" => 5 43 medium"
   },
   {
-   "claim": "L. Waits for the owner: 30 places, 193 lines",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^K /.test(r.group))),[...new Set(a.filter(r=>/^K /.test(r.group)).map(r=>r.risk))].join('+'))\" => 30 193 low+medium"
+   "claim": "L. Waits for the owner: 37 places, 230 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^K /.test(r.group))),[...new Set(a.filter(r=>/^K /.test(r.group)).map(r=>r.risk))].join('+'))\" => 37 230 low+medium"
   },
   {
    "claim": "bookmarkfoldercsvjson.json is 397 lines, is not read by a test, and holds a folder tree",
@@ -133,8 +133,8 @@
    "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>/^A /.test(r.group)).map(r=>r.file.split('/').slice(-2).join('/')).join(', '))\" => tmp/full-r8-config.txt, assets/Tassel_App_Icon.svg, assets/emptyfolder.svg, drawable/folder_arrow_left_outline.xml, drawable/folder_plus_outline.xml, drawable/folder_remove_outline.xml, drawable/ic_emptyfolder.xml, drawable/ic_launcher_background.xml, drawable/icoutlinedelete.xml, values-night/themes.xml, values/styles.xml, model/BookmarkUiState.kt, model/MovedFolderState.kt, ui/BookmarkShape.kt, ui/FolderDropDownMenu.kt, drawable/placeholder.xml, resources/bookmarkcsvjson.json, resources/bookmarkfoldercsvjson.json"
   },
   {
-   "claim": "300 lines are in config/detekt/detekt.yml",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/detekt.yml/.test(r.file))))\" => 4 300"
+   "claim": "302 lines are in config/detekt/detekt.yml",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/detekt.yml/.test(r.file))))\" => 5 302"
   },
   {
    "claim": "89 rules in detekt.yml are switched off",
@@ -182,7 +182,7 @@
   },
   {
    "claim": "F: the rest is mostly functions without a caller in the two repositories, the DAOs and the view models",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>/^F /.test(r.group)&&/Repository|Dao|ViewModel/.test(r.file)).map(r=>r.file.split('/').pop()+' '+r['removable-lines']).join(', '))\" => BookmarkDao.kt 9, BookmarkDao.kt 3, FolderDao.kt 7, BookmarkRepository.kt 17, IBookmarkRepository.kt 4, FolderRepository.kt 6, IFolderRepository.kt 5, BookmarkViewModel.kt 3, BookmarkViewModel.kt 4, BookmarkViewModel.kt 10, NewBookmarkViewModel.kt 4, NewBookmarkViewModel.kt 3, NewBookmarkViewModel.kt 15, NewBookmarkViewModel.kt 1, SmartCollectionViewModel.kt 3, FolderViewModel.kt 3, FolderViewModel.kt 2, FolderViewModel.kt 13"
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>/^F /.test(r.group)&&/Repository|Dao|ViewModel/.test(r.file)).map(r=>r.file.split('/').pop()+' '+r['removable-lines']).join(', '))\" => BookmarkDao.kt 9, BookmarkDao.kt 3, FolderDao.kt 7, BookmarkRepository.kt 17, IBookmarkRepository.kt 4, FolderRepository.kt 6, IFolderRepository.kt 5, BookmarkViewModel.kt 3, BookmarkViewModel.kt 4, BookmarkViewModel.kt 10, NewBookmarkViewModel.kt 3, NewBookmarkViewModel.kt 16, SmartCollectionViewModel.kt 3, FolderViewModel.kt 3, FolderViewModel.kt 2, FolderViewModel.kt 13"
   },
   {
    "claim": "The thin line between rows is written out by hand 14 times",
@@ -205,8 +205,8 @@
    "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt:296-329 at commit e57ed66 => SwipeBox( ; app/src/main/java/xyz/graphitenerd/tassel/screens/recents/SearchContent.kt:138-174 at commit e57ed66 => SwipeBox( ; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderScreen.kt:498-531 at commit e57ed66 => SwipeBox( ; app/src/main/java/xyz/graphitenerd/tassel/screens/collections/SmartCollectionScreen.kt:205-232 at commit e57ed66 => SwipeBox("
   },
   {
-   "claim": "Link preview 70 lines, last folder 9 lines",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(['^H ','^F2'].map(x=>n(a.filter(r=>new RegExp(x).test(r.group)))).join(', '))\" => 3 70, 1 9"
+   "claim": "Own page download of the link preview 50 lines, last folder 9 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(['^H ','^F2'].map(x=>n(a.filter(r=>new RegExp(x).test(r.group)))).join(', '))\" => 1 50, 1 9"
   },
   {
    "claim": "OpenGraphunfurlExtension.kt has its own page download, and the Add form has its own preview fetch",
@@ -249,8 +249,8 @@
    "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>['S060','S064','S065','S070','S077','S080','S101'].includes(r.id))))\" => 7 55"
   },
   {
-   "claim": "Waiting: signed-in user 8, count query 6, deleteFolder 3, test versions 9, account label 5, parent folder 2, live reader 41, bookmark row 38, Deleted message 10, wrappers around the delete call 10, folder upload 6",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log([['S067','S068'],['S081'],['S071','S073'],['S181'],['S138','S139'],['S090'],['S076','S079'],['S126','S127','S128'],['S124'],['S132','S133','S134'],['S072','S074']].map(x=>n(a.filter(r=>x.includes(r.id))).split(' ')[1]).join(' '))\" => 8 6 3 9 5 2 41 38 10 10 6"
+   "claim": "Waiting: signed-in user 3, count query 6, deleteFolder 3, test versions 9, account label 1, parent folder 2, live reader 41, bookmark row 38, Deleted message 10, wrappers around the delete call 10, folder upload 6, save of the Add form 25, buttons of the selection bar 16, renamed event 5",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log([['S067','S068'],['S081'],['S071','S073'],['S181'],['S138','S139'],['S090'],['S076','S079'],['S126','S127','S128'],['S124'],['S132','S133','S134'],['S072','S074'],['S104','S105','S106','S111','S112'],['S152'],['S121']].map(x=>n(a.filter(r=>x.includes(r.id))).split(' ')[1]).join(' '))\" => 3 6 3 9 1 2 41 38 10 10 6 25 16 5"
   },
   {
    "claim": "The count query at each sign-in is only logged",
@@ -542,11 +542,11 @@
   },
   {
    "claim": "A script found the quoted text of every place inside its own lines at commit e57ed66",
-   "source": "node -e \"const {execSync}=require('child_process');const s=x=>x.replace(/\\s+/g,' ').trim();const a=require('./docs/slop-audit-2026-12-25.json');console.log(a.length,a.filter(r=>{const t=execSync('git show e57ed66:'+r.file,{maxBuffer:1e8}).toString().split('\\n');const l=r.lines.split(',').flatMap(x=>{const p=x.split('-').map(Number);return t.slice(p[0]-1,p[1]||p[0])});return !s(l.join(' ')).includes(s(r.snippet))}).length)\" => 263 0"
+   "source": "node -e \"const {execSync}=require('child_process');const s=x=>x.replace(/\\s+/g,' ').trim();const a=require('./docs/slop-audit-2026-12-25.json');console.log(a.length,a.filter(r=>{const t=execSync('git show e57ed66:'+r.file,{maxBuffer:1e8}).toString().split('\\n');const l=r.lines.split(',').flatMap(x=>{const p=x.split('-').map(Number);return t.slice(p[0]-1,p[1]||p[0])});return !s(l.join(' ')).includes(s(r.snippet))}).length)\" => 264 0"
   },
   {
    "claim": "No place touches the database tables, and the wait covers sign-in, the cloud copy and deletes: these places wait",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>r['waits-for-person']).map(r=>r.id).join(' '))\" => S060 S064 S065 S067 S068 S070 S071 S072 S073 S074 S076 S077 S079 S080 S081 S083 S090 S101 S123 S124 S126 S127 S128 S132 S133 S134 S138 S139 S142 S181"
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>r['waits-for-person']).map(r=>r.id).join(' '))\" => S060 S064 S065 S067 S068 S070 S071 S072 S073 S074 S076 S077 S079 S080 S081 S083 S090 S101 S104 S105 S106 S111 S112 S121 S123 S124 S126 S127 S128 S132 S133 S134 S138 S139 S142 S152 S181"
   },
   {
    "claim": "The model classes and the schemas are not in the list of places, except an empty marker type in Bookmark.kt",
@@ -554,7 +554,7 @@
   },
   {
    "claim": "The places that must go together name each other in the JSON",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(['S059','S064','S022','S061','S157','S158'].map(i=>a.find(r=>r.id===i).what).join(' / '))\" => Three queries without a caller. S059, S062, S063, S069, S102, S180, S261, S262 and S263 are one change; BookmarkViewModelTest.kt:119, 123 lose their count checks, and FakeRepository.kt:69 stays without override. / getLastSavedBookmark, used only by the unused cloud upload. S060, S064, S065, S070, S077, S080 and lines 109-110 and 118 of S181 are one change. / WorkManager and its Hilt parts; no worker exists. S022, S026, S046 and S094 are one change. / Queries of two collections that no screen shows. S061, S066, S092 and S182 are one change. / An option that the app never uses. Before S158, or in the same change. / Drawing of that option. Only with or after S157: BookmarkCard.kt:242 loads this drawing."
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(['S059','S064','S022','S061','S157','S158'].map(i=>a.find(r=>r.id===i).what).join(' / '))\" => Three queries without a caller. S059, S062, S063, S069, S102, S180, S261, S262 and S263 are one change; BookmarkViewModelTest.kt:119, 123 lose their count checks, and FakeRepository.kt:69 stays without override. / getLastSavedBookmark, used only by the unused cloud upload. S060, S064, S065, S070, S077, S080 and lines 109-110 and 118 of S181 are one change. / WorkManager and its Hilt parts; no worker exists. S022, S026, S046 and S094 are one change. / Queries of two collections that no screen shows. S061, S066, S092 and S182 are one change. Keep the columns openCount and last_opened, and incrementOpenCount, which also marks a bookmark as read. / showPlaceholder: the app always passes false, so the placeholder is never drawn. Reword the comment at lines 230-231. Before S158, or in the same change. / Drawing of that option. Only with or after S157: BookmarkCard.kt:242 loads this drawing."
   },
   {
    "claim": "placeholder.xml is loaded by BookmarkCard.kt:242",
@@ -622,7 +622,7 @@
   },
   {
    "claim": "Bug 43: the repo has no saved cache, and three workflows use the same cache step",
-   "source": "gh cache list -L 5 => (no output) ; git grep -n 'setup-gradle@' e57ed66 -- .github => android_build.yml:27, manual-release.yml:35, pr_check.yml:39"
+   "source": "gh cache list -L 5 => (no output) ; git grep -n 'setup-gradle@' e57ed66 -- .github => android_build.yml:22, manual-release.yml:35, pr_check.yml:34"
   },
   {
    "claim": "Dropped report: a slow preview of an old link replaces the newer one",
@@ -678,7 +678,7 @@
   },
   {
    "claim": "Dropped report: a pull request from a fork would fail at its comment step; there has been none",
-   "source": ".ai/run/test-purge-slop-perf/audit/raw.json, bugs[122].what => For a pull request from a fork, the comment call is refused and the job goes red although the build passed. ; .github/workflows/pr_check.yml:172 at commit e57ed66 => }); ; .ai/run/test-purge-slop-perf/audit/raw.json, finding F012, field second.note => there are no forks"
+   "source": ".ai/run/test-purge-slop-perf/audit/raw.json, bugs[122].what => For a pull request from a fork, the comment call is refused and the job goes red although the build passed. ; .github/workflows/pr_check.yml:167 at commit e57ed66 => await github.rest.issues.createComment({ ; .ai/run/test-purge-slop-perf/audit/raw.json, finding F012, field second.note => there are no forks"
   },
   {
    "claim": "Dropped report: the screenshot check allows 2,586 changed pixels, and the back arrow has 542",
@@ -723,6 +723,78 @@
   {
    "claim": "The sets come from a search for each removed name, for example retryLoad, which only ShareSheet.kt:90 calls, so S171 goes with S170",
    "source": "git grep -n -w retryLoad e57ed66 -- app/src/main/java app/src/test => FolderSheetController.kt:113 (the function), ShareSheet.kt:90 (the only call)"
+  },
+  {
+   "claim": "No code or workflow has been committed since e57ed66",
+   "source": "git diff --stat=200 e57ed66 HEAD -- . ':!docs' | wc -l => 0"
+  },
+  {
+   "claim": "The uncommitted changes in two workflow files move their later lines down by 5",
+   "source": "git diff --numstat HEAD -- .github => 5 0 .github/workflows/android_build.yml / 5 0 .github/workflows/pr_check.yml"
+  },
+  {
+   "claim": "S169: line 312 is the Try again button after a failed move; Recents, Folders and collections use it, because the sheet passes onConfirm as onRetry",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderBottomSheet.kt:305-312 at commit e57ed66 => SheetError.MoveFailed -> Notice( ; app/src/main/java/xyz/graphitenerd/tassel/ui/FolderBottomSheet.kt:156 at commit e57ed66 => onRetry: () -> Unit = onConfirm ; app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt:114 at commit e57ed66 => sheet.showError(SheetError.MoveFailed)"
+  },
+  {
+   "claim": "S169: no test looks for that button",
+   "source": "git grep -n 'MoveFailed' e57ed66 -- app/src/test => FolderMoveUndoTest.kt:168, FolderSheetControllerTest.kt:201-202 and FolderViewModelTest.kt:108 check the error value only; none draws the sheet with it"
+  },
+  {
+   "claim": "S144: the Back button has no 48 dp size, BarIconButton has it, and the design asks for 48 dp",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/TopAppBar.kt:160 at commit e57ed66 => IconButton(onClick = onBack, modifier = Modifier.focusOutline()) { ; DESIGN.md:113 at commit e57ed66 => icon-button (48 dp) ; .ai/run/test-purge-slop-perf/audit/raw.json, finding F183, field second.note => The clipped press area grows from 40 to 48 dp, as on Close and Menu."
+  },
+  {
+   "claim": "S115, S136, S137: the heading that becomes shared fills the row and sets its heading mark before the padding, so TalkBack marks a larger area; the picture stays",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderScreen.kt:543-546 at commit e57ed66 => .fillMaxWidth() ; .ai/run/test-purge-slop-perf/audit/raw.json, finding F138, field second.note => in Settings the spoken heading's bounds grow to the row width. The drawing is the same"
+  },
+  {
+   "claim": "S095: with the default limit of the library, the site name of long pages is lost",
+   "source": ".ai/run/test-purge-slop-perf/audit/raw.json, finding F201, field second.proof => With the library default, og:site_name or og:type after 32 KB would be lost, and these are saved in the bookmark as name and mediaType."
+  },
+  {
+   "claim": "S106 also mends bug 19: nothing is stored in place of the text null",
+   "source": ".ai/run/test-purge-slop-perf/audit/raw.json, finding F106, field second.note => Behaviour change: new bookmarks store null in place of \"null\""
+  },
+  {
+   "claim": "S031: line 7 of gradle.properties overrides the default; no code uses the resource names of libraries",
+   "source": ".ai/run/test-purge-slop-perf/audit/raw.json, finding F277, field second.proof => line 6 repeats the default and line 7 is the only override ; gradle.properties:7 at commit e57ed66 => android.nonTransitiveRClass=false"
+  },
+  {
+   "claim": "S264: ktlint has the check NewLineAtEndOfFile too and reports the same four files",
+   "source": "config/detekt/detekt.yml:514-515 at commit e57ed66 => NewLineAtEndOfFile: ; .ai/run/test-purge-slop-perf/audit/raw.json, finding F276, field second.proof => Only NewLineAtEndOfFile (514-515) is a true repeat: both tools report the same four files."
+  },
+  {
+   "claim": "The save of the Add form calls the function that uploads, so S105, S106 and S112 wait",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:319 at commit e57ed66 => bookmarkRepository.saveAndSyncBookmark(bookmark) ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:104-107 at commit e57ed66 => saveBookmarkToCloud(bookmark)"
+  },
+  {
+   "claim": "S121: one of the two calls is in the function that deletes the selection",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:287 at commit e57ed66 => fun deleteSelectedItems() { ; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:330 at commit e57ed66 => clearAllSelections()"
+  },
+  {
+   "claim": "S152: one of the four buttons is Delete",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/SelectionTopBar.kt:73 at commit e57ed66 => SelectionAction(Icons.Outlined.Delete, \"Delete\", onDelete)"
+  },
+  {
+   "claim": "S138, S139: the Settings row for signing in and out is drawn from this state",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/settings/SettingsScreen.kt:117-128 at commit e57ed66 => is SettingsAccount.SignedIn -> {"
+  },
+  {
+   "claim": "S119, S125, S175 and S176 are around a move; the upload of a move is in the repositories, which they do not touch",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:262 at commit e57ed66 => scope.launch { syncUnsyncedBookmarks() } ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderRepository.kt:40 at commit e57ed66 => folders.forEach { saveToCloud(it) } ; node -e \"console.log(require('./docs/slop-audit-2026-12-25.json').filter(r=>['S119','S125','S175','S176'].includes(r.id)).map(r=>r.id+' '+r.file.split('/').pop()).join(', '))\" => S119 FolderViewModel.kt, S125 FolderScreen.kt, S175 FolderMoveController.kt, S176 FolderMoveController.kt"
+  },
+  {
+   "claim": "All 263 entries were compared again; the text, lines, risk or waiting mark of 138 changed, and S264 was added",
+   "source": "node -e \"const o=JSON.parse(require('child_process').execSync('git show 9554b73:docs/slop-audit-2026-12-25.json',{maxBuffer:1e8})),n=require('./docs/slop-audit-2026-12-25.json');const m=new Map(o.map(r=>[r.id,JSON.stringify(r)]));console.log(o.length,n.filter(r=>m.has(r.id)&&m.get(r.id)!==JSON.stringify(r)).length,n.filter(r=>!m.has(r.id)).map(r=>r.id).join())\" => 263 138 S264"
+  },
+  {
+   "claim": "A second checker found short texts that had lost a condition or the right reason",
+   "source": ".ai/run/test-purge-slop-perf/orchestrate/result-26.json, field found => F1 to F3 and F5 have the right reason or the missing step in raw.json; it was lost when the findings were shortened."
+  },
+  {
+   "claim": "Many places are changes and not plain removals",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);console.log(a.filter(r=>/[Ee]dit|In its place|becomes|[Kk]eep|Replace|shared/.test(r.what)).length+' of '+a.length)\" => 110 of 250"
   }
  ]
 }
