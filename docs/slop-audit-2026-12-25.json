@@ -1,0 +1,4542 @@
+[
+ {
+  "id": "S001",
+  "type": "SLOP-DEAD",
+  "file": "config/detekt/detekt.yml",
+  "lines": "4-8,21-32,40,45-48",
+  "removable-lines": 22,
+  "snippet": "# complexity: 2",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Commented-out settings of the detekt template",
+  "raw": [
+   "F271"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S002",
+  "type": "SLOP-DEAD",
+  "file": "config/detekt/detekt.yml",
+  "lines": "50-75,82-86,94-96,110-115,119-127,140-149,191-197,215-216,264-275,289-292,299-303,320-327,351-358,365-366,369-374,377-379,386-392,396-397,400-401,406-407,414-417,423-434,437-445,450-456,461-464,496-499,510-511,516-519,522-527,530-535,547-548,552-556,560-561,564-565,568-575,578-604",
+  "removable-lines": 233,
+  "snippet": "AbsentOrWrongFileLicense:",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "89 rules that are switched off; a rule that is not listed is off anyway",
+  "raw": [
+   "F272",
+   "F274"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S003",
+  "type": "SLOP-GATE",
+  "file": "config/detekt/detekt.yml",
+  "lines": "202-204,338-339,359-360,393-395,398-399,402-405,408-413,557-559,562-563,605-606,609-610",
+  "removable-lines": 31,
+  "snippet": "ReturnFromFinally:",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "13 rules that need type information this run never has, and one that the compiler already checks",
+  "raw": [
+   "F273"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S004",
+  "type": "SLOP-DEAD",
+  "file": "config/detekt/detekt.yml",
+  "lines": "259,281,288,334,457-460,471-476",
+  "removable-lines": 14,
+  "snippet": "ForbiddenPublicDataClass:",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Settings that detekt 1.23.8 says it ignores, and three rules for library authors",
+  "raw": [
+   "F274",
+   "F275"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S005",
+  "type": "SLOP-DEAD",
+  "file": ".github/workflows/android_build.yml",
+  "lines": "24-39",
+  "removable-lines": 16,
+  "snippet": "- name: Restore signingkey.jks",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "Restores a release signing key, but this workflow only makes a debug build",
+  "raw": [
+   "F001",
+   "F002"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S006",
+  "type": "SLOP-DEAD",
+  "file": ".github/workflows/android_build.yml",
+  "lines": "40-42",
+  "removable-lines": 3,
+  "snippet": "- name: Make gradlew executable",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "chmod of gradlew, which git already stores as executable",
+  "raw": [
+   "F003"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S007",
+  "type": "SLOP-DEAD",
+  "file": ".github/workflows/android_build.yml",
+  "lines": "44",
+  "removable-lines": 0,
+  "snippet": "./gradlew assembleDebug --stacktrace --scan",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "--scan sends nothing without accepted terms",
+  "raw": [
+   "F004"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S008",
+  "type": "SLOP-DUP",
+  "file": ".github/workflows/android_build.yml",
+  "lines": "46-48",
+  "removable-lines": 3,
+  "snippet": "- name: Run unit tests",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "The whole test suite runs, and runs again in the screenshot step",
+  "raw": [
+   "F005"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S009",
+  "type": "SLOP-DEAD",
+  "file": ".github/workflows/manual-release.yml",
+  "lines": "25-26",
+  "removable-lines": 2,
+  "snippet": "fetch-depth: 0",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "Fetches the whole history, which nothing reads",
+  "raw": [
+   "F007"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S010",
+  "type": "SLOP-DEAD",
+  "file": ".github/workflows/manual-release.yml",
+  "lines": "37-46",
+  "removable-lines": 10,
+  "snippet": "- name: Fix gradlew perms & line endings",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "Line-ending fix and SDK install that the runner does not need",
+  "raw": [
+   "F009"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S011",
+  "type": "SLOP-IMPOSSIBLE",
+  "file": ".github/workflows/manual-release.yml",
+  "lines": "84-86",
+  "removable-lines": 3,
+  "snippet": "if ! command -v jq >/dev/null 2>&1; then",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "Installs jq, which the runner has",
+  "raw": [
+   "F010"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S012",
+  "type": "SLOP-DEAD",
+  "file": ".github/workflows/manual-release.yml",
+  "lines": "97-98",
+  "removable-lines": 2,
+  "snippet": "VERSION=\"${{ github.event.inputs.version_name }}\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "A step output that nothing reads",
+  "raw": [
+   "F011"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S013",
+  "type": "SLOP-DEAD",
+  "file": ".github/workflows/pr_check.yml",
+  "lines": "36-45",
+  "removable-lines": 10,
+  "snippet": "- name: Fix gradlew perms & line endings",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "Line-ending fix and SDK install that the runner does not need",
+  "raw": [
+   "F013",
+   "F014"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S014",
+  "type": "SLOP-DEAD",
+  "file": ".github/workflows/pr_check.yml",
+  "lines": "46-70",
+  "removable-lines": 25,
+  "snippet": "- name: check for signing secrets",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "Signing setup for a debug build",
+  "raw": [
+   "F015",
+   "F016",
+   "F017"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S015",
+  "type": "SLOP-DEAD",
+  "file": ".github/workflows/pr_check.yml",
+  "lines": "71-84",
+  "removable-lines": 14,
+  "snippet": "# --- google-services.json ---",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "Restores google-services.json, which git already holds",
+  "raw": [
+   "F018"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S016",
+  "type": "SLOP-DEAD",
+  "file": ".github/workflows/pr_check.yml",
+  "lines": "91-93",
+  "removable-lines": 3,
+  "snippet": "status=${PIPESTATUS[0]}",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "A build status that nothing reads",
+  "raw": [
+   "F019",
+   "F020"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S017",
+  "type": "SLOP-DUP",
+  "file": ".github/workflows/pr_check.yml",
+  "lines": "112-126",
+  "removable-lines": 15,
+  "snippet": "console.log('Build failed - check the workflow logs for details');",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "CI",
+  "what": "A second error filter for a case without a pull request",
+  "raw": [
+   "F021"
+  ],
+  "group": "C CI"
+ },
+ {
+  "id": "S018",
+  "type": "SLOP-DEAD",
+  "file": "app/build.gradle",
+  "lines": "70-72",
+  "removable-lines": 3,
+  "snippet": "vectorDrawables {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "useSupportLibrary, which changes nothing at minSdk 24",
+  "raw": [
+   "F024"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S019",
+  "type": "SLOP-DEAD",
+  "file": "app/build.gradle",
+  "lines": "83-84,89,95,106",
+  "removable-lines": 5,
+  "snippet": "profileable = false",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Build type settings that repeat the default",
+  "raw": [
+   "F025"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S020",
+  "type": "SLOP-DEAD",
+  "file": "app/build.gradle",
+  "lines": "159",
+  "removable-lines": 1,
+  "snippet": "implementation libs.androidx.appcompat",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "appcompat, used only by unused styles",
+  "raw": [
+   "F027"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S021",
+  "type": "SLOP-DEAD",
+  "file": "app/build.gradle",
+  "lines": "163-164",
+  "removable-lines": 2,
+  "snippet": "implementation libs.androidx.lifecycle.runtime.ktx",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Two lifecycle libraries that nothing imports",
+  "raw": [
+   "F028"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S022",
+  "type": "SLOP-DEAD",
+  "file": "app/build.gradle",
+  "lines": "197-198,228-229",
+  "removable-lines": 4,
+  "snippet": "ksp libs.androidx.hilt.compiler",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "build files",
+  "what": "WorkManager and its Hilt parts; no worker exists",
+  "raw": [
+   "F029",
+   "F030",
+   "F281"
+  ],
+  "group": "D WorkManager"
+ },
+ {
+  "id": "S023",
+  "type": "SLOP-DEAD",
+  "file": "app/build.gradle",
+  "lines": "252",
+  "removable-lines": 1,
+  "snippet": "testImplementation libs.roborazzi.junit.rule",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Roborazzi JUnit rule that no test uses",
+  "raw": [
+   "F031"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S024",
+  "type": "SLOP-DEAD",
+  "file": "app/build.gradle",
+  "lines": "256-257",
+  "removable-lines": 2,
+  "snippet": "androidTestImplementation platform(libs.compose.bom)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Compose device-test libraries that no device test uses",
+  "raw": [
+   "F033"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S025",
+  "type": "SLOP-DEAD",
+  "file": "gradle/libs.versions.toml",
+  "lines": "25,49,53-54,127",
+  "removable-lines": 5,
+  "snippet": "appcompat = \"1.8.0\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Catalog entries of the libraries above",
+  "raw": [
+   "F027",
+   "F028",
+   "F031"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S026",
+  "type": "SLOP-DEAD",
+  "file": "gradle/libs.versions.toml",
+  "lines": "28,78-79,109-110",
+  "removable-lines": 5,
+  "snippet": "work = \"2.12.0\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "build files",
+  "what": "Catalog entries of WorkManager",
+  "raw": [
+   "F280"
+  ],
+  "group": "D WorkManager"
+ },
+ {
+  "id": "S027",
+  "type": "SLOP-DEAD",
+  "file": "gradle/libs.versions.toml",
+  "lines": "130",
+  "removable-lines": 1,
+  "snippet": "kotlin-gradle-plugin = { module = \"org.jetbrains.kotlin:kotlin-gradle-plugin\", version.ref = \"kotlin\" }",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Catalog entry that no build file names",
+  "raw": [
+   "F282"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S028",
+  "type": "SLOP-DUP",
+  "file": "gradle/libs.versions.toml",
+  "lines": "16",
+  "removable-lines": 1,
+  "snippet": "ktlint = \"1.8.0\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "ktlint version written twice; ktlint.gradle:5 is the one in use",
+  "raw": [
+   "F269",
+   "F279"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S029",
+  "type": "SLOP-COMMENT",
+  "file": "build.gradle",
+  "lines": "1",
+  "removable-lines": 1,
+  "snippet": "// Top-level build file where you can add configuration options common to all sub-projects/modules.",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Template comment",
+  "raw": [
+   "F268"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S030",
+  "type": "SLOP-DEAD",
+  "file": "buildscripts/ktlint.gradle",
+  "lines": "9",
+  "removable-lines": 1,
+  "snippet": "reporter \"checkstyle\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Checkstyle setting that ktlint does not use",
+  "raw": [
+   "F270"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S031",
+  "type": "SLOP-DEAD",
+  "file": "gradle.properties",
+  "lines": "6-7",
+  "removable-lines": 2,
+  "snippet": "android.enableJetifier=false",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Properties that repeat the default",
+  "raw": [
+   "F277",
+   "F278"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S032",
+  "type": "SLOP-DEAD",
+  "file": "settings.gradle",
+  "lines": "14",
+  "removable-lines": 1,
+  "snippet": "maven { url = \"https://jitpack.io\" }",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "JitPack repository that serves no dependency",
+  "raw": [
+   "F283"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S033",
+  "type": "SLOP-DEAD",
+  "file": "benchmark/build.gradle",
+  "lines": "45",
+  "removable-lines": 1,
+  "snippet": "implementation libs.androidx.test.espresso.core",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Espresso, which no benchmark uses",
+  "raw": [
+   "F264"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S034",
+  "type": "SLOP-COMMENT",
+  "file": "app/proguard-rules.pro",
+  "lines": "1-22",
+  "removable-lines": 22,
+  "snippet": "# Add project specific ProGuard rules here.",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "The Android Studio template text",
+  "raw": [
+   "F034"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S035",
+  "type": "SLOP-DUP",
+  "file": "app/proguard-rules.pro",
+  "lines": "23-62",
+  "removable-lines": 40,
+  "snippet": "# Keep `Companion` object fields of serializable classes.",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "build files",
+  "what": "Serialization keep rules that the library already ships",
+  "raw": [
+   "F035"
+  ],
+  "group": "I release build"
+ },
+ {
+  "id": "S036",
+  "type": "SLOP-DEAD",
+  "file": "app/proguard-rules.pro",
+  "lines": "63-66",
+  "removable-lines": 4,
+  "snippet": "-dontwarn rx.**",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Rules for libraries the app does not have",
+  "raw": [
+   "F037"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S037",
+  "type": "SLOP-DEAD",
+  "file": "app/proguard-rules.pro",
+  "lines": "68-69",
+  "removable-lines": 2,
+  "snippet": "-keep class com.squareup.okhttp.** { *; }",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Rules for libraries the app does not have",
+  "raw": [
+   "F036",
+   "F038"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S038",
+  "type": "SLOP-DEAD",
+  "file": "app/proguard-rules.pro",
+  "lines": "98-100",
+  "removable-lines": 3,
+  "snippet": "# Diagnostic output of the shrinker.",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "Asks for a report that the Android build already writes",
+  "raw": [
+   "F039"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S039",
+  "type": "SLOP-FILES",
+  "file": "app/tmp/full-r8-config.txt",
+  "lines": "1-1233",
+  "removable-lines": 1233,
+  "snippet": "# The proguard configuration file for the following section is C:\\Users\\HP\\Documents\\Dev\\Tassel\\app\\build\\intermediates\\default_proguard_files\\global\\proguard-android-optimize.txt-7.3.0",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "generated report",
+  "what": "Generated R8 report stored in git",
+  "raw": [
+   "F263"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S040",
+  "type": "SLOP-FILES",
+  "file": "app/assets/Tassel_App_Icon.svg",
+  "lines": "1-4",
+  "removable-lines": 4,
+  "snippet": "<svg width=\"32\" height=\"33\" viewBox=\"0 0 32 33\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Drawing outside the app sources",
+  "raw": [
+   "F022"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S041",
+  "type": "SLOP-FILES",
+  "file": "app/assets/emptyfolder.svg",
+  "lines": "1-37",
+  "removable-lines": 37,
+  "snippet": "<svg width=\"360\" height=\"370\" viewBox=\"0 0 360 370\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Drawing outside the app sources",
+  "raw": [
+   "F023"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S042",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/AndroidManifest.xml",
+  "lines": "7",
+  "removable-lines": 1,
+  "snippet": "<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\" />",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "A Wi-Fi permission that nothing uses",
+  "raw": [
+   "F042"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S043",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/AndroidManifest.xml",
+  "lines": "18-19",
+  "removable-lines": 2,
+  "snippet": "android:usesCleartextTraffic=\"true\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Manifest settings without effect",
+  "raw": [
+   "F043"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S044",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/AndroidManifest.xml",
+  "lines": "20-22",
+  "removable-lines": 3,
+  "snippet": "<profileable",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "resources",
+  "what": "profileable flag; it changes the shipped app",
+  "raw": [
+   "F044"
+  ],
+  "group": "I release build"
+ },
+ {
+  "id": "S045",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/AndroidManifest.xml",
+  "lines": "49-51",
+  "removable-lines": 3,
+  "snippet": "android:name=\"android.app.lib_name\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "lib_name, which only native activities read",
+  "raw": [
+   "F045"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S046",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/AndroidManifest.xml",
+  "lines": "66-77",
+  "removable-lines": 12,
+  "snippet": "android:name=\"androidx.startup.InitializationProvider\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "resources",
+  "what": "Start-up entry for WorkManager; goes together with WorkManager",
+  "raw": [
+   "F046"
+  ],
+  "group": "D WorkManager"
+ },
+ {
+  "id": "S047",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/AndroidManifest.xml",
+  "lines": "30,57",
+  "removable-lines": 2,
+  "snippet": "android:label=\"@string/title_activity_intent\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Activity labels that nobody sees",
+  "raw": [
+   "F218"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S048",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/res/values/strings.xml",
+  "lines": "3",
+  "removable-lines": 1,
+  "snippet": "<string name=\"title_activity_intent\">Tassel</string>",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "String of such a label",
+  "raw": [
+   "F218"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S049",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/res/drawable/folder_arrow_left_outline.xml",
+  "lines": "1-8",
+  "removable-lines": 8,
+  "snippet": "<!-- drawable/folder_arrow_left_outline.xml -->",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Drawing that nothing uses",
+  "raw": [
+   "F207",
+   "F208"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S050",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/res/drawable/folder_plus_outline.xml",
+  "lines": "1-8",
+  "removable-lines": 8,
+  "snippet": "<!-- drawable/folder_plus_outline.xml -->",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Drawing that nothing uses",
+  "raw": [
+   "F209",
+   "F210"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S051",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/res/drawable/folder_remove_outline.xml",
+  "lines": "1-8",
+  "removable-lines": 8,
+  "snippet": "<!-- drawable/folder_remove_outline.xml -->",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Drawing that nothing uses",
+  "raw": [
+   "F211",
+   "F212"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S052",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/res/drawable/ic_emptyfolder.xml",
+  "lines": "1-94",
+  "removable-lines": 94,
+  "snippet": "<vector xmlns:android=\"http://schemas.android.com/apk/res/android\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Drawing that nothing uses",
+  "raw": [
+   "F213"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S053",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/res/drawable/ic_launcher_background.xml",
+  "lines": "1-170",
+  "removable-lines": 170,
+  "snippet": "<?xml version=\"1.0\" encoding=\"utf-8\"?>",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Drawing that nothing uses",
+  "raw": [
+   "F214"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S054",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/res/drawable/icoutlinedelete.xml",
+  "lines": "1-4",
+  "removable-lines": 4,
+  "snippet": "<vector android:height=\"24dp\" android:viewportHeight=\"24\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Drawing that nothing uses",
+  "raw": [
+   "F215"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S055",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/res/values-night/themes.xml",
+  "lines": "1-7",
+  "removable-lines": 7,
+  "snippet": "<resources>",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Night copy equal to the day theme",
+  "raw": [
+   "F217"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S056",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/res/values/styles.xml",
+  "lines": "1-11",
+  "removable-lines": 11,
+  "snippet": "<?xml version=\"1.0\" encoding=\"utf-8\"?>",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Styles that nothing uses",
+  "raw": [
+   "F219",
+   "F220",
+   "F221"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S057",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/res/values/themes.xml",
+  "lines": "8-12",
+  "removable-lines": 5,
+  "snippet": "<style name=\"Theme.Tassel.NoActionBar\">",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Theme entries that Compose never reads",
+  "raw": [
+   "F222"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S058",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/res/values/themes.xml",
+  "lines": "25-27",
+  "removable-lines": 3,
+  "snippet": "<style name=\"Theme.Tassel.AppBarOverlay\" parent=\"ThemeOverlay.AppCompat.Dark.ActionBar\" />",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Overlay styles that nothing uses",
+  "raw": [
+   "F223"
+  ],
+  "group": "B build files, lint rules, manifest"
+ },
+ {
+  "id": "S059",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/BookmarkDao.kt",
+  "lines": "29-31,35-37,77-79",
+  "removable-lines": 9,
+  "snippet": "@Query(\"SELECT * FROM bookmark\")",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Three queries without a caller",
+  "raw": [
+   "F050",
+   "F047",
+   "F051",
+   "F053",
+   "F054"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S060",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/BookmarkDao.kt",
+  "lines": "38-40",
+  "removable-lines": 3,
+  "snippet": "@Query(\"SELECT * FROM bookmark WHERE creation_date > :time ORDER BY creation_date DESC\")",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "app code",
+  "what": "getLastSavedBookmark, used only by the unused cloud upload",
+  "raw": [
+   "F057"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S061",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/BookmarkDao.kt",
+  "lines": "103-110,117-122",
+  "removable-lines": 14,
+  "snippet": "\"SELECT * FROM bookmark WHERE openCount > 0 ORDER BY openCount DESC, last_opened DESC LIMIT :limit\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "Queries of two collections that no screen shows",
+  "raw": [
+   "F059",
+   "F084",
+   "F085"
+  ],
+  "group": "E two hidden collections"
+ },
+ {
+  "id": "S062",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/BookmarkDao.kt",
+  "lines": "130-132",
+  "removable-lines": 3,
+  "snippet": "@Query(\"UPDATE bookmark SET isRead = :isRead WHERE rawUrl = :url\")",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "updateReadStatus, never called",
+  "raw": [
+   "F124"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S063",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/FolderDao.kt",
+  "lines": "21-23,40-43",
+  "removable-lines": 7,
+  "snippet": "suspend fun getFolderSummaries(parentId: Long): List<FolderSummary>",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Two folder queries without a caller",
+  "raw": [
+   "F067",
+   "F068"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S064",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt",
+  "lines": "34-35,41-42,48-49,57-60,74,111,113,234-239",
+  "removable-lines": 19,
+  "snippet": "override fun getAllBookmarks(): Flow<List<Bookmark>> = bookmarkDao.getAllBookmarks()",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Functions without a caller and commented-out code",
+  "raw": [
+   "F050",
+   "F051",
+   "F052",
+   "F053",
+   "F054",
+   "F055",
+   "F056",
+   "F058",
+   "F124"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S065",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt",
+  "lines": "13,79-96",
+  "removable-lines": 19,
+  "snippet": "override fun syncBookmarksToCloud() {",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "app code",
+  "what": "syncBookmarksToCloud, never called; decide with bug 2",
+  "raw": [
+   "F057"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S066",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt",
+  "lines": "180-183,187-191,211-212,214-218",
+  "removable-lines": 16,
+  "snippet": "is SmartCollection.MostVisited -> {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "Branches of two collections that no screen shows",
+  "raw": [
+   "F059"
+  ],
+  "group": "E two hidden collections"
+ },
+ {
+  "id": "S067",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt",
+  "lines": "72-73,75-77,126-128",
+  "removable-lines": 4,
+  "snippet": "if (accountService.hasUser() and !storageService.isUserSet()) {",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "medium",
+  "area": "app code",
+  "what": "Sets the signed-in user; same steps in FolderRepository",
+  "raw": [
+   "F061"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S068",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderRepository.kt",
+  "lines": "25-29,61-63,125",
+  "removable-lines": 4,
+  "snippet": "if (accountService.hasUser() and !storageService.isUserSet()) {",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "medium",
+  "area": "app code",
+  "what": "Sets the signed-in user; same steps in BookmarkRepository",
+  "raw": [
+   "F062"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S069",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/IBookmarkRepository.kt",
+  "lines": "11,21,23,56",
+  "removable-lines": 4,
+  "snippet": "fun getAllBookmarks(): Flow<List<Bookmark>>",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Interface entries of functions without a caller",
+  "raw": [
+   "F050",
+   "F052",
+   "F053",
+   "F054",
+   "F124"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S070",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/IBookmarkRepository.kt",
+  "lines": "29,32",
+  "removable-lines": 2,
+  "snippet": "suspend fun getLastSavedBookmark(time: Long): List<Bookmark>",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "app code",
+  "what": "Interface entries of the unused cloud upload",
+  "raw": [
+   "F057"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S071",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderRepository.kt",
+  "lines": "43-44",
+  "removable-lines": 2,
+  "snippet": "override suspend fun deleteFolder(folder: BookmarkFolder) = folderDao.deleteFolder(folder)",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "app code",
+  "what": "deleteFolder(folder), never called",
+  "raw": [
+   "F063",
+   "F069"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S072",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderRepository.kt",
+  "lines": "94-98,104-106,109-111",
+  "removable-lines": 11,
+  "snippet": "override suspend fun saveAndSyncFolder(folder: BookmarkFolder) {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Three functions without a caller",
+  "raw": [
+   "F065",
+   "F066",
+   "F067",
+   "F068"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S073",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/IFolderRepository.kt",
+  "lines": "12",
+  "removable-lines": 1,
+  "snippet": "suspend fun deleteFolder(folder: BookmarkFolder)",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "app code",
+  "what": "Interface entry of deleteFolder(folder)",
+  "raw": [
+   "F069"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S074",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/IFolderRepository.kt",
+  "lines": "17,20-21,29-31",
+  "removable-lines": 6,
+  "snippet": "suspend fun saveAndSyncFolder(folder: BookmarkFolder)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Interface entries without a caller",
+  "raw": [
+   "F071",
+   "F072",
+   "F073"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S075",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/appstate/AppStateKeys.kt",
+  "lines": "6-7,35-41",
+  "removable-lines": 9,
+  "snippet": "/** The folder a bookmark was last saved in; Home by default. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "A saved \"last folder\" that nothing reads",
+  "raw": [
+   "F048",
+   "F049"
+  ],
+  "group": "F2 last folder setting"
+ },
+ {
+  "id": "S076",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageService.kt",
+  "lines": "9-15",
+  "removable-lines": 7,
+  "snippet": "fun addListener(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "addListener and removeListener, never called",
+  "raw": [
+   "F144"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S077",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageService.kt",
+  "lines": "16-20",
+  "removable-lines": 5,
+  "snippet": "suspend fun syncBookmarksToFirebase(",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "app code",
+  "what": "syncBookmarksToFirebase, reached only from an unused function",
+  "raw": [
+   "F148"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S078",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt",
+  "lines": "31,47,119,159-225",
+  "removable-lines": 70,
+  "snippet": "//        Log.d(\"\",\"userid set\")",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Commented-out code and comments that say nothing",
+  "raw": [
+   "F145",
+   "F152",
+   "F153"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S079",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt",
+  "lines": "6,8,12,26-27,55-83",
+  "removable-lines": 34,
+  "snippet": "private var listenerRegistration: ListenerRegistration? = null",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The unused listener",
+  "raw": [
+   "F146",
+   "F147"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S080",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt",
+  "lines": "84-103",
+  "removable-lines": 20,
+  "snippet": "override suspend fun syncBookmarksToFirebase(",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "app code",
+  "what": "syncBookmarksToFirebase, reached only from an unused function",
+  "raw": [
+   "F148"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S081",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt",
+  "lines": "3-4,108-111",
+  "removable-lines": 6,
+  "snippet": "bookmarksRef?.count()?.get(AggregateSource.SERVER)?.addOnSuccessListener {",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "app code",
+  "what": "A count query whose answer only goes to the log",
+  "raw": [
+   "F149"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S082",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt",
+  "lines": "228",
+  "removable-lines": 1,
+  "snippet": "private const val USER_ID = \"userId\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A constant that nothing uses",
+  "raw": [
+   "F154"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S083",
+  "type": "SLOP-SWALLOW",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt",
+  "lines": "145-157",
+  "removable-lines": 0,
+  "snippet": "?.set(bookmark)?.addOnSuccessListener {\nonSuccess(bookmark.copy(synced = true))\n}\n}",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "medium",
+  "area": "app code",
+  "what": "Two uploads drop their failure without a trace (mend, not delete)",
+  "raw": [
+   "F151"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S084",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/di/NetworkModule.kt",
+  "lines": "9-12,31-39",
+  "removable-lines": 13,
+  "snippet": "fun providesOkHttpClient(): OkHttpClient = OkHttpClient.Builder()",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A network client that nothing asks for",
+  "raw": [
+   "F074"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S085",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/di/ServiceModule.kt",
+  "lines": "6,15-24",
+  "removable-lines": 11,
+  "snippet": "@InstallIn(ViewModelComponent::class)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A module with only commented-out lines",
+  "raw": [
+   "F075"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S086",
+  "type": "SLOP-ABSTRACT",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/model/Bookmark.kt",
+  "lines": "46-47",
+  "removable-lines": 2,
+  "snippet": "object EmptyBookmark : BookmarkMarker",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "An empty marker interface",
+  "raw": [
+   "F076"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S087",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/model/BookmarkUiState.kt",
+  "lines": "1-15",
+  "removable-lines": 15,
+  "snippet": "enum class UiState {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A class that nothing uses",
+  "raw": [
+   "F077"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S088",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/model/MovedFolderState.kt",
+  "lines": "1-14",
+  "removable-lines": 14,
+  "snippet": "* Represents the state of folders that were moved, for undo support.",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A class that nothing uses",
+  "raw": [
+   "F080"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S089",
+  "type": "SLOP-COMMENT",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/model/DeletedFolderWithBookmarks.kt",
+  "lines": "6-7",
+  "removable-lines": 2,
+  "snippet": "* @property folder The folder that was deleted",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Comment that repeats the names",
+  "raw": [
+   "F078"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S090",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/model/DeletedFolderWithBookmarks.kt",
+  "lines": "8,14",
+  "removable-lines": 2,
+  "snippet": "* @property originalParentId The parent folder ID where the folder was originally located",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "app code",
+  "what": "originalParentId repeats the folder in the same object",
+  "raw": [
+   "F079",
+   "F115"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S091",
+  "type": "SLOP-OPTION",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/model/SmartCollection.kt",
+  "lines": "3,23,39,53,67,95",
+  "removable-lines": 6,
+  "snippet": "val description: String,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A description that no screen shows",
+  "raw": [
+   "F081",
+   "F082",
+   "F083"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S092",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/model/SmartCollection.kt",
+  "lines": "5,9,74-87,103-116,126,128",
+  "removable-lines": 32,
+  "snippet": "* Bookmarks with highest open count",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "Two collections that no screen shows",
+  "raw": [
+   "F059",
+   "F084",
+   "F085"
+  ],
+  "group": "E two hidden collections"
+ },
+ {
+  "id": "S093",
+  "type": "SLOP-COMMENT",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/model/SmartCollection.kt",
+  "lines": "141-143",
+  "removable-lines": 3,
+  "snippet": "* Get collection by ID",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Comment that repeats the name",
+  "raw": [
+   "F086"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S094",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/utils/worker.kt",
+  "lines": "1-94",
+  "removable-lines": 94,
+  "snippet": "//@HiltWorker",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "Commented-out sync worker; goes together with WorkManager",
+  "raw": [
+   "F206"
+  ],
+  "group": "D WorkManager"
+ },
+ {
+  "id": "S095",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt",
+  "lines": "40-76,114-126",
+  "removable-lines": 50,
+  "snippet": "@Suppress(\"MemberVisibilityCanBePrivate\")",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "Own copy of the page download of the link preview library",
+  "raw": [
+   "F201",
+   "F202",
+   "F205"
+  ],
+  "group": "H link preview"
+ },
+ {
+  "id": "S096",
+  "type": "SLOP-OPTION",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt",
+  "lines": "78,83",
+  "removable-lines": 0,
+  "snippet": "private fun metaTag(document: JsoupDocument, attr: String, isUrl: Boolean = false): String? {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A flag that every caller sets the same",
+  "raw": [
+   "F203",
+   "F204"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S097",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/BookmarkShape.kt",
+  "lines": "1-50",
+  "removable-lines": 50,
+  "snippet": "val BookmarkShape: Shape = object : Shape {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A shape that nothing uses",
+  "raw": [
+   "F159"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S098",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderDropDownMenu.kt",
+  "lines": "1-15",
+  "removable-lines": 15,
+  "snippet": "/** A folder as the Add Bookmark form names it: its [folderName] and [folderId]. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A file that nothing uses",
+  "raw": [
+   "F174"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S099",
+  "type": "SLOP-WRAP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/components/StatusIcons.kt",
+  "lines": "1-19",
+  "removable-lines": 16,
+  "snippet": "/** The glyphs of a status line and its folder action, from the one icon set of the app. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "New names for three icons",
+  "raw": [
+   "F191"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S100",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt",
+  "lines": "3,226-227",
+  "removable-lines": 3,
+  "snippet": "import android.util.Log",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A log function that nothing calls",
+  "raw": [
+   "F118",
+   "F119"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S101",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt",
+  "lines": "244-247",
+  "removable-lines": 4,
+  "snippet": "fun syncBookmarksToCloud() {",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "medium",
+  "area": "app code",
+  "what": "syncBookmarksToCloud, never called; decide with bug 2",
+  "raw": [
+   "F120",
+   "F121"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S102",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt",
+  "lines": "264-267",
+  "removable-lines": 4,
+  "snippet": "fun toggleReadStatus(bookmark: Bookmark) {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "toggleReadStatus, never called",
+  "raw": [
+   "F124"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S103",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt",
+  "lines": "181,304,372-379",
+  "removable-lines": 10,
+  "snippet": "screenState = if (searchOpen) ScreenState.SEARCH else ScreenState.RECENT,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The same state, published a second time",
+  "raw": [
+   "F126"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S104",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt",
+  "lines": "335-338",
+  "removable-lines": 4,
+  "snippet": "fun clearSavedState() {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "clearSavedState, never called",
+  "raw": [
+   "F101",
+   "F102"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S105",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt",
+  "lines": "303-317",
+  "removable-lines": 11,
+  "snippet": "val unfurlResult = runCatching { unfurler.unfurl(url) }",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "A second download of a preview the form already has",
+  "raw": [
+   "F100"
+  ],
+  "group": "H link preview"
+ },
+ {
+  "id": "S106",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt",
+  "lines": "73-75,419-426",
+  "removable-lines": 9,
+  "snippet": "private val unfurler = Unfurler(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "A second link preview fetcher; LinkPreviewer does the same",
+  "raw": [
+   "F106"
+  ],
+  "group": "H link preview"
+ },
+ {
+  "id": "S107",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt",
+  "lines": "372-395",
+  "removable-lines": 11,
+  "snippet": "folderRepository.getFolderById(folderId)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Same folder lookup as lines 351-367",
+  "raw": [
+   "F103"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S108",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt",
+  "lines": "397-399",
+  "removable-lines": 3,
+  "snippet": "/** The name of the folder the bookmark saves in. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A label function that only tests use",
+  "raw": [
+   "F104"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S109",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt",
+  "lines": "174-183,412-416",
+  "removable-lines": 15,
+  "snippet": "FormEvent.Reset -> {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Reset of the form, never asked for",
+  "raw": [
+   "F105"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S110",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/BookmarkFormState.kt",
+  "lines": "44-45",
+  "removable-lines": 2,
+  "snippet": "data object Reset : FormEvent",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Reset event of the form, never sent",
+  "raw": [
+   "F105"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S111",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/AddBookmarkUiState.kt",
+  "lines": "7",
+  "removable-lines": 1,
+  "snippet": "val bookmarkSaved: Boolean = false",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "bookmarkSaved, which no screen reads",
+  "raw": [
+   "F098"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S112",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt",
+  "lines": "321",
+  "removable-lines": 1,
+  "snippet": "_uiState.value = _uiState.value.copy(isSaving = false, bookmarkSaved = true)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Sets bookmarkSaved, which no screen reads",
+  "raw": [
+   "F098"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S113",
+  "type": "SLOP-WRAP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/AddBookmarkUiState.kt",
+  "lines": "9-11",
+  "removable-lines": 3,
+  "snippet": "companion object {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A second name for the default constructor",
+  "raw": [
+   "F099"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S114",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/AddBookmarkComponents.kt",
+  "lines": "62-63",
+  "removable-lines": 2,
+  "snippet": "/** Body text in fields: 1.45 leading, as the type scale sets for body. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Second copy of a line-height number",
+  "raw": [
+   "F095"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S115",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/AddBookmarkComponents.kt",
+  "lines": "295-303",
+  "removable-lines": 3,
+  "snippet": "fontSize = DesignTokens.Type.textMd,\nfontWeight = FontWeight.Bold,\nmodifier = Modifier\n.padding(top = DesignTokens.Space.space5",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Section heading written again",
+  "raw": [
+   "F096"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S116",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/AddBookmarkComponents.kt",
+  "lines": "336-341",
+  "removable-lines": 5,
+  "snippet": ".height(DesignTokens.Radius.hairlineWidth)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The thin rule, written by hand",
+  "raw": [
+   "F097",
+   "F173",
+   "F182"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S117",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/collections/SmartCollectionViewModel.kt",
+  "lines": "96-97,166",
+  "removable-lines": 3,
+  "snippet": "CollectionEvent.ToggleSelectionMode -> selectionMode = !selectionMode",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "An event that nothing sends",
+  "raw": [
+   "F093",
+   "F094"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S118",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt",
+  "lines": "171-172,451",
+  "removable-lines": 3,
+  "snippet": "FolderEvent.ToggleSelectionMode -> selectionMode = !selectionMode",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "An event that nothing sends",
+  "raw": [
+   "F109",
+   "F110"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S119",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt",
+  "lines": "217,373",
+  "removable-lines": 2,
+  "snippet": "refreshScreen(currentFolderId)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Two calls without effect",
+  "raw": [
+   "F111",
+   "F116"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S120",
+  "type": "SLOP-COMMENT",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt",
+  "lines": "254-255,265-267,320,334-336,339,356,391-392",
+  "removable-lines": 13,
+  "snippet": "// ========== Multiselect Functions ==========",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Banners and comments that repeat the code",
+  "raw": [
+   "F112",
+   "F114"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S121",
+  "type": "SLOP-WRAP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt",
+  "lines": "256-260",
+  "removable-lines": 5,
+  "snippet": "* Clear all selections and exit selection mode.",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A function that only renames an event",
+  "raw": [
+   "F113"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S122",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/navigation/TasselApp.kt",
+  "lines": "77-81",
+  "removable-lines": 4,
+  "snippet": "onSettingsClick = {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Same steps as showSettings()",
+  "raw": [
+   "F087"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S123",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/navigation/TasselNavDisplay.kt",
+  "lines": "166",
+  "removable-lines": 0,
+  "snippet": "onSignedIn = { while (backStack.size > 1) backStack.removeLastOrNull() }",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "app code",
+  "what": "Same steps as an existing function, after sign-in",
+  "raw": [
+   "F088"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S124",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/collections/SmartCollectionScreen.kt",
+  "lines": "90-106",
+  "removable-lines": 10,
+  "snippet": "LaunchedEffect(deleted.map { it.id }) {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The delete message with Undo, written twice",
+  "raw": [
+   "F089",
+   "F127"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S125",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderScreen.kt",
+  "lines": "221-235",
+  "removable-lines": 4,
+  "snippet": "LaunchedEffect(lastMove?.id) {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The move message with Undo, written twice",
+  "raw": [
+   "F107",
+   "F128"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S126",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/collections/SmartCollectionScreen.kt",
+  "lines": "205-232",
+  "removable-lines": 12,
+  "snippet": "SwipeBox(\nonDelete = delete,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "The bookmark row, written four times",
+  "raw": [
+   "F091",
+   "F131"
+  ],
+  "group": "G2 bookmark row"
+ },
+ {
+  "id": "S127",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderScreen.kt",
+  "lines": "498-531",
+  "removable-lines": 13,
+  "snippet": "SwipeBox(\nmodifier = gutter,\nonDelete = delete,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "The bookmark row, written four times",
+  "raw": [
+   "F108",
+   "F131"
+  ],
+  "group": "G2 bookmark row"
+ },
+ {
+  "id": "S128",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/SearchContent.kt",
+  "lines": "138-174",
+  "removable-lines": 13,
+  "snippet": "SwipeBox(\nmodifier = gutter,\nonDelete = delete,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "The bookmark row, written four times",
+  "raw": [
+   "F134",
+   "F131"
+  ],
+  "group": "G2 bookmark row"
+ },
+ {
+  "id": "S129",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/SearchContent.kt",
+  "lines": "218-254",
+  "removable-lines": 34,
+  "snippet": "/** The pill with ×, the collection chips when given, and one ink rule inside the gutter. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The search header, written twice",
+  "raw": [
+   "F132",
+   "F137"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S130",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/SearchContent.kt",
+  "lines": "196-208",
+  "removable-lines": 6,
+  "snippet": "text = \"Searching…\",\ncolor = tasselColors().textSecondary,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The result line, written twice",
+  "raw": [
+   "F136"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S131",
+  "type": "SLOP-OPTION",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt",
+  "lines": "225,254,269,364",
+  "removable-lines": 4,
+  "snippet": "SearchBlock(searchScreenState, onEvent, smartCollections, onCollectionClick)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A search state passed down and never read",
+  "raw": [
+   "F129",
+   "F133"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S132",
+  "type": "SLOP-WRAP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt",
+  "lines": "27,37-38,263",
+  "removable-lines": 4,
+  "snippet": "val scope = rememberCoroutineScope()",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Starts a coroutine for a plain call",
+  "raw": [
+   "F130"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S133",
+  "type": "SLOP-WRAP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/SearchContent.kt",
+  "lines": "23,33,70",
+  "removable-lines": 3,
+  "snippet": "import androidx.compose.runtime.rememberCoroutineScope",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Starts a coroutine for a plain call",
+  "raw": [
+   "F135"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S134",
+  "type": "SLOP-WRAP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/collections/SmartCollectionScreen.kt",
+  "lines": "20,32,157",
+  "removable-lines": 3,
+  "snippet": "import androidx.compose.runtime.rememberCoroutineScope",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Starts a coroutine for a plain call",
+  "raw": [
+   "F092"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S135",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt",
+  "lines": "375-381",
+  "removable-lines": 6,
+  "snippet": ".height(DesignTokens.Radius.hairlineWidth)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The thin rule, written by hand",
+  "raw": [
+   "F173",
+   "F182"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S136",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/collections/SmartCollectionScreen.kt",
+  "lines": "167-178",
+  "removable-lines": 9,
+  "snippet": "fontSize = DesignTokens.Type.textMd,\nfontWeight = FontWeight.Bold,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Section heading written again",
+  "raw": [
+   "F090"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S137",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/settings/SettingsScreen.kt",
+  "lines": "148-164",
+  "removable-lines": 6,
+  "snippet": "private fun SectionLabel(text: String) {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Section heading written again",
+  "raw": [
+   "F138"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S138",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/settings/SettingsViewModel.kt",
+  "lines": "45",
+  "removable-lines": 1,
+  "snippet": "data class SignedIn(val label: String) : SettingsAccount",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "app code",
+  "what": "An account label that is never shown",
+  "raw": [
+   "F139",
+   "F140"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S139",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/settings/SettingsScreen.kt",
+  "lines": "49-54",
+  "removable-lines": 4,
+  "snippet": "SettingsAccount.SignedIn(\"Signed in with Google\")",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "app code",
+  "what": "Builds the label that is never shown",
+  "raw": [
+   "F139"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S140",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/share/ShareSheet.kt",
+  "lines": "216-224",
+  "removable-lines": 8,
+  "snippet": ".drawBehind {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The hard shadow, written again",
+  "raw": [
+   "F141"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S141",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/share/ShareSheet.kt",
+  "lines": "363-365",
+  "removable-lines": 3,
+  "snippet": "/** Leading of titles and of body text, from the type scale of the design. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Second copy of two line-height numbers",
+  "raw": [
+   "F142"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S142",
+  "type": "SLOP-SWALLOW",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/share/ShareViewModel.kt",
+  "lines": "288-299",
+  "removable-lines": 0,
+  "snippet": "} catch (e: Exception) {\nonFailure(e)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Drops the exception without a log (mend, not delete)",
+  "raw": [
+   "F143"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S143",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/TopAppBar.kt",
+  "lines": "107-113,189-195,228-234",
+  "removable-lines": 8,
+  "snippet": "Box(\nModifier\n.padding(horizontal = DesignTokens.Space.gutter)\n.fillMaxWidth()\n.height(DesignTokens.Radius.hairlineWidth)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The thin rule, written by hand",
+  "raw": [
+   "F182",
+   "F184",
+   "F173"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S144",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/TopAppBar.kt",
+  "lines": "160-167",
+  "removable-lines": 7,
+  "snippet": "IconButton(onClick = onBack, modifier = Modifier.focusOutline()) {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Back button that repeats BarIconButton",
+  "raw": [
+   "F183"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S145",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/TopAppBar.kt",
+  "lines": "341-356",
+  "removable-lines": 15,
+  "snippet": "/** The 48 dp button at the end of the search pill; [label] is its spoken name. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Search button that repeats BarIconButton",
+  "raw": [
+   "F185"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S146",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/components/ListItem.kt",
+  "lines": "94-98",
+  "removable-lines": 4,
+  "snippet": "Modifier.fillMaxWidth().height(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The thin rule, written by hand",
+  "raw": [
+   "F186",
+   "F173"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S147",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/components/Notice.kt",
+  "lines": "54-58,127-131",
+  "removable-lines": 8,
+  "snippet": "Box(\nModifier.fillMaxWidth().height(\nDesignTokens.Radius.hairlineWidth",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The thin rule, written by hand",
+  "raw": [
+   "F189",
+   "F173"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S148",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderBottomSheet.kt",
+  "lines": "240-244",
+  "removable-lines": 4,
+  "snippet": "Modifier.fillMaxWidth().height(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The thin rule, written by hand",
+  "raw": [
+   "F165",
+   "F173"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S149",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderCard.kt",
+  "lines": "142-147,251-257",
+  "removable-lines": 11,
+  "snippet": ".padding(horizontal = DesignTokens.Space.gutter)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The thin rule, written by hand",
+  "raw": [
+   "F170",
+   "F173"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S150",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/BookmarkCard.kt",
+  "lines": "138-143",
+  "removable-lines": 5,
+  "snippet": ".height(DesignTokens.Radius.hairlineWidth)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The thin rule, written by hand",
+  "raw": [
+   "F155",
+   "F173"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S151",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/SelectionTopBar.kt",
+  "lines": "75-81",
+  "removable-lines": 6,
+  "snippet": ".padding(horizontal = DesignTokens.Space.gutter)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The thin rule, written by hand",
+  "raw": [
+   "F177",
+   "F173"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S152",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/SelectionTopBar.kt",
+  "lines": "85-101",
+  "removable-lines": 16,
+  "snippet": "/** A 48 dp action of the selection bar; [label] is its spoken name. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Same body as BarIconButton",
+  "raw": [
+   "F178"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S153",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/ToggleViewButton.kt",
+  "lines": "130-138",
+  "removable-lines": 8,
+  "snippet": ".drawBehind {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The hard shadow, written again",
+  "raw": [
+   "F179"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S154",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/ToggleViewButton.kt",
+  "lines": "271",
+  "removable-lines": 1,
+  "snippet": "private const val PRESSED_WASH = 0.16f",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Second copy of a colour strength",
+  "raw": [
+   "F181"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S155",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/components/TasselButton.kt",
+  "lines": "74-79",
+  "removable-lines": 5,
+  "snippet": "val edge = when {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Repeats the choice just above",
+  "raw": [
+   "F192"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S156",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/theme/TasselColors.kt",
+  "lines": "34-36,56-57,76-77",
+  "removable-lines": 7,
+  "snippet": "val info: Color,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Two colours that nothing draws",
+  "raw": [
+   "F200"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S157",
+  "type": "SLOP-OPTION",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/BookmarkCard.kt",
+  "lines": "179,230-231,238,242,248-249",
+  "removable-lines": 7,
+  "snippet": "showPlaceholder = false,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "An option that the app never uses",
+  "raw": [
+   "F157",
+   "F158"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S158",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/res/drawable/placeholder.xml",
+  "lines": "1-10",
+  "removable-lines": 10,
+  "snippet": "<vector xmlns:android=\"http://schemas.android.com/apk/res/android\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "resources",
+  "what": "Drawing of that option",
+  "raw": [
+   "F157",
+   "F158"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S159",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/BookmarkCard.kt",
+  "lines": "206-223",
+  "removable-lines": 1,
+  "snippet": "val path = runCatching { URI(withScheme).rawPath }.getOrNull().orEmpty().trimEnd('/')",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Reads the same address twice",
+  "raw": [
+   "F156"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S160",
+  "type": "SLOP-LEGACY",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/BookmarkCard.kt",
+  "lines": "9,66",
+  "removable-lines": 2,
+  "snippet": "import androidx.compose.foundation.ExperimentalFoundationApi",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Opt-in that is no longer needed",
+  "raw": [
+   "F168"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S161",
+  "type": "SLOP-LEGACY",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderCard.kt",
+  "lines": "9,59",
+  "removable-lines": 2,
+  "snippet": "import androidx.compose.foundation.ExperimentalFoundationApi",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Opt-in that is no longer needed",
+  "raw": [
+   "F168"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S162",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/components/SkeletonRow.kt",
+  "lines": "68-69",
+  "removable-lines": 2,
+  "snippet": "/** The minimum height of a bookmark row, which the skeleton keeps so nothing jumps on load. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Second copy of the row height",
+  "raw": [
+   "F190"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S163",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderCard.kt",
+  "lines": "96-104",
+  "removable-lines": 8,
+  "snippet": "visible = selectionEnabled,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The selection tick, written twice",
+  "raw": [
+   "F169"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S164",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderCard.kt",
+  "lines": "37",
+  "removable-lines": 1,
+  "snippet": "import androidx.compose.ui.semantics.semantics",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Unused import",
+  "raw": [
+   "F167"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S165",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderCard.kt",
+  "lines": "32,137,151-153",
+  "removable-lines": 5,
+  "snippet": ".testTag(FOLDER_CHEVRON_TAG)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A test tag that no test reads",
+  "raw": [
+   "F171"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S166",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderCard.kt",
+  "lines": "203-222",
+  "removable-lines": 12,
+  "snippet": "// Read the name as written, not as capitals.",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Name and count, written twice",
+  "raw": [
+   "F172"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S167",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderBottomSheet.kt",
+  "lines": "48",
+  "removable-lines": 1,
+  "snippet": "import androidx.compose.ui.semantics.contentDescription",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Unused import",
+  "raw": [
+   "F161"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S168",
+  "type": "SLOP-WRAP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderBottomSheet.kt",
+  "lines": "83-98,150-170",
+  "removable-lines": 27,
+  "snippet": "/** The folder sheet with its events in one [events] bundle;",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Two versions of the same function",
+  "raw": [
+   "F162"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S169",
+  "type": "SLOP-OPTION",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderBottomSheet.kt",
+  "lines": "184,234,295,312",
+  "removable-lines": 4,
+  "snippet": "onRetry: () -> Unit,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A retry button that can never appear",
+  "raw": [
+   "F163"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S170",
+  "type": "SLOP-OPTION",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/share/ShareSheet.kt",
+  "lines": "90",
+  "removable-lines": 1,
+  "snippet": "onRetry = vm.folderSheet::retryLoad",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A retry button that can never appear",
+  "raw": [
+   "F163",
+   "F196"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S171",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderSheetController.kt",
+  "lines": "112-114",
+  "removable-lines": 3,
+  "snippet": "/** Loads the sheet's folder again after a failed load. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Retry that can never run",
+  "raw": [
+   "F196"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S172",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderBottomSheet.kt",
+  "lines": "198-207",
+  "removable-lines": 8,
+  "snippet": "modifier = Modifier.focusOutline().size(DesignTokens.Size.sizeTarget)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Close button that repeats BarIconButton",
+  "raw": [
+   "F164"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S173",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderSheetModel.kt",
+  "lines": "69-70",
+  "removable-lines": 0,
+  "snippet": "/** Naming a new folder. [standalone] is true when the sheet was opened only to create one. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A field that is written and never read",
+  "raw": [
+   "F197"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S174",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderSheetModel.kt",
+  "lines": "134,221-223",
+  "removable-lines": 4,
+  "snippet": "const val CURRENT_LOCATION = \"Current location\"",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Texts that no screen uses",
+  "raw": [
+   "F198",
+   "F199"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S175",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt",
+  "lines": "27,103",
+  "removable-lines": 2,
+  "snippet": "val targetId: Long,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A field that nothing reads",
+  "raw": [
+   "F193"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S176",
+  "type": "SLOP-ABSTRACT",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt",
+  "lines": "42-56",
+  "removable-lines": 8,
+  "snippet": ") : this(bookmarks, folders, FolderSheetController(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Two constructors where one is enough",
+  "raw": [
+   "F194",
+   "F195"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S177",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/SelectionCheckbox.kt",
+  "lines": "3-7,18",
+  "removable-lines": 6,
+  "snippet": "import androidx.compose.animation.AnimatedVisibility\nimport androidx.compose.animation.fadeIn",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Unused imports",
+  "raw": [
+   "F175"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S178",
+  "type": "SLOP-COMMENT",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/SelectionCheckbox.kt",
+  "lines": "22-30",
+  "removable-lines": 8,
+  "snippet": "* A reusable checkbox component for multiselect functionality.",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "Comment that repeats the parameters",
+  "raw": [
+   "F176"
+  ],
+  "group": "F dead code in the app"
+ },
+ {
+  "id": "S179",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/EmptyFolder.kt",
+  "lines": "78-109",
+  "removable-lines": 8,
+  "snippet": "} else if (onAddBookmark != null) {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "The same button, written twice",
+  "raw": [
+   "F160"
+  ],
+  "group": "G duplicates and wrappers in the app"
+ },
+ {
+  "id": "S180",
+  "type": "SLOP-DEAD",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FakeRepository.kt",
+  "lines": "87,98-99,195-197,234-236,242-243,248-251",
+  "removable-lines": 15,
+  "snippet": "override fun countBookmarks(): Flow<Int> = bookmarkState.map { it.size }.distinctUntilChanged()",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "Fake versions of functions that nothing calls",
+  "raw": [
+   "F229",
+   "F050",
+   "F053",
+   "F124"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S181",
+  "type": "SLOP-DEAD",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FakeRepository.kt",
+  "lines": "109-110,118,224-226",
+  "removable-lines": 6,
+  "snippet": "override suspend fun getLastSavedBookmark(time: Long): List<Bookmark> =",
+  "defended": false,
+  "waits-for-person": true,
+  "risk": "low",
+  "area": "tests",
+  "what": "Fake versions of functions in the group that waits",
+  "raw": [
+   "F229",
+   "F057",
+   "F069"
+  ],
+  "group": "K waits for the owner"
+ },
+ {
+  "id": "S182",
+  "type": "SLOP-DEAD",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FakeRepository.kt",
+  "lines": "176-180,186-188",
+  "removable-lines": 8,
+  "snippet": "SmartCollection.MostVisited -> list.filter { it.openCount > 0 }",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "tests",
+  "what": "Fake versions of two collections that no screen shows",
+  "raw": [
+   "F059",
+   "F084",
+   "F085"
+  ],
+  "group": "E two hidden collections"
+ },
+ {
+  "id": "S183",
+  "type": "SLOP-DEAD",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FakeRepository.kt",
+  "lines": "19-24,308-321",
+  "removable-lines": 20,
+  "snippet": "object BoolAsStringSerializer : KSerializer<Boolean> {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "A JSON helper that nothing uses",
+  "raw": [
+   "F230"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S184",
+  "type": "SLOP-DEAD",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/BookmarkViewModelTest.kt",
+  "lines": "37,81,85,96-101",
+  "removable-lines": 9,
+  "snippet": "// @RunWith(RobolectricTestRunner::class)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "Commented-out code",
+  "raw": [
+   "F224"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S185",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/ContrastTest.kt",
+  "lines": "24-30,94-97",
+  "removable-lines": 11,
+  "snippet": "private class Notices(val info: Color, val warning: Color, val success: Color, val error: Color)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "Colour pairs that repeat other pairs",
+  "raw": [
+   "F225"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S186",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/DeleteUndoOnceTest.kt",
+  "lines": "51-55",
+  "removable-lines": 5,
+  "snippet": "private val loaded = LoadStates(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The \"all loaded\" value, written again",
+  "raw": [
+   "F226"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S187",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SelectionScopeTest.kt",
+  "lines": "65-69",
+  "removable-lines": 5,
+  "snippet": "private val loaded = LoadStates(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The \"all loaded\" value, written again",
+  "raw": [
+   "F252"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S188",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SmartCollectionScreenshotTest.kt",
+  "lines": "30-34",
+  "removable-lines": 5,
+  "snippet": "private val loaded = LoadStates(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The \"all loaded\" value, written again",
+  "raw": [
+   "F257"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S189",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SearchScreenshotTest.kt",
+  "lines": "118-122",
+  "removable-lines": 5,
+  "snippet": "val loaded = LoadStates(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The \"all loaded\" value, written again",
+  "raw": [
+   "F251"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S190",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/RecentsScreenshotTest.kt",
+  "lines": "60-64",
+  "removable-lines": 5,
+  "snippet": "private fun states(refresh: LoadState) = LoadStates(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The load-state helper, written again",
+  "raw": [
+   "F246"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S191",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SmartCollectionScreenTest.kt",
+  "lines": "67-71",
+  "removable-lines": 5,
+  "snippet": "private fun states(refresh: LoadState) = LoadStates(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The load-state helper, written again",
+  "raw": [
+   "F255"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S192",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/DeleteUndoOnceTest.kt",
+  "lines": "60-67",
+  "removable-lines": 6,
+  "snippet": "val vm = BookmarkViewModel(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The same setup, written again",
+  "raw": [
+   "F227"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S193",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SearchScreenTest.kt",
+  "lines": "97-104",
+  "removable-lines": 6,
+  "snippet": "val vm = BookmarkViewModel(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The same setup, written again",
+  "raw": [
+   "F250"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S194",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SelectionScopeTest.kt",
+  "lines": "91-98",
+  "removable-lines": 6,
+  "snippet": "BookmarkViewModel(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The same setup, written again",
+  "raw": [
+   "F253"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S195",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SearchViewModelTest.kt",
+  "lines": "41-48",
+  "removable-lines": 6,
+  "snippet": "private fun build(handle: SavedStateHandle = SavedStateHandle()) = BookmarkViewModel(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The same setup, written again",
+  "raw": [
+   "F227"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S196",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/DeleteUndoOnceTest.kt",
+  "lines": "97-101",
+  "removable-lines": 5,
+  "snippet": "private fun awaitText(text: String) {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The same wait helper, written again",
+  "raw": [
+   "F228"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S197",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderScreenTest.kt",
+  "lines": "96-100",
+  "removable-lines": 5,
+  "snippet": "private fun awaitText(text: String) {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The same wait helper, written again",
+  "raw": [
+   "F234",
+   "F245"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S198",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SelectionScopeTest.kt",
+  "lines": "176-180",
+  "removable-lines": 5,
+  "snippet": "private fun awaitText(text: String) {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The same wait helper, written again",
+  "raw": [
+   "F254"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S199",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SmartCollectionScreenTest.kt",
+  "lines": "214-224",
+  "removable-lines": 9,
+  "snippet": "private fun awaitText(text: String) {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The same wait helper, written again",
+  "raw": [
+   "F256"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S200",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/ScreenStateRestoreTest.kt",
+  "lines": "135-151",
+  "removable-lines": 15,
+  "snippet": "private fun settle() {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "tests",
+  "what": "The same wait helper, written again",
+  "raw": [
+   "F240",
+   "F248",
+   "F249"
+  ],
+  "group": "J2 test helpers with other waits"
+ },
+ {
+  "id": "S201",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SearchViewModelTest.kt",
+  "lines": "223-229",
+  "removable-lines": 6,
+  "snippet": "/** Runs everything, the debounce included. */",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "tests",
+  "what": "The same wait helper, written again",
+  "raw": [
+   "F233",
+   "F240"
+  ],
+  "group": "J2 test helpers with other waits"
+ },
+ {
+  "id": "S202",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderMoveUndoTest.kt",
+  "lines": "201-214",
+  "removable-lines": 8,
+  "snippet": "val deadline = System.nanoTime() + 5_000_000_000L",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The same wait helper, written again",
+  "raw": [
+   "F233"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S203",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt",
+  "lines": "3,23,35",
+  "removable-lines": 2,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S204",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/BookmarkFormScreenTest.kt",
+  "lines": "3,39,54",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S205",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/BookmarkThumbnailTest.kt",
+  "lines": "4,28,33",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S206",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/BookmarkViewModelTest.kt",
+  "lines": "4,23,36",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S207",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/DeleteUndoOnceTest.kt",
+  "lines": "3,25,40",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S208",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderBottomSheetTest.kt",
+  "lines": "3,30,40",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S209",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderMoveUndoTest.kt",
+  "lines": "3,18,53",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S210",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderPanesTest.kt",
+  "lines": "3,24,33",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S211",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderScreenTest.kt",
+  "lines": "3,19,38",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S212",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt",
+  "lines": "3,19,31",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S213",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/NavChromeTest.kt",
+  "lines": "3,39,47",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S214",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/NavigationTest.kt",
+  "lines": "3,32,40",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S215",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkFormRaceTest.kt",
+  "lines": "4,20,36",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S216",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt",
+  "lines": "4,32,57",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S217",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/RecentsScreenTest.kt",
+  "lines": "3,39,50",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S218",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/ScreenStateRestoreTest.kt",
+  "lines": "4,20,43",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S219",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SearchScreenTest.kt",
+  "lines": "4,48,68",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S220",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SearchViewModelTest.kt",
+  "lines": "3,15,32",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S221",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SelectionScopeTest.kt",
+  "lines": "3,33,52",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S222",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/ShareFolderMoveSyncTest.kt",
+  "lines": "4,22,36",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S223",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/ShareSheetTest.kt",
+  "lines": "3,39,50",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S224",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/ShareViewModelTest.kt",
+  "lines": "3,25,44",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S225",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/ShareWindowThemeTest.kt",
+  "lines": "3,11,19",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S226",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SmartCollectionScreenTest.kt",
+  "lines": "3,33,49",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S227",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SwipeBoxTest.kt",
+  "lines": "3,27,39",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S228",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/ThemeChoiceTest.kt",
+  "lines": "5,24,37",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S229",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/ThemeSchemeTest.kt",
+  "lines": "3,25",
+  "removable-lines": 2,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S230",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/WideWindowTest.kt",
+  "lines": "3,45,73",
+  "removable-lines": 3,
+  "snippet": "import android.os.Build",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The Android version for the test, set in each file",
+  "raw": [
+   "F231"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S231",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderSheetScreenshotTest.kt",
+  "lines": "35-57",
+  "removable-lines": 23,
+  "snippet": "label = \"Kotlin\",",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The same three folder rows, built twice",
+  "raw": [
+   "F235",
+   "F236"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S232",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderSheetScreenshotTest.kt",
+  "lines": "65-76",
+  "removable-lines": 5,
+  "snippet": "onClose = {},",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The same sheet setup, written twice",
+  "raw": [
+   "F236"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S233",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/RecentsScreenshotTest.kt",
+  "lines": "84-111",
+  "removable-lines": 8,
+  "snippet": "drawerShape = RoundedCornerShape(",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "tests",
+  "what": "A copy of the app drawer; a change in the app would not show in the picture",
+  "raw": [
+   "F247"
+  ],
+  "group": "J2 test helpers with other waits"
+ },
+ {
+  "id": "S234",
+  "type": "SLOP-COMMENT",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt",
+  "lines": "50-54",
+  "removable-lines": 5,
+  "snippet": "* Example local unit test, which will execute on the development machine (host).",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "Template comment",
+  "raw": [
+   "F242"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S235",
+  "type": "SLOP-WRAP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt",
+  "lines": "178-179",
+  "removable-lines": 2,
+  "snippet": "private fun formFolder() = form()",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "A second name for form()",
+  "raw": [
+   "F243"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S236",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt",
+  "lines": "310-318,410-414",
+  "removable-lines": 6,
+  "snippet": "while (vm.uiState.value.saveError == null && System.nanoTime() < deadline) {",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "tests",
+  "what": "The same wait loop, written again",
+  "raw": [
+   "F244"
+  ],
+  "group": "J2 test helpers with other waits"
+ },
+ {
+  "id": "S237",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SmartCollectionScreenshotTest.kt",
+  "lines": "38-54",
+  "removable-lines": 14,
+  "snippet": "rawUrl = \"https://ardia.dev/\",",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The same six bookmarks, written again",
+  "raw": [
+   "F258"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S238",
+  "type": "SLOP-HISTORY",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SnapshotNotificationsOnTestThread.kt",
+  "lines": "18-26",
+  "removable-lines": 4,
+  "snippet": "MainApplication's state sync runs a transform\n* on Dispatchers.IO in every test",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "Comment that tells an old story as if it were still true",
+  "raw": [
+   "F259"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S239",
+  "type": "SLOP-DUP",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/SwipeBoxTest.kt",
+  "lines": "77-90",
+  "removable-lines": 10,
+  "snippet": "* A slow drag of [fraction] of the row's width (negative is to the left), held still before",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The slow swipe, written twice",
+  "raw": [
+   "F260"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S240",
+  "type": "SLOP-NOFAIL",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt",
+  "lines": "12,131",
+  "removable-lines": 2,
+  "snippet": "import org.junit.Assert.assertNotEquals",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "A check that cannot fail",
+  "raw": [
+   "F237"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S241",
+  "type": "SLOP-NOFAIL",
+  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt",
+  "lines": "137",
+  "removable-lines": 1,
+  "snippet": "assertEquals(2L, rust.parentId)",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "A check that cannot fail",
+  "raw": [
+   "F238"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S242",
+  "type": "SLOP-FILES",
+  "file": "app/src/test/resources/bookmarkcsvjson.json",
+  "lines": "1-86",
+  "removable-lines": 86,
+  "snippet": "\"bookmarks\": { [",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "Test data that no test reads",
+  "raw": [
+   "F261"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S243",
+  "type": "SLOP-FILES",
+  "file": "app/src/test/resources/bookmarkfoldercsvjson.json",
+  "lines": "1-397",
+  "removable-lines": 397,
+  "snippet": "\"parentId\": 1",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "Folder tree that no test reads",
+  "raw": [
+   "F262"
+  ],
+  "group": "A files nothing uses"
+ },
+ {
+  "id": "S244",
+  "type": "SLOP-OPTION",
+  "file": "benchmark/src/profileGen/java/com/github/jayteealao/benchmark/BaselineProfileGenerator.kt",
+  "lines": "25",
+  "removable-lines": 1,
+  "snippet": "includeInStartupProfile = true,",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "Writes a file that nothing uses",
+  "raw": [
+   "F265"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S245",
+  "type": "SLOP-DUP",
+  "file": "benchmark/src/profileGen/java/com/github/jayteealao/benchmark/BaselineProfileGenerator.kt",
+  "lines": "31-37",
+  "removable-lines": 3,
+  "snippet": "val x = device.displayWidth / 2",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "The scroll loop, written twice",
+  "raw": [
+   "F266"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S246",
+  "type": "SLOP-SWALLOW",
+  "file": "benchmark/src/profileGen/java/com/github/jayteealao/benchmark/BaselineProfileGenerator.kt",
+  "lines": "39",
+  "removable-lines": 0,
+  "snippet": "device.findObject(By.text(\"Folders\"))?.click()",
+  "defended": false,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "tests",
+  "what": "Skips a step without a word when the tab is not found (mend)",
+  "raw": [
+   "F267"
+  ],
+  "group": "J test support code"
+ },
+ {
+  "id": "S247",
+  "type": "SLOP-GATE",
+  "file": ".github/workflows/android_build.yml",
+  "lines": "66-68",
+  "removable-lines": 0,
+  "snippet": "- name: Style checks (ktlint, detekt)",
+  "defended": true,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "CI",
+  "what": "Without it every push fails on the old list of style faults",
+  "verdict": "needed",
+  "raw": [
+   "F006"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S248",
+  "type": "SLOP-DUP",
+  "file": ".github/workflows/manual-release.yml",
+  "lines": "28-35",
+  "removable-lines": 0,
+  "snippet": "- name: Set up JDK",
+  "defended": true,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "CI",
+  "what": "Each workflow needs its own setup steps; a shared one saves about nothing",
+  "verdict": "needed",
+  "raw": [
+   "F008"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S249",
+  "type": "SLOP-OPTION",
+  "file": "app/build.gradle",
+  "lines": "149-154",
+  "removable-lines": 0,
+  "snippet": "composeCompiler {",
+  "defended": true,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "A saved run configuration of the owner uses this switch",
+  "verdict": "needed",
+  "raw": [
+   "F026"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S250",
+  "type": "SLOP-DEAD",
+  "file": "app/build.gradle",
+  "lines": "254-255",
+  "removable-lines": 0,
+  "snippet": "androidTestImplementation libs.androidx.test.ext.junit",
+  "defended": true,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "build files",
+  "what": "The device tests use these two libraries",
+  "verdict": "needed",
+  "raw": [
+   "F032"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S251",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt",
+  "lines": "192-194,248-252",
+  "removable-lines": 0,
+  "snippet": "private fun initializeUserStorage() {",
+  "defended": true,
+  "waits-for-person": true,
+  "risk": "medium",
+  "area": "app code",
+  "what": "It repairs a user id that a broken-off sign-in left unset",
+  "verdict": "needed",
+  "raw": [
+   "F117",
+   "F122"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S252",
+  "type": "SLOP-DUP",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderBottomSheet.kt",
+  "lines": "372-460",
+  "removable-lines": 0,
+  "snippet": "private fun NameField(",
+  "defended": true,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "The two name fields look and speak differently on purpose or by accident; merging needs a design choice",
+  "verdict": "needed",
+  "raw": [
+   "F166"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S253",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/res/drawable/tassel_app_icon.xml",
+  "lines": "1-12",
+  "removable-lines": 0,
+  "snippet": "<vector xmlns:android=\"http://schemas.android.com/apk/res/android\"",
+  "defended": true,
+  "waits-for-person": true,
+  "risk": "medium",
+  "area": "resources",
+  "what": "PRODUCT.md names this file as one that stays",
+  "verdict": "needed",
+  "raw": [
+   "F216"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S254",
+  "type": "SLOP-DUP",
+  "file": "config/detekt/detekt.yml",
+  "lines": "500-505,611-614",
+  "removable-lines": 0,
+  "snippet": "maxLineLength: 120",
+  "defended": true,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "build files",
+  "what": "These rules find things that ktlint does not",
+  "verdict": "needed",
+  "raw": [
+   "F276"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S255",
+  "type": "SLOP-DUP",
+  "file": ".github/workflows/pr_check.yml",
+  "lines": "1",
+  "removable-lines": 0,
+  "snippet": "name: PR Build Check",
+  "defended": true,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "CI",
+  "what": "It builds the app a second time, but only it posts the result to the pull request",
+  "verdict": "unsure",
+  "raw": [
+   "F012"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S256",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt",
+  "lines": "268-270",
+  "removable-lines": 0,
+  "snippet": "fun toggleFavoriteStatus(bookmark: Bookmark) {",
+  "defended": true,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "No star button exists yet, and a text in the app announces one",
+  "verdict": "unsure",
+  "raw": [
+   "F123",
+   "F125",
+   "F060"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S257",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderRepository.kt",
+  "lines": "47-54",
+  "removable-lines": 0,
+  "snippet": "override fun syncFoldersToCloud() {",
+  "defended": true,
+  "waits-for-person": true,
+  "risk": "medium",
+  "area": "app code",
+  "what": "The only upload of all folders; the mend of bug 2 may need it",
+  "verdict": "unsure",
+  "raw": [
+   "F064",
+   "F070",
+   "F150",
+   "F066"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S258",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt",
+  "lines": "134-144",
+  "removable-lines": 0,
+  "snippet": "override suspend fun syncFoldersToCloud(folders: List<BookmarkFolder>) {",
+  "defended": true,
+  "waits-for-person": true,
+  "risk": "medium",
+  "area": "app code",
+  "what": "The only upload of all folders; the mend of bug 2 may need it",
+  "verdict": "unsure",
+  "raw": [
+   "F150"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S259",
+  "type": "SLOP-DEAD",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/ToggleViewButton.kt",
+  "lines": "93,269-270",
+  "removable-lines": 0,
+  "snippet": ".widthIn(max = NAV_ITEM_MAX_WIDTH)",
+  "defended": true,
+  "waits-for-person": false,
+  "risk": "low",
+  "area": "app code",
+  "what": "A planned width limit that does not work; look first",
+  "verdict": "unsure",
+  "raw": [
+   "F180"
+  ],
+  "group": "stays"
+ },
+ {
+  "id": "S260",
+  "type": "SLOP-OPTION",
+  "file": "app/src/main/java/xyz/graphitenerd/tassel/ui/components/Notice.kt",
+  "lines": "30",
+  "removable-lines": 0,
+  "snippet": "enum class NoticeTone { Info, Error }",
+  "defended": true,
+  "waits-for-person": false,
+  "risk": "medium",
+  "area": "app code",
+  "what": "The approved design has an info notice for \"Offline\"",
+  "verdict": "unsure",
+  "raw": [
+   "F187",
+   "F188"
+  ],
+  "group": "stays"
+ }
+]

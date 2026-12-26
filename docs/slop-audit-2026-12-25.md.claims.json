@@ -1,0 +1,548 @@
+{
+ "claims": [
+  {
+   "claim": "About 4,050 lines (4,054) can go, in 246 places in 119 files",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a),new Set(a.map(r=>r.file)).size)\" => 246 4054 119"
+  },
+  {
+   "claim": "One generated report is 1,233 lines and test data that no test reads is 483 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/full-r8/.test(r.file))),n(a.filter(r=>/test.resources/.test(r.file))))\" => 1 1233 2 483"
+  },
+  {
+   "claim": "About 2,340 lines are left without the report and the test data",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(4054-1233-483)\" => 2338"
+  },
+  {
+   "claim": "Low risk: 208 places, 3,591 lines; medium risk: 21 places, 380 lines; waits for the owner: 17 places, 83 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);const w=r=>r['waits-for-person'],m=r=>/^[DEHI] |^F2|^G2|^J2/.test(r.group);console.log(n(a.filter(r=>!w(r)&&!m(r))),n(a.filter(r=>!w(r)&&m(r))),n(a.filter(w)))\" => 208 3591 21 380 17 83"
+  },
+  {
+   "claim": "SLOP-FILES: 5 places, 1,757 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-FILES')))\" => 5 1757"
+  },
+  {
+   "claim": "SLOP-DEAD: 107 places, 1,403 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-DEAD')))\" => 107 1403"
+  },
+  {
+   "claim": "SLOP-DUP: 100 places, 699 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-DUP')))\" => 100 699"
+  },
+  {
+   "claim": "SLOP-WRAP: 8 places, 63 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-WRAP')))\" => 8 63"
+  },
+  {
+   "claim": "SLOP-COMMENT: 7 places, 54 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-COMMENT')))\" => 7 54"
+  },
+  {
+   "claim": "SLOP-GATE: 1 places, 31 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-GATE')))\" => 1 31"
+  },
+  {
+   "claim": "SLOP-OPTION: 7 places, 23 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-OPTION')))\" => 7 23"
+  },
+  {
+   "claim": "SLOP-ABSTRACT: 2 places, 10 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-ABSTRACT')))\" => 2 10"
+  },
+  {
+   "claim": "SLOP-LEGACY: 2 places, 4 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-LEGACY')))\" => 2 4"
+  },
+  {
+   "claim": "SLOP-HISTORY: 1 places, 4 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-HISTORY')))\" => 1 4"
+  },
+  {
+   "claim": "SLOP-NOFAIL: 2 places, 3 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-NOFAIL')))\" => 2 3"
+  },
+  {
+   "claim": "SLOP-IMPOSSIBLE: 1 places, 3 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-IMPOSSIBLE')))\" => 1 3"
+  },
+  {
+   "claim": "SLOP-SWALLOW: 3 places, 0 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r.type==='SLOP-SWALLOW')))\" => 3 0"
+  },
+  {
+   "claim": "By area: app code 1,090 lines, tests 825, build files 407, resources 393, CI 106, the generated report 1,233",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(['app code','tests','build files','resources','CI','generated report'].map(k=>k+' '+n(a.filter(r=>r.area===k))).join(', '))\" => app code 120 1090, tests 67 825, build files 25 407, resources 20 393, CI 13 106, generated report 1 1233"
+  },
+  {
+   "claim": "Seven places count 0 lines, and three of those are errors that disappear",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>!r['removable-lines']).length,a.filter(r=>!r['removable-lines']&&r.type==='SLOP-SWALLOW').length)\" => 7 3"
+  },
+  {
+   "claim": "A. Files that nothing uses: 18 places, 2,171 lines, low risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^A /.test(r.group))),[...new Set(a.filter(r=>/^A /.test(r.group)).map(r=>r.risk))].join('+'))\" => 18 2171 low"
+  },
+  {
+   "claim": "B. Build files, style rules, manifest: 29 places, 375 lines, low risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^B /.test(r.group))),[...new Set(a.filter(r=>/^B /.test(r.group)).map(r=>r.risk))].join('+'))\" => 29 375 low"
+  },
+  {
+   "claim": "C. CI steps: 13 places, 106 lines, low risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^C /.test(r.group))),[...new Set(a.filter(r=>/^C /.test(r.group)).map(r=>r.risk))].join('+'))\" => 13 106 low"
+  },
+  {
+   "claim": "D. WorkManager: 4 places, 115 lines, medium risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^D /.test(r.group))),[...new Set(a.filter(r=>/^D /.test(r.group)).map(r=>r.risk))].join('+'))\" => 4 115 medium"
+  },
+  {
+   "claim": "E. Two collections: 4 places, 70 lines, medium risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^E /.test(r.group))),[...new Set(a.filter(r=>/^E /.test(r.group)).map(r=>r.risk))].join('+'))\" => 4 70 medium"
+  },
+  {
+   "claim": "F. Dead code in the app: 47 places, 327 lines, low risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^F /.test(r.group))),[...new Set(a.filter(r=>/^F /.test(r.group)).map(r=>r.risk))].join('+'))\" => 47 327 low"
+  },
+  {
+   "claim": "G. Duplicates and wrappers in the app: 42 places, 319 lines, low risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^G /.test(r.group))),[...new Set(a.filter(r=>/^G /.test(r.group)).map(r=>r.risk))].join('+'))\" => 42 319 low"
+  },
+  {
+   "claim": "H. Bookmark row, link preview, last folder: 7 places, 117 lines, medium risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^(H |F2|G2)/.test(r.group))),[...new Set(a.filter(r=>/^(H |F2|G2)/.test(r.group)).map(r=>r.risk))].join('+'))\" => 7 117 medium"
+  },
+  {
+   "claim": "I. Settings of the release build: 2 places, 43 lines, medium risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^I /.test(r.group))),[...new Set(a.filter(r=>/^I /.test(r.group)).map(r=>r.risk))].join('+'))\" => 2 43 medium"
+  },
+  {
+   "claim": "J. Shared test code: 59 places, 293 lines, low risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^J /.test(r.group))),[...new Set(a.filter(r=>/^J /.test(r.group)).map(r=>r.risk))].join('+'))\" => 59 293 low"
+  },
+  {
+   "claim": "K. Wait helpers and similar in tests: 4 places, 35 lines, medium risk",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^J2/.test(r.group))),[...new Set(a.filter(r=>/^J2/.test(r.group)).map(r=>r.risk))].join('+'))\" => 4 35 medium"
+  },
+  {
+   "claim": "L. Waits for the owner: 17 places, 83 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^K /.test(r.group))),[...new Set(a.filter(r=>/^K /.test(r.group)).map(r=>r.risk))].join('+'))\" => 17 83 low+medium"
+  },
+  {
+   "claim": "bookmarkfoldercsvjson.json is 397 lines, is not read by a test, and holds a folder tree",
+   "source": "git show e57ed66:app/src/test/resources/bookmarkfoldercsvjson.json | awk 'END{print NR}'; rg -c 'bookmarkfoldercsvjson|bookmarkcsvjson' app/src benchmark -g '*.kt' -g '*.gradle' || echo 'no reader' => 397 / no reader"
+  },
+  {
+   "claim": "Group A also holds bookmarkcsvjson.json, seven unused drawings, two SVG files, two theme files and four Kotlin files",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>/^A /.test(r.group)).map(r=>r.file.split('/').slice(-2).join('/')).join(', '))\" => tmp/full-r8-config.txt, assets/Tassel_App_Icon.svg, assets/emptyfolder.svg, drawable/folder_arrow_left_outline.xml, drawable/folder_plus_outline.xml, drawable/folder_remove_outline.xml, drawable/ic_emptyfolder.xml, drawable/ic_launcher_background.xml, drawable/icoutlinedelete.xml, values-night/themes.xml, values/styles.xml, model/BookmarkUiState.kt, model/MovedFolderState.kt, ui/BookmarkShape.kt, ui/FolderDropDownMenu.kt, drawable/placeholder.xml, resources/bookmarkcsvjson.json, resources/bookmarkfoldercsvjson.json"
+  },
+  {
+   "claim": "300 lines are in config/detekt/detekt.yml",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/detekt.yml/.test(r.file))))\" => 4 300"
+  },
+  {
+   "claim": "89 rules in detekt.yml are switched off",
+   "source": "git show e57ed66:config/detekt/detekt.yml | awk '/^    active: false/{n++} END{print n}' => 89"
+  },
+  {
+   "claim": "13 rules in detekt.yml can never run here: the command gives no classpath, and these rules need type information",
+   "source": "buildscripts/detekt.gradle:18-22 at commit e57ed66 => \"--input\", detektInputs.join(\",\"), ; config/detekt/detekt.yml:202-204 at commit e57ed66 => ReturnFromFinally: ; .ai/run/test-purge-slop-perf/audit/raw.json, finding F273, field second.proof => The 13 rule classes in the cached 1.23.8 rule jars carry RequiresTypeResolution"
+  },
+  {
+   "claim": "Group B holds a Wi-Fi permission that nothing uses, unused libraries and repeated default settings",
+   "source": "app/src/main/AndroidManifest.xml:7 at commit e57ed66 => <uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\" /> ; app/build.gradle:252 at commit e57ed66 => testImplementation libs.roborazzi.junit.rule ; app/build.gradle:83 at commit e57ed66 => debuggable = false"
+  },
+  {
+   "claim": "The signing steps are in two workflows that only make debug builds",
+   "source": ".github/workflows/android_build.yml:24-39 at commit e57ed66 => - name: Restore signingkey.jks ; .github/workflows/android_build.yml:44 at commit e57ed66 => run: ./gradlew assembleDebug --stacktrace --scan ; .github/workflows/pr_check.yml:46-70 at commit e57ed66 => - name: check for signing secrets"
+  },
+  {
+   "claim": "The PR check makes a debug build",
+   "source": "git show e57ed66:.github/workflows/pr_check.yml | rg 'gradlew.*assemble' => ./gradlew --no-daemon clean assembleDebug 2>&1 | tee build-log.txt"
+  },
+  {
+   "claim": "In Android Build the unit test step repeats the work of the screenshot step after it",
+   "source": "git show e57ed66:.github/workflows/android_build.yml | rg 'gradlew (test|.*verifyRoborazzi)' => run: ./gradlew test --stacktrace /         run: ./gradlew :app:verifyRoborazziDebug --stacktrace"
+  },
+  {
+   "claim": "The only WorkManager worker is commented out",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/utils/worker.kt:1-94 at commit e57ed66 => //@HiltWorker"
+  },
+  {
+   "claim": "WorkManager is in worker.kt, app/build.gradle, libs.versions.toml and the manifest",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>/^D /.test(r.group)).map(r=>r.file+':'+r.lines).join(', '))\" => app/build.gradle:197-198,228-229, gradle/libs.versions.toml:28,78-79,109-110, app/src/main/AndroidManifest.xml:66-77, app/src/main/java/xyz/graphitenerd/tassel/utils/worker.kt:1-94"
+  },
+  {
+   "claim": "No screen links to Most visited and Recently viewed: getFeatured leaves both out",
+   "source": "git show e57ed66:app/src/main/java/xyz/graphitenerd/tassel/model/SmartCollection.kt | sed -n '118,141p' => companion object { /         /** /          * All available smart collections in display order /          */ /         fun getAll(): List<SmartCollection> = listOf( /             ReadLater, /             RecentlyAdded, /             Favorites, /             MostVisited, /             Videos, /             RecentlyViewed /         ) /  /         /** /          * Get default/featured collections to show on home screen /          */ /         fun getFeatured(): List<SmartCollection> = listOf( /             ReadLater, /             RecentlyAdded, /             Favorites, /             Videos /         ) /  /         /**"
+  },
+  {
+   "claim": "F: StorageServiceImpl.kt holds 105 lines of dead code",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^F /.test(r.group)&&/StorageServiceImpl/.test(r.file))))\" => 3 105"
+  },
+  {
+   "claim": "65 of those lines are commented-out sample code (lines 159 to 224)",
+   "source": "git show e57ed66:app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt | sed -n '159,224p' | awk '/^ *\\/\\//{n++} END{print n, NR}' => 65 66"
+  },
+  {
+   "claim": "F: the rest is mostly functions without a caller in the two repositories, the DAOs and the view models",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>/^F /.test(r.group)&&/Repository|Dao|ViewModel/.test(r.file)).map(r=>r.file.split('/').pop()+' '+r['removable-lines']).join(', '))\" => BookmarkDao.kt 9, BookmarkDao.kt 3, FolderDao.kt 7, BookmarkRepository.kt 19, IBookmarkRepository.kt 4, FolderRepository.kt 11, IFolderRepository.kt 6, BookmarkViewModel.kt 3, BookmarkViewModel.kt 4, BookmarkViewModel.kt 10, NewBookmarkViewModel.kt 4, NewBookmarkViewModel.kt 3, NewBookmarkViewModel.kt 15, NewBookmarkViewModel.kt 1, SmartCollectionViewModel.kt 3, FolderViewModel.kt 3, FolderViewModel.kt 2, FolderViewModel.kt 13, ShareViewModel.kt 0"
+  },
+  {
+   "claim": "The thin line between rows is written out by hand 14 times",
+   "source": "git grep -h -E '^ *.height.DesignTokens.Radius.hairlineWidth.$|^ {16}DesignTokens.Radius.hairlineWidth$' e57ed66 -- app/src/main/java/xyz/graphitenerd/tassel/ | wc -l => 14"
+  },
+  {
+   "claim": "The thin line counts 57 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/thin rule/.test(r.what))))\" => 9 57"
+  },
+  {
+   "claim": "The search header exists twice (34 lines) and the folder sheet has two versions (27 lines)",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>/search header|Two versions/.test(r.what)).map(r=>r.file.split('/').pop()+':'+r.lines+' '+r['removable-lines']).join(', '))\" => SearchContent.kt:218-254 34, FolderBottomSheet.kt:83-98,150-170 27"
+  },
+  {
+   "claim": "The small icon button is written out four times",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>/BarIconButton/.test(r.what)).map(r=>r.file.split('/').pop()+':'+r.lines).join(', '))\" => TopAppBar.kt:160-167, TopAppBar.kt:341-356, SelectionTopBar.kt:85-101, FolderBottomSheet.kt:198-207"
+  },
+  {
+   "claim": "The bookmark row exists four times: Recents, Search, a folder and a collection",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt:296-329 at commit e57ed66 => SwipeBox( ; app/src/main/java/xyz/graphitenerd/tassel/screens/recents/SearchContent.kt:138-174 at commit e57ed66 => SwipeBox( ; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderScreen.kt:498-531 at commit e57ed66 => SwipeBox( ; app/src/main/java/xyz/graphitenerd/tassel/screens/collections/SmartCollectionScreen.kt:205-232 at commit e57ed66 => SwipeBox("
+  },
+  {
+   "claim": "Bookmark row 38 lines, link preview 70 lines, last folder 9 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(['^G2','^H ','^F2'].map(x=>n(a.filter(r=>new RegExp(x).test(r.group)))).join(', '))\" => 3 38, 3 70, 1 9"
+  },
+  {
+   "claim": "OpenGraphunfurlExtension.kt has its own page download, and the Add form has its own preview fetch",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt:40-76 at commit e57ed66 => protected suspend fun UnfurlerScope.downloadHtml(url: HttpUrl): JsoupDocument? { ; app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:73-75 at commit e57ed66 => private val unfurler = Unfurler( ; app/src/main/java/xyz/graphitenerd/tassel/screens/share/LinkPreviewer.kt:26 at commit e57ed66 => private val unfurler = Unfurler(extensions = listOf(OpenGraphunfurlExtension())) ; .ai/run/test-purge-slop-perf/audit/raw.json, finding F201, field second.proof => javap on unfurl-2.2.0.jar confirms the copy"
+  },
+  {
+   "claim": "No test covers the page download",
+   "source": "rg -c 'OpenGraphunfurlExtension|UnfurlLinkPreviewer' app/src/test app/src/androidTest || echo 'no test names it' => no test names it"
+  },
+  {
+   "claim": "The saved last folder is never read in the app, and three tests of AppStateStoreTest use it",
+   "source": "git grep -n LastFolderKey e57ed66 -- app/src => e57ed66:app/src/main/baseline-prof.txt:34399:Lxyz/graphitenerd/tassel/data/appstate/LastFolderKey; / e57ed66:app/src/main/baseline-prof.txt:34400:SPLxyz/graphitenerd/tassel/data/appstate/LastFolderKey;-><clinit>()V / e57ed66:app/src/main/baseline-prof.txt:34401:SPLxyz/graphitenerd/tassel/data/appstate/LastFolderKey;-><init>()V / e57ed66:app/src/main/baseline-prof.txt:34402:SPLxyz/graphitenerd/tassel/data/appstate/LastFolderKey;->getName()Ljava/lang/String; / e57ed66:app/src/main/baseline-prof.txt:34403:SPLxyz/graphitenerd/tassel/data/appstate/LastFolderKey;->getSerializer()Lkotlinx/serialization/KSerializer; / e57ed66:app/src/main/baseline-prof.txt:34404:Lxyz/graphitenerd/tassel/data/appstate/LastFolderKey$$ExternalSyntheticLambda0; / e57ed66:app/src/main/baseline-prof.txt:34405:SPLxyz/graphitenerd/tassel/data/appstate/LastFolderKey$$ExternalSyntheticLambda0;-><init>()V / e57ed66:app/src/main/java/xyz/graphitenerd/tassel/data/appstate/AppStateKeys.kt:37:object LastFolderKey : StateStoreKey<Long>(HOME_FOLDER_ID), PersistToDataStore<Long> { / e57ed66:app/src/main/java/xyz/graphitenerd/tassel/data/appstate/AppStateKeys.kt:55:    listOf(ThemeChoiceKey, LastFolderKey, WideNavFormKey) / e57ed66:app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:25:import xyz.graphitenerd.tassel.data.appstate.LastFolderKey / e57ed66:app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:52:        storeA.setState(LastFolderKey, 7L) / e57ed66:app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:68:                storeB.getState(LastFolderKey).value == 7L && / e57ed66:app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:82:        storeA.setState(LastFolderKey, 9L) / e57ed66:app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:96:        assertEquals(9L, storeB.getState(LastFolderKey).value) / e57ed66:app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:109:        assertEquals(HOME_FOLDER_ID, store.getState(LastFolderKey).value)"
+  },
+  {
+   "claim": "40 lines of proguard-rules.pro repeat rules that a library brings itself",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(a.filter(r=>/^I /.test(r.group)).map(r=>r.file+':'+r.lines+' '+r['removable-lines']).join(', '))\" => app/proguard-rules.pro:23-62 40, app/src/main/AndroidManifest.xml:20-22 3 ; .ai/run/test-purge-slop-perf/audit/raw.json, finding F035, field second.proof => Compared lines 23-62 with the library's rules in app/build/outputs/mapping/release/configuration.txt:1450-1530"
+  },
+  {
+   "claim": "profileable is on in the manifest although the build file switches it off for release",
+   "source": "app/src/main/AndroidManifest.xml:20-22 at commit e57ed66 => android:shell=\"true\" ; app/build.gradle:84 at commit e57ed66 => profileable = false"
+  },
+  {
+   "claim": "28 test files each set the same Android version: 82 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/Android version/.test(r.what))))\" => 28 82"
+  },
+  {
+   "claim": "Two more test files set the same Android version (30 in all)",
+   "source": "git grep -l 'minSdk = Build.VERSION_CODES.S, maxSdk' e57ed66 -- app/src/test | wc -l => 30"
+  },
+  {
+   "claim": "The test list deletes every test of DatabaseTests and TransformRestoreTest",
+   "source": "node -e \"const v=require('./docs/test-verdicts-2026-12-25.json');console.log(v.filter(x=>/DatabaseTests|TransformRestoreTest/.test(x.file)).map(x=>x.test+' '+x.verdict).join(', '))\" => writeUserAndReadInList delete, writeUserAndReadInList delete, saveable_state_comes_back_on_a_handle_restored_from_its_bundle delete, a_fresh_handle_gives_the_default delete"
+  },
+  {
+   "claim": "robolectric.properties exists and applies to every Robolectric test",
+   "source": "app/src/test/resources/robolectric.properties:1-2 at commit e57ed66 => application=xyz.graphitenerd.tassel.TasselTestApplication"
+  },
+  {
+   "claim": "Waiting: the unused upload of all bookmarks is 53 lines",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>r['waits-for-person']&&/upload|syncBookmarks/.test(r.what)&&r['removable-lines'])))\" => 6 53"
+  },
+  {
+   "claim": "Waiting: signed-in user 8, count query 6, deleteFolder 3, test versions 6, account label 5, parent folder 2",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(['signed-in user','count query','deleteFolder','Fake versions','abel','originalParentId'].map(x=>a.filter(r=>r['waits-for-person']&&r.what.includes(x)).reduce((s,r)=>s+r['removable-lines'],0)).join(' '))\" => 8 6 3 6 5 2"
+  },
+  {
+   "claim": "The count query at each sign-in is only logged",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:108-111 at commit e57ed66 => Log.d(\"sync storage service\", \"count: $count\")"
+  },
+  {
+   "claim": "Two uploads have no failure handling, and TasselNavDisplay.kt:166 repeats a step after sign-in",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:145-157 at commit e57ed66 => override suspend fun saveFolder(folder: BookmarkFolder) { ; app/src/main/java/xyz/graphitenerd/tassel/navigation/TasselNavDisplay.kt:166 at commit e57ed66 => onSignedIn = { while (backStack.size > 1) backStack.removeLastOrNull() }"
+  },
+  {
+   "claim": "Findings that stay: nine judged needed and seven unsure, each with the reason in the tables",
+   "source": "node -e \"const f=require('./.ai/run/test-purge-slop-perf/audit/raw.json').findings.filter(x=>x.second.verdict!=='not-needed');console.log(f.map(x=>x.id+' '+x.second.verdict+': '+x.second.proof.slice(0,170)).join(' / '))\" => F006 needed: The backlog that the comment at android_build.yml:69-70 names is still there, so the line is what keeps the build usable: run 51558055248 had 6 failing tasks (detekt and  / F008 needed: Each workflow needs its own setup lines: manual-release.yml:28-35, pr_check.yml:32-39, android_build.yml:20-27. The blocks are not equal: android_build.yml has no SDK ste / F012 unsure: The double build is real: db20d0a was built by 51558025187 (push) and 51558032435 (pull_request). But the workflows do not behave the same. Only pr_check.yml posts the re / F026 needed: The owner uses it: .idea/workspace.xml:412-417 holds the saved, non-temporary run configuration 'Tassel [assembleRelease]' with scriptParameters -Pmyapp.enableComposeComp / F032 needed: Lines 254-255 have live users. app/src/androidTest/java/xyz/graphitenerd/tassel/ExampleInstrumentedTest.kt:3-4 and :14 import and use AndroidJUnit4 and InstrumentationReg / F117 needed: The three copies do not run at the same times. BookmarkRepository.kt:72-77 and FolderRepository.kt:25-29 run once per process (@Singleton); BookmarkViewModel.kt:192-194 r / F122 needed: Same as F117. The claim that both repositories have already run the check is true only once per process. BookmarkViewModel.kt:192-194 runs again for each new Recents View / F123 unsure: No caller of either function: rg over main, test, androidTest, benchmark, res and TasselNavDisplay.kt:63-88 finds only the declarations. But the favourite half looks plan / F125 unsure: No caller of toggleFavoriteStatus or updateFavoriteStatus in main, test, androidTest, benchmark or res. But SmartCollection.kt:71 says 'once you can star a bookmark', com / F150 unsure: No live caller: FolderRepository.kt:47-51 is the only call of the service function, and nothing calls the repository function (IFolderRepository.kt:14 and FakeRepository. / F166 needed: The two fields do not behave the same. (1) FormTextField clears the semantics of its visible error text (AddBookmarkComponents.kt:172-178); NameField keeps it, and Folder / F180 unsure: It has no effect today: weight(1f) fills, so widthIn(max) after it cannot shrink the button, and recents_light.png shows both buttons filling the row. But the limit was w / F187 unsure: In code the claim holds: all 8 Notice calls pass NoticeTone.Error, and no test uses Info. But the Info tone is part of the approved design: DESIGN.md:114 says 'notice (in / F188 unsure: Same code as F187. No caller uses Info today, but the approved design does: DESIGN.md:114, .ai/design/components/notice.html:27 and the 'Offline' info notice on six appro / F216 needed: PRODUCT.md:26, under Brand Commitments, names this exact file: 'The app icon (app/src/main/res/drawable/tassel_app_icon.xml and the launcher icon) stays as it is.' No cod / F276 needed: Two of the three rules find things that ktlint does not. MaxLineLength (500-505): I compared file and line of both tools in CI run 51558055248. Of detekt's 24 findings, 2"
+  },
+  {
+   "claim": "Style checks cannot fail the build",
+   "source": ".github/workflows/android_build.yml:66-68 at commit e57ed66 => continue-on-error: true"
+  },
+  {
+   "claim": "Setup steps in manual-release.yml",
+   "source": ".github/workflows/manual-release.yml:28-35 at commit e57ed66 => - name: Set up JDK"
+  },
+  {
+   "claim": "Compose report switch and the two device-test libraries",
+   "source": "app/build.gradle:149-154 at commit e57ed66 => if (providers.gradleProperty(\"myapp.enableComposeCompilerReports\").getOrElse(\"false\") == \"true\") { ; app/build.gradle:254-255 at commit e57ed66 => androidTestImplementation libs.androidx.test.ext.junit"
+  },
+  {
+   "claim": "The third copy of set the signed-in user",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:248-252 at commit e57ed66 => storageService.setUserId(accountService.getUserId())"
+  },
+  {
+   "claim": "PRODUCT.md says that tassel_app_icon.xml stays",
+   "source": "PRODUCT.md:26 at commit e57ed66 => - The app icon (`app/src/main/res/drawable/tassel_app_icon.xml` and the launcher icon) stays as it is."
+  },
+  {
+   "claim": "Two style rules stay",
+   "source": "config/detekt/detekt.yml:500-505 at commit e57ed66 => MaxLineLength: ; config/detekt/detekt.yml:611-614 at commit e57ed66 => WildcardImport:"
+  },
+  {
+   "claim": "pr_check.yml posts the result on the pull request",
+   "source": ".github/workflows/pr_check.yml:167-172 at commit e57ed66 => await github.rest.issues.createComment({"
+  },
+  {
+   "claim": "The bar button width limit",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/ToggleViewButton.kt:91-93 at commit e57ed66 => .widthIn(max = NAV_ITEM_MAX_WIDTH) ; app/src/main/java/xyz/graphitenerd/tassel/ui/ToggleViewButton.kt:269-270 at commit e57ed66 => private val NAV_ITEM_MAX_WIDTH = 156.dp"
+  },
+  {
+   "claim": "The info style of the notice exists, and the design names an info notice",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/components/Notice.kt:30 at commit e57ed66 => enum class NoticeTone { Info, Error } ; DESIGN.md:114 at commit e57ed66 => - **Feedback:** snackbar (with Undo), notice (info in ink, error in red), empty-state (always words and an action), share-card (saved, failed)."
+  },
+  {
+   "claim": "The approved Recents screen has an Offline notice",
+   "source": "rg -l -i offline .ai/design/screens | head -3 => .ai/design/screens\\folders.html / .ai/design/screens\\nav-drawer.html / .ai/design/screens\\recents.html"
+  },
+  {
+   "claim": "No bulk folder upload is called: the only one is syncFoldersToCloud",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderRepository.kt:47-54 at commit e57ed66 => override fun syncFoldersToCloud() { ; app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:134-144 at commit e57ed66 => override suspend fun syncFoldersToCloud(folders: List<BookmarkFolder>) {"
+  },
+  {
+   "claim": "The agents reported 161 bugs and 283 findings: 267 not needed, 9 needed, 7 unsure; 206 files were read",
+   "source": "node -e \"const r=require('./.ai/run/test-purge-slop-perf/audit/raw.json');const c={};r.findings.forEach(f=>c[f.second.verdict]=(c[f.second.verdict]||0)+1);console.log(r.bugs.length,r.findings.length,JSON.stringify(c),r.filesRead.length)\" => 161 283 {\"not-needed\":267,\"needed\":9,\"unsure\":7} 206"
+  },
+  {
+   "claim": "The report lists 41 bugs",
+   "source": "rg -c '^[0-9]+\\. \\*\\*|^\\| [0-9]+ \\|' docs/slop-audit-2026-12-25.md => 41"
+  },
+  {
+   "claim": "Bug 1: deletes only touch the phone",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:61-65 at commit e57ed66 => bookmarkDao.deleteBookmark(bookmarks) ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderRepository.kt:99-102 at commit e57ed66 => folderDao.deleteFolder(folder)"
+  },
+  {
+   "claim": "Bug 1: the app has no delete in the cloud",
+   "source": "git grep -n -i 'delete' e57ed66 -- app/src/main/java/xyz/graphitenerd/tassel/service/ | rg -v '//' || echo 'no delete outside comments' => no delete outside comments"
+  },
+  {
+   "claim": "Bug 2: sign-in only downloads",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/AccountViewModel.kt:71 at commit e57ed66 => folders.syncFoldersFromCloud(onComplete = { bookmarks.syncBookmarksFromCloud() }) ; app/src/main/java/xyz/graphitenerd/tassel/screens/share/ShareViewModel.kt:159-160 at commit e57ed66 => * after its preview; signed out, or when that fails, it stays unsynced for the next sync."
+  },
+  {
+   "claim": "Bug 2: moving a bookmark uploads the bookmarks not uploaded yet, not the folders",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:259-264 at commit e57ed66 => if (moved > 0 && accountService.hasUser()) scope.launch { syncUnsyncedBookmarks() } ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:109-118 at commit e57ed66 => saveBookmarkToCloud(it)"
+  },
+  {
+   "claim": "Bug 3: folders are numbered per phone, and the number is the cloud name",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/model/Folder.kt:23 at commit e57ed66 => @PrimaryKey(autoGenerate = true) var id: Long = 0, ; app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:153-157 at commit e57ed66 => foldersRef.document(folder.id.toString()).set(folder)"
+  },
+  {
+   "claim": "Bug 4: the cloud copy is read without read mark, favorite, open count and last opened, and replaces the stored row",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:248-260 at commit e57ed66 => return Bookmark( ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:139-143 at commit e57ed66 => bookmarkDao.addBookmark(bookmark.copy(synced = true))"
+  },
+  {
+   "claim": "Bug 5: after an upload the uploaded copy is written back to the phone",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:97-102 at commit e57ed66 => bookmarkDao.addBookmark(it) ; app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:145-151 at commit e57ed66 => onSuccess(bookmark.copy(synced = true))"
+  },
+  {
+   "claim": "Bug 6: an edit keeps the uploaded mark, and a cloud copy replaces an uploaded row",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:286-293 at commit e57ed66 => stored.copy( ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:142-143 at commit e57ed66 => if (local != null && !local.synced) return@forEach"
+  },
+  {
+   "claim": "Bug 7: a failed folder read is not handled, and sign-in returns Done",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:123-132 at commit e57ed66 => .addOnSuccessListener { querySnapshot -> ; app/src/main/java/xyz/graphitenerd/tassel/screens/AccountViewModel.kt:71-72 at commit e57ed66 => LoginPhase.Done"
+  },
+  {
+   "claim": "Bug 8: the cloud store keeps nothing on the phone between runs, and a folder has no uploaded mark",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/di/NetworkModule.kt:25 at commit e57ed66 => .setPersistenceEnabled(false) ; app/src/main/java/xyz/graphitenerd/tassel/model/Folder.kt:22-26 at commit e57ed66 => data class BookmarkFolder("
+  },
+  {
+   "claim": "Bug 9: adding does not check for an existing link; the link is the key and the write replaces the row; editing checks at line 281, and sharing checks too",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:295-319 at commit e57ed66 => bookmarkRepository.saveAndSyncBookmark(bookmark) ; app/src/main/java/xyz/graphitenerd/tassel/model/Bookmark.kt:18 at commit e57ed66 => primaryKeys = [\"rawUrl\"] ; app/src/main/java/xyz/graphitenerd/tassel/data/BookmarkDao.kt:14 at commit e57ed66 => @Upsert ; app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:281 at commit e57ed66 => if (moved && bookmarkRepository.getBookmarkByUrl(url) != null) { ; app/src/main/java/xyz/graphitenerd/tassel/screens/share/ShareViewModel.kt:176-190 at commit e57ed66 => val existing = bookmarks.getBookmarkByUrl(link)"
+  },
+  {
+   "claim": "Bug 10: Select all takes the ids of every bookmark, also in Search; Undo is offered",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:198-199 at commit e57ed66 => events.send(RecentsEvent.SelectIds(bookmarkRepository.getAllBookmarkIds())) ; app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt:104-113 at commit e57ed66 => onSelectAll = { onEvent(RecentsEvent.SelectAll) } ; app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt:155-160 at commit e57ed66 => actionLabel = \"Undo\","
+  },
+  {
+   "claim": "Bug 11: Select all in a folder takes folders and bookmarks; the folder list pane shows no bookmarks",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:268-282 at commit e57ed66 => val currentBookmarks = bookmarkRepository.getBookmarksByFolderId(currentFolderId) ; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderScreen.kt:431-432 at commit e57ed66 => val bookmarks = part != FolderListPart.FOLDERS"
+  },
+  {
+   "claim": "Bug 12: a closing bracket is trimmed from a shared link",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/share/SharedLink.kt:10 at commit e57ed66 => private const val WRAPPING = \"()[]<>\\\"'“”‘’.,;:!?\" ; app/src/main/java/xyz/graphitenerd/tassel/screens/share/SharedLink.kt:24 at commit e57ed66 => .map { it.trim { c -> c in WRAPPING } }"
+  },
+  {
+   "claim": "Bug 13: a fetched title is only set while the title is blank",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:239-242 at commit e57ed66 => if (form.value.title.isBlank() && fetchedTitle != null) {"
+  },
+  {
+   "claim": "Bug 14: a folder delete is three writes, and a failure says Nothing was changed; a mixed move is two writes",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:296-318 at commit e57ed66 => folderRepository.deleteFolderById(folderId) ; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:465 at commit e57ed66 => private const val DELETE_FAILED = \"Couldn’t delete the folder. Nothing was changed. Try again.\" ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderMoves.kt:41-44 at commit e57ed66 => folders.updateFolders(foldersToMove.map { it.copy(parentId = targetId) })"
+  },
+  {
+   "claim": "Bug 15: Undo writes the bookmark without handling a failure, and a bookmark must point to an existing folder",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:220-224 at commit e57ed66 => fun addBookmarks(bookmarks: List<Bookmark>) { ; app/src/main/java/xyz/graphitenerd/tassel/model/Bookmark.kt:11-15 at commit e57ed66 => ForeignKey("
+  },
+  {
+   "claim": "Bug 16: start reads the file, then starts the library's own restore",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/appstate/AppStateSync.kt:35-39 at commit e57ed66 => seedFromFile() ; app/src/main/java/xyz/graphitenerd/tassel/data/appstate/AppStateSync.kt:39 at commit e57ed66 => stateStore.syncToDataStore(path, scope) ; javap -p -c on StateStoreKt__StateStoreKt$SyncKey$1$1.class of statestore-datastore-android 1.0.0-alpha03 (classes.jar) => invokeSuspend: DataStore.getData, FlowKt.first, Map.get, ifnull, StateStore.setState"
+  },
+  {
+   "claim": "Bug 17: an error ends the sync with a log line, and a second start does nothing",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/appstate/AppStateSync.kt:34-46 at commit e57ed66 => Log.e(\"AppStateSync\", \"The app state file could not be read or written\", e)"
+  },
+  {
+   "claim": "The test failed in 3 of 10 baseline runs and was linked to a possible race",
+   "source": "docs/test-baseline-2026-12-25.md:122 at commit e57ed66 => One: `AppStateStoreTest.stored_settings_come_back_and_unkept_state_does_not`. It passed in runs 1 to 5, 9 and 10. It failed in runs 6, 7 and 8, each time with \"Timed out waiting for 10000 ms\" while waiting for the settings file to hold the new values. The other 325 tests passed in all 10 runs. ; docs/test-baseline-2026-12-25.md:124 at commit e57ed66 => **Whether this is only a flaky test is not settled here.** Earlier work on this test found a possible real race in the app: a setting changed right after start-up can be lost. The cause was not proven and no fix was made. Do not delete the test as a mere flake before that is settled."
+  },
+  {
+   "claim": "The test starts without a file and opens the file every 20 ms",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:46-59 at commit e57ed66 => val text = File(path).takeIf { it.exists() }?.readText().orEmpty() ; app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:114-121 at commit e57ed66 => delay(20)"
+  },
+  {
+   "claim": "Windows does not let a file be replaced while it is open, seen by two audit agents with small probes; no failing run was caught",
+   "source": "node -e \"const b=require('./.ai/run/test-purge-slop-perf/audit/raw.json').bugs.filter(x=>/ATOMIC_MOVE|os\\.replace/.test(x.scenario+x.what));console.log(b.map(x=>x.scenario+' '+x.what).join(' / '))\" => stored_settings_come_back_and_unkept_state_does_not failed in 3 of 10 baseline runs (6, 7 and 8), each time at line 55. Three keys are written one after another, so there are three replacements to collide with. I ran a small Java program on this PC: Files.move with ATOMIC_MOVE and REPLACE_EXISTING onto a file held by FileInputStream throws AccessDeniedException, and works once it is closed. The okio DataStore calls FileSystem.atomicMove. I did not catch the exception inside the test itself, so the link is likely, not proven; to prove it, print ShadowLog for AppStateSync on a failure. On Linux and Android the move does not fail this way. A mend: wait on something other than opening the live file, or read a copy with delete sharing (Files.newInputStream). The test's polling can break the write that it waits for, on Windows. It opens the settings file every 20 ms while DataStore replaces that file by an atomic move. Windows refuses to replace a file that Java has open, the write throws, AppStateSync logs and stops, and the test waits 10 s and fails. / On a busy Windows PC, one of the three key writes reaches its rename while awaitUntil has the file open. The write throws, AppStateSync logs 'The app state file could not be read or written', and the test times out after 10 s. To confirm it, print ShadowLog on failure, or wait without opening the file. The likely cause of the flaky test stored_settings_come_back_and_unkept_state_does_not is the test itself, on Windows. It opens the settings file with readText() every 20 ms while DataStore replaces it by an atomic rename. Windows refuses to replace a file that another handle has open, which I confirmed with a Python os.replace probe (access denied). The failed write then ends the sync, so the values never arrive. This is not the start-up race: the file does not exist yet, so nothing is restored. I found no log of a failed run to prove it."
+  },
+  {
+   "claim": "Bug 18: every save error shows the storage text; two errors have their own text",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/AddNewBookmarkScreen.kt:168-171 at commit e57ed66 => body = \"Tassel couldn’t write to this phone’s storage. Try again.\", ; app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:431-434 at commit e57ed66 => internal const val LINK_TAKEN = \"That link is already saved as another bookmark.\""
+  },
+  {
+   "claim": "Bug 19: a missing icon or picture becomes the text null",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:424-425 at commit e57ed66 => favIcon = this.favicon.toString(),"
+  },
+  {
+   "claim": "Bug 20: java.net.URI decides which links are valid",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/LinkCheck.kt:30-33 at commit e57ed66 => val uri = runCatching { URI(url) }.getOrNull() ?: return LinkCheck.Invalid"
+  },
+  {
+   "claim": "Bug 20: java.net.URI refuses | and gives no host for an accented letter",
+   "source": "printf 'System.out.println(new java.net.URI(\"https://m\\\\u00fcnchen.de/x\").getHost());\\ntry{new java.net.URI(\"https://a.com/x|y\");}catch(Exception e){System.out.println(e.getMessage());}\\n/exit\\n' | jshell -s => ->  \bnull\r / ->  \bIllegal character in path at index 15: https://a.com/x|y\r / ->  \b"
+  },
+  {
+   "claim": "Bug 21: the folder names are read once for each search",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:91-97 at commit e57ed66 => ?: FolderSheetCopy.HOME"
+  },
+  {
+   "claim": "Bug 22: the message value is set and shown again for the same id; nothing clears it",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt:131 at commit e57ed66 => if (sentHome > 0) _undoFallback.value = UndoFallback(nextId++, sentHome) ; app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt:180-184 at commit e57ed66 => val undoFallback = recentScreenState.undoFallback"
+  },
+  {
+   "claim": "Bug 22: _undoFallback is written in one place only",
+   "source": "git grep -n '_undoFallback.value' e57ed66 -- app/src/main | wc -l => 1"
+  },
+  {
+   "claim": "Bug 23: no button stars a bookmark",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:268 at commit e57ed66 => fun toggleFavoriteStatus(bookmark: Bookmark) { ; app/src/main/java/xyz/graphitenerd/tassel/model/SmartCollection.kt:71 at commit e57ed66 => emptyBody = \"Favorites will collect here once you can star a bookmark.\""
+  },
+  {
+   "claim": "Bug 23: toggleFavoriteStatus has no caller",
+   "source": "git grep -n toggleFavoriteStatus e57ed66 -- app/src => e57ed66:app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:268:    fun toggleFavoriteStatus(bookmark: Bookmark) {"
+  },
+  {
+   "claim": "Bug 24: a failed undo is only logged",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt:134-136 at commit e57ed66 => Log.e(\"FolderMoveController\", \"undo failed\", e)"
+  },
+  {
+   "claim": "Bug 25: opening a link has no guard, in four screens",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt:317 at commit e57ed66 => context.startActivity( ; app/src/main/java/xyz/graphitenerd/tassel/screens/recents/SearchContent.kt:162 at commit e57ed66 => context.startActivity( ; app/src/main/java/xyz/graphitenerd/tassel/screens/collections/SmartCollectionScreen.kt:225 at commit e57ed66 => context.startActivity( ; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderScreen.kt:520 at commit e57ed66 => context.startActivity("
+  },
+  {
+   "claim": "Bug 26: the seven-day limit is computed once when the list is made",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:172 at commit e57ed66 => val sevenDaysAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7); ; app/src/main/java/xyz/graphitenerd/tassel/model/SmartCollection.kt:51 at commit e57ed66 => title = \"This week\","
+  },
+  {
+   "claim": "Bug 27: marking splits the query into words; the search uses the whole text",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/search/SearchText.kt:23-30 at commit e57ed66 => val found = searchTerms(query).flatMap { term -> ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:39 at commit e57ed66 => bookmarkDao.observeSearch(\"%\" + escapeLike(query.trim()) + \"%\", limit)"
+  },
+  {
+   "claim": "Bug 28: the share sheet drops the folder sheet when it is not visible",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/share/ShareSheet.kt:85 at commit e57ed66 => if (sheet.visible) {"
+  },
+  {
+   "claim": "Bug 29: closing empties the state while the sheet still slides away",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderBottomSheet.kt:101-109 at commit e57ed66 => sheetState.hide() ; app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderSheetController.kt:211-214 at commit e57ed66 => _state.value = FolderSheetUiState()"
+  },
+  {
+   "claim": "Bug 30: cancel clears the return mode, and a finished create then closes the sheet",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderSheetController.kt:138-145 at commit e57ed66 => _state.update { it.copy(mode = it.returnMode, returnMode = null, create = null) } ; app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderSheetController.kt:181-183 at commit e57ed66 => dismiss()"
+  },
+  {
+   "claim": "Bug 31: the text always says bookmarks",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderSheetModel.kt:204 at commit e57ed66 => else -> \"Move the bookmarks into $here itself, or make a folder in it.\""
+  },
+  {
+   "claim": "Bug 32: the bookmarks pane uses the text for an empty folder",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderScreen.kt:450-457 at commit e57ed66 => title = FolderSheetCopy.foldersEmptyTitle(here), ; app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderSheetModel.kt:263-264 at commit e57ed66 => if (here.id == HOME_FOLDER_ID) \"Nothing filed yet\" else \"Nothing in ${here.label} yet\""
+  },
+  {
+   "claim": "Bug 33: without a host the whole address is used, and the path is added again",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/BookmarkCard.kt:206-223 at commit e57ed66 => return host + path ; app/src/main/java/xyz/graphitenerd/tassel/ui/BookmarkCard.kt:222 at commit e57ed66 => return host?.removePrefix(\"www.\")?.takeIf { it.isNotBlank() } ?: raw"
+  },
+  {
+   "claim": "Bug 34: the collection screen model exposes only the sheet of the move",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/collections/SmartCollectionViewModel.kt:68-70 at commit e57ed66 => val folderSheet = mover.sheet"
+  },
+  {
+   "claim": "Bug 34: the collection screens name no undo of a move",
+   "source": "git grep -n -i 'lastMove\\|undoMove' e57ed66 -- app/src/main/java/xyz/graphitenerd/tassel/screens/collections || echo 'none' => none"
+  },
+  {
+   "claim": "Bug 35: the page is downloaded by the app and by the library extension, with a malformed range",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt:17-20 at commit e57ed66 => val htmlMetadata = with(HtmlMetadataUnfurlerExtension()) { ; app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt:54 at commit e57ed66 => .header(\"Range\", \"bytes=0-32_768\")"
+  },
+  {
+   "claim": "Bug 36: a local file is packed into local builds",
+   "source": "unzip -l on a local build, names of the entries only => the file is in the list"
+  },
+  {
+   "claim": "Bug 36: git ignores the file, so a CI build does not have it",
+   "source": ".gitignore:20 at commit e57ed66 => the line that ignores the file"
+  },
+  {
+   "claim": "Bug 37: these secrets exist (names only)",
+   "source": "gh secret list | awk '{print $1}' => KEYSTORE_FILE / KEYSTORE_PASSWORD / SIGNING_KEY_ALIAS / SIGNING_KEY_PASSWORD"
+  },
+  {
+   "claim": "Bug 37: the workflow stops without its secret, uses other signing names, and leaves out an unsigned APK",
+   "source": ".github/workflows/manual-release.yml:76-79 at commit e57ed66 => exit 1 ; .github/workflows/manual-release.yml:50 at commit e57ed66 => B64: ${{ secrets.SIGNING_STORE_FILE_B64 }} ; .github/workflows/manual-release.yml:100 at commit e57ed66 => APK=$(find . -type f -path \"*/build/outputs/apk/*elease/*.apk\" ! -name \"*-unsigned.apk\" ! -name \"*-unaligned.apk\" | head -n1)"
+  },
+  {
+   "claim": "Bug 38: the version is fixed, and the build gets no version",
+   "source": "app/build.gradle:66-67 at commit e57ed66 => versionCode = 1 ; .github/workflows/manual-release.yml:92 at commit e57ed66 => ./gradlew --no-daemon clean assembleRelease bundleRelease"
+  },
+  {
+   "claim": "Bug 39: the checkout names no pull request; the comment goes to the typed number",
+   "source": ".github/workflows/pr_check.yml:24-25 at commit e57ed66 => uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 ; .github/workflows/pr_check.yml:100 at commit e57ed66 => PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}"
+  },
+  {
+   "claim": "Bug 40: a list is compared with a set, and the wait ends after five seconds",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:344 at commit e57ed66 => val selection = awaitState(viewModel.selection) { it.folders == listOf(id) } ; app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:357 at commit e57ed66 => val deadline = System.nanoTime() + 5_000_000_000L ; app/src/test/java/xyz/graphitenerd/tassel/FolderMoveUndoTest.kt:183 at commit e57ed66 => awaitRecents(vm) { it.selectedBookmarks == listOf(101L, 102L) }"
+  },
+  {
+   "claim": "Bug 40: the selection is a set; three tests of FolderViewModelTest and one of FolderMoveUndoTest wait",
+   "source": "node -e \"const v=require('./docs/test-verdicts-2026-12-25.json');const x=v.filter(x=>/Set with a List/.test(x.reason));console.log(x.length,x.map(x=>x.test).join(', '))\" => 4 recents_shows_the_move_then_undo_puts_each_bookmark_back, undoing_a_delete_restores_the_folder_under_its_parent_with_its_bookmarks, deleting_a_folder_moves_its_bookmarks_and_subfolders_up_and_undo_puts_them_back, undoing_the_delete_of_an_empty_folder_changes_no_other_folder"
+  },
+  {
+   "claim": "Bug 41: the style check reads only src/main/java and src/test/java",
+   "source": "buildscripts/detekt.gradle:11 at commit e57ed66 => def detektInputs = [\"src/main/java\", \"src/test/java\"].findAll { file(it).exists() }"
+  },
+  {
+   "claim": "Bug 41: three Kotlin files are outside those folders",
+   "source": "git ls-files '*.kt' | rg -v 'src/(main|test)/java/' => app/src/androidTest/java/xyz/graphitenerd/tassel/DatabaseTests.kt / app/src/androidTest/java/xyz/graphitenerd/tassel/ExampleInstrumentedTest.kt / benchmark/src/profileGen/java/com/github/jayteealao/benchmark/BaselineProfileGenerator.kt"
+  },
+  {
+   "claim": "48 agents: 27 read all 206 files, 4 searched across files, 17 tried to prove each finding needed",
+   "source": ".ai/run/test-purge-slop-perf/orchestrate/task-12.md:32 => An audit by 48 agents is finished: 27 read all 206 files in full, 4 searched across files, 17 tried to prove each finding needed."
+  },
+  {
+   "claim": "Five findings are left to the test list",
+   "source": "node -e \"const u=new Set(require('./docs/slop-audit-2026-12-25.json').flatMap(r=>r.raw));console.log(require('./.ai/run/test-purge-slop-perf/audit/raw.json').findings.filter(f=>!u.has(f.id)).map(f=>f.id+' '+f.file.split('/').pop()+':'+f.startLine).join(', '))\" => F040 DatabaseTests.kt:1, F041 DatabaseTests.kt:48, F232 FolderBottomSheetTest.kt:193, F239 FolderViewModelTest.kt:244, F241 NavChromeTest.kt:125"
+  },
+  {
+   "claim": "A script found the quoted text of every place in its file",
+   "source": "node .ai/run/test-purge-slop-perf/harness/check-slop.mjs | tail -1 => undefended-left: 229"
+  }
+ ]
+}
