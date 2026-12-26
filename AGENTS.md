@@ -113,4 +113,16 @@ them.
   which have an older backlog and don't gate CI.
 - The owner's PC is Windows x86_64 with Java 21, where apksim and `asim` don't run.
 - `:benchmark` needs a real device, so its numbers are always "Not verified" here.
-- Never use `android-simulator remote` or `start --server`: both use a hosted service.
+- android-simulator 1.31.0 is installed on the owner's PC. Run `android-simulator` from Git Bash or
+  PowerShell. The command in `~/.local/bin` is a wrapper: it gives the tool a short PATH, because a long
+  one passes the Windows command-line limit ("CreateProcess error=206" or "Connection reset"). Never
+  start the tool's own `bin/android-simulator` or `.bat`.
+- Give each agent its own session, on every command:
+  `android-simulator start --session <name> --timeout 300000 "$APK"`, then `cmd`, `logs` and `stop` with
+  the same `--session <name>`. A start takes 7 seconds to 3 minutes. Run two sessions at most, and none
+  while something is being timed.
+- For a screenshot on Windows, give an absolute Windows path with forward slashes, for example
+  `C:/.../screen.png`, not `/tmp`.
+- Never use `android-simulator remote` or `--server`: both use a hosted service. The wrapper blocks
+  them. A debug APK built on the owner's PC can hold local files that are not in git, so never
+  upload or share one.
