@@ -1,15 +1,7 @@
 {
  "claims": [
   {
-   "claim": "liftoff StripesTest.kt asserts Mustard.value against Mustard.value; the commit that added it names Claude as co-author",
-   "source": "https://github.com/corporealshift/liftoff/commit/5d2b82c91a13618822f47c3325919c7af8f2a8fb"
-  },
-  {
    "claim": "liftoff PR 84 replaced the theme tests that cannot fail",
-   "source": "https://github.com/corporealshift/liftoff/pull/84"
-  },
-  {
-   "claim": "Kotlin assert() only throws under -ea",
    "source": "https://github.com/corporealshift/liftoff/pull/84"
   },
   {
@@ -23,10 +15,6 @@
   {
    "claim": "enclave ModelTypeTest has 14 checks of an enum name against its own text",
    "source": "https://github.com/shippopotamuslabs/enclave/pull/67"
-  },
-  {
-   "claim": "The commit that added enclave ChatRepositoryTest and ModelTypeTest names Cursor as co-author",
-   "source": "https://github.com/shippopotamuslabs/enclave/commit/4e158a029921911aa87531017b82332bbf3db260"
   },
   {
    "claim": "ThystTV PR 207 removed a test exercising only Kotlin compiler-generated data class copy/equals",
@@ -113,24 +101,8 @@
    "source": "https://github.com/Lucosec/sintonia-iptv/pull/1"
   },
   {
-   "claim": "In pale-blue-kmp-core, runCatching around the request turned a cancelled coroutine into a failed request",
-   "source": "https://github.com/PaleBlueApps/pale-blue-kmp-core/pull/18"
-  },
-  {
    "claim": "PoolTrack PR 289 merged two MonthDay builders and two copies of METERS_PER_KM, and removed recordSwimDuration, which only tests used",
    "source": "https://github.com/SamiPr0/PoolTrack/pull/289"
-  },
-  {
-   "claim": "PoolTrack MonthModel.kt builds MonthDay twice; the commit names Claude as co-author",
-   "source": "https://github.com/SamiPr0/PoolTrack/commit/2da041cc0a624c9e842cd86f0ac08f00aa24b515"
-  },
-  {
-   "claim": "Every commit of PoolTrack MonthModel.kt names Claude as co-author",
-   "source": "gh api \"repos/SamiPr0/PoolTrack/commits?path=app/src/main/java/com/github/se/pooltrack/ui/history/heatmap/MonthModel.kt\" --jq '.[].commit.message' => Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
-  },
-  {
-   "claim": "Every commit of PoolTrack MonthModel.kt names Claude as co-author",
-   "source": "gh api \"repos/SamiPr0/PoolTrack/commits?path=app/src/main/java/com/github/se/pooltrack/ui/history/heatmap/month/MonthModel.kt\" --jq '.[].commit.message' => Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>"
   },
   {
    "claim": "The PoolTrack commit that added recordSwimDuration names Claude as co-author",
@@ -157,24 +129,12 @@
    "source": "https://github.com/rom-orlovich/groote-ai/commit/2bf452de0ba2ae510b9a5659bcc50413803213fa"
   },
   {
-   "claim": "A study of build files that agents changed counts 97 wildcard versions, its most common smell",
-   "source": "https://arxiv.org/html/2601.16839v1"
-  },
-  {
-   "claim": "LexiMind PR 41 deleted 9 MB of unused data and a page that repeated others",
-   "source": "https://github.com/OliverPerrin/LexiMind/pull/41"
-  },
-  {
    "claim": "The oh-my-openagent test table asks for a mutation of the app code as proof that a test is junk",
    "source": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/packages/shared-skills/skills/programming/references/testing/junk-classes.md"
   },
   {
    "claim": "The Roborazzi verify task compares the screenshots with the goldens",
    "source": ".github/workflows/android_build.yml:55"
-  },
-  {
-   "claim": "FakeRepository.kt holds a fake of the repository",
-   "source": "app/src/test/java/xyz/graphitenerd/tassel/FakeRepository.kt:39"
   },
   {
    "claim": "CloudBookmarkMappingTest.kt tests how cloud data maps to a bookmark",
@@ -275,6 +235,186 @@
   {
    "claim": "Work that touches billing, auth, migrations or deleting data waits for the owner (D-005)",
    "source": ".ai/run/test-purge-slop-perf/orchestrate/task-4.md:22"
+  },
+  {
+   "claim": "liftoff StripesTest.kt asserts Mustard.value against Mustard.value; the squash commit names Claude as co-author",
+   "source": "https://github.com/corporealshift/liftoff/commit/5d2b82c91a13618822f47c3325919c7af8f2a8fb"
+  },
+  {
+   "claim": "The liftoff branch commit that wrote that line names no agent (LLM link: not shown)",
+   "source": "https://github.com/corporealshift/liftoff/commit/7b8f5cf94a303eb8a90ac124fb8646cac182fc12"
+  },
+  {
+   "claim": "enclave ChatRepositoryTest with FakeChatRepository: the commit that first added it names no agent (LLM link: not shown)",
+   "source": "https://github.com/shippopotamuslabs/enclave/commit/c2c3bdfdfca5f0474e54006b55ae9d79e662e7b9"
+  },
+  {
+   "claim": "enclave ModelTypeTest, assertEquals(\"VISION\", ModelType.VISION.name): the commit that first added it names no agent (LLM link: not shown)",
+   "source": "https://github.com/shippopotamuslabs/enclave/commit/2b8d58d54e7931aaebe6643e51afa873e75d237d"
+  },
+  {
+   "claim": "ThystTV copy(profileImageURL) test: the commit that first added it names no agent (LLM link: not shown)",
+   "source": "https://github.com/tzii/ThystTV/commit/7061795eae34392cc8928e80f40b4e38ff6f61cf"
+  },
+  {
+   "claim": "beevibe key test, on its branch before the squash: the commit that first added it names Claude as co-author (LLM link: shown)",
+   "source": "https://github.com/beevibe-ai/beevibe/commit/7e21a63eb7418d844fa01b190707aaa5c2bd7016"
+  },
+  {
+   "claim": "beevibe DEFAULT_TASK_CAP test, on its branch before the squash: the commit that first added it names Claude as co-author (LLM link: shown)",
+   "source": "https://github.com/beevibe-ai/beevibe/commit/60027446706930eec9e4965283fc4e016360cf51"
+  },
+  {
+   "claim": "hayzen brightspaceOf, in an earlier commit of the same day: the commit that first added it names Claude as co-author (LLM link: shown)",
+   "source": "https://github.com/omaribrahim6/hayzen/commit/99128904243759b3dffa7b20984ff3b0bfb65fbd"
+  },
+  {
+   "claim": "neonink legacySession: the commit that first added it names no agent (LLM link: not shown)",
+   "source": "https://github.com/pandemicsyn/neonink/commit/6585d06101e92440fb32e8f7649b30a64ad47890"
+  },
+  {
+   "claim": "async_wallpaper AndroidWallpaperApiPolicy, the pre-Android 7 code: the commit that first added it names no agent (LLM link: not shown)",
+   "source": "https://github.com/codenameakshay/async_wallpaper/commit/bc6eed032ab07fc5b57282caad8ee65b4580352f"
+  },
+  {
+   "claim": "sintonia-iptv plain Base64 fallback: the commit that first added it names no agent (LLM link: not shown)",
+   "source": "https://github.com/Lucosec/sintonia-iptv/commit/7bce45bb35221d29b859c006fc52f8cdc5e6f028"
+  },
+  {
+   "claim": "pale-blue-kmp-core runCatching { client.request(httpRequest) }: the commit that first added it names no agent (LLM link: not shown)",
+   "source": "https://github.com/PaleBlueApps/pale-blue-kmp-core/commit/4667b5a588b42093c601991f80bbf417eba5712e"
+  },
+  {
+   "claim": "pale-blue-kmp-core PR 18, open when read, proposes a fix: runCatching around the request turns a cancelled coroutine into a failed request",
+   "source": "https://github.com/PaleBlueApps/pale-blue-kmp-core/pull/18"
+  },
+  {
+   "claim": "The magnet catch later became an empty catch {}",
+   "source": "https://github.com/SCD-24/magnet/commit/561f2b561efe57bc21a1dd8850da62dfff33ff17"
+  },
+  {
+   "claim": "PoolTrack, first MonthDay copy: the commit that first added it names Claude as co-author (LLM link: shown)",
+   "source": "https://github.com/SamiPr0/PoolTrack/commit/d6ae78033513c8cd4f3880e9d02c3f8c4ec59178"
+  },
+  {
+   "claim": "PoolTrack, second MonthDay copy: the commit that first added it names Claude as co-author (LLM link: shown)",
+   "source": "https://github.com/SamiPr0/PoolTrack/commit/3ee69459d976ce3cfe55121d55f4f1a9338d9305"
+  },
+  {
+   "claim": "PoolTrack, first METERS_PER_KM copy: the commit that first added it names Claude as co-author (LLM link: shown)",
+   "source": "https://github.com/SamiPr0/PoolTrack/commit/40df69316e39d13d1178cd53166781e194d285d0"
+  },
+  {
+   "claim": "PoolTrack, second METERS_PER_KM copy: the commit that first added it names Claude as co-author (LLM link: shown)",
+   "source": "https://github.com/SamiPr0/PoolTrack/commit/00c949dfc195216db7b239810f1714c331af21a4"
+  },
+  {
+   "claim": "PoolTrack kept recordSwimDuration in an interface, two repositories and a fake, with tests of its own",
+   "source": "git grep -n recordSwimDuration 9a1c0e164f66ac2938c0385a22e9d88e0e346edb (clone of SamiPr0/PoolTrack) => app/src/test/java/com/github/se/pooltrack/utils/FakeEntryRepository.kt:33:  override suspend fun recordSwimDuration(entry: Entry, durationMillis: Long) {"
+  },
+  {
+   "claim": "sceneview aliases androidx-media3-exoplayer, androidx-media3-ui, kotlin-gradlePlugin and android-gradlePlugin: the commit that first added it names Claude as co-author (LLM link: shown)",
+   "source": "https://github.com/sceneview/sceneview/commit/e913680cd1a54e80f17ba3468c2aff2c0736e3b9"
+  },
+  {
+   "claim": "sceneview aliases publish-gradlePlugin and detekt-gradlePlugin: the commit that first added it names Claude as co-author (LLM link: shown)",
+   "source": "https://github.com/sceneview/sceneview/commit/efc8dad8d97c4b2593708b02498f4adf12d3206d"
+  },
+  {
+   "claim": "sceneview alias androidx-compose-ui-text-google-fonts: the commit that first added it names Claude as co-author (LLM link: shown)",
+   "source": "https://github.com/sceneview/sceneview/commit/390d7fc5da2c1821b9c658aa9e78db8ef3c451e6"
+  },
+  {
+   "claim": "classroom-widgets action outputs, on their branch before the squash: the commit that first added it names the agent Amp as author, with its thread (LLM link: shown)",
+   "source": "https://github.com/tinkertanker/classroom-widgets/commit/94c3bf39850885d80ab00e30a7f687526d2e7b66"
+  },
+  {
+   "claim": "groote-ai continue-on-error on lint and type check, one commit earlier: the commit that first added it names Claude as author (LLM link: shown)",
+   "source": "https://github.com/rom-orlovich/groote-ai/commit/d96d14414d75fb24896096dfd445803b2d2ded1a"
+  },
+  {
+   "claim": "recstar buildkonfig version \"+\": the commit that first added it names no agent (LLM link: not shown)",
+   "source": "https://github.com/sdercolin/recstar/commit/3d6dbfd7400a52f8cd150e691e3af435d7daf1e7"
+  },
+  {
+   "claim": "recstar pinned it because \"+\" resolved to a release that requires Gradle 8.14, which breaks the build on Gradle 8.7",
+   "source": "https://github.com/sdercolin/recstar/commit/227e44312ead0b7d0ce8964fcb71c9be2abe5c00"
+  },
+  {
+   "claim": "A study of build files that agents changed counts 97 wildcard versions (\"+\" or \"*\"), its most common smell",
+   "source": "https://arxiv.org/html/2601.16839v1"
+  },
+  {
+   "claim": "LexiMind PR 41 says it deletes 9 MB of unused data and \"an unread November 2025 tokenizer (6.6 MB)\"",
+   "source": "https://github.com/OliverPerrin/LexiMind/pull/41"
+  },
+  {
+   "claim": "LexiMind PR 41 deletes artifacts/tokenizer.json, of 6.6 MB",
+   "source": "git ls-tree -l 8004df1681823b121db570a49cdd4f8ba07b166f artifacts/tokenizer.json (clone of OliverPerrin/LexiMind; the file is absent at refs/pull/41/head) => 6613092\tartifacts/tokenizer.json"
+  },
+  {
+   "claim": "LexiMind artifacts/tokenizer.json: the commit that first added it names no agent (LLM link: not shown)",
+   "source": "https://github.com/OliverPerrin/LexiMind/commit/37769a519ea6c223eab5fac8a782200238aab7c9"
+  },
+  {
+   "claim": "Kotlin assert() throws only when assertions are on through the JVM option -ea",
+   "source": "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/assert.html"
+  },
+  {
+   "claim": "Gradle's Test task has enableAssertions true by default with the java plugin",
+   "source": "https://docs.gradle.org/current/dsl/org.gradle.api.tasks.testing.Test.html"
+  },
+  {
+   "claim": "FakeRepository.kt holds a fake of the bookmark and folder repositories",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/FakeRepository.kt:39"
+  },
+  {
+   "claim": "FakeRepository feeds a real AccountViewModel",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/AccountViewModelTest.kt:62"
+  },
+  {
+   "claim": "FakeRepository feeds a real FolderViewModel",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:44"
+  },
+  {
+   "claim": "app/schemas holds the Room schemas of versions 1 to 4",
+   "source": "git ls-files app/schemas => app/schemas/xyz.graphitenerd.tassel.data.AppDatabase/4.json"
+  },
+  {
+   "claim": "Room writes its schemas to app/schemas",
+   "source": "app/build.gradle:141"
+  },
+  {
+   "claim": "AppStateSync.kt rethrows CancellationException before a broad catch",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/appstate/AppStateSync.kt:40"
+  },
+  {
+   "claim": "A cancelled coroutine throws CancellationException, so a broad catch must let it through",
+   "source": "https://developer.android.com/kotlin/coroutines/coroutines-best-practices"
+  },
+  {
+   "claim": "Room requires a DAO to be an interface or an abstract class",
+   "source": "https://developer.android.com/training/data-storage/room/accessing-data"
+  },
+  {
+   "claim": "Hilt binds an interface through a module with an abstract @Binds function",
+   "source": "https://developer.android.com/training/dependency-injection/hilt-android"
+  },
+  {
+   "claim": "Dagger requires an @AssistedFactory type with an abstract method",
+   "source": "https://dagger.dev/dev-guide/assisted-injection"
+  },
+  {
+   "claim": "pr_check.yml comments the build result on the pull request in a later step",
+   "source": ".github/workflows/pr_check.yml:100"
+  },
+  {
+   "claim": "The app has R8 keep rules in proguard-rules.pro",
+   "source": "app/proguard-rules.pro:25"
+  },
+  {
+   "claim": "The app has a baseline profile",
+   "source": "git ls-files app/src/main/baseline-prof.txt => app/src/main/baseline-prof.txt"
   }
  ]
 }

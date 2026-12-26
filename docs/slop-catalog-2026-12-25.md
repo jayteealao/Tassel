@@ -9,10 +9,9 @@ it is junk. If you are not sure, report it as "unsure". Do not delete it.
 **How the examples were chosen.** Each one is public code that I opened. "LLM link" says how we know that a
 model had a part in it:
 
-- **shown**: the commit that added the code (or, where noted, every commit of the file) names a coding agent
-  as co-author.
-- **not shown**: a cleanup called the code slop or dead, or fixed it as a bug, but nothing public says who
-  wrote it.
+- **shown**: the commit that first added the code names a coding agent, as author or co-author.
+- **not shown**: a cleanup called the code slop or dead, or fixed it as a bug, but the commit that first added
+  it names no agent.
 
 Code people wrote can hold the same junk, so judge the code, never its author.
 
@@ -30,8 +29,9 @@ that it has just set.
 assertEquals("Second band color should be Mustard", Mustard.value, Mustard.value)
 ```
 [liftoff `StripesTest.kt`](https://github.com/corporealshift/liftoff/commit/5d2b82c91a13618822f47c3325919c7af8f2a8fb),
-replaced in [PR 84](https://github.com/corporealshift/liftoff/pull/84). LLM link: shown (Claude).
-The weak cousin checks only that a value exists. In a
+replaced in [PR 84](https://github.com/corporealshift/liftoff/pull/84). LLM link: not shown. That squash commit
+names Claude, but the [branch commit](https://github.com/corporealshift/liftoff/commit/7b8f5cf94a303eb8a90ac124fb8646cac182fc12)
+that wrote the line names no agent. The weak cousin checks only that a value exists. In a
 [study of eight agent-assisted repos](https://arxiv.org/html/2612.22284), 15–30% of the Python tests were
 weak in this way.
 
@@ -42,8 +42,8 @@ The behaviour that it checks lives in the test double, so no app code runs.
 class ChatRepositoryTest { private lateinit var chatRepository: FakeChatRepository
 ```
 [enclave PR 67](https://github.com/shippopotamuslabs/enclave/pull/67) deleted it: "no production
-ChatRepository implementation was ever exercised". LLM link: shown
-([Cursor](https://github.com/shippopotamuslabs/enclave/commit/4e158a029921911aa87531017b82332bbf3db260)).
+ChatRepository implementation was ever exercised". LLM link: not shown
+([first commit](https://github.com/shippopotamuslabs/enclave/commit/c2c3bdfdfca5f0474e54006b55ae9d79e662e7b9)).
 
 ### SLOP-TYPES: a test that repeats what the types prove
 It checks an enum name, a constructor argument or a data-class getter against the text of its declaration.
@@ -51,8 +51,8 @@ It checks an enum name, a constructor argument or a data-class getter against th
 ```kotlin
 assertEquals("VISION", ModelType.VISION.name)   // and 13 more like it
 ```
-[enclave PR 67](https://github.com/shippopotamuslabs/enclave/pull/67), `ModelTypeTest`. LLM link: shown
-(Cursor, same commit as above).
+[enclave PR 67](https://github.com/shippopotamuslabs/enclave/pull/67), `ModelTypeTest`. LLM link: not
+shown ([first commit](https://github.com/shippopotamuslabs/enclave/commit/2b8d58d54e7931aaebe6643e51afa873e75d237d)).
 
 ### SLOP-FRAMEWORK: a test of the language, library or framework
 It would only fail if Kotlin, Room, Compose or Hilt were broken.
@@ -61,9 +61,10 @@ It would only fail if Kotlin, Room, Compose or Hilt were broken.
 assertEquals(offline, offline.copy(profileImageURL = offline.profileImageURL))
 ```
 [ThystTV PR 207](https://github.com/tzii/ThystTV/pull/207): "exercising only Kotlin compiler-generated
-`data class copy/equals`". LLM link: not shown. An example with a shown link (Claude), in TypeScript:
-[beevibe](https://github.com/beevibe-ai/beevibe/commit/6e030c0da1da5e116affb4289fa413519aeb6fa7) builds the
-same key twice and asserts `toEqual`; [PR 516](https://github.com/beevibe-ai/beevibe/pull/516) proposed to
+`data class copy/equals`". LLM link: not shown
+([first commit](https://github.com/tzii/ThystTV/commit/7061795eae34392cc8928e80f40b4e38ff6f61cf)).
+An example with a shown link (Claude), in TypeScript: [beevibe](https://github.com/beevibe-ai/beevibe/commit/6e030c0da1da5e116affb4289fa413519aeb6fa7)
+builds the same key twice and asserts `toEqual`; [PR 516](https://github.com/beevibe-ai/beevibe/pull/516) proposed to
 remove it.
 
 ### SLOP-GONE: a test that a removed feature is gone
@@ -146,9 +147,11 @@ Shims, aliases, fallbacks or old readers for a version, format or caller that do
 let legacySession: String?
 ```
 [neonink PR 182](https://github.com/pandemicsyn/neonink/pull/182) removed it: git history showed it
-"to have never been written by any shipped build". LLM link: not shown. In Kotlin,
+"to have never been written by any shipped build". LLM link: not shown
+([first commit](https://github.com/pandemicsyn/neonink/commit/6585d06101e92440fb32e8f7649b30a64ad47890)). In Kotlin,
 [async_wallpaper PR 65](https://github.com/codenameakshay/async_wallpaper/pull/65) removed "pre-Android 7
-code that can never run with `minSdk 24`". LLM link: not shown.
+code that can never run with `minSdk 24`". LLM link: not shown
+([first commit](https://github.com/codenameakshay/async_wallpaper/commit/bc6eed032ab07fc5b57282caad8ee65b4580352f)).
 
 ### SLOP-IMPOSSIBLE: handling for a case that cannot happen
 A null check, branch, default or `catch` for a state that the types, the caller or an earlier check rule out.
@@ -174,10 +177,12 @@ A failure becomes an empty value, a default or silence, and nobody can see it.
 
 - **A silent unsafe fallback.** When encryption failed, the credential was stored as plain Base64:
   `catch (_: Throwable) { PREFIX_PLAIN + Base64.encodeToString(…) }`
-  ([sintonia-iptv PR 1](https://github.com/Lucosec/sintonia-iptv/pull/1)).
+  ([first commit](https://github.com/Lucosec/sintonia-iptv/commit/7bce45bb35221d29b859c006fc52f8cdc5e6f028), removed in
+  [PR 1](https://github.com/Lucosec/sintonia-iptv/pull/1)).
 - **A swallowed cancellation.** `return runCatching { client.request(httpRequest) }` turns a cancelled
   coroutine into a failed request
-  ([pale-blue-kmp-core PR 18](https://github.com/PaleBlueApps/pale-blue-kmp-core/pull/18)).
+  ([first commit](https://github.com/PaleBlueApps/pale-blue-kmp-core/commit/4667b5a588b42093c601991f80bbf417eba5712e);
+  [PR 18](https://github.com/PaleBlueApps/pale-blue-kmp-core/pull/18) proposed a fix).
 
 ### SLOP-DUP: the same logic written several times
 A second copy of a helper, constant, query, mapping or test setup. The copies often look different but do the
@@ -187,8 +192,9 @@ same thing.
 MonthDay(date = date, count = count, level = intensityLevel(count, maxCount), isToday = date == today, …)
 ```
 Built twice in one file of PoolTrack; [PR 289](https://github.com/SamiPr0/PoolTrack/pull/289) made one
-`monthDay()`, and also joined two copies of `METERS_PER_KM`. LLM link: shown (Claude, every commit of
-[the file](https://github.com/SamiPr0/PoolTrack/commit/2da041cc0a624c9e842cd86f0ac08f00aa24b515)). In a
+`monthDay()`, and also joined two copies of `METERS_PER_KM`. LLM link: shown (Claude, in the commits of
+the [first](https://github.com/SamiPr0/PoolTrack/commit/d6ae78033513c8cd4f3880e9d02c3f8c4ec59178) and the
+[second](https://github.com/SamiPr0/PoolTrack/commit/3ee69459d976ce3cfe55121d55f4f1a9338d9305) copy). In a
 [study of agent pull requests](https://arxiv.org/html/2601.21276v1), the redundancy score of agents was 1.87
 times that of people.
 
@@ -203,7 +209,10 @@ Kept in an interface, two repositories and a fake, with tests of its own, until
 [PoolTrack PR 289](https://github.com/SamiPr0/PoolTrack/pull/289). LLM link: shown
 ([Claude](https://github.com/SamiPr0/PoolTrack/commit/02df04c4ad2f4f8868c91d1f379eb8ebc3e342e1)). In Gradle,
 [sceneview PR 5608](https://github.com/sceneview/sceneview/pull/5608) removed seven aliases of
-`libs.versions.toml` that no build file read. LLM link: not shown.
+`libs.versions.toml` that no build file read. LLM link: shown (Claude, in the
+[three](https://github.com/sceneview/sceneview/commit/e913680cd1a54e80f17ba3468c2aff2c0736e3b9)
+[adding](https://github.com/sceneview/sceneview/commit/efc8dad8d97c4b2593708b02498f4adf12d3206d)
+[commits](https://github.com/sceneview/sceneview/commit/390d7fc5da2c1821b9c658aa9e78db8ef3c451e6)).
 
 ### SLOP-OPTION: an option that nobody sets
 A parameter, flag, input, output or config key that has one value everywhere, or that nobody reads.
@@ -218,7 +227,7 @@ A CI action of
 [PR 323](https://github.com/tinkertanker/classroom-widgets/pull/323) removed the "unused composite-action
 `outputs:`". LLM link: shown (an Amp agent thread).
 
-## Build and CI
+## Build, CI and files
 
 ### SLOP-GATE: a check that cannot stop anything
 The step runs and shows green, whatever it finds. This is the CI form of `SLOP-NOFAIL`.
@@ -231,15 +240,28 @@ in its publish workflow. LLM link: shown (Claude). Also
 [groote-ai](https://github.com/rom-orlovich/groote-ai/commit/2bf452de0ba2ae510b9a5659bcc50413803213fa), by
 Claude: `continue-on-error: true` on lint, type check and test jobs.
 
-## Kinds with thinner proof
+### SLOP-BUILD: a loose or repeated version in a build file
+A wildcard version, or a version typed in a module instead of the catalog. The build can change or break
+although nobody changed the code.
 
-- **SLOP-BUILD, loose or old versions in build files.** A
-  [study of build files that agents changed](https://arxiv.org/html/2601.16839v1) counts 97 wildcard versions
-  (`+` or `*`), its most common smell. It shows no code of one, and I found no other published example, so
-  there is none here.
-- **SLOP-FILES, files that nothing reads.**
-  [LexiMind PR 41](https://github.com/OliverPerrin/LexiMind/pull/41) deleted 9 MB of unused data and a page
-  that repeated others. LLM link: not shown.
+```kotlin
+id("com.codingfeline.buildkonfig") version "+"
+```
+[recstar](https://github.com/sdercolin/recstar/commit/3d6dbfd7400a52f8cd150e691e3af435d7daf1e7),
+pinned in [a later fix](https://github.com/sdercolin/recstar/commit/227e44312ead0b7d0ce8964fcb71c9be2abe5c00):
+"+" had come to mean a release that the project's Gradle could not run. LLM link: not shown. Agents do add these: a
+[study of build files that agents changed](https://arxiv.org/html/2601.16839v1) counts 97 wildcard versions,
+its most common smell.
+
+### SLOP-FILES: a file that nothing reads
+A report, copy, log or data file that no build, test or page uses.
+
+```text
+deleted: artifacts/tokenizer.json   (6.6 MB)
+```
+[LexiMind PR 41](https://github.com/OliverPerrin/LexiMind/pull/41): its description calls this "an unread November 2025
+tokenizer", part of "9 MB of unused data". The proof is that description and the list of deleted files. LLM
+link: not shown ([first commit](https://github.com/OliverPerrin/LexiMind/commit/37769a519ea6c223eab5fac8a782200238aab7c9)).
 
 ---
 
@@ -250,7 +272,7 @@ examples, not a full list.
 
 | Key | Signs in Kotlin, Gradle and CI | Keep: it looks like this but is needed |
 |---|---|---|
-| SLOP-NOFAIL | No `assert…`, `verify` or `fail`; both sides are the same expression; the expected value is computed with the app's own function; only `assertNotNull`; an assertion in a callback that may never run; Kotlin `assert()`, which only throws under `-ea`. | A test whose point is "does not throw", when its name says so. `assertNotNull` before stronger checks. A screenshot test: the Roborazzi verify task compares it, not an `assert`. |
+| SLOP-NOFAIL | No `assert…`, `verify` or `fail`; both sides are the same expression; the expected value is computed with the app's own function; only `assertNotNull`; an assertion in a callback that may never run; Kotlin `assert()` run without `-ea`, where it never throws. Gradle's test task sets `-ea` by default, so there such a test can work. | A test whose point is "does not throw", when its name says so. `assertNotNull` before stronger checks. A screenshot test: the Roborazzi verify task compares it, not an `assert`. |
 | SLOP-FAKE | The subject of the test is a `Fake…` or a mock; the mock returns the value that is then asserted. | Fakes used as input to a real ViewModel (`FakeRepository.kt`). A fake at a true edge: network, clock, account. |
 | SLOP-TYPES | `X.name == "X"`; build an object, read the same field back; `is` checks that the compiler already did. | Names and shapes that leave the app: Room columns, Firestore fields, JSON keys, saved-state and navigation keys. A test of them guards users' data (`CloudBookmarkMappingTest.kt`). |
 | SLOP-FRAMEWORK | Tests of `copy`, `equals`, `StateFlow` or a plain Room insert, with no query or rule of ours. The template test `ExampleInstrumentedTest.kt` is a candidate. | Tests of our SQL, converters, migrations and custom semantics. A test that pins a library behaviour we rely on, with that reason written down. |
