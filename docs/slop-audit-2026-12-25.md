@@ -1,15 +1,15 @@
 # Slop audit of the whole codebase, 2026-12-25
 
-**About 4,050 lines can go, in 246 places in 119 files.** Nothing has been removed or fixed yet. 1,233 of those lines are one generated report and 483 are test data that no test reads. That leaves about 2,340 lines of code, settings, drawings and comments.
+**About 4,050 lines can go, in 249 places in 119 files.** Nothing has been removed or fixed yet. 1,233 of those lines are one generated report and 483 are test data that no test reads. That leaves about 2,340 lines of code, settings, drawings and comments.
 
 | | Places | Lines that can go |
 |---|---|---|
-| Can go now, low risk | 208 | 3,591 |
-| Can go now, medium risk: test first | 21 | 380 |
-| Waits for you: sign-in, cloud copy or deleting data | 17 | 83 |
-| **Total** | **246** | **4,054** |
+| Can go now, low risk | 201 | 3,519 |
+| Can go now, medium risk: test first | 18 | 342 |
+| Waits for you: sign-in, cloud copy or deleting data | 30 | 193 |
+| **Total** | **249** | **4,054** |
 
-**The audit also found 41 real bugs. None of them is fixed.** The worst ones lose or change bookmarks, most of them only for people who sign in. Start with section 4.
+**The audit also found 43 real bugs. None of them was fixed at commit `e57ed66`.** The worst ones lose or change bookmarks, most of them only for people who sign in. Start with section 4.
 
 - "Slop" is code that nobody needs. The kinds are defined in [slop-catalog-2026-12-25.md](slop-catalog-2026-12-25.md).
 - Every place, with its exact lines, is in [slop-audit-2026-12-25.json](slop-audit-2026-12-25.json). Line numbers are those of commit `e57ed66`.
@@ -20,9 +20,9 @@
 | Kind | What it means | Places | Lines |
 |---|---|---|---|
 | `SLOP-FILES` | A file that nothing reads | 5 | 1,757 |
-| `SLOP-DEAD` | Code or settings that nothing uses | 107 | 1,403 |
+| `SLOP-DEAD` | Code or settings that nothing uses | 109 | 1,400 |
 | `SLOP-DUP` | The same thing written several times | 100 | 699 |
-| `SLOP-WRAP` | A wrapper that adds nothing | 8 | 63 |
+| `SLOP-WRAP` | A wrapper that adds nothing | 9 | 66 |
 | `SLOP-COMMENT` | A comment that repeats the code | 7 | 54 |
 | `SLOP-GATE` | A check that cannot stop anything | 1 | 31 |
 | `SLOP-OPTION` | An option that nobody sets | 7 | 23 |
@@ -46,15 +46,25 @@ Seven places count 0 lines, because they need a change and not a removal. Three 
 | C. CI steps | 13 | 106 | Low |
 | D. WorkManager | 4 | 115 | Medium |
 | E. Two collections that cannot be opened | 4 | 70 | Medium |
-| F. Dead code in the app | 47 | 327 | Low |
-| G. Duplicates and wrappers in the app | 42 | 319 | Low |
-| H. Bookmark row, link preview, saved "last folder" | 7 | 117 | Medium |
+| F. Dead code in the app | 44 | 278 | Low |
+| G. Duplicates and wrappers in the app | 38 | 299 | Low |
+| H. Link preview, saved "last folder" | 4 | 79 | Medium |
 | I. Settings of the release build | 2 | 43 | Medium |
-| J. Shared test code | 59 | 293 | Low |
+| J. Shared test code | 59 | 290 | Low |
 | K. Wait helpers and similar in tests | 4 | 35 | Medium |
-| L. Waits for you | 17 | 83 | See below |
+| L. Waits for you | 30 | 193 | See below |
 
-**A. Files that nothing uses.** The largest is `app/tmp/full-r8-config.txt` (1,233 lines), a report of an old build. Next is `bookmarkfoldercsvjson.json` (397 lines) in the test resources, a test data file that no test reads. The rest is `bookmarkcsvjson.json`, seven unused drawings, two SVG files, two theme files and four Kotlin files.
+**Some places must go together or in a fixed order**, or the build breaks. The `what` text of each place in the JSON names the others and the lines to edit with it. The largest sets:
+
+| Go together | Places |
+|---|---|
+| Functions without a caller, from the view model down to the database and the test fake | S059, S062, S063, S069, S102, S180, S261, S262, S263 |
+| The unused upload of all bookmarks (waits) | S060, S064, S065, S070, S077, S080, part of S181 |
+| WorkManager | S022, S026, S046, S094 |
+| The two hidden collections | S061, S066, S092, S182 |
+| The placeholder drawing: `BookmarkCard.kt:242` still loads it | S157 first, then S158 |
+
+**A. Files that nothing uses.** The largest is `app/tmp/full-r8-config.txt` (1,233 lines), a report of an old build. Next is `bookmarkfoldercsvjson.json` (397 lines) in the test resources, a test data file that no test reads. The rest is `bookmarkcsvjson.json`, seven drawings, two SVG files, two theme files and four Kotlin files. One drawing, `placeholder.xml` (S158), can only go with or after S157 of group F.
 
 **B. Build files, style rules, manifest.** 300 lines are in `config/detekt/detekt.yml`: 89 rules that are switched off, 13 rules that can never run here, and old comments. The rest is unused libraries, repeated default settings, and a Wi-Fi permission that nothing uses.
 
@@ -64,12 +74,11 @@ Seven places count 0 lines, because they need a change and not a removal. Three 
 
 **E. Two collections that cannot be opened.** "Most visited" and "Recently viewed" are built, but no screen links to them. Do you still want them? If so, keep this group.
 
-**F. Dead code in the app.** Mostly in `StorageServiceImpl.kt` (105 lines, 65 of them commented-out sample code), then functions without a caller in the two repositories, the DAOs and the view models.
+**F. Dead code in the app.** Mostly in `StorageServiceImpl.kt` (71 lines, 65 of them commented-out sample code), then functions without a caller in the two repositories, the DAOs and the view models.
 
 **G. Duplicates and wrappers.** The thin line between rows is written out by hand 14 times (57 lines, without the copy in the search header). The search header exists twice (34). The folder sheet has two versions (27). The small icon button is written out four times.
 
-**H. Three changes to test first.**
-- The bookmark row exists four times: Recents, Search, a folder and a collection (38 lines).
+**H. Two changes to test first.**
 - `OpenGraphunfurlExtension.kt` copies the page download of the library it uses, and the Add form has its own copy of the preview fetch (70 lines). No test covers this, so write one first.
 - A saved "last folder" setting is never read (9 lines). Three tests use it and must move to another setting.
 
@@ -77,24 +86,41 @@ Seven places count 0 lines, because they need a change and not a removal. Three 
 
 **J and K. Shared test code.** 28 test files each set the same Android version (82 lines); one line in `robolectric.properties` can do it. The other places are copied helpers. Two more test files repeat it, but the test list removes all their tests.
 
-**L. Waits for you.** These lines look as unneeded as the rest, but they touch sign-in, the cloud copy or deleting:
+**L. Waits for you.** These lines look as unneeded as the rest. They wait because they are part of sign-in, read or write the cloud copy, or run a delete or its Undo. Code that only they use waits with them. No place changes the database tables. Commented-out code does not wait, because it never runs.
 
 | Place | Lines |
 |---|---|
-| An upload of all bookmarks that nothing calls: `BookmarkRepository.kt`, `StorageServiceImpl.kt`, `StorageService.kt`, `BookmarkViewModel.kt` and their interfaces | 53 |
+| An upload of all bookmarks that nothing calls: `BookmarkRepository.kt`, `StorageServiceImpl.kt`, `StorageService.kt`, `BookmarkDao.kt`, `BookmarkViewModel.kt` and an interface | 55 |
+| A live reader of the cloud copy that nothing starts, `StorageServiceImpl.kt:55-83`, `StorageService.kt:9-15` | 41 |
+| The bookmark row, written four times: Recents, Search, a folder and a collection. Each holds the swipe that deletes | 38 |
+| The "Deleted" message with Undo, written twice, `SmartCollectionScreen.kt:90-106` | 10 |
+| Three needless wrappers around the call that deletes a bookmark: Recents, Search, collections | 10 |
+| A folder upload that nothing calls, `FolderRepository.kt:94-98` | 6 |
 | Setting the signed-in user, written out in both repositories | 8 |
 | A count query at each sign-in whose answer is only logged, `StorageServiceImpl.kt:108-111` | 6 |
 | `deleteFolder(folder)`, never called | 3 |
-| Test versions of these functions, `FakeRepository.kt` | 6 |
+| Test versions of these functions, `FakeRepository.kt` | 9 |
 | An account label that is never shown, in Settings | 5 |
 | The parent folder stored twice for an undo | 2 |
-| Uploads that fail without a trace, `StorageServiceImpl.kt:145-157`, and the step after sign-in, `TasselNavDisplay.kt:166` | 0 |
+| Uploads that fail without a trace, `StorageServiceImpl.kt:145-157`, the step after sign-in, `TasselNavDisplay.kt:166`, and a share card that hides a failed Undo or upload, `ShareViewModel.kt:288-299` | 0 |
 
 Decide on bugs 1 and 2 before you remove the unused upload: their repair may need it.
 
 ## 3. What looks like slop but stays?
 
-A second agent tried to prove that each finding is needed. It succeeded for these:
+A second agent tried to prove that each finding is needed. This is where the second agents looked, with an example of what they found needed there:
+
+| Where they looked | Example of what must stay |
+|---|---|
+| Settings and the manifest | `network_security_config.xml` keeps plain `http` links working, so only the repeated setting in the manifest can go |
+| Entry points: launcher, share window, routes, workers | The launcher icons use the colour in `values/ic_launcher_background.xml`, so only the drawing with the same name can go |
+| Build scripts and CI | `app/build.gradle:69` names a test runner that the library on line 255 brings in |
+| Code that is loaded by name: Hilt, JSON, R8 rules, drawings | Firestore writes bookmarks and folders by reflection, so the R8 rule for the model classes stays |
+| Saved data and the cloud copy | The database columns `openCount` and `last_opened` stay, also if the two hidden collections go |
+
+Not every proof names all of these places. A word search finds at least one of them in 142 of the 283 proofs.
+
+They judged these places needed:
 
 | Place | Why it stays |
 |---|---|
@@ -119,7 +145,7 @@ It could not settle these, so they stay until you decide:
 
 ## 4. Which real bugs were found?
 
-The agents reported 161 bugs. Many were the same bug seen from several files. I opened the code behind them and kept the 41 below; I left out what I could not confirm and what is very small. **Shown** means that the code itself shows the fault. **Likely** means that the code points to it, but only a run can prove it. No bug was reproduced in the running app.
+The agents reported 161 bugs. Many were the same bug seen from several files. The 43 below are left; the reports that I dropped are at the end of this section. Bugs 42 and 43 were added later, so they stand out of order. **Shown** means that the code itself shows the fault. **Likely** means that the code points to it, but only a run can prove it. No bug was reproduced in the running app.
 
 ### Bugs that lose or change saved data
 
@@ -147,7 +173,7 @@ The agents reported 161 bugs. Many were the same bug seen from several files. I 
 ### The settings race
 
 16. **A setting changed right after start-up can be lost.** Shown in the code, never seen in a run. `AppStateSync.kt:35-39`. The app reads the settings file at start, and the settings library then reads it a second time. If you change the theme between those two moments, the second read puts the old value back.
-17. **After one failed read or write, settings are not saved until the app restarts.** Likely. `AppStateSync.kt:37-46`. The error is logged and the saving is not started again.
+17. **After one failed read or write, settings are no longer saved.** Likely. `AppStateSync.kt:37-46, 54-66`. After a failed write, a restart of the app helps. After a damaged settings file, it does not: nothing repairs or deletes the file, so each start fails again until the app's data is cleared.
 
 `AppStateStoreTest.stored_settings_come_back_and_unkept_state_does_not` failed in 3 of 10 baseline runs. It was seen as a sign of bug 16.
 
@@ -170,13 +196,14 @@ The agents reported 161 bugs. Many were the same bug seen from several files. I 
 | 26 | The seven-day limit of the "This week" list is set when the list opens and does not move | `BookmarkRepository.kt:172` | Shown |
 | 27 | Search marks each word, but only finds the words together and in that order | `SearchText.kt:23-30`, `BookmarkRepository.kt:39` | Shown |
 | 28 | In the share window, the folder sheet disappears at once and does not slide away | `ShareSheet.kt:85` | Shown |
-| 29 | While other folder sheets slide away, their content is already empty | `FolderBottomSheet.kt:101-109`, `FolderSheetController.kt:211-214` | Shown |
+| 29 | After you confirm a folder, or make one in a sheet that was opened only for that, the sheet slides away with its content already empty. Closing with the X is fine. | `FolderBottomSheet.kt:101-114`, `FolderSheetController.kt:182-183, 211-214` | Shown |
 | 30 | Cancel while a folder is being made: the folder is made anyway and the whole sheet closes | `FolderSheetController.kt:138-145, 181-183` | Shown |
 | 31 | The sheet says "Move the bookmarks" when only folders are moved | `FolderSheetModel.kt:204` | Shown |
 | 32 | On a wide window, Home without bookmarks says "Nothing filed yet" beside a list of folders | `FolderScreen.kt:450-457` | Shown |
-| 33 | A bookmark without a title shows its address twice in a row when the app cannot read the host | `BookmarkCard.kt:206-223` | Shown |
+| 33 | A bookmark without a title shows the last part of its address twice when the app cannot read the host: `https://my_site.example.com/a` becomes `https://my_site.example.com/a/a` | `BookmarkCard.kt:206-223` | Shown |
 | 34 | Moving bookmarks out of a collection offers no Undo; this may be a choice | `SmartCollectionViewModel.kt:68-70` | Shown |
 | 35 | Each link preview downloads the page twice, and asks for the first part in a form that is not valid | `OpenGraphunfurlExtension.kt:17-20, 54` | Shown |
+| 42 | When search opens with the last query still in it, the cursor stands before the text. Type "x" and "rust" becomes "xrust". The reference screenshot `search_light.png` shows it. | `TopAppBar.kt:293-295` | Shown |
 
 ### Release, CI and tests
 
@@ -188,12 +215,92 @@ The agents reported 161 bugs. Many were the same bug seen from several files. I 
 | 39 | A manual PR check builds the chosen branch, not the pull request, but posts the result on the pull request | `pr_check.yml:24-25, 100` | Shown |
 | 40 | Four tests always wait their full five seconds, because they compare a set with a list | `FolderViewModelTest.kt:344`, `FolderMoveUndoTest.kt:183` | Shown |
 | 41 | The style check skips three Kotlin files | `buildscripts/detekt.gradle:11` | Shown |
+| 43 | The Gradle cache does not work in CI. Loading it fails with error 400, saving fails too, and the repo has no saved cache. So each run downloads everything again. | `android_build.yml:27`, `pr_check.yml:39`, `manual-release.yml:35` | Shown |
+
+### Reports that I dropped
+
+**Same cause as a bug above:**
+- A slow preview of an old link replaces the newer one, `NewBookmarkViewModel.kt:219`: mend it with bug 13.
+
+**Only a run can show it:**
+- The bottom bar marks Recents for a moment while it slides away, `TasselApp.kt:101-105`.
+- Fast typing in Search may lose a letter, `TopAppBar.kt:294-295`.
+- With a real keyboard, the focus may land in the hidden search field of Recents, `TopAppBar.kt:261`.
+- If Firebase itself ends the session, the sign-in screen may close at once, `AccountViewModel.kt:72`.
+- On a phone below Android 14, the scroll benchmark may run on an empty list, `RecentsScrollBenchmark.kt:28`.
+- The last flings of that benchmark may hit the end of the list, `RecentsScrollBenchmark.kt:47`.
+
+**Very small:**
+- The sign-in screen opens with the message of the last failed try, `LoginScreen.kt:55-56`.
+- Back in Search, the keyboard may open again, `SearchContent.kt:74`.
+- The "name exists" message goes away when the phone turns, `FolderBottomSheet.kt:382`.
+- A preview that failed is not tried again for the same link, `NewBookmarkViewModel.kt:229`.
+- An email address counts as a web link, `LinkCheck.kt:29`.
+- "Try again" after a failed search shows no sign of work, `BookmarkViewModel.kt:365-368`.
+- A pull request from a fork would fail at its comment step, `pr_check.yml:172`; there has been none.
+
+**About the tests, not the app:**
+- The screenshot check allows 2,586 changed pixels in `search_light.png`, and its back arrow has 542, so a missing icon can pass, `ScreenshotTolerance.kt:33`. For group G, look at the icons yourself.
 
 ## 5. How was this done, and what are the limits?
 
-- **48 agents:** 27 read all 206 files in full, 4 searched across files for repeats, and 17 tried to prove each finding needed.
+- **Reading:** 27 agents read 206 files in full, 24,734 lines. Section 6 says which agent read which file.
+- **Searching:** 4 more agents searched across the files: for duplicates, dead code, build and CI, and cost and speed.
+- **Checking:** a second agent gave its own verdict on each of the 283 findings, with its proof.
 - **283 findings:** 267 were judged not needed, 9 needed and 7 unsure. Many described the same lines, so I merged them.
 - **Counting:** each line counts once. For a duplicate, one copy stays, and the count is what is left after the merge. For merges the number is therefore an estimate.
 - **Overlap with the test list:** five findings are not counted here, because the test list already covers those lines.
-- **Checked:** a script found the quoted text of every place in its file at commit `e57ed66`. I read the code of every medium-risk finding, nearly all the others, and every bug above.
+- **Checked:** a script found the quoted text of every place inside its own lines at commit `e57ed66`. A separate checker opened every medium-risk place, every place that waited at that time, more than 40 others and all 41 bugs of the first version. This version corrects what it found.
+- **Order:** the sets in section 2 come from a search for each removed name in the rest of the code, not from a build.
 - **Main limit:** the findings come from reading. Nothing was removed, built or run to test them. Each group still needs a build, the full test suite and the screenshot check after its removal.
+
+## 6. Which agent read which file?
+
+Each row is one agent. "…" stands for the package folder; Kotlin files are named without `.kt`.
+
+| Agent | Files | Number | Lines |
+|---|---|---|---|
+| 0 | `app/src/main/java/…`: IntentActivity, MainActivity, MainApplication; `app/src/main/java/…/data`: AppDatabase, BookmarkDao, FolderDao; `app/src/main/java/…/data/appstate`: AppStateKeys, AppStateSync, NavigationSettings, NightModeApplier, ThemeSettings; `app/src/main/java/…/data/repository`: BookmarkRepository, FolderMoves, FolderRepository, IBookmarkRepository | 15 | 1,146 |
+| 1 | `app/src/main/java/…/data/repository`: IFolderRepository; `app/src/main/java/…/di`: AppStateModule, CoroutineModule, DatabaseModule, NetworkModule, PreviewModule, RepositoryModule, ServiceModule; `app/src/main/java/…/model`: Bookmark, BookmarkUiState, DeletedFolderWithBookmarks, Folder, FolderSummary, MovedFolderState, SmartCollection; `app/src/main/java/…/navigation`: FolderPanes, FolderStack, TasselApp, TasselNavDisplay, TasselRoute | 20 | 1,129 |
+| 2 | `app/src/main/java/…/navigation`: TopLevelNav; `app/src/main/java/…/screens`: AccountViewModel; `app/src/main/java/…/screens/collections`: SmartCollectionScreen, SmartCollectionViewModel; `app/src/main/java/…/screens/create`: AddBookmarkComponents, AddBookmarkUiState | 6 | 955 |
+| 3 | `app/src/main/java/…/screens/create`: AddNewBookmarkScreen, BookmarkFormState, LinkCheck, NewBookmarkViewModel | 4 | 745 |
+| 4 | `app/src/main/java/…/screens/folders`: FolderScreen, FolderViewModel | 2 | 1,018 |
+| 5 | `app/src/main/java/…/screens/login`: LoginScreen, LoginUiState; `app/src/main/java/…/screens/recents`: BookmarkViewModel, RecentsScreen | 4 | 987 |
+| 6 | `app/src/main/java/…/screens/recents`: SearchContent; `app/src/main/java/…/screens/settings`: SettingsScreen, SettingsViewModel; `app/src/main/java/…/screens/share`: LinkPreviewer, ShareSheet, ShareUiState | 6 | 969 |
+| 7 | `app/src/main/java/…/screens/share`: ShareViewModel, SharedLink; `app/src/main/java/…/service`: AccountService, AccountServiceImpl, GoogleIdTokenSource, StorageService, StorageServiceImpl; `app/src/main/java/…/ui`: BookmarkCard, BookmarkShape | 9 | 1,109 |
+| 8 | `app/src/main/java/…/ui`: EmptyFolder, FolderBottomSheet, FolderCard, FolderDropDownMenu, NavDrawer, SelectionCheckbox, SelectionTopBar | 7 | 1,105 |
+| 9 | `app/src/main/java/…/ui`: SmartCollectionCard, SmartCollectionsSection, SwipeBox, ToggleViewButton, TopAppBar; `app/src/main/java/…/ui/components`: Breadcrumb, ListItem | 7 | 1,117 |
+| 10 | `app/src/main/java/…/ui/components`: Notice, Segmented, SkeletonRow, StatusIcons, TasselButton, TasselSnackbar; `app/src/main/java/…/ui/foldersheet`: FolderMoveController, FolderSheetController | 8 | 981 |
+| 11 | `app/src/main/java/…/ui/foldersheet`: FolderSheetModel; `app/src/main/java/…/ui/search`: SearchText; `app/src/main/java/…/ui/state`: SavedStateContainers; `app/src/main/java/…/ui/theme`: ColorSchemes, DesignTokens, ElevationTokens, NightMode, Shape, SystemBars, TasselColors, Theme, Type; `app/src/main/java/…/utils`: OpenGraphunfurlExtension, worker | 14 | 1,067 |
+| 12 | `benchmark/src/main/java/…/benchmark`: RecentsScrollBenchmark, StartupBenchmark; `benchmark/src/profileGen/java/…/benchmark`: BaselineProfileGenerator | 3 | 184 |
+| 13 | `app/src/androidTest/java/…`: DatabaseTests, ExampleInstrumentedTest; `app/src/test/java/…`: AccountViewModelTest, AppStateStoreTest, BookmarkFormScreenTest, BookmarkFormScreenshotTest, BookmarkRowTextTest, BookmarkThumbnailTest, BookmarkViewModelTest | 9 | 998 |
+| 14 | `app/src/test/java/…`: CloudBookmarkMappingTest, ColorGateTest, ContrastTest, DataLayerContractTest, DatabaseTests, DeleteUndoOnceTest, ElevationOverlayTest, FakeAccountService, FakeRepository | 9 | 974 |
+| 15 | `app/src/test/java/…`: FolderBottomSheetTest, FolderMoveUndoTest, FolderPanesTest, FolderScreenTest, FolderScreenshotTest | 5 | 981 |
+| 16 | `app/src/test/java/…`: FolderSheetControllerTest, FolderSheetScreenshotTest, FolderStackTest, FolderViewModelTest, GoogleIdTokenSourceTest, LinkCheckTest | 6 | 928 |
+| 17 | `app/src/test/java/…`: LoginScreenTest, LoginScreenshotTest, MigrationTest, NavChromeTest, NavigationTest, NewBookmarkFormRaceTest | 6 | 858 |
+| 18 | `app/src/test/java/…`: NewBookmarkViewmodelUnitTest, RecentsScreenTest, RecentsScreenshotTest | 3 | 886 |
+| 19 | `app/src/test/java/…`: ScreenStateRestoreTest, ScreenshotTolerance, SearchScreenTest, SearchScreenshotTest, SearchTextTest | 5 | 758 |
+| 20 | `app/src/test/java/…`: SearchViewModelTest, SelectionScopeTest, SettingsScreenshotTest, ShareFolderMoveSyncTest, ShareSheetScreenshotTest | 5 | 696 |
+| 21 | `app/src/test/java/…`: ShareSheetTest, ShareViewModelTest, ShareWindowThemeTest, SharedLinkTest, SmartCollectionScreenTest | 5 | 997 |
+| 22 | `app/src/test/java/…`: SmartCollectionScreenshotTest, SnapshotNotificationsOnTestThread, SwipeBoxTest, TasselTestApplication, ThemeChoiceTest, ThemeSchemeTest, TransformRestoreTest, UiStateContractTest | 8 | 910 |
+| 23 | `app/src/test/java/…`: WideWindowScreenshotTest, WideWindowTest | 2 | 476 |
+| 24 | `.github/workflows`: android_build.yml, manual-release.yml, pr_check.yml; `app`: build.gradle, proguard-rules.pro; `app/src/main`: AndroidManifest.xml; `app/src/main/res/drawable`: folder_arrow_left_outline.xml, folder_plus_outline.xml, folder_remove_outline.xml, ic_emptyfolder.xml, ic_launcher_background.xml, ic_launcher_foreground.xml, icoutlinedelete.xml, placeholder.xml, tassel_app_icon.xml; `app/src/main/res/mipmap-anydpi-v26`: ic_launcher.xml, ic_launcher_round.xml; `app/src/main/res/values-night`: colors.xml, themes.xml; `app/src/main/res/values`: colors.xml, ic_launcher_background.xml, strings.xml, styles.xml, themes.xml; `app/src/main/res/xml`: network_security_config.xml; `app/src/test/resources`: bookmarkcsvjson.json | 26 | 1,350 |
+| 25 | `app/src/test/resources`: bookmarkfoldercsvjson.json, robolectric.properties; `benchmark`: build.gradle; `benchmark/src/main`: AndroidManifest.xml; `(root)`: build.gradle, gradle.properties; `buildscripts`: dependency-gate.gradle, detekt.gradle, ktlint.gradle; `config/detekt`: detekt.yml; `gradle`: libs.versions.toml | 11 | 1,392 |
+| 26 | `(root)`: settings.gradle | 1 | 18 |
+| **All** | | **206** | **24,734** |
+
+At commit `e57ed66`, git holds 423 files. No agent of this table had the other 217:
+
+| Files | Number | What was done |
+|---|---|---|
+| `.editorconfig`, `.gitignore`, `app/.gitignore`, `gradle-wrapper.properties`, the Robolectric service file in `META-INF/services` | 5 | I read them |
+| `Tassel_App_Icon.svg`, `emptyfolder.svg`, `app/tmp/full-r8-config.txt` | 3 | Already in group A |
+| Generated: four database schemas, `baseline-prof.txt`, `gradlew`, `gradlew.bat`; and `google-services.json` (names of its fields only) | 8 | I checked who uses them, not each line |
+| 47 reference screenshots, 10 launcher icons, one store icon, `gradle-wrapper.jar` | 59 | I checked who uses the pictures |
+| Documents: `.ai/design` (59), `docs` (6), `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `PRODUCT.md`, `README.md` | 70 | Left out: not code |
+| Your own tool settings: `.claude` (54), `.idea` (18) | 72 | Left out: private or with changes that you have not committed |
+
+These files gave one new thing: eight lines of `.gitignore` (4 to 10, and 19) repeat a broader line (17, 26 and 27). They are not counted above, because you have uncommitted changes in that file. The rest stays:
+- The four schemas are needed for the database updates and their tests.
+- A test uses each of the 47 screenshots.
+- No code reads the store icon `ic_launcher-playstore.png`, but `PRODUCT.md` says that the launcher icon stays.
