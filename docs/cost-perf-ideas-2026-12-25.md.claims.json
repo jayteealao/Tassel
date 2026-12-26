@@ -1,0 +1,824 @@
+{
+ "claims": [
+  {
+   "claim": "C01: evidence at Bookmark.kt:17",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/model/Bookmark.kt:17 => indices = [Index(value = [\"folderId\"])],"
+  },
+  {
+   "claim": "C01: evidence at BookmarkDao.kt:41",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/BookmarkDao.kt:41 => @Query(\"SELECT * FROM bookmark WHERE id = :id\")"
+  },
+  {
+   "claim": "C01: evidence at BookmarkDao.kt:80",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/BookmarkDao.kt:80 => @Query(\"SELECT * FROM bookmark ORDER BY creation_date DESC\")"
+  },
+  {
+   "claim": "C01 (Add database indexes for date and id): verdict survives. Strongest case against: With 500 bookmarks nobody notices: each query takes well under 1 ms on a PC. It also needs a migration of real user data. Why it survived: The whole table is read for each page of Recents and each lookup by id, and an index ends that. It counts only for people with thousands of bookmarks. Add the date and id indexes only; the folder index is good enough.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C01').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | At 500 rows nothing is noticeable: on a PC the first Recents page takes 0.47 ms, a lookup by id 0.02 ms, and 100 deletes by id 3.6 ms. All of this runs off the main thread. The (folderId, creation_date) part is close to worthless: the existing folderId index already narrows the rows, so the sort covers about 100 of them (0.28 ms to 0.23 ms). The worst delete cost can also be fixed without a schema change. The idea holds only for people with thousands of bookmarks. [...]"
+  },
+  {
+   "claim": "C04: evidence at BookmarkRepository.kt:138",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:138 => bookmarks.forEach { bookmark ->"
+  },
+  {
+   "claim": "C04: evidence at BookmarkRepository.kt:141",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:141 => val local = bookmarkDao.getBookmarkByUrl(bookmark.rawUrl)"
+  },
+  {
+   "claim": "C04: evidence at BookmarkRepository.kt:143",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:143 => bookmarkDao.addBookmark(bookmark.copy(synced = true))"
+  },
+  {
+   "claim": "C04 (Store downloaded bookmarks in batches): verdict survives. Strongest case against: It runs only at sign-in, in the background, so nobody waits for it. A batch that reads the local rows once, before it starts, could overwrite a bookmark that you move during the download. Why it survived: The work is real, and one read and one write per batch, in the same transaction, closes that gap. Leave the folders as they are.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C04').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | It runs only at sign-in, in the background on Dispatchers.IO, so nobody waits for it. Room already uses WAL with synchronous=NORMAL, so a commit per row is cheap. Room also merges pending refreshes, so the claim that each write restarts the lists is overstated. A collection of 100 to 500 bookmarks would save only tens of milliseconds. Reading the unsynced links once, as proposed, also opens a race: a bookmark moved during the import would be overwritten by the older cloud copy."
+  },
+  {
+   "claim": "C06: evidence at StorageServiceImpl.kt:108",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:108 => bookmarksRef?.count()?.get(AggregateSource.SERVER)?.addOnSuccessListener {"
+  },
+  {
+   "claim": "C06: evidence at StorageServiceImpl.kt:110",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:110 => Log.d(\"sync storage service\", \"count: $count\")"
+  },
+  {
+   "claim": "C06 (Drop the server count that is only logged): verdict survives. Strongest case against: Nobody would notice: it saves no money and no waiting, because the count runs beside the download. Why it survived: Nothing reads the answer. It is a clean-up, not a speed gain.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C06').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | Nobody would notice it. [...] Firestore bills count() as one read per 1,000 index entries [...]. The count runs at the same time as the download, not before it, so removing it does not make sign-in measurably faster. This is a cleanup more than an optimisation."
+  },
+  {
+   "claim": "C07: evidence at StorageServiceImpl.kt:115",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:115 => )?.get(Source.SERVER)?.addOnSuccessListener { querySnapshot ->"
+  },
+  {
+   "claim": "C07: evidence at StorageServiceImpl.kt:116",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:116 => val bookmarks = querySnapshot.toBookmarks()"
+  },
+  {
+   "claim": "C07 (Convert downloaded bookmarks off the main thread): verdict survives. Strongest case against: It happens once per sign-in. With 100 to 1,000 bookmarks the stall may be a few frames or none, and only a phone can show it. Why it survived: The conversion does run on the thread that draws the screen, and it grows with the collection. Change the bookmarks only; there are few folders.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C07').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | It happens once per sign-in, not in daily use. bookmarkFromCloud is only about 11 map lookups per row, so at 100 to 1,000 bookmarks the stall may be a few frames or none. 'Can freeze the screen' is unproven, and the real length needs a phone. The proposed timing also misses most of the work: it times bookmarkFromCloud alone, not getDocuments() and getData(), which run in the same listener."
+  },
+  {
+   "claim": "C14: evidence at FolderViewModel.kt:321",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:321 => selected.bookmarks.forEach { bookmarkId ->"
+  },
+  {
+   "claim": "C14: evidence at FolderViewModel.kt:322",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:322 => val bookmark = bookmarkRepository.getBookmarkById(bookmarkId)"
+  },
+  {
+   "claim": "C14: evidence at FolderViewModel.kt:323",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:323 => bookmarkRepository.deleteBookmark(listOf(bookmark))"
+  },
+  {
+   "claim": "C14: evidence at FolderViewModel.kt:357",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:357 => _deletedBookmarks.value.forEach { bookmark ->"
+  },
+  {
+   "claim": "C14 (Delete and restore a selection in a folder in one go): verdict survives. Strongest case against: Large deletes are rare and run in the background. Undo becomes all or nothing: one bad row would stop all of them from coming back. Why it survived: Each selected bookmark costs a scan of the whole table plus its own write. The calls that do it in one go already exist.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C14').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | In a small library it does not matter: deleting 20 of 1,000 took 2 to 8 ms in the desktop benchmark. It runs in the background and mass deletes are rare. The proposed test counts calls to a fake, not time, and Room may merge some list reloads, so 'every write reloads the lists' is an upper bound that I did not check in Room's source. The undo also becomes all or nothing: one failed foreign key would restore no bookmark, where today the ones before it are restored."
+  },
+  {
+   "claim": "C15: evidence at BookmarkViewModel.kt:234",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:234 => deletedBookmarks.value = bookmarkRepository.getBookmarksById(bookmarkIds)"
+  },
+  {
+   "claim": "C15: evidence at BookmarkViewModel.kt:235",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:235 => bookmarkRepository.deleteBookmark(bookmarkIds.map { BookmarkId(it) }.toTypedArray())"
+  },
+  {
+   "claim": "C15: evidence at SmartCollectionViewModel.kt:134",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/collections/SmartCollectionViewModel.kt:134 => bookmarkRepository.deleteBookmark(ids.map { BookmarkId(it) }.toTypedArray())"
+  },
+  {
+   "claim": "C15 (Delete by link, not by id, in Recents and collections): verdict survives. Strongest case against: With 500 to 1,000 bookmarks the gain is a few milliseconds. Why it survived: The rows are already loaded, and the link is the key of the table. Two small edits, no migration.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C15').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | At 500 to 1,000 bookmarks the gain is a few milliseconds in a background transaction, so most libraries would not notice. It needs both a library of thousands and a large selection. Deleting by id already happens in one transaction, so there is no extra list reload to save."
+  },
+  {
+   "claim": "C18: evidence at OpenGraphunfurlExtension.kt:17",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt:17 => val html = downloadHtml(url) ?: return null"
+  },
+  {
+   "claim": "C18: evidence at OpenGraphunfurlExtension.kt:19",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt:19 => unfurl(url)"
+  },
+  {
+   "claim": "C18: evidence at OpenGraphunfurlExtension.kt:54",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt:54 => .header(\"Range\", \"bytes=0-32_768\")"
+  },
+  {
+   "claim": "C18 (Download each page once for its preview): verdict survives. Strongest case against: Sites that ignore the request for \"only the first part\" still send the whole page. A page that names its type late would lose it, and the Videos collection needs that type. Why it survived: Each preview really downloads the page twice. In the 8 pages tried, all tags stood in the first 25 KB of each page that answered with HTML.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C18').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | Servers that ignore a valid Range header still send the whole page, so for them the change halves the data instead of cutting it to 32 KB. The app's own request reads the site name and type from the full page today, so a page with og:type after the first 32 KB would lose it. That matters because the Videos collection filters on mediaType (BookmarkDao.kt:111). The library's LRU cache (100 entries) already avoids repeat fetches of the same link within one Unfurler."
+  },
+  {
+   "claim": "C20: evidence at NewBookmarkViewModel.kt:302",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:302 => } else {"
+  },
+  {
+   "claim": "C20: evidence at NewBookmarkViewModel.kt:303",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:303 => val unfurlResult = runCatching { unfurler.unfurl(url) }"
+  },
+  {
+   "claim": "C20: evidence at NewBookmarkViewModel.kt:319",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:319 => bookmarkRepository.saveAndSyncBookmark(bookmark)"
+  },
+  {
+   "claim": "C20 (Save a new bookmark first, fetch its details later): verdict survives. Strongest case against: The wait exists only when you tap Save before the preview is ready. A later write can collide with an edit, a move or a delete. Why it survived: Pasting a link and tapping Save is normal use, and nothing is stored until the page has answered. The share card already saves first.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C20').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | The wait happens only when Save is tapped before the preview is ready, and on a fast network it is probably short. Saving first adds a second write and a background job that can race with a later edit, move or delete of the same bookmark. The row also shows its host and path instead of a title until the details arrive. None of this removes the problem: pasting a link and tapping Save is a normal use of this form, and the share card already works the proposed way."
+  },
+  {
+   "claim": "C24: evidence at build.gradle:197",
+   "source": "app/build.gradle:197 => ksp libs.androidx.hilt.compiler"
+  },
+  {
+   "claim": "C24: evidence at build.gradle:198",
+   "source": "app/build.gradle:198 => implementation libs.androidx.hilt.work"
+  },
+  {
+   "claim": "C24: evidence at build.gradle:228",
+   "source": "app/build.gradle:228 => implementation libs.androidx.work.runtime.ktx"
+  },
+  {
+   "claim": "C24: evidence at build.gradle:229",
+   "source": "app/build.gradle:229 => implementation libs.androidx.work.multiprocess"
+  },
+  {
+   "claim": "C24: evidence at worker.kt:41",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/utils/worker.kt:41 => val constraints = Constraints.Builder()"
+  },
+  {
+   "claim": "C24: evidence at AndroidManifest.xml:74",
+   "source": "app/src/main/AndroidManifest.xml:74 => android:name=\"androidx.work.WorkManagerInitializer\""
+  },
+  {
+   "claim": "C24 (Remove the unused WorkManager libraries): verdict survives. Strongest case against: The gain is under 1% of the APK, nothing starts faster, and you may want background sync later. Why it survived: No worker exists. Its only use is a constant that nothing reads.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C24').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | The size gain is small: under 1% of the APK. R8 already removed part of the library, and four copies of libsqliteJni.so (4.87 MB) dominate the APK. WorkManager's initializer is already removed in the manifest, so there is no start-up gain. The boot receiver is disabled by default, so nothing runs at boot today. The build-time gain of one KSP processor less is unmeasured. The owner may also want background sync later."
+  },
+  {
+   "claim": "C25: evidence at build.gradle:173",
+   "source": "app/build.gradle:173 => implementation libs.compose.runtime.tracing"
+  },
+  {
+   "claim": "C25 (Keep the tracing library out of the release app): verdict survives. Strongest case against: The time saved at start is a few milliseconds at most and cannot be shown without a phone. Why it survived: The release app starts two helpers that only trace recording needs. One of its receivers is open to every other app.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C25').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | The time saved per cold start is probably a few milliseconds at most, and it cannot be shown without a phone. The benchmark build keeps the library, so the repo's own StartupBenchmark would never show the gain, and that build would stop matching release (benchmark/build.gradle says it 'behaves like release'). The APK gain is also tiny: about 60 KB of raw dex out of 6.6 MB."
+  },
+  {
+   "claim": "C27: evidence at build.gradle:46",
+   "source": "app/build.gradle:46 => android {"
+  },
+  {
+   "claim": "C27 (Drop library translations): verdict survives. Strongest case against: It saves about 3.5% of a download and no time. Screen-reader labels of libraries become English for everybody. A later translation of the app would be dropped without a warning. Why it survived: The app itself has English text only. Put a comment beside the line for the day you translate it.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C27').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | The gain is about 3.5% of a download, with no effect on speed that anyone would notice. 'Everyone who installs the app' is too strong: store bundles are normally split by language, and no GitHub release exists yet. People whose phone is not in English would lose translated TalkBack labels, such as those for closing a bottom sheet. If the app is translated later, the filter would silently drop the new language until someone remembers it."
+  },
+  {
+   "claim": "C28: evidence at build.gradle:133",
+   "source": "app/build.gradle:133 => packaging {"
+  },
+  {
+   "claim": "C28 (Leave .proto files out of the app): verdict survives. Strongest case against: It saves only about 2% of the APK. A library that loads such a file while running would break. Why it survived: No path to such a file was found in the release code.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C28').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | The gain is small: 226 KB of a 10.7 MB release APK, about 2%. It is paid once per download and does not change speed. Reflection-style loading by a Google library would be the only way it could break something."
+  },
+  {
+   "claim": "C29: evidence at build.gradle:46",
+   "source": "app/build.gradle:46 => android {"
+  },
+  {
+   "claim": "C29: evidence at .gitignore:20",
+   "source": ".gitignore:20 => the line that ignores the file"
+  },
+  {
+   "claim": "C29 (Keep an unused local file out of local builds): verdict survives. Strongest case against: As a size idea it is weak, because CI builds do not have the file. The setting also replaces the built-in ignore list instead of adding to it. Why it survived: No code uses the file. Write the built-in list plus the file name.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C29').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | As a size idea it is weak: CI builds do not have the file, so nobody who installs a CI build gains. As written it also has a side effect. A non-empty ignoreAssetsPatterns list replaces the default ignore list of the Android Gradle Plugin, it does not add to it. Moving the file out of the assets folder would be simpler."
+  },
+  {
+   "claim": "C31: evidence at android_build.yml:22",
+   "source": ".github/workflows/android_build.yml:22 => uses: gradle/actions/setup-gradle@d9c87d481d55275bb5441eef3fe0e46805f9ef70 # v3"
+  },
+  {
+   "claim": "C31: evidence at pr_check.yml:34",
+   "source": ".github/workflows/pr_check.yml:34 => uses: gradle/actions/setup-gradle@d9c87d481d55275bb5441eef3fe0e46805f9ef70 # v3"
+  },
+  {
+   "claim": "C31: evidence at manual-release.yml:35",
+   "source": ".github/workflows/manual-release.yml:35 => uses: gradle/actions/setup-gradle@d9c87d481d55275bb5441eef3fe0e46805f9ef70 # v3"
+  },
+  {
+   "claim": "C31 (Make the Gradle cache work in CI): verdict survives. Strongest case against: Only master fills the cache, and GitHub removes entries that nobody used for 7 days. Replayed on the last 20 runs, only 3 would have gained. Why it survived: The cache is dead: the pinned version talks to a service that GitHub has closed. Version 5 mends it.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C31').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | The gain reaches far fewer runs than 'each build and pull request'. Only master writes the cache, and GitHub deletes entries not accessed for 7 days. This project works in bursts. Replaying the last 30 days: the two 11-29 runs stopped before Gradle. The 14 runs of 12-12/13 on feat/design-fixes-dark-theme would have found no master cache. Only the three runs of 12-24 would have had one, from the 12-23 master run. The 70 s is also not all saved, because downloading and unpacking the cache takes time that nobody has measured. Finally, v5 is a line with no release since 2026-02-23."
+  },
+  {
+   "claim": "C32: evidence at android_build.yml:47",
+   "source": ".github/workflows/android_build.yml:47 => run: ./gradlew test --stacktrace"
+  },
+  {
+   "claim": "C32: evidence at android_build.yml:52",
+   "source": ".github/workflows/android_build.yml:52 => run: ./gradlew :app:verifyRoborazziDebug --stacktrace"
+  },
+  {
+   "claim": "C32 (Run the tests once per CI build): verdict survives. Strongest case against: Two steps tell you at once whether logic or pixels broke. The first step also covers modules that get tests later. Why it survived: A failed screenshot still fails under its own name. One Gradle call with both tasks keeps later modules covered.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C32').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | The two steps have different names, so today a red 'Run unit tests' means logic and a red 'Verify screenshot goldens' means pixels. './gradlew test' also covers every module, while ':app:verifyRoborazziDebug' covers only :app, so tests added later to another module would silently not run. Neither point kills the idea. A failed screenshot still fails its own named test, and no other module has tests today."
+  },
+  {
+   "claim": "C33: evidence at android_build.yml:44",
+   "source": ".github/workflows/android_build.yml:44 => run: ./gradlew assembleDebug --stacktrace --scan"
+  },
+  {
+   "claim": "C33 (Stop compiling the app twice in one CI job): verdict survives. Strongest case against: The cause is likely but not proven: the second call also asks for other tasks. Why it survived: A closed Gradle issue describes exactly this effect of `--scan`, and the scan is never published. If the log does not change, undo it.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C33').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | The cause was not proven by the proposer, and I could not run Gradle to prove it here. The second call also asks for different tasks, and part of the 67 s is compiling the tests, which stays. If --scan were not the cause, the edit would save nothing."
+  },
+  {
+   "claim": "C34: evidence at android_build.yml:3",
+   "source": ".github/workflows/android_build.yml:3 => on: push"
+  },
+  {
+   "claim": "C34: evidence at pr_check.yml:4",
+   "source": ".github/workflows/pr_check.yml:4 => pull_request:"
+  },
+  {
+   "claim": "C34 (Build each pull request commit once): verdict survives. Strongest case against: It shortens no wait: both checks start together, and the one that stays is the longer one. Why it survived: The short check only repeats a part of the long one. Take away only the pull request trigger of PR Build Check. A pull request from a fork then gets no check.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C34').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | It shortens no wait. The two workflows start within seconds of each other on separate free runners, and Android Build is the longer one (476 s against 255 s for db20d0a), so the full result arrives at the same time after the change. The written change also loses coverage: GitHub does not run pull_request workflows when the pull request has a merge conflict, and a branch with no pull request gets no build at all. PR #19 was merged 11 s after it was opened, so the owner did not wait for any check there."
+  },
+  {
+   "claim": "C38: evidence at android_build.yml:9",
+   "source": ".github/workflows/android_build.yml:9 => build:"
+  },
+  {
+   "claim": "C38: evidence at pr_check.yml:17",
+   "source": ".github/workflows/pr_check.yml:17 => build:"
+  },
+  {
+   "claim": "C38: evidence at manual-release.yml:17",
+   "source": ".github/workflows/manual-release.yml:17 => build-release:"
+  },
+  {
+   "claim": "C38 (Give CI jobs a time limit): verdict survives. Strongest case against: No run has hung, so it saves nothing on a normal day. Why it survived: It is a guard: the limit today is 6 hours. PR Build Check also needs a limit on its build step, or it could report \"Build Successful\" after a hang.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C38').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | No run hung in the 20 runs the API lists; the longest job took 628 s. The runners are free, and most waits I saw in the unit tests have their own limit of 5, 10 or 30 s. So this is a guard: it saves nothing on a normal run and should not be reported as a speed-up. As written it also has a side effect in pr_check.yml, described under risk."
+  },
+  {
+   "claim": "C44: evidence at FolderViewModelTest.kt:344",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:344 => val selection = awaitState(viewModel.selection) { it.folders == listOf(id) }"
+  },
+  {
+   "claim": "C44: evidence at FolderMoveUndoTest.kt:183",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderMoveUndoTest.kt:183 => awaitRecents(vm) { it.selectedBookmarks == listOf(101L, 102L) }"
+  },
+  {
+   "claim": "C44: evidence at ShareFolderMoveSyncTest.kt:75",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/ShareFolderMoveSyncTest.kt:75 => Thread.sleep(UPLOAD_WAIT_MS)"
+  },
+  {
+   "claim": "C44 (Mend the five tests that always wait their full time): verdict survives. Strongest case against: The test list already plans it, so it adds nothing once that is done. Why it survived: The waiting time is real and measured. Do it once, as the test list says.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C44').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | It is already planned in docs/test-verdicts-2026-12-25.md, so it adds nothing if that work is done. In ShareFolderMoveSyncTest, joining the child jobs sees only work started in the injected scope. A later regression that uploads from another scope would be missed, while the 3 s sleep could catch it."
+  },
+  {
+   "claim": "C46: evidence at NewBookmarkFormRaceTest.kt:75",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkFormRaceTest.kt:75 => repeat(RUNS) { run ->"
+  },
+  {
+   "claim": "C46: evidence at NewBookmarkFormRaceTest.kt:83",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkFormRaceTest.kt:83 => val deadline = System.nanoTime() + 10_000_000_000L"
+  },
+  {
+   "claim": "C46 (Let the edit form race test stop early when it fails): verdict survives. Strongest case against: The 50 minutes was never seen: the one real failure took 73 s. The full list of misses was useful then. Why it survived: A total break would still wait 300 times 10 s. Stop after three misses, and say in the message how many forms were opened.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C46').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | The 50 minutes has never been seen. The one real failure on record (CI run 49019924277, 2026-12-12) had 7 misses in 300 forms and took 73 s, not 50 minutes. A passing run gains nothing. For a rare race, the full miss list is useful evidence: that run showed 7 of 300 forms in several different wrong states, and stopping at 3 would have ended at run 49 and hidden runs 76, 142, 148 and 290. A total break is also caught by other tests in NewBookmarkViewmodelUnitTest. None of this kills the idea, because Gradle has no fail-fast here, so the suite still waits for this test to finish, and the test result stays the same."
+  },
+  {
+   "claim": "C02: evidence at BookmarkRepository.kt:262",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:262 => if (moved > 0 && accountService.hasUser()) scope.launch { syncUnsyncedBookmarks() }"
+  },
+  {
+   "claim": "C02: evidence at FolderViewModel.kt:304",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:304 => bookmarkRepository.moveBookmarks(bookmarks.map { it.id }, target)"
+  },
+  {
+   "claim": "C02: evidence at FolderMoves.kt:66",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderMoves.kt:66 => bookmarks.moveBookmarks(ids, to)"
+  },
+  {
+   "claim": "C02 (Run one shared upload after moves): verdict disproved. Strongest case against: Use is far below the free limits, so there is no bill to lower. An ordinary move starts one upload only.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C02').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The duplicate uploads are real, but they cost no money and almost never happen. [...] It also needs several non-empty folders deleted or undone in one action, or a move undone across several source folders. An ordinary move makes one call and one job."
+  },
+  {
+   "claim": "C03: evidence at BookmarkRepository.kt:97",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:97 => override suspend fun saveBookmarkToCloud(bookmark: Bookmark) = storageService"
+  },
+  {
+   "claim": "C03: evidence at BookmarkRepository.kt:100",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:100 => bookmarkDao.addBookmark(it)"
+  },
+  {
+   "claim": "C03 (Mark a batch of uploaded bookmarks in one write): verdict disproved. Strongest case against: The database library already merges the refreshes. One failed upload would leave the whole batch marked as not uploaded. The real fault here is bug 5 of the slop audit.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C03').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The framework already absorbs much of the claimed cost, the case is rare, and the change is larger than it sounds. Room conflates its query flows, so a burst of writes does not have to cause one emission each. The Recents counts go through a StateFlow of data classes, so equal counts after a sync never reach the UI. The change also has two gaps. StorageService.saveBookmark reports only success, so a batch has no defined end when one upload fails or the phone is offline. And a bookmark moved again during the upload already had synced = 0, so an UPDATE by id cannot see that it changed."
+  },
+  {
+   "claim": "C05: evidence at StorageServiceImpl.kt:112",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:112 => bookmarksRef?.orderBy("
+  },
+  {
+   "claim": "C05: evidence at StorageServiceImpl.kt:127",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:127 => foldersRef.orderBy(\"parentId\", Query.Direction.ASCENDING).get(Source.SERVER)"
+  },
+  {
+   "claim": "C05: evidence at AccountViewModel.kt:71",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/AccountViewModel.kt:71 => folders.syncFoldersFromCloud(onComplete = { bookmarks.syncBookmarksFromCloud() })"
+  },
+  {
+   "claim": "C05 (Download only what changed since the last sync): verdict disproved. Strongest case against: Use is far below the free limits, so it saves no money. The change could miss bookmarks after a change of account or beside an older app version.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C05').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | There is no bill to reduce. [...] The full download runs only on an explicit sign-in, and the app stays signed in across restarts, so the case that gains (signing out and in again on the same phone) is rare. A new phone or a reinstall still needs the full download. In return, the change adds a cloud field, sync state per account and new ways to miss data."
+  },
+  {
+   "claim": "C08: evidence at ShareViewModel.kt:171",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/share/ShareViewModel.kt:171 => bookmarks.saveBookmarkToCloud(bookmarks.getBookmarkById(id))"
+  },
+  {
+   "claim": "C08 (Do not upload a shared link that did not change): verdict disproved. Strongest case against: The \"already uploaded\" mark is not reliable, and today's extra upload repairs old cloud copies. The writes that would go are free.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C08').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | There is no bill to reduce, and the synced flag it would trust is not reliable. Today's upload on close also repairs cloud copies that are out of date, and skipping it would remove that repair to save [...] free writes [...]."
+  },
+  {
+   "claim": "C09: evidence at StorageServiceImpl.kt:23",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:23 => val firestore: FirebaseFirestore,"
+  },
+  {
+   "claim": "C09: evidence at NetworkModule.kt:22",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/di/NetworkModule.kt:22 => fun providesFirestore(): FirebaseFirestore {"
+  },
+  {
+   "claim": "C09 (Create Firestore only at the first cloud call): verdict disproved. Strongest case against: Firestore already delays its costly part until the first use. For signed-in people nothing changes.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C09').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | Firestore already creates its expensive part lazily. For signed-out people, getInstance() plus the settings only builds small objects; the client is not created until the first collection() call. That is the same moment the idea proposes. For signed-in people nothing is saved, because the repositories call setUserId() when they are built."
+  },
+  {
+   "claim": "C10: evidence at BookmarkRepository.kt:221",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:221 => override fun getSmartCollectionsWithCounts(): Flow<List<SmartCollectionWithCount>> {"
+  },
+  {
+   "claim": "C10: evidence at BookmarkDao.kt:88",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/BookmarkDao.kt:88 => @Query(\"SELECT COUNT(*) FROM bookmark WHERE isRead = 0\")"
+  },
+  {
+   "claim": "C10 (Get the four collection counts from one query): verdict disproved. Strongest case against: One query still reads the whole table. It saves about half a millisecond with 5,000 bookmarks, in the background.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C10').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The count of statements falls from 4 to 1, but the work does not. The single query still scans the whole table and evaluates the same four conditions, including the LIKE on mediaType, so it saves about 40%, not 75%. At 5,000 bookmarks that is about half a millisecond on this PC, off the main thread. Nobody can notice it, and the proposed measure (count statements) hides this. Recents' own paged list re-reads after the same write and costs far more than the counts."
+  },
+  {
+   "claim": "C11: evidence at FolderViewModel.kt:134",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:134 => .stateIn(viewModelScope, SharingStarted.Eagerly, FolderListUi(loading = true))"
+  },
+  {
+   "claim": "C11 (Stop the queries of hidden folder levels): verdict disproved. Strongest case against: It adds a full read each time you come back from a link after 5 s, and the list can flash and lose its place.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C11').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | As written, the change adds reads in the most common flow and can visibly break the list. Tapping a bookmark writes the open count and then opens the browser. The write reruns the visible folder's query at once, inside the 5 s grace period. If the person reads for more than 5 s, the flow stops, and coming back runs the query again. For someone in Home, the likely largest list, each opened link goes from 1 full read to 2. In addition, the restarted flow emits a loading state first, which replaces the list with a skeleton and can lose the scroll position."
+  },
+  {
+   "claim": "C12: evidence at BookmarkDao.kt:71",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/BookmarkDao.kt:71 => @Query(\"SELECT * FROM bookmark WHERE folderId = :folderId ORDER BY creation_date DESC\")"
+  },
+  {
+   "claim": "C12: evidence at FolderViewModel.kt:121",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:121 => bookmarkRepository.getBookmarksByFolders(id),"
+  },
+  {
+   "claim": "C12 (Load the bookmarks of a folder in pages): verdict disproved. Strongest case against: The database still sorts the whole folder for each page. With 500 bookmarks the gain is about 0.1 ms, for a large rewrite of the screen.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C12').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The change is much larger than its worth at normal sizes, and the claimed 'about one page' counts returned rows, not work. Room's paging source runs SELECT COUNT(*) over the full query, then the full query with LIMIT and OFFSET. The folder query sorts by creation_date and only folderId is indexed, so every write still reads and sorts the whole folder, and the label adds another COUNT. At a few hundred bookmarks in a folder there is almost no gain. At thousands it saves background milliseconds that only a phone could show to matter."
+  },
+  {
+   "claim": "C13: evidence at FolderViewModel.kt:268",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:268 => fun selectAllInCurrentFolder() {"
+  },
+  {
+   "claim": "C13 (Select all from the rows in memory): verdict disproved. Strongest case against: It is one short read per tap: about 1.3 ms for 500 bookmarks. Taken while the list loads, the selection would be empty.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C13').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The two reads are real, but they are one background read per tap on Select all, and too short to notice at normal folder sizes. The folder read uses index_Bookmark_folderId. A folder of 500 bookmarks took about 1.3 ms in a desktop SQLite benchmark. The counting-fake test would show 2 calls becoming 0, but not a gain a person can feel. The change also ties the selection to UI state that is an empty list while loading or after an error, and paging (C12) would make it obsolete."
+  },
+  {
+   "claim": "C16: evidence at BookmarkViewModel.kt:105",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:105 => .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchOutcome.Idle)"
+  },
+  {
+   "claim": "C16: evidence at BookmarkViewModel.kt:129",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:129 => val outcome by searchOutcome.collectAsState()"
+  },
+  {
+   "claim": "C16 (Stop a search that is no longer on screen): verdict disproved. Strongest case against: Each return to the search would then wait 250 ms and search again. The saving is about 3 ms per change with 5,000 bookmarks.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C16').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The leak is real but costs almost nothing, and the fix adds work to the common path. Opening a result writes openCount at once. That re-runs the search with or without the change, because the 5 s stop has not passed. After the change, coming back later than 5 s restarts the upstream: a 250 ms debounce, a new text scan and a new folder read. Today coming back costs nothing and the results are already current. After an edit from search, the person would see the old row until the debounce and query end. The saving only appears when several bookmarks change while search is covered, which is rare for one person."
+  },
+  {
+   "claim": "C17: evidence at BookmarkViewModel.kt:91",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:91 => flow { emit(folderPathLabels(folderRepository.getFolders())) }"
+  },
+  {
+   "claim": "C17 (Read the folder names once per search session): verdict disproved. Strongest case against: Reading 100 folders takes about 0.05 ms. What is real is bug 21 of the slop audit, a wrong folder name.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C17').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | As a speed idea the cost is too small to notice. The folder table is small, the read runs once per settled query (not per key press) and off the main thread, and it runs beside a text scan that costs far more. Going from 5 reads to 1 is a count that a test can show, not time that a person can feel. The useful part of the idea is a correctness fix, and that should be judged as a bug fix, not as performance."
+  },
+  {
+   "claim": "C19: evidence at LinkPreviewer.kt:25",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/share/LinkPreviewer.kt:25 => class UnfurlLinkPreviewer @Inject constructor() : LinkPreviewer {"
+  },
+  {
+   "claim": "C19: evidence at NewBookmarkViewModel.kt:73",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:73 => private val unfurler = Unfurler("
+  },
+  {
+   "claim": "C19 (Share one link previewer across the app): verdict disproved. Strongest case against: A different link never hits the shared cache. A link that failed once would stay without a preview for up to 24 hours.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C19').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The shared cache would almost never be hit, and the library's cached failures would make a failed link worse. A different link is a cache miss, so adding several links in a row gains at most a reused connection to the same host. The app already avoids most repeat fetches of the same link: the share card skips the preview when the link is stored with a title, and Save in the form reuses the loaded preview. What is left is rare: a link re-shared after Undo, or a stored link typed again into Add. A singleton would also keep each failed or cancelled fetch as 'no preview' for up to 24 hours after its last use, across both screens. Today a new screen starts with an empty cache, so sharing again retries."
+  },
+  {
+   "claim": "C21: evidence at NewBookmarkViewModel.kt:215",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:215 => fun fetchMetadataForUrl(text: String) {"
+  },
+  {
+   "claim": "C21 (Keep one preview fetch per link in the form): verdict disproved. Strongest case against: After a rotation the library answers from its memory. Cancelling makes it remember \"no preview\" for that link. What is real is bug 13 of the slop audit.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C21').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The repeat fetch after rotation is mostly served from a cache already, and the proposed cancel does not work with this library. The ViewModel survives rotation and keeps its Unfurler, so once the first fetch has ended the second call for that link returns from memory with no request. Cancelling the old job does not throw out of unfurl(): the library swallows the cancellation, returns null and caches 'no result' for that link. The old job then carries on, writes its plain row over the newer preview and turns the loading state off. If the person goes back to the first link, its preview is missing for the life of the form, and Save stores the bookmark without page details."
+  },
+  {
+   "claim": "C22: evidence at FolderBottomSheet.kt:359",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/FolderBottomSheet.kt:359 => else -> Column(Modifier.selectableGroup()) {"
+  },
+  {
+   "claim": "C22 (Draw only the visible rows of the folder sheet): verdict disproved. Strongest case against: The sheet shows one folder level with light rows. Nobody is known to have hundreds of folders in one level.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C22').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The idea says itself that a few dozen folders cost little, and it should be skipped if 50 rows show no real cost. Nothing shows that any user has hundreds of folders in ONE level [...]. The sheet shows only the direct subfolders of one folder, not the whole tree. The proposed test counts nodes for an invented 500-row case. Robolectric time on a PC does not show slow opening or dropped frames, which need a phone."
+  },
+  {
+   "claim": "C23: evidence at FolderSheetModel.kt:31",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderSheetModel.kt:31 => suspend fun folderPath(folders: IFolderRepository, folderId: Long): List<FolderCrumb>? {"
+  },
+  {
+   "claim": "C23: evidence at FolderMoves.kt:69",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderMoves.kt:69 => val back = moved.folderParents.keys.filter { it in existing }.map { folders.getFolderById(it) }"
+  },
+  {
+   "claim": "C23: evidence at FolderMoves.kt:81",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderMoves.kt:81 => private suspend fun isInsideMovedFolders(targetId: Long, folderIds: List<Long>): Boolean {"
+  },
+  {
+   "claim": "C23 (Read the path of a folder in one query): verdict disproved. Strongest case against: Six lookups by key take about a millisecond (an estimate). The one query must rebuild several safety rules.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C23').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The reads are single-row primary-key lookups in a local SQLite file, off the main thread. Six of them should take about a millisecond or so (my estimate, not measured), next to a summaries query with two COUNT subqueries per row that runs for the same folder open. Nobody can notice the difference. The measure proposed counts calls to a fake repository, which proves fewer calls and not a faster app."
+  },
+  {
+   "claim": "C26: evidence at build.gradle:76",
+   "source": "app/build.gradle:76 => release {"
+  },
+  {
+   "claim": "C26 (Leave Intel processor code out of the release app): verdict disproved. Strongest case against: No release exists, so nobody gains. The same setting would also cut Intel Chromebooks off from a store version.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C26').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | Nobody receives the gain today, and the cost is lost device support. The only people it helps are those who install an APK from a GitHub release, and the repo has no releases, no tags and no runs of the release workflow. The same filter would also strip Intel code from the store bundle, where the idea itself says users gain nothing."
+  },
+  {
+   "claim": "C30: evidence at build.gradle:171",
+   "source": "app/build.gradle:171 => implementation libs.compose.material.icons.extended"
+  },
+  {
+   "claim": "C30 (Replace the full icon library with copied icons): verdict disproved. Strongest case against: The build does not wait for that step. The release already drops the unused icons, and a badly copied icon can pass the screenshot check.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C30').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The claimed gain is build time, but the CI log shows that the task to be measured is not what the build waits for. In run 51558055248, mergeExtDexDebug ended at 09:44:41, before kspDebugKotlin (09:44:47) and compileDebugKotlin (09:45:33), and more than 2 minutes before the build ended at 09:46:52. The PR run of the same day has the same order. A faster mergeExtDexDebug would therefore look like a win under the proposed measure without a matching cut in the 4m 8s build. People who install the release gain nothing."
+  },
+  {
+   "claim": "C35: evidence at pr_check.yml:41",
+   "source": ".github/workflows/pr_check.yml:41 => - name: Set up Android SDK"
+  },
+  {
+   "claim": "C35: evidence at pr_check.yml:90",
+   "source": ".github/workflows/pr_check.yml:90 => ./gradlew --no-daemon clean assembleDebug 2>&1 | tee build-log.txt"
+  },
+  {
+   "claim": "C35: evidence at pr_check.yml:163",
+   "source": ".github/workflows/pr_check.yml:163 => comment = `## ✅ Build Successful\\n\\nThe PR build completed successfully! The code compiles without errors.`;"
+  },
+  {
+   "claim": "C35 (Drop useless steps of PR Build Check): verdict disproved. Strongest case against: At most 7 to 13 s of a check that runs beside a longer one. With C34 the check no longer runs on pull requests.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C35').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The time gain cannot be noticed or separated from noise. The job runs beside Android Build, which takes about twice as long, so seconds saved here do not make the checks finish sooner. If C34 is built, the job no longer runs on pull requests and nothing is left to improve."
+  },
+  {
+   "claim": "C36: evidence at android_build.yml:3",
+   "source": ".github/workflows/android_build.yml:3 => on: push"
+  },
+  {
+   "claim": "C36: evidence at pr_check.yml:3",
+   "source": ".github/workflows/pr_check.yml:3 => on:"
+  },
+  {
+   "claim": "C36 (Skip CI when only documents change): verdict disproved. Strongest case against: It would have skipped none of the last 20 runs, because each push that could be compared also changed code. Write `[skip ci]` in the rare commit that needs it.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C36').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | It would have skipped none of the runs in the 30-day history. CI runs per push, not per commit, and every push in that period that can be compared also changed code. The 7 document commits on this branch are not on the remote, so they have cost no run, and pushed together they cost at most one, or none extra if code goes with them. Nobody waits for the build of a text change, and the runner is free."
+  },
+  {
+   "claim": "C37: evidence at android_build.yml:66",
+   "source": ".github/workflows/android_build.yml:66 => - name: Style checks (ktlint, detekt)"
+  },
+  {
+   "claim": "C37 (Run the style checks on demand): verdict disproved. Strongest case against: The step ran in 3 of 12 builds, 63 s in 30 days. A weekly run would use more than that.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C37').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The step is not in every run. It ran in 3 of the last 12 Android Build runs, because a failed earlier step skips it: 19 + 19 + 25 = 63 s in 30 days. A weekly workflow would run 4 to 5 times a month, each with its own checkout, JDK and Gradle setup plus at least the same 19 s of work. That is at least 76 to 95 s, so on the last 30 days the change would have used more runner time than it saved. It also adds a workflow file, and findings would show up to a week late."
+  },
+  {
+   "claim": "C39: evidence at android_build.yml:54",
+   "source": ".github/workflows/android_build.yml:54 => - name: Upload screenshot differences"
+  },
+  {
+   "claim": "C39: evidence at android_build.yml:70",
+   "source": ".github/workflows/android_build.yml:70 => - name: Upload apk"
+  },
+  {
+   "claim": "C39 (Keep CI files for days, not months): verdict disproved. Strongest case against: It saves about 2 s per green push and no money that could be found. The pictures of a failed screenshot check would be gone sooner.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C39').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The gain is too small to notice and saves no money. The APK upload takes 2 to 3 s of a 476 to 583 s job, about 0.5%, and only green runs reach it: 3 of 12 in 30 days, 2 of them on branches. That is about 4 s a month. Two green runs of the same commit already differ by 23 s (476 and 499 s), so the change cannot be seen in the job time. The artifacts expire without help."
+  },
+  {
+   "claim": "C40: evidence at build.gradle:266",
+   "source": "app/build.gradle:266 => events \"started\", \"skipped\", \"passed\", \"failed\""
+  },
+  {
+   "claim": "C40: evidence at build.gradle:267",
+   "source": "app/build.gradle:267 => showStandardStreams = true"
+  },
+  {
+   "claim": "C40 (Log only failed and skipped tests): verdict disproved. Strongest case against: It saves no time and throws away the only copy of test warnings that CI keeps.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C40').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | As written, the change deletes the only copy of useful test output that CI keeps, and it makes nothing faster or cheaper. The idea says the HTML and XML reports keep the full output. That is true only on the runner: .github/workflows/android.yml uploads app/build/outputs/roborazzi on failure and the APK, never app/build/reports or app/build/test-results. With showStandardStreams=false, test output from a CI run is gone when the runner is. That output has value: passing tests print Compose's 'FocusRequester is not initialized' warning, which matches a real bug already fixed once and still appears in the newest run. A failure is also not hard to find: searching for ' FAILED' goes straight to it."
+  },
+  {
+   "claim": "C41: evidence at settings.gradle:3",
+   "source": "settings.gradle:3 => google()"
+  },
+  {
+   "claim": "C41: evidence at settings.gradle:12",
+   "source": "settings.gradle:12 => google()"
+  },
+  {
+   "claim": "C41 (Ask Google's repository only for Google's libraries): verdict disproved. Strongest case against: It saves an estimated 2 to 5 s, while the same phase varies by about 70 s between runs. C31 removes most of the cause.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C41').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The refused requests are real, but each is cheap and they explain little of the 70 s. That time also covers starting the build, configuring it, and downloading the plugins and libraries, which a filter does not change. The likely saving is a few seconds, while the same phase varies by about 70 s between runs, so CI cannot show it. Fixing the cache (C31) removes nearly all of the benefit. The proposed count of 'Resource missing' lines would fall, but that count is not time."
+  },
+  {
+   "claim": "C42: evidence at gradle.properties:7",
+   "source": "gradle.properties:7 => android.nonTransitiveRClass=false"
+  },
+  {
+   "claim": "C42 (Give the app its own small resource class): verdict disproved. Strongest case against: The app has no library modules, so the slow case does not occur. The line may go as tidying.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C42').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | The stated problem does not occur in this project. There are no library modules: settings.gradle includes only :app and :benchmark, and :benchmark is a test module. A library's resources therefore change only when its version changes, and that already forces recompilation. When the owner adds a text resource, the app's own R class changes with either setting, so the proposed timing test compares two nearly identical rebuilds. Only two main source files use R at all. What remains is a slightly smaller debug APK that nobody downloads as a product."
+  },
+  {
+   "claim": "C45: evidence at build.gradle:263",
+   "source": "app/build.gradle:263 => tasks.withType(Test).configureEach {"
+  },
+  {
+   "claim": "C45 (Run the unit tests in two processes): verdict disproved. Strongest case against: Most of the gain is the waiting that C44 removes. More load can make the known unsteady test fail more often.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C45').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => disproved | Most of what a second process would save is the fixed waiting that C44 removes. Without those waits, only about 25 s of test time is left, and much of it is start-up cost (first Robolectric and Compose use) that each process pays again. The idea also sets its own condition, that the known flaky test is settled first, and that is not met. More load is a poor trade in a suite whose flaky tests caused 4 of the last 10 failed CI runs."
+  },
+  {
+   "claim": "C43: evidence at build.gradle:8",
+   "source": "app/build.gradle:8 => alias(libs.plugins.firebase.perf)"
+  },
+  {
+   "claim": "C43: evidence at build.gradle:86",
+   "source": "app/build.gradle:86 => debug {"
+  },
+  {
+   "claim": "C43 (Skip Firebase Performance rewriting in debug builds): verdict unsure. Strongest case against: The gain is not proven: on a PC the result is already kept between builds, and in CI other work runs at the same time.",
+   "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C43').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => unsure | The gain is unproven, and the proposed measurement would probably miss it. Library rewriting is done by Gradle artifact transforms, whose results sit in ~/.gradle/caches/9.6.1/transforms and survive `clean`. A repeated clean :app:assembleDebug on the PC therefore pays only for the app's own classes. transformDebugClassesWithAsm stays anyway, because Hilt registers its own class transform. The unit test claim is weak: the last full test runs report 0 s of artifact transforms and 0.011 s for transformDebugClassesWithAsm. Only CI repeats the library work, and only because its Gradle cache is broken. A working cache would remove most of this gain."
+  },
+  {
+   "claim": "46 ideas: 20 survived, 25 fell, 1 is unsure; seven findings were left out",
+   "source": "node -e \"const r=require('./.ai/run/test-purge-slop-perf/costs/raw.json');const n=v=>r.ideas.filter(i=>i.skeptic.verdict===v).length;console.log(r.ideas.length,n('survives'),n('disproved'),n('unsure'),r.leftOut.length)\" => 46 20 25 1 7"
+  },
+  {
+   "claim": "Why the seven were left out",
+   "source": "node -e \"const r=require('./.ai/run/test-purge-slop-perf/costs/raw.json');console.log(r.leftOut.map(l=>l.rawIndex+': '+l.why).join(' / '))\" => 35: True that the benchmark waits 156 s, but only a device run can show that shorter pauses still save all 18 links, and device runs are not allowed here. CI never runs this module. / 36: A new start-up recording needs a device. The generator already sets includeInStartupProfile = true, and the release APK has a single classes.dex, so the proposed count of dex files would not change. / 37: A flaky test, not a waste with a known fix. The cause is not proven and may be a real race in the app, so it belongs with the bugs. docs/test-verdicts-2026-12-25.md keeps the test until that is settled. / 38: Already decided in docs/test-verdicts-2026-12-25.md: one of the two tests is to be deleted, the other mended after the owner's word. All 28 planned deletes together save at most about 1.6 s. / 43: These tests are already on the delete list in docs/test-verdicts-2026-12-25.md. They are part of the same saving of at most about 1.6 s for all 28 deletes. / 54: True, but it costs only about 0.5 s per run. docs/test-verdicts-2026-12-25.md decided to leave it, because the wait keeps the tests steady and nobody has shown a safe shorter one. / 69: True, but it gains nothing today. detekt fails on its backlog in both modules (seen in CI run 51558055248), a failed task is never up to date, and CI starts fresh each time. Worth doing once detekt passes."
+  },
+  {
+   "claim": "The research marked only C01, C14 and C15 of the survivors as waiting",
+   "source": "node -e \"const r=require('./.ai/run/test-purge-slop-perf/costs/raw.json');console.log(r.ideas.filter(i=>i.skeptic.verdict==='survives'&&i.waitsForPerson).map(i=>i.id).join(' '))\" => C01 C14 C15"
+  },
+  {
+   "claim": "Nothing is built yet: no app, build or CI file changed since the audits began",
+   "source": "git diff --stat e57ed66 HEAD -- app gradle .github settings.gradle gradle.properties | wc -l => 0"
+  },
+  {
+   "claim": "Uncommitted edits move the lines of android_build.yml after line 7 and of pr_check.yml after line 15 down by 5",
+   "source": "git diff .github | rg '^@@|^\\+[^+]'  => @@ -5,6 +5,11 @@ on: push ; +# A new push to a branch replaces the run of the previous push; master runs always finish. ; +concurrency: ; +  group: ${{ github.workflow }}-${{ github.ref }} ; +  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }} ; @@ -13,6 +13,11 @@ on: ; +# A new push to a pull request replaces the run of the previous push. ; +concurrency: ; +  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }} ; +  cancel-in-progress: ${{ github.event_name == 'pull_request' }} ; +"
+  },
+  {
+   "claim": "Firestore reads are far below the free limit",
+   "source": "GET https://monitoring.googleapis.com/v3/projects/tassel-d3486/timeSeries (filter metric.type=\"firestore.googleapis.com/document/read_count, ALIGN_SUM\", 2026-11-26T23:08:16Z to 2026-12-26T23:08:16Z, 86400s windows) => figures read on 26 December; kept out, because the repo is public"
+  },
+  {
+   "claim": "Firestore writes are far below the free limit",
+   "source": "GET https://monitoring.googleapis.com/v3/projects/tassel-d3486/timeSeries (filter metric.type=\"firestore.googleapis.com/document/write_count, ALIGN_SUM\", 2026-11-26T23:08:16Z to 2026-12-26T23:08:16Z, 86400s windows) => figures read on 26 December; kept out, because the repo is public"
+  },
+  {
+   "claim": "Firestore deletes are far below the free limit",
+   "source": "GET https://monitoring.googleapis.com/v3/projects/tassel-d3486/timeSeries (filter metric.type=\"firestore.googleapis.com/document/delete_count, ALIGN_SUM\", 2026-11-26T23:08:16Z to 2026-12-26T23:08:16Z, 86400s windows) => figures read on 26 December; kept out, because the repo is public"
+  },
+  {
+   "claim": "Firestore storage is far below the free limit",
+   "source": "GET https://monitoring.googleapis.com/v3/projects/tassel-d3486/timeSeries (filter metric.type=\"firestore.googleapis.com/storage/data_and_index_storage_bytes, ALIGN_MEAN\", 2026-11-26T23:08:16Z to 2026-12-26T23:08:16Z, 86400s windows) => figures read on 26 December; kept out, because the repo is public"
+  },
+  {
+   "claim": "Free limits: 1 GiB stored, 50,000 reads, 20,000 writes and 20,000 deletes a day, 10 GiB download a month",
+   "source": "https://firebase.google.com/docs/firestore/quotas"
+  },
+  {
+   "claim": "The app has no storage library, so it does not use Firebase file storage",
+   "source": "rg -c 'firebase.*storage' app/build.gradle gradle/libs.versions.toml || echo none => none"
+  },
+  {
+   "claim": "Some other Google Cloud services could not be read",
+   "source": "read-only calls to their interfaces with the login on this PC => refused"
+  },
+  {
+   "claim": "The repo is public",
+   "source": "gh api repos/{owner}/{repo} -q .visibility => public"
+  },
+  {
+   "claim": "Standard GitHub machines are free in public repos; the page does not clearly say whether stored files of a public repo count",
+   "source": "https://docs.github.com/en/billing/concepts/product-billing/github-actions"
+  },
+  {
+   "claim": "20 runs: Android Build 3 passed and 9 failed, PR Build Check 7 passed and 1 failed",
+   "source": "gh api 'repos/{owner}/{repo}/actions/runs?per_page=100' -q '.workflow_runs[]|\"\\(.name) \\(.conclusion)\"' | sort | uniq -c => 9 Android Build failure ; 3 Android Build success ; 1 PR Build Check failure ; 7 PR Build Check success"
+  },
+  {
+   "claim": "21 jobs took 110.8 minutes, of which PR Build Check 33.4; all ran on ubuntu-latest",
+   "source": "gh api 'repos/{owner}/{repo}/actions/runs/<id>/jobs?filter=all' for the 20 runs, completed_at minus started_at => 21 jobs, 6650 s = 110.8 min; PR Build Check 8 jobs, 2004 s = 33.4 min; labels ubuntu-latest"
+  },
+  {
+   "claim": "5 stored files, 155.6 MB",
+   "source": "gh api 'repos/{owner}/{repo}/actions/artifacts?per_page=100' -q '[.artifacts|length,(map(.size_in_bytes)|add)]' => [5,155599109]"
+  },
+  {
+   "claim": "The Gradle cache is empty: 0 entries",
+   "source": "gh api 'repos/{owner}/{repo}/actions/cache/usage' -q '[.active_caches_count,.active_caches_size_in_bytes]' => [0,0]"
+  },
+  {
+   "claim": "The billing report could not be read: the login lacks the \"user\" permission",
+   "source": "gh api users/<owner>/settings/billing/usage => HTTP 404, This API operation needs the \"user\" scope"
+  },
+  {
+   "claim": "What the research could not find: download volume, stored files, user and event numbers, costs elsewhere",
+   "source": "node -e \"const r=require('./.ai/run/test-purge-slop-perf/costs/raw.json');console.log(r.usage.couldNotFind.map(c=>c.what).join(' / '))\" => GitHub's own billing report (billed minutes, storage charged, any spend) and the account's plan / Whether artifacts of a public repository count towards the 500 MB account allowance / [...] / Firestore outbound transfer against the 10 GiB a month limit / Volumes of Analytics events, Crashlytics reports and Performance traces, and the number of active users / A published number for the Performance Monitoring daily trace cap, and Crashlytics limits or retention / Costs outside Firebase and GitHub, such as a Google Play developer account, a domain or signing services / The first try at the Firebase project and rules release calls"
+  },
+  {
+   "claim": "13 log lines in the app; 4 of them are not about a fault (StorageServiceImpl.kt:110, OpenGraphunfurlExtension.kt:93 and 104, BookmarkViewModel.kt:226)",
+   "source": "rg -n --sort path 'Log\\.[a-z]\\(' app/src/main -g '*.kt' | rg -v ':\\s*//' | rg -o '[A-Za-z]+\\.kt:[0-9]+:.*Log\\.[a-z]' | sed 's/ \\+/ /g' => AppStateSync.kt:44: Log.e ; AppStateSync.kt:64: Log.e ; BookmarkRepository.kt:147: Log.w ; FolderRepository.kt:83: Log.w ; CoroutineModule.kt:29: val handler = CoroutineExceptionHandler { _, e -> Log.e ; NewBookmarkViewModel.kt:249: Log.e ; NewBookmarkViewModel.kt:326: Log.e ; BookmarkViewModel.kt:226: fun log(message: String) = Log.d ; StorageServiceImpl.kt:110: Log.d ; FolderMoveController.kt:113: Log.e ; FolderMoveController.kt:135: Log.e ; OpenGraphunfurlExtension.kt:93: Log.d ; OpenGraphunfurlExtension.kt:104: Log.d"
+  },
+  {
+   "claim": "The log function of BookmarkViewModel.kt:226 is never called",
+   "source": "rg -n '(vm|viewModel|VM)\\.log\\(|[^.a-zA-Z]log\\(' app/src/main -g '*.kt' | rg -v 'fun log|logger.log|:\\s*//' || echo none => none"
+  },
+  {
+   "claim": "The app runs no background job",
+   "source": "rg -n 'WorkManager|enqueue|JobScheduler|AlarmManager' app/src/main -g '*.kt' || echo none => none"
+  },
+  {
+   "claim": "How the separate agent worked: 8 public pages, both forms of the request; no phone and no build",
+   "source": "node -e \"const r=require('./.ai/run/test-purge-slop-perf/costs/raw.json');const e=i=>r.ideas.find(x=>x.id===i).skeptic;console.log(e('C18').evidence.replace(/\\s+/g,' '),'/ C01:',e('C01').gain.slice(-80),'/ C25:',e('C25').risk.slice(-110))\" => OpenGraphunfurlExtension.kt:17-20 downloads the page, then calls HtmlMetadataUnfurlerExtension.unfurl, which downloads it again. In the unfurl 2.2.0 bytecode, the library class is open, its extractMetadata(UnfurlerScope, Document) is protected and not final, and its result carries an extras map. The library sends the Range from a numeric htmlByteLimit, 32768 by default, with the same user agent and Accept headers. RealUnfurler appends its built-in extension last, so a non-HTML page still costs 2 requests, as the idea says. I sent both Range forms with curl to 8 public pages. The Verge: 967,771 bytes with the broken header, 32,769 with the valid one. GitHub answered the broken header with 416 and an empty body, and the valid one with 206 and 32,769 bytes, so today GitHub links get no site name or type. YouTube, Wikipedia, BBC, Vimeo and developer.android.com ignored both forms and sent the full page. Stack Overflow answered 403 to both. On every page that answered with HTML, og:type and any og:site_name were in the first 25 KB. / C01: re not measured. The query plans and JVM timings can be checked without a phone. / C25: be slightly pessimistic. I did not build the change; the counts after it are read from the manifests and poms."
+  },
+  {
+   "claim": "Database plans and times in section 5: page 2.3 to 0.13 ms, lookup 1.4 to 0.005 ms, C15 256 to 2.5 ms and 1.4 to 0.7 ms, C14 169 to 4 ms, C04 74 to 3 ms; well under 1 ms with 500 bookmarks",
+   "source": "python - <<'PY'\nimport sqlite3,json,time,random,os,tempfile,statistics as S\ns=json.load(open('app/schemas/xyz.graphitenerd.tassel.data.AppDatabase/4.json'))['database']['entities']\np=os.path.join(tempfile.mkdtemp(),'t.db');I='insert or replace into Bookmark(id,rawUrl,url,title,\"desc\",imageUrl,folderId,creation_date,synced) values(?,?,?,?,?,?,1,?,1)'\ndef mk(n):\n    if os.path.exists(p): os.remove(p)\n    c=sqlite3.connect(p,isolation_level=None);c.execute('PRAGMA journal_mode=WAL');c.execute('PRAGMA synchronous=NORMAL')\n    for e in s:\n        for q in [e['createSql']]+[i['createSql'] for i in e.get('indices',[])]: c.execute(q.replace('${TABLE_NAME}',e['tableName']))\n    random.seed(1);r=[(random.getrandbits(62),'https://ex.com/some/path/%d'%i,'https://ex.com/some/path/%d'%i,'t'*60,'d'*200,'i'*90,random.getrandbits(40)) for i in range(n)]\n    c.execute('BEGIN');c.executemany(I,r);c.execute('COMMIT');return c,r\ndef t(f,k=5,after=lambda:0):\n    o=[]\n    for _ in range(k): a=time.perf_counter();f();o.append((time.perf_counter()-a)*1e3);after()\n    return round(S.median(o),3)\npage='SELECT * FROM (SELECT * FROM bookmark ORDER BY creation_date DESC) LIMIT 60';one='SELECT * FROM bookmark WHERE id = 5'\ndef ex(c,q): return ' ; '.join(x[3] for x in c.execute('EXPLAIN QUERY PLAN '+q))\ndef tx(c,q,v): c.execute('BEGIN');c.executemany(q,v);c.execute('COMMIT')\nfor n,k in ((500,50),(5000,200)):\n    c,r=mk(n);sel=r[::n//k];h=r[::n//100];back=lambda:tx(c,I,r)\n    print(n,'before: page',t(lambda:c.execute(page).fetchall()),ex(c,page),'| by id',t(lambda:c.execute(one).fetchall()),ex(c,one))\n    print(n,'C15 delete',k,'by id',t(lambda:tx(c,'DELETE FROM Bookmark WHERE id=?',[(x[0],) for x in sel]),3,back),'by link',t(lambda:tx(c,'DELETE FROM Bookmark WHERE rawUrl=?',[(x[1],) for x in sel]),3,back),ex(c,\"DELETE FROM Bookmark WHERE id=5\"),'->',ex(c,\"DELETE FROM Bookmark WHERE rawUrl='x'\"))\n    def old():\n        for x in h: c.execute('SELECT * FROM bookmark WHERE id=?',x[:1]).fetchall();c.execute('DELETE FROM Bookmark WHERE rawUrl=?',x[1:2])\n    def new(): c.execute('SELECT * FROM bookmark WHERE id IN (%s)'%','.join('?'*len(h)),[x[0] for x in h]).fetchall();tx(c,'DELETE FROM Bookmark WHERE rawUrl=?',[x[1:2] for x in h])\n    print(n,'C14 delete',len(h),'one by one',t(old,3,back),'in one go',t(new,3,back))\n    c.execute('CREATE INDEX a ON Bookmark(creation_date)');c.execute('CREATE INDEX b ON Bookmark(id)')\n    print(n,'after: page',t(lambda:c.execute(page).fetchall()),ex(c,page),'| by id',t(lambda:c.execute(one).fetchall()),ex(c,one));c.close()\nc,r=mk(1000);wipe=lambda:c.execute('DELETE FROM Bookmark');wipe()\ndef row():\n    for x in r: c.execute('SELECT * FROM bookmark WHERE rawUrl=?',x[1:2]).fetchall();c.execute(I,x)\ndef chunk():\n    for i in range(0,1000,200): c.execute('BEGIN');c.execute('SELECT rawUrl FROM bookmark WHERE synced=0').fetchall();c.executemany(I,r[i:i+200]);c.execute('COMMIT')\nprint('C04 store 1000 one by one',t(row,3,wipe),'in chunks of 200',t(chunk,3,wipe))\nPY\n => (times in ms, they vary by run) 500 before: page 0.3 SCAN bookmark ; USE TEMP B-TREE FOR ORDER BY | by id 0.018 SCAN bookmark ; 500 C15 delete 50 by id 1.39 by link 0.654 SCAN Bookmark -> SEARCH Bookmark USING INDEX sqlite_autoindex_Bookmark_1 (rawUrl=?) ; 500 C14 delete 100 one by one 5.822 in one go 1.101 ; 500 after: page 0.127 SCAN bookmark USING INDEX a | by id 0.005 SEARCH bookmark USING INDEX b (id=?) ; 5000 before: page 2.312 SCAN bookmark ; USE TEMP B-TREE FOR ORDER BY | by id 1.392 SCAN bookmark ; 5000 C15 delete 200 by id 255.626 by link 2.519 SCAN Bookmark -> SEARCH Bookmark USING INDEX sqlite_autoindex_Bookmark_1 (rawUrl=?) ; 5000 C14 delete 100 one by one 169.228 in one go 3.98 ; 5000 after: page 0.126 SCAN bookmark USING INDEX a | by id 0.005 SEARCH bookmark USING INDEX b (id=?) ; C04 store 1000 one by one 73.594 in chunks of 200 3.139"
+  },
+  {
+   "claim": "The separate agent measured other times and sizes",
+   "source": "node -e \"const r=require('./.ai/run/test-purge-slop-perf/costs/raw.json');const g=i=>r.ideas.find(x=>x.id===i).skeptic;console.log('C15:',g('C15').gain,'C14:',g('C14').gain,'C04:',g('C04').gain,'C18:',g('C18').gain)\" => C15: Desktop SQLite through Python, median of 3, one transaction: 200 of 5,000 took 614 ms by id and 84 ms by rawUrl; 20 of 5,000 took 68 and 1 ms; all 5,000 took 6,008 and 128 ms; 100 of 1,000 took 4.7 and 1.4 ms; 50 of 500 took 1.4 and 0.7 ms. Not measured in Room or on a phone. C14: Calls for 100 bookmarks: 200 to 2 for the delete, 100 to 1 for the undo. Desktop SQLite through Python, median of 3, 100 deleted of 5,000 with 300 in the folder: 220 ms to 5 ms without list reloads, and 436 ms to 5 ms if each delete reloads the folder list once. With 1,000 in the folder: 344 to 4 ms and 704 to 7 ms. For 20 of 1,000: 2.4 to 0.6 ms. Undo time and phone time were not measured. C04: 1,000 bookmarks go from about 2,000 DAO calls to about 10 with chunks of 200. I timed only the raw SQL, with Python sqlite3 on this PC, a file database, WAL and NORMAL, 3 runs each. 1,000 rows took 58 to 177 ms row by row and 4 to 5 ms in chunks. 5,000 rows took 358 to 462 ms against 27 to 30 ms. Room's own overhead and the list and count refreshes come on top and were not measured. A phone is probably slower, but that is not verified. The gain comes once per sign-in and is small below about 500 bookmarks. C18: One request instead of two for each HTML preview. In the samples: The Verge from about 1,000 KB to 33 KB, BBC from about 1.95 MB to 0.97 MB, YouTube from about 4 MB to 2 MB. One full download and parse is removed from each preview: single requests took 0.07 to 1.1 s from this PC. A JVM test can count the requests and bytes without a phone."
+  },
+  {
+   "claim": "The release APK has 10,716,472 bytes",
+   "source": "stat -c '%s' app/build/outputs/apk/release/app-release.apk => 10716472"
+  },
+  {
+   "claim": "C27: resources.arsc is 878,912 bytes",
+   "source": "unzip -v app/build/outputs/apk/release/app-release.apk, columns 1 and 3 for resources.arsc => 878912 878912"
+  },
+  {
+   "claim": "C28: 92 .proto files, 225,915 bytes packed",
+   "source": "unzip -v app/build/outputs/apk/release/app-release.apk | awk '/\\.proto$/{n++;c+=$3}END{print n,c}' => 92 225915"
+  },
+  {
+   "claim": "C28: no path to a .proto file in the release code, only a package name",
+   "source": "unzip -p app/build/outputs/apk/release/app-release.apk classes.dex | rg -a -o '[A-Za-z0-9_./]*\\.proto\\b' | sort -u => com.google.firebase.encoders.proto"
+  },
+  {
+   "claim": "C27: with English only, resources.arsc is 504,024 bytes and the APK 374,888 bytes smaller",
+   "source": "aapt2 (build-tools 37.0.0) optimize -o ctl.apk app/build/outputs/apk/release/app-release.apk; aapt2 optimize -c en -o en.apk app/build/outputs/apk/release/app-release.apk => ctl.apk 10579509 bytes, en.apk 10204621 bytes, resources.arsc 878912 and 504024"
+  },
+  {
+   "claim": "The app itself has English text only",
+   "source": "git ls-tree -r --name-only HEAD app/src/main/res | rg 'values' => app/src/main/res/values-night/colors.xml ; app/src/main/res/values-night/themes.xml ; app/src/main/res/values/colors.xml ; app/src/main/res/values/ic_launcher_background.xml ; app/src/main/res/values/strings.xml ; app/src/main/res/values/styles.xml ; app/src/main/res/values/themes.xml"
+  },
+  {
+   "claim": "C27 and C28 together: 600,803 bytes, 5.6% of the release APK",
+   "source": "calculation: 374888 + 225915 = 600803; 600803 / 10716472 = 5.6%"
+  },
+  {
+   "claim": "C24: 162,535 bytes of library code; C25: at most 67 KB",
+   "source": "apkanalyzer dex packages --defined-only --proguard-mappings app/build/outputs/mapping/release/mapping.txt app/build/outputs/apk/release/app-release.apk => androidx.work 131450, androidx.room 31085 (sum 162535); com.squareup.wire 35750, androidx.tracing 27546, androidx.compose.runtime.tracing 3493 (sum 66789)"
+  },
+  {
+   "claim": "C24: 6 WorkManager parts and 2 permissions; C25: 5 start-up helpers and 4 tracing receivers, one of them open to every other app",
+   "source": "apkanalyzer manifest print app/build/outputs/apk/release/app-release.apk => services RemoteWorkManagerService, SystemJobService, SystemForegroundService; receivers ForceStopRunnable$BroadcastReceiver, RescheduleReceiver, DiagnosticsReceiver; RECEIVE_BOOT_COMPLETED, FOREGROUND_SERVICE; initializers ComposeTracing, EmojiCompat, ProcessLifecycle, ProfileInstaller, ConnectedProfilerTracing; receivers RecompositionTracingReceiver (exported=true, no permission), RecompositionTracingEnabledReceiver, ConnectedProfilerTracingEnabledReceiver, ConnectedProfilerTracingReceiver (permission DUMP)"
+  },
+  {
+   "claim": "C24: 80 to 100 KB, 3 helpers left and the two permissions are the estimate of the separate agent",
+   "source": "node -e \"const r=require('./.ai/run/test-purge-slop-perf/costs/raw.json');const g=i=>r.ideas.find(x=>x.id===i).skeptic;console.log(g('C24').gain,'/',g('C25').gain)\" => Measured with apkanalyzer on the release APK (10,716,472 bytes): androidx.work is 131,450 bytes of dex and androidx.room 31,085, together 162,535 of 6,601,949 attributed bytes (2.5%), in 263 classes. At the dex compression of that APK (3,934,627 of 8,057,660) that is roughly 80 to 100 KB of download, about 0.8 to 0.9% (estimate). Two permissions go, RECEIVE_BOOT_COMPLETED and FOREGROUND_SERVICE; WAKE_LOCK stays because Google Analytics adds it. Six WorkManager components (three services, three receivers) and Room 2's MultiInstanceInvalidationService leave the manifest. One KSP processor less per build, time not measured. / Release initializers go from 5 to 3, and 4 manifest receivers go away, one of them exported without a permission. apkanalyzer puts the removable code at roughly 60 KB of raw dex at most (com.squareup.wire 35,750 bytes, androidx.tracing 27,546 of which part stays for DataStore, compose tracing 3,493). The start-up time saved is unmeasured and should not be quoted as a number."
+  },
+  {
+   "claim": "C18: The Verge sends 967,766 bytes for the app's own request and 32,769 for the right form; BBC sent 658,731 for both",
+   "source": "curl -s -o /dev/null -H 'Range: bytes=0-32_768' (then bytes=0-32768) -w '%{http_code} %{size_download}' <url> => theverge.com 200 967766, 206 32769; github.com 416 0, 206 32769; bbc.com 200 658731, 200 658731"
+  },
+  {
+   "claim": "C07: the listener runs on the main thread",
+   "source": "javap -c of com.google.android.gms.tasks.zzw in play-services-tasks 18.4.1, addOnSuccessListener(OnSuccessListener) => getstatic TaskExecutors.MAIN_THREAD"
+  },
+  {
+   "claim": "C06: a count costs one read per 1,000 index entries",
+   "source": "https://firebase.google.com/docs/firestore/pricing => You are charged one read operation for each batch of up to 1000 index entries"
+  },
+  {
+   "claim": "CI log: 652 passed lines; the test step executed 41 of 41 tasks, the next step 2 of 42; every cache load and save failed; 70 s before the first task",
+   "source": "gh run view 51558055248 --log => ' PASSED' 652 times; '41 actionable tasks: 41 executed'; '42 actionable tasks: 2 executed, 40 up-to-date'; 'Failed to restore gradle-home-v1 ... Cache service responded with 400'; six 'Failed to save cache entry'; no FROM-CACHE; 'Calculating task graph' 09:42:52, first task 09:44:02; 'The Gradle Terms of Use have not been agreed to'"
+  },
+  {
+   "claim": "The screenshot step takes 59 to 71 s; the style step ran in 3 of 12 Android Build runs, 63 s in all",
+   "source": "gh api 'repos/{owner}/{repo}/actions/runs/<id>/jobs' => Verify screenshot goldens 59, 60 and 71 s (green runs 51558055248, 51558025187, 49059020790); Style checks 19, 19 and 25 s, skipped or not reached in the other nine"
+  },
+  {
+   "claim": "Android Build takes 506 s (8 min 26 s) as a median",
+   "source": "rg -n 'start to end' docs/test-baseline-2026-12-25.md => 8:| CI, start to end | median **506 s** (8 min 26 s) for Android Build, **248 s** for PR Build Check |"
+  },
+  {
+   "claim": "C34: 3 runs for commit db20d0a",
+   "source": "gh api 'repos/{owner}/{repo}/actions/runs?per_page=100' -q '.workflow_runs[]|select(.head_sha|startswith(\"db20d0a\"))|\"\\(.name) \\(.event) \\(.head_branch)\"' => Android Build push master ; PR Build Check pull_request feat/app-polish ; Android Build push feat/app-polish"
+  },
+  {
+   "claim": "C32, C33 and C44 together save an estimated 118 to 143 s, about 2 minutes",
+   "source": "calculation: one test run 60 s (median of 59, 60, 71) + waits 23 s + C33 estimate 35 to 60 s = 118 to 143 s"
+  },
+  {
+   "claim": "C33: 35 to 60 s is an estimate from the logs; C31: only 3 of the last 20 runs would have gained, at most 64 to 70 s",
+   "source": "node -e \"const r=require('./.ai/run/test-purge-slop-perf/costs/raw.json');const g=i=>r.ideas.find(x=>x.id===i).skeptic;console.log(g('C33').gain,'/',g('C31').gain)\" => About 35 to 60 s per push, estimated from the logs. In 51558055248 the repeated app tasks ran from 09:47:07 to 09:47:46 (39 s), kspDebugKotlin and compileDebugKotlin included. The 13 s of task-graph work before them may shrink as well, against 1.5 s in the third call. In the slower run 49059020790 the app part ended 68 s into the step. That is roughly 7 to 10% of 506 s. Compiling the tests (about 10 to 15 s) and the time before the first test stay. / Up to about 64 to 70 s of downloads per run, less the restore time, plus some FROM-CACHE tasks. That is at most about 14% of 506 s and 26% of 248 s. It applies only to runs within 7 days of a master run: 3 of the last 20 runs by replay. A master run also stops wasting 16 s on failed saves, but will then spend time on real uploads."
+  },
+  {
+   "claim": "C33: a closed Gradle issue describes this effect of --scan",
+   "source": "gh api repos/gradle/gradle/issues/8161 -q '[.title,.state]' => [\"Tasks provided by thirdparty plugin are not up-to-date after running build with “–scan”\",\"closed\"]"
+  },
+  {
+   "claim": "C31: the action saves its cache only on the default branch, also in version 5, unless cache-read-only is set to false",
+   "source": "https://github.com/gradle/actions/blob/d9c87d481d55275bb5441eef3fe0e46805f9ef70/setup-gradle/action.yml and the same file at tag v5.0.2 => By default this value is 'false' for workflows on the GitHub default branch and 'true' for workflows on other branches"
+  },
+  {
+   "claim": "C31: the pinned version uses a cache client for a closed service; version 5 has a newer one",
+   "source": "https://github.com/gradle/actions sources/package.json => \"@actions/cache\": \"3.2.4\" at d9c87d48, \"4.0.5\" at v5.0.2; https://github.com/actions/cache README => The legacy service will also be sunset (February 1st, 2025)"
+  },
+  {
+   "claim": "From version 6 on, separate terms of use hold for the closed cache part",
+   "source": "https://github.com/gradle/actions/releases/tag/v6.0.0 => By upgrading to v6, you accept the Terms of Use for the gradle-actions-caching component"
+  },
+  {
+   "claim": "GitHub removes cache entries that nobody used for 7 days",
+   "source": "https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching => GitHub will remove any cache entries that have not been accessed in over 7 days"
+  },
+  {
+   "claim": "C38: the limit today is 6 hours",
+   "source": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax => jobs.<job_id>.timeout-minutes, Default: 360"
+  },
+  {
+   "claim": "C38: no workflow sets a time limit",
+   "source": "rg -c 'timeout-minutes' .github/workflows || echo none => none"
+  },
+  {
+   "claim": "C38: Manual Release has never run",
+   "source": "gh api 'repos/{owner}/{repo}/actions/workflows/manual-release.yml/runs' -q .total_count => 0"
+  },
+  {
+   "claim": "C44: 5.017, 5.012, 5.039, 5.023 and 3.04 s, together about 23 s; C46: a good run took 2.2 s",
+   "source": "rg -oIN --sort path 'testcase name=\"[^\"]*\" classname=\"[^\"]*(FolderViewModelTest|FolderMoveUndoTest|ShareFolderMoveSyncTest|NewBookmarkFormRaceTest)\" time=\"[2-9][^\"]*\"' app/build/test-results/testDebugUnitTest => testcase name=\"recents_shows_the_move_then_undo_puts_each_bookmark_back\" classname=\"xyz.graphitenerd.tassel.FolderMoveUndoTest\" time=\"5.023\" ; testcase name=\"undoing_the_delete_of_an_empty_folder_changes_no_other_folder\" classname=\"xyz.graphitenerd.tassel.FolderViewModelTest\" time=\"5.017\" ; testcase name=\"deleting_a_folder_moves_its_bookmarks_and_subfolders_up_and_undo_puts_them_back\" classname=\"xyz.graphitenerd.tassel.FolderViewModelTest\" time=\"5.012\" ; testcase name=\"undoing_a_delete_restores_the_folder_under_its_parent_with_its_bookmarks\" classname=\"xyz.graphitenerd.tassel.FolderViewModelTest\" time=\"5.039\" ; testcase name=\"every_edit_form_shows_the_bookmarks_own_folder\" classname=\"xyz.graphitenerd.tassel.NewBookmarkFormRaceTest\" time=\"2.187\" ; testcase name=\"a_folder_change_moves_the_bookmark_and_sends_nothing_to_the_cloud\" classname=\"xyz.graphitenerd.tassel.ShareFolderMoveSyncTest\" time=\"3.04\""
+  },
+  {
+   "claim": "C46: the one real failure took 73 s",
+   "source": "gh run view 49019924277 --log => every_edit_form_shows_the_bookmarks_own_folder STARTED 20:10:46, FAILED 20:11:59"
+  },
+  {
+   "claim": "C46: 300 forms with 10 s each are 50 minutes; three misses are 30 s",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkFormRaceTest.kt:75, 83 and 96 (RUNS = 300, 10_000_000_000L ns): 300 x 10 s = 3000 s"
+  },
+  {
+   "claim": "C14: 200 calls to delete 100 bookmarks and 100 to undo",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:321-325 (two calls per bookmark) and 357-359 (one call per bookmark)"
+  },
+  {
+   "claim": "C04: about 2,000 database calls for 1,000 bookmarks",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:138-143 (one read and one write per bookmark)"
+  },
+  {
+   "claim": "C20: the share card already saves first and fetches the details later",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/share/ShareViewModel.kt:176-216"
+  },
+  {
+   "claim": "Rule for waiting: billing, auth, migrations or deleting data",
+   "source": ".ai/run/test-purge-slop-perf/orchestrate/task-22.md:22 => D-005: that touches billing, auth, migrations or deleting data waits for me"
+  },
+  {
+   "claim": "Overlaps with the slop audit",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json');for(const i of ['S007','S008','S013','S014','S015','S016','S017','S022','S026','S031','S046','S081','S094','S095','S096','S105','S106','S120','S202','S247','S255']){const r=a.find(x=>x.id===i);console.log(i,r.file.split('/').pop(),r.lines,'waits:'+r['waits-for-person'])}\" => S007 android_build.yml 44 waits:false ; S008 android_build.yml 46-48 waits:false ; S013 pr_check.yml 36-45 waits:false ; S014 pr_check.yml 46-70 waits:false ; S015 pr_check.yml 71-84 waits:false ; S016 pr_check.yml 91-93 waits:false ; S017 pr_check.yml 112-126 waits:false ; S022 build.gradle 197-198,228-229 waits:false ; S026 libs.versions.toml 28,78-79,109-110 waits:false ; S031 gradle.properties 6-7 waits:false ; S046 AndroidManifest.xml 66-77 waits:false ; S081 StorageServiceImpl.kt 3-4,108-111 waits:true ; S094 worker.kt 1-94 waits:false ; S095 OpenGraphunfurlExtension.kt 40-76,114-126 waits:false ; S096 OpenGraphunfurlExtension.kt 78,83 waits:false ; S105 NewBookmarkViewModel.kt 303-317 waits:false ; S106 NewBookmarkViewModel.kt 73-75,419-426 waits:false ; S120 FolderViewModel.kt 254-255,265-267,320,334-336,339,356,391-392 waits:false ; S202 FolderMoveUndoTest.kt 201-214 waits:false ; S247 android_build.yml 66-68 waits:false ; S255 pr_check.yml 1 waits:false"
+  },
+  {
+   "claim": "Bugs 1, 2, 4, 5, 6, 7, 9, 13, 14, 21, 35, 36, 40 and 43 of the slop audit",
+   "source": "rg -N -o '^(1|2|4|5|6|7|9|13|14)\\. \\*\\*[^*]*|^\\| (21|35|36|40|43) \\| .{0,90}' docs/slop-audit-2026-12-25.md => 1. **Deleted bookmarks and folders come back. ; 2. **Signing in uploads nothing. ; 4. **Signing in resets what you have read. ; 5. **A slow upload undoes a newer change. ; 6. **An edit made while signed out is lost at the next sign-in. ; 7. **If reading the folders fails, no bookmarks arrive, and sign-in still says it is done. ; 9. **Adding a link that you already have overwrites it. ; 13. **The title of one page sticks to the next link. ; 14. **A failed folder delete can leave things half moved, but says \"Nothing was changed\". ; | 21 | After a move to a folder made during the search, the result still says \"Home\" | `BookmarkV ; | 35 | Each link preview downloads the page twice, and asks for the first part in a form that is ; | 36 | **A local file is packed into local builds, although no code uses it.** Git ignores the fi ; | 40 | Four tests always wait their full five seconds, because they compare a set with a list | ` ; | 43 | The Gradle cache does not work in CI. Loading it fails with error 400, saving fails too, a ; | 21 | `app/src/test/java/…`: ShareSheetTest, ShareViewModelTest, ShareWindowThemeTest, SharedLin"
+  },
+  {
+   "claim": "The test list plans the five edits of C44, keeps the test of C46 and leaves AppStateStoreTest open",
+   "source": "node -e \"for(const x of require('./docs/test-verdicts-2026-12-25.json'))if(/^(FolderViewModelTest undoing|FolderViewModelTest deleting_a|FolderMoveUndoTest recents|ShareFolder|NewBookmarkFormRace|AppStateStoreTest)/.test(x.class+' '+x.test))console.log(x.class,x.test,x.verdict)\" => AppStateStoreTest stored_settings_come_back_and_unkept_state_does_not keep ; AppStateStoreTest the_file_the_library_writes_is_read_back_at_once_before_any_library_restore keep ; AppStateStoreTest an_empty_file_gives_every_default keep ; FolderMoveUndoTest recents_shows_the_move_then_undo_puts_each_bookmark_back trim ; FolderViewModelTest undoing_a_delete_restores_the_folder_under_its_parent_with_its_bookmarks trim ; FolderViewModelTest deleting_a_folder_moves_its_bookmarks_and_subfolders_up_and_undo_puts_them_back trim ; FolderViewModelTest undoing_the_delete_of_an_empty_folder_changes_no_other_folder trim ; NewBookmarkFormRaceTest every_edit_form_shows_the_bookmarks_own_folder good ; ShareFolderMoveSyncTest a_folder_change_moves_the_bookmark_and_sends_nothing_to_the_cloud trim"
+  },
+  {
+   "claim": "The warning about local files in debug APKs stands in AGENTS.md, lines 127-128",
+   "source": "git show HEAD:AGENTS.md | sed -n '127,128p' => them. A debug APK built on the owner's PC can hold local files that are not in git, so never ; upload or share one."
+  }
+ ]
+}
