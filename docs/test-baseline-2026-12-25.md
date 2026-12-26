@@ -14,7 +14,7 @@ The state before any test is removed or changed. The ten local runs were made on
 
 One run is `:app:testDebugUnitTest`, forced to run again with everything already compiled: 326 tests in 56 classes. It draws the screenshots but does not compare them with the saved images, so the screenshot check is not in these times. "Test task" is the time Gradle reports for that task. "Whole command" adds Gradle's own start and end.
 
-**These times are noisy.** Other programs kept the CPU of the PC at 92 to 100 percent before and during every run. Compare a later result only with runs made under a similar load.
+**These times are noisy.** The CPU of the whole PC was at 92 to 100 percent just before each run. It was also at 92 to 100 percent during each run, a figure that includes the suite itself. The saved files do not show which programs used it. Compare a later result only with runs made under a similar load.
 
 | Run | Test task (s) | Whole command (s) | CPU during the run | Failed tests |
 |---|---|---|---|---|
@@ -47,7 +47,7 @@ The slowest test classes, by their median over the 10 runs:
 | DeleteUndoOnceTest | 2.0 | 1.4 to 4.6 |
 | FolderBottomSheetTest | 1.4 | 1.0 to 4.5 |
 
-FolderViewModelTest, FolderMoveUndoTest and ShareFolderMoveSyncTest hardly change with the load. That suggests they wait for a fixed time instead of computing; this was not examined.
+FolderViewModelTest, FolderMoveUndoTest and ShareFolderMoveSyncTest hardly change from run to run. That suggests they wait for a fixed time instead of computing; this was not examined.
 
 **The screenshot check** adds 59 to 71 s in CI (section 2). It runs all the tests a second time, now comparing the images. It was not timed on the PC.
 
@@ -63,11 +63,13 @@ The last three green runs of each workflow. Wall time is from the start of the r
 | Run unit tests (`test`) | 140 | 140 | 170 | 140 |
 | Verify screenshot goldens | 59 | 60 | 71 | 60 |
 | Style checks (cannot fail the build) | 19 | 19 | 25 | 19 |
-| Save the Gradle cache | 16 | 0 | 0 | 0 |
+| Save the Gradle cache (saved nothing, see below) | 16 | 0 | 0 | 0 |
 | Check for retired libraries | 2 | 2 | 2 | 2 |
 | Upload apk | 3 | 2 | 2 | 2 |
 
 Every other Android Build step took 3 s or less.
+
+**No Android Build run in this table saved a Gradle cache.** In 51558055248 the step tried six entries and each one failed with "Our services aren't available right now". In the two feature branch runs the cache was read-only, so nothing was tried.
 
 | PR Build Check | 51558032435 | 49059025345 | 49046889769 | Median |
 |---|---|---|---|---|
@@ -108,12 +110,12 @@ Attempt 1 of 49024916490 also failed, on a 429 from Maven Central for a Gradle p
 | Group | Failed runs | Failed attempts |
 |---|---|---|
 | Flaky tests (4) or wrong tests (1) | 5 of 10 | 5 of 11 |
-| Workflow faults that needed a fix | 3 of 10 | 3 of 11 |
+| Workflow faults, fixed in the workflow files | 3 of 10 | 3 of 11 |
 | Outside faults | 1 of 10 | 2 of 11 |
 | **No good reason, all three groups** | **9 of 10 (90%)** | **10 of 11 (91%)** |
 | No good reason, without the workflow faults | 6 of 10 (60%) | 7 of 11 (64%) |
 
-The three workflow faults are not flakes: the same run would have failed again until the workflow was fixed. The flaky and wrong tests were fixed by changes to test files only (`01775b1`, `c410fc8`, `a3edd42`, `3de1b45`).
+The three workflow faults are not flakes: each fault was in a workflow file and was fixed there (`d5d24e4`, `256e929`). The flaky and wrong tests were fixed by changes to test files only (`01775b1`, `c410fc8`, `a3edd42`, `3de1b45`).
 
 ## 4. Which tests failed in some runs and passed in others?
 

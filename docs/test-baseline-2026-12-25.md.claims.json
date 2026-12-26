@@ -5,12 +5,20 @@
    "source": "git diff --stat db20d0a 4740545 => AGENTS.md, CLAUDE.md, docs/slop-catalog-2026-12-25.md, docs/slop-catalog-2026-12-25.md.claims.json; 4 files changed, 703 insertions(+)"
   },
   {
+   "claim": "db20d0a is the last commit on master",
+   "source": "git ls-remote origin master => db20d0abc381f54cab279642b1956d677e98c9a0 refs/heads/master"
+  },
+  {
    "claim": "The ten runs were made on 2026-12-26 at commit 4740545",
    "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-1.json:4"
   },
   {
    "claim": "One run forces :app:testDebugUnitTest to run again",
    "source": ".ai/run/test-purge-slop-perf/harness/suite-runs.mjs:277"
+  },
+  {
+   "claim": "The screenshot check is not in the local times and was not timed on the PC",
+   "source": ".ai/run/test-purge-slop-perf/harness/suite-runs.mjs:277 runs only :app:testDebugUnitTest; rg --no-ignore -l \"verifyRoborazzi\" .ai/run/test-purge-slop-perf/suite => no match"
   },
   {
    "claim": "Everything else was already compiled in a run (1 task executed, 40 up to date)",
@@ -29,7 +37,7 @@
    "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-1.json'));console.log(r.tests.total,Object.keys(r.classSeconds).length)\" => 326 56"
   },
   {
-   "claim": "Run 1: test task 82.0 s, whole command 108.5 s, CPU 100%, 0 failed",
+   "claim": "Run 1: test task 82.1 s, whole command 108.6 s, CPU 100%, 0 failed",
    "source": "node -e \"const r=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-1.json'));console.log(r.testTaskSeconds,r.wallSeconds,r.cpuPercentDuringRun,r.tests.failed)\" => 82.05 108.55 100 0"
   },
   {
@@ -71,6 +79,10 @@
   {
    "claim": "The CPU was at 92 to 100 percent just before each run",
    "source": "rg -A2 \"loadStart\" .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.json\" => cpuPercent per run 1 to 10: 100 100 100 100 100 100 100 100 99 92"
+  },
+  {
+   "claim": "The CPU of the whole PC was at 92 to 100 percent during each run, the suite itself included",
+   "source": ".ai/run/test-purge-slop-perf/harness/suite-runs.mjs:276-279 (total CPU time of the PC, read before and after the Gradle command); cpuPercentDuringRun in .ai/run/test-purge-slop-perf/suite/baseline/run-{1..10}.json => 100 100 100 100 100 100 100 100 95 92"
   },
   {
    "claim": "Test task: median 72.8 s, 50.8 to 120.4 s, standard deviation 21.3 s",
@@ -141,6 +153,18 @@
    "source": "gh run view 49059020790 --json jobs --jq \".jobs[].steps[]|[((.completedAt|fromdate)-(.startedAt|fromdate)),.name]|@tsv\" => 307 Build Project; 170 Run unit tests; 71 Verify screenshot goldens; 25 Style checks (ktlint, detekt); 0 Post Gradle cache; 2 Check for retired libraries; 2 Upload apk"
   },
   {
+   "claim": "In run 51558055248 the save of the Gradle cache failed for all six entries that it tried",
+   "source": "gh run view 51558055248 --log => six lines \"##[warning]Failed to save cache entry with path ...: Error: <h2>Our services aren't available right now</h2>\", 09:50:37.6 to 09:50:52.6: wrapper zips, instrumented jars, groovy-dsl, dependencies, transforms, Gradle home"
+  },
+  {
+   "claim": "Run 51558025187 did not try to save the Gradle cache, because it was read-only",
+   "source": "gh run view 51558025187 --log => 09:50:19.2 Cache is read-only: will not save state for use in subsequent builds."
+  },
+  {
+   "claim": "Run 49059020790 did not try to save the Gradle cache, because it was read-only",
+   "source": "gh run view 49059020790 --log => 03:07:21.6 Cache is read-only: will not save state for use in subsequent builds."
+  },
+  {
    "claim": "Run 51558032435 took 262 s from its start to its last update",
    "source": "gh run view 51558032435 --json startedAt,updatedAt --jq \"((.updatedAt|fromdate)-(.startedAt|fromdate))\" => 262"
   },
@@ -169,6 +193,14 @@
    "source": "gh run list --limit 300 --created \"2026-11-26..2026-12-26\" --json databaseId,workflowName,conclusion,headBranch,headSha,startedAt => newest successes: Android Build 51558055248, 51558025187, 49059020790; PR Build Check 51558032435, 49059025345, 49046889769"
   },
   {
+   "claim": "Dates and branches of the three Android Build runs: 51558055248 12-24 master; 51558025187 12-24 feat/app-polish; 49059020790 12-13 feat/design-fixes-dark-theme",
+   "source": "gh run list --limit 300 --created \"2026-11-26..2026-12-26\" --json databaseId,workflowName,conclusion,headBranch,headSha,startedAt,attempt => 51558055248 master 2026-12-24T09:42:30Z; 51558025187 feat/app-polish 2026-12-24T09:42:19Z; 49059020790 feat/design-fixes-dark-theme 2026-12-13T02:57:37Z"
+  },
+  {
+   "claim": "Median wall time: 506 s for Android Build, 248 s for PR Build Check; each step median is the middle of its three times",
+   "source": "arithmetic on the claims above => sorted 482 506 587 and 248 248 262; the step times of the same six runs"
+  },
+  {
    "claim": "Android Build starts on every push",
    "source": "git show 4740545:.github/workflows/android_build.yml => on: push"
   },
@@ -185,8 +217,8 @@
    "source": "gh run list --limit 300 --created \"2026-11-26..2026-12-26\" --json databaseId,workflowName,conclusion,headBranch,headSha,startedAt => 51558055248 master db20d0a; 51558032435 PR Build Check db20d0a; 51558025187 feat/app-polish db20d0a"
   },
   {
-   "claim": "test ran 41 of 41 tasks again after assembleDebug, compileDebugKotlin included",
-   "source": "gh run view 51558055248 --log => 09:47:40 > Task :app:compileDebugKotlin (no UP-TO-DATE); 09:49:13 41 actionable tasks: 41 executed"
+   "claim": "In each of the three Android Build runs, test ran 41 of 41 tasks after assembleDebug, and both compiled compileDebugKotlin",
+   "source": "gh run view <id> --log => compileDebugKotlin without UP-TO-DATE in assembleDebug and again in test: 51558055248 09:45:33 and 09:47:40; 51558025187 09:45:25 and 09:47:22; 49059020790 03:01:02 and 03:03:51; each test step ends with \"41 actionable tasks: 41 executed\""
   },
   {
    "claim": "In run 51558055248 about 68 s passed in the test step before the tests could start",
@@ -199,6 +231,10 @@
   {
    "claim": "In run 49059020790 about 88 s passed in the test step before the tests could start",
    "source": "gh run view 49059020790 --log => 03:02:51.5 ##[group]Run ./gradlew test --stacktrace; 03:04:19.4 > Task :app:transformDebugUnitTestClassesWithAsm (the last task before testDebugUnitTest)"
+  },
+  {
+   "claim": "Part of the time before the tests start is compiling the tests",
+   "source": "gh run view 51558055248 --log => 09:47:56.0 > Task :app:compileDebugUnitTestKotlin, before the first test; the same task runs at that place in 51558025187 (09:47:38.0) and 49059020790 (03:04:12.8)"
   },
   {
    "claim": "The screenshot step runs the whole suite a second time",
@@ -217,6 +253,10 @@
    "source": "gh api \"repos/{owner}/{repo}/actions/runs?created=2026-11-26..2026-12-26&per_page=100\" => total_count 20; Android Build failure 9, success 3; PR Build Check failure 1, success 7"
   },
   {
+   "claim": "Dates and workflows of the ten failed runs, as in the table of section 3; only 49024916490 has a second attempt, so there are 11 failed attempts",
+   "source": "gh run list --limit 300 --created \"2026-11-26..2026-12-26\" --json databaseId,workflowName,conclusion,headBranch,headSha,startedAt,attempt => failure: 46256792301, 46256795616 11-29; 49019924277, 49024415257, 49024916490 (attempt 2), 49025801802, 49043024960 12-12; 49046885836 12-13; 51422056452 12-23, all Android Build; 49019911676 12-12 PR Build Check; every other run is attempt 1"
+  },
+  {
    "claim": "Run 46256792301 failed because upload-artifact v2 is no longer accepted; nothing ran",
    "source": "gh run view 46256792301 --log => ##[error]This request has been automatically failed because it uses a deprecated version of `actions/upload-artifact: v2`."
   },
@@ -229,16 +269,16 @@
    "source": "gh run list --limit 300 --created \"2026-11-26..2026-12-26\" --json databaseId,workflowName,conclusion,headBranch,headSha,startedAt => 46256792301 master e0a4643; 46256795616 feature/create-folder-flow e0a4643"
   },
   {
-   "claim": "The upload-artifact fault was fixed in the workflow",
-   "source": "git show d5d24e4 -- .github/workflows/android_build.yml => -        uses: actions/upload-artifact@v2 / +        uses: actions/upload-artifact@v4"
+   "claim": "The upload-artifact fault was in the workflow file and was fixed there in d5d24e4",
+   "source": "git show e0a4643:.github/workflows/android_build.yml => uses: actions/upload-artifact@v2 (the commit of both runs); git show d5d24e4 -- .github/workflows/android_build.yml => -        uses: actions/upload-artifact@v2 / +        uses: actions/upload-artifact@v4"
   },
   {
    "claim": "Run 49019911676 failed on google-services.json",
    "source": "gh run view 49019911676 --log => > Task :app:processDebugGoogleServices FAILED; > Malformed root json at .../app/google-services.json"
   },
   {
-   "claim": "A missing secret had replaced google-services.json with an empty file, fixed in the workflow",
-   "source": "git show 256e929 => The repository has no such secret, so the step wrote an empty file and the debug build failed in processDebugGoogleServices."
+   "claim": "A missing secret had replaced google-services.json with an empty file; the fault was in the workflow file and was fixed there in 256e929",
+   "source": "gh run view 49019911676 --log => File size: 0 bytes; git show 256e929 -- .github/workflows/pr_check.yml => the step now replaces the file only when the secret is set; its message: The repository has no such secret, so the step wrote an empty file and the debug build failed in processDebugGoogleServices."
   },
   {
    "claim": "Run 49019924277: NewBookmarkFormRaceTest and ShareSheetTest failed",
@@ -287,6 +327,22 @@
   {
    "claim": "The flaky and wrong tests were fixed by changes to test files only",
    "source": "git show --name-only --format=%h 01775b1 c410fc8 a3edd42 3de1b45 => every path starts with app/src/test/"
+  },
+  {
+   "claim": "The ShareSheetTest failures were flakes of the test",
+   "source": "git show 01775b1 => in a full run the pause was sometimes not restarted and the card closed on the first timer"
+  },
+  {
+   "claim": "The BookmarkFormScreenTest failure was a flake of the test",
+   "source": "git show c410fc8 => On loaded CI machines each run failed a different test; Two tests changed state and then waited with waitUntil (the commit after 01775b1, the commit of run 49025801802)"
+  },
+  {
+   "claim": "The TransformRestoreTest failure was a flake of the test",
+   "source": "git show 3de1b45 => TransformRestoreTest intermittently saw the old value in full runs"
+  },
+  {
+   "claim": "Failed runs by group: 1 good reason, 4 flaky tests, 1 wrong tests, 3 workflow faults, 1 outside fault; 9 of 10 runs and 10 of 11 attempts had no good reason; 6 of 10 and 7 of 11 without the workflow faults",
+   "source": "arithmetic on the claims above: 4+1+3+1 = 9 of 10 runs; the failed attempt 1 of 49024916490 adds one outside fault, 10 of 11; less 3 workflow faults, 6 of 10 and 7 of 11"
   },
   {
    "claim": "Run 6 failed on AppStateStoreTest.stored_settings_come_back_and_unkept_state_does_not with a 10 s timeout",
