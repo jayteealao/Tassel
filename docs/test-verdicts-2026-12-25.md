@@ -1,0 +1,196 @@
+# A verdict on every test, 2026-12-25
+
+**The evidence supports deleting 28 of 328 tests, about 1 in 12. It does not support half.** The time is not in the number of tests. Deleting saves about 1.6 s a run; mending four waits and one sleep saves about 23 s.
+
+| Verdict | Tests | Share | Meaning |
+|---|---|---|---|
+| Good | 20 | 6% | It caught a real mistake in the last 30 days. Never delete it. |
+| Keep | 260 | 79% | It guards something that no other test was shown to guard. |
+| Trim | 20 | 6% | The test stays, but a part of it is waste or cannot fail. |
+| Delete | 28 | 9% | It guards nothing, or a named test catches the same mistake. |
+| **All** | **328** | | |
+
+Four of the trims also caught a real mistake, so 24 tests have proof of a catch.
+
+Each test, with its reason, is in [test-verdicts-2026-12-25.json](test-verdicts-2026-12-25.json). This page shows every good, trim and delete, and the keeps that need a word.
+
+## What the owner needs to decide
+
+Two tests touch sign-in, so they wait for your word:
+
+- Delete `LoginScreenTest.noEmailPathAndNoAddressIsShown`, which checks that the old email sign-in is gone.
+- Mend `BookmarkViewModelTest.test that repository makes call to isUserSet`, so that it checks the real sign-in rule.
+
+Neither changes the app.
+
+## Time: deleting against trimming
+
+| Work | Saved per run | Share of the median run (72.8 s) |
+|---|---|---|
+| Delete 28 tests | about 1.6 s at most | 2% |
+| Mend 5 tests that wait for a fixed time | about 23 s | 32% |
+| The other 15 trims | almost nothing | |
+
+- The times of single tests come from one saved run, the last of ten. That run was the fastest (50.8 s), so there the 23 s are 46%.
+- The 23 s hold in all ten runs: the three classes never took less than 15.3, 5.1 and 3.0 s.
+- Of the 1.6 s, 0.9 s is one test that also pays for starting its class. Part of that may move to another test.
+- CI runs the whole suite twice today, so there the saving counts twice until that is changed.
+- These are sums of saved times. Nothing was changed and timed again.
+
+**The cause of the longest waits.** Three tests in FolderViewModelTest and one in FolderMoveUndoTest wait until a selection equals a list. The app holds the selection as a set, and a set never equals a list. So each test waits its full 5 seconds and then goes on. The saved times are 5.01 to 5.04 s each.
+
+I looked for other fixed waits in the unit tests and found only one more: SearchViewModelTest sleeps 0.1 s five times. Leave it: that wait keeps the tests steady, and nobody has shown a safe shorter one. AppStateStoreTest costs 10 s, but only when it fails.
+
+## Good: 20 tests
+
+**Strong: the mistake was in older code, or came in with a later change.**
+
+| Test | What it caught |
+|---|---|
+| `FolderSheetScreenshotTest.moveSheetLight` | Local agent session, 2026-11-30: the current folder in the path had lost its side padding, minutes after the change that caused it. Fixed in the app in 799b3b6; the saved image did not change. |
+| `FolderSheetScreenshotTest.moveSheetDark` | Local agent session, 2026-11-30: the current folder in the path had lost its side padding, minutes after the change that caused it. Fixed in the app in 799b3b6; the saved image did not change. |
+| `NewBookmarkFormRaceTest.every_edit_form_shows_the_bookmarks_own_folder` | CI run 49019924277, 2026-12-12: the edit form could keep folder Home and no edit id, so saving an edit made a copy in Home. Fixed in the app in c5d72bb. |
+| `NewBookmarkViewModelTest.testResettingFormStateafterLoading` | Local agent session, 2026-11-30: after a reset the rebuilt form still showed the old link. Fixed in the app in 776349e. |
+| `NewBookmarkViewModelTest.editing_a_bookmark_saves_it_in_its_own_folder` | Local agent session, 2026-12-02: failed on and off with folder 1 instead of 20. It was first taken for a flake; it was the same bug that c5d72bb fixed ten days later. |
+| `SearchScreenTest.aSwipePastTheThresholdDeletesTheResult` | Local agent session, 2026-11-30: a fast swipe did not delete the row. The fault was in older app code. Fixed in eb4389a. The gesture in the test was changed too. |
+| `SearchScreenshotTest.searchLight` | Local agent session, 2026-12-13: failed on and off because the search field sometimes opened without focus. Fixed in the app in 05c8ebe; the same commit made the test wait for a settled screen. |
+| `SearchScreenshotTest.searchDark` | Local agent session, 2026-12-13: failed on and off because the search field sometimes opened without focus. Fixed in the app in 05c8ebe; the same commit made the test wait for a settled screen. |
+| `SearchScreenshotTest.searchEmptyLight` | Local agent session, 2026-12-13: failed on and off because the search field sometimes opened without focus. Fixed in the app in 05c8ebe; the same commit made the test wait for a settled screen. |
+
+**Weaker: the test and the code were written together, and the test caught the mistake before the work was done.**
+
+| Test | What it caught |
+|---|---|
+| `NewBookmarkViewModelTest.aChangedTitleIsSavedAndTheFolderKept` | Local agent session, 2026-11-30: failed in the same run on the same rebuilt form as aChangedLinkIsSaved. Fixed in the app in 776349e. |
+| `NewBookmarkViewModelTest.aChangedLinkIsSaved` | Local agent session, 2026-11-30: an edit that changed the link did not end up under the new link; the old bookmark stayed behind. Fixed in the app in 776349e. |
+| `RecentsScreenTest.atDoubleFontSizeTheControlsKeepTheirTargets` | Local agent session, 2026-11-30: the menu and search buttons were 40 dp high, below the 48 dp a finger needs. Fixed in the app in fe7e7c2. |
+
+Eight tests of ShareSheetTest caught one mistake together. Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61.
+
+- `ShareSheetTest.saved_card_names_the_folder_the_page_and_both_actions`
+- `ShareSheetTest.a_failed_preview_still_says_saved`
+- `ShareSheetTest.no_link_says_not_saved_quotes_the_text_and_offers_close`
+- `ShareSheetTest.a_failed_save_offers_try_again`
+- `ShareSheetTest.a_saved_status_is_announced_politely`
+- `ShareSheetTest.a_not_saved_status_is_announced_at_once`
+- `ShareSheetTest.a_tap_on_the_scrim_closes_and_a_tap_on_the_card_does_not`
+- `ShareSheetTest.a_settled_card_closes_after_the_pause_and_a_touch_starts_it_again`
+
+Two of the eight were one test then; `958ba02` split it. Four more of the 11 are in the trim list.
+
+FolderViewModelTest also showed a real crash on 2026-11-30, fixed in `775a5aa`. The crash came from the shared set-up while its tests passed, so no single test gets the credit.
+
+## Delete: 28 tests
+
+I opened each test and asked which change to the app would turn it red, and which test that stays catches that change. This is from reading the code; I did not break the app to try it. No test in the last column is on the delete list.
+
+| Test | Why it can go | What would turn it red | What still catches it |
+|---|---|---|---|
+| `DatabaseEntityReadWriteTest.writeUserAndReadInList` (the device copy) | A copy, for a device, of the same test on the PC. No CI job runs it. | Saving a bookmark or reading it by id breaks. | `NewBookmarkViewModelTest.aLinkThatAnotherBookmarkHasIsRefusedAndNothingChanges` |
+| `BookmarkViewModelTest.bookmark count follows added bookmarks` | It tests countBookmarks, which no screen or other app code calls. | For the app: saving or reading a bookmark breaks. (A broken countBookmarks would go unseen, but nothing uses it.) | `NewBookmarkViewModelTest.aLinkThatAnotherBookmarkHasIsRefusedAndNothingChanges` |
+| `ContrastTest.hairlineAndShadowContrastIsReported` | It checks nothing: it only prints four numbers. Move its comment to pairs(), because it says why these pairs have no limit. | None. | Nothing to catch |
+| `DatabaseEntityReadWriteTest.writeUserAndReadInList` | A template test: save one row, read it back. | Saving a bookmark or reading it by id breaks. | `NewBookmarkViewModelTest.aLinkThatAnotherBookmarkHasIsRefusedAndNothingChanges` |
+| `ElevationOverlayTest.darkThemeHasNoElevationOverlay` | The rest of it tests arithmetic of the Material library. | The surface tint gets another colour than the surface. | `ThemeSchemeTest.darkSchemeIsTheApprovedTokens` |
+| `ElevationOverlayTest.lightThemeHasNoElevationOverlay` | The rest of it tests arithmetic of the Material library. | The surface tint gets another colour than the surface. | `ThemeSchemeTest.lightSchemeIsTheApprovedTokens` |
+| `FolderBottomSheetTest.move_mode_shows_its_title_subtitle_crumbs_and_confirm` | It draws the same state as a screenshot test. | The move sheet loses its title, subtitle, path or button. | `FolderSheetScreenshotTest.moveSheetLight`, `FolderBottomSheetTest.choose_mode_shows_its_title_subtitle_and_confirm` |
+| `FolderBottomSheetTest.a_folder_without_a_real_name_reads_untitled` | It repeats the name rule, then reads back a label that the test itself passed in. | A folder with no real name no longer reads "Untitled folder". | `FolderSheetControllerTest.opening_in_a_folder_lists_its_subfolders_with_counts` |
+| `FolderMoveUndoTest.a_move_records_the_folder_each_bookmark_came_from` | Undo uses the same record and fails when it is wrong. | A move remembers the wrong earlier folder. | `FolderMoveUndoTest.undo_puts_each_bookmark_back_in_its_own_folder` |
+| `FolderSheetControllerTest.a_sheet_opened_only_to_create_closes_after_creating` | The same steps run through the screen model. | The create sheet stays open, or creates in the wrong folder. | `FolderViewModelTest.the_create_action_makes_a_folder_in_the_folder_on_screen` |
+| `FolderSheetControllerTest.folders_being_moved_are_not_offered_as_targets` | The other test is stricter: it also checks that other folders are still there. | A folder is offered as a place to move itself to. | `FolderViewModelTest.selected_folders_are_not_offered_as_targets` |
+| `FolderSheetControllerTest.names_read_home_and_untitled_folder` | Every case is also in the covering test. | Home or untitled folders get a wrong name. | `FolderSheetControllerTest.opening_in_a_folder_lists_its_subfolders_with_counts` |
+| `FolderStackTest.entries_below_the_folders_are_never_touched` | It takes the same path through the code, with one more screen below. | Going up also removes a screen below the folders. | `FolderStackTest.up_from_a_folder_pops_one_entry_like_back` |
+| `LoginScreenTest.noEmailPathAndNoAddressIsShown` **(waits for you)** | It checks that the removed email sign-in is gone. The screen gets no address that it could show. | A second sign-in button appears. | `LoginScreenTest.readyOffersOneButtonAndSaysWhatIsSynced` |
+| `NavChromeTest.aSwipeFromTheEdgeOpensTheDrawer` | The drawer is built inside the test, so the swipe tests the Material library. | The drawer loses its "Tassel" title. | `RecentsScreenshotTest.navDrawerLight` |
+| `NewBookmarkViewModelTest.testLoadingBookmarksForEditing` | Three stronger tests load a bookmark the same way. | The edit form loads a wrong link, title or folder. | `NewBookmarkViewModelTest.testResettingFormStateafterLoading`, `NewBookmarkViewModelTest.theEditRouteLoadsTheBookmarkIntoTheFields`, `NewBookmarkViewModelTest.editing_a_bookmark_saves_it_in_its_own_folder` |
+| `NewBookmarkViewModelTest.empty_and_duplicate_names_are_refused` | The same two rules and messages are tested where they live. | A blank or a repeated folder name is accepted. | `FolderSheetControllerTest.a_blank_name_is_refused_and_nothing_is_created`, `FolderSheetControllerTest.a_name_a_sibling_already_has_is_refused_ignoring_case_and_spaces` |
+| `NewBookmarkViewModelTest.addition_isCorrect` | The template test: 2 + 2 is 4. | None. | Nothing to catch |
+| `RecentsScreenTest.aDeletedBookmarkIsNamedInTheSnackbarAndCanBeUndone` | The covering test does the same with the real screen model. | The message names the wrong bookmark, or Undo does nothing. | `DeleteUndoOnceTest.aSecondDeleteOffersToUndoOnlyItself` |
+| `SearchTextTest.a_term_is_found_in_any_case` | The covering test needs the same rule. | Search marks become case-sensitive. | `SearchTextTest.each_term_of_the_query_is_found` |
+| `SearchTextTest.a_match_is_black_and_underlined` | The covering test makes the same three checks on the real row. | A match loses its bold or underline. | `SearchScreenTest.matchedWordsAreBlackAndUnderlinedAndEachRowNamesItsFolder` |
+| `SharedLinkTest.a_link_alone_is_itself` | The covering test shares the same link and checks the saved result. | A plain shared link is changed. | `ShareViewModelTest.a_shared_link_is_saved_once_before_the_preview_and_survives_leaving` |
+| `SwipeBoxTest.theThresholdIsThreeQuartersOfTheWidth` | It repeats a constant. Delete it only together with the change to aShortSwipeSnapsBackAndDoesNothing in the trim list. | The swipe limit moves well away from 75%. | `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing`, `SwipeBoxTest.aSwipeRightPastTheThresholdEdits` |
+| `SwipeBoxTest.aRowWithoutActionsOffersNone` | The covering test makes the same check on the real screen. | A row with no actions still offers an empty list to a screen reader. | `RecentsScreenTest.inSelectionModeARowNeitherSwipesNorOffersItsActions` |
+| `ThemeChoiceTest.noFileGivesSystem` | The covering test also starts with no file. | The theme no longer starts as "follow the system". | `AppStateStoreTest.an_empty_file_gives_every_default`, `ThemeChoiceTest.aDamagedFileGivesSystemWithoutThrowing` |
+| `TransformRestoreTest.saveable_state_comes_back_on_a_handle_restored_from_its_bundle` | A flaky test (it failed CI run 49046885836) of one small function that real screens also use. Keep the helper recreated() in a file of its own: other tests call it. | Saved screen state no longer comes back. | `ScreenStateRestoreTest.a_folder_selection_comes_back`, `ScreenStateRestoreTest.the_typed_form_comes_back_and_the_route_is_not_applied_again` |
+| `TransformRestoreTest.a_fresh_handle_gives_the_default` | It reads back an empty text that the test itself wrote. | A first start with no saved state crashes. | `ScreenStateRestoreTest.a_folder_selection_comes_back` |
+| `WideWindowScreenshotTest.wideWindowDark` | Each part of the picture is in another picture. Delete wide_window_dark.png too, and correct "in both themes" in the class comment. | A dark colour in the two panes or the bottom bar changes. | `WideWindowScreenshotTest.wideWindowRailDark`, `FolderScreenshotTest.foldersDark` |
+
+Three deletes come with a condition:
+
+1. Change the drag in `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing` first, then delete the threshold test.
+2. Keep the helper `recreated()` when TransformRestoreTest goes.
+3. The screenshot tests that cover two of these compare images only in the CI step `verifyRoborazziDebug`, not in a plain local test run.
+
+## Trim: 20 tests
+
+A trimmed test that gets a new name needs the same new name in the JSON file, or the checker counts it as gone.
+
+**Stop a fixed wait (5)**
+
+| Test | Why | What to change |
+|---|---|---|
+| `FolderMoveUndoTest.recents_shows_the_move_then_undo_puts_each_bookmark_back` | The wait compares a Set with a List, which is never equal, so it always runs to its 5 s limit. The rest of the test is needed. | FolderMoveUndoTest.kt line 183: change listOf(101L, 102L) to setOf(101L, 102L). Also make awaitRecents fail when its time runs out. |
+| `FolderViewModelTest.undoing_a_delete_restores_the_folder_under_its_parent_with_its_bookmarks` | The wait compares a Set with a List, which is never equal, so it always runs to its 5 s limit. The rest of the test is needed. | In the shared helper selectFolder, FolderViewModelTest.kt line 344, change listOf(id) to setOf(id). One edit mends all three tests. Also make awaitState fail when its time runs out, so that a wait that can never end shows up. |
+| `FolderViewModelTest.deleting_a_folder_moves_its_bookmarks_and_subfolders_up_and_undo_puts_them_back` | The wait compares a Set with a List, which is never equal, so it always runs to its 5 s limit. The rest of the test is needed. | In the shared helper selectFolder, FolderViewModelTest.kt line 344, change listOf(id) to setOf(id). One edit mends all three tests. Also make awaitState fail when its time runs out, so that a wait that can never end shows up. |
+| `FolderViewModelTest.undoing_the_delete_of_an_empty_folder_changes_no_other_folder` | The wait compares a Set with a List, which is never equal, so it always runs to its 5 s limit. The rest of the test is needed. | In the shared helper selectFolder, FolderViewModelTest.kt line 344, change listOf(id) to setOf(id). One edit mends all three tests. Also make awaitState fail when its time runs out, so that a wait that can never end shows up. |
+| `ShareFolderMoveSyncTest.a_folder_change_moves_the_bookmark_and_sends_nothing_to_the_cloud` | Guards a real fix (348766b), but sleeps a fixed 3 s. Its synced check cannot fail either, because the bookmark starts out not synced. | Replace Thread.sleep(UPLOAD_WAIT_MS) on line 75 and its constant by a loop that joins the child jobs of scope until none is left. Create bookmark 7 with synced = true. Rewrite the comment on line 74 to say why the test waits. |
+
+**Make a check that can fail (6)**
+
+| Test | Why | What to change |
+|---|---|---|
+| `BookmarkViewModelTest.test that repository makes call to isUserSet` **(waits for you)** | It says nobody is signed in and only checks that a question was asked. No other test covers the real rule: a cold start while signed in must point the cloud store at that person. So it is mended, not deleted. | In createDb, before line 63, let the accountService mock answer hasUser() with true and getUserId() with "uid". On line 114 verify setUserId("uid") in place of isUserSet(). Rename the test to say so. |
+| `FolderBottomSheetTest.rows_and_chevrons_keep_48dp_targets_at_double_font_size` | The arrow half is a real check. The row half uses touchBoundsInRoot, which is padded up to 48 dp and cannot see a small row. | Lines 193-200: check each radio button with assertHeightIsAtLeast(48.dp) and assertWidthIsAtLeast(48.dp). Keep lines 201-209. |
+| `ShareSheetTest.every_button_keeps_a_48dp_target_at_double_font_size` (caught a mistake) | It caught a real mistake, so it stays. But touchBoundsInRoot is padded up to 48 dp for any clickable item, so its size check cannot see a small button. | Lines 206-207: read the real size with getUnclippedBoundsInRoot(), as BookmarkFormScreenTest.kt lines 221-225 do, in place of touchBoundsInRoot. |
+| `ShareSheetTest.the_longest_title_and_link_are_shown_whole` (caught a mistake) | It claims that long text is never cut, but the app cuts it on purpose since cf5d76b. The useful half checks that a screen reader still gets the whole title and link. | Delete the helper assertWhole (lines 228-237). In its place assert that a node with the full title and a node with the full link exist. Rename the test to the_longest_title_and_link_are_read_whole and drop the unused imports. |
+| `ShareSheetTest.the_loading_card_is_still` (caught a mistake) | Its comment is wrong: Compose stops endless animations in tests, so a normal shimmer would pass. Line 319 repeats loading_shows_the_placeholder. | Cut line 319. Rewrite the comment on line 316: only a hand-written endless loop would keep this test busy. |
+| `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing` | Needed, but a drag of 0.4 lets the 75% limit fall to 0.5 unnoticed. This change must come before theThresholdIsThreeQuartersOfTheWidth goes. | Line 105: change drag(0.4f) to drag(0.7f), then run the class. |
+
+**Cut a spare line or half (9)**
+
+| Test | Why | What to change |
+|---|---|---|
+| `FolderSheetControllerTest.one_bookmark_reads_singular_and_errors_clear` | The error half is the only check of clearError. The title half is covered by "Move 1 folder" in FolderViewModelTest. | Cut lines 198-200 and rename the test to errors_clear. |
+| `NavChromeTest.signedOutTheDrawerHasNoSignOut` | Needed for the hidden Sign out. The drawer has no About row in any state. | Cut line 151. |
+| `NavigationTest.every_route_is_registered_for_saving` | The loop is needed. The fixed number 7 only breaks when a route is added correctly. | Line 53: replace assertEquals(7, names.size) by assertTrue(names.isNotEmpty()). |
+| `NewBookmarkViewModelTest.theEditRouteLoadsTheBookmarkIntoTheFields` | Needed, but line 327 repeats the wait above it. | Cut line 327. Line 330 becomes assertTrue(loaded!!.canSave). |
+| `NewBookmarkViewModelTest.whileTheBookmarkLoadsTheFormIsLoadingAndCannotSave` | Needed, but line 350 repeats the wait above it. | Cut line 350. Line 351 becomes assertFalse(state!!.canSave). |
+| `ScreenStateRestoreTest.recents_selection_and_query_come_back` | The selection half is the only one of its kind. The query half repeats SearchViewModelTest.a_restored_query_searches_again_by_itself, and the real database is not used by any check. | Cut lines 73 and 82 (the query). Replace the waits on lines 74 and 78 by awaitState on recentScreenState for the selection. Use FakeRepository in place of the database and drop the try/finally. Rename the test to recents_selection_comes_back. |
+| `ShareSheetTest.loading_shows_the_placeholder_and_the_full_link_and_no_made_up_bookmark` (caught a mistake) | The first three checks are needed. The last one looks for a sample text that the share card cannot show. | Cut lines 142-145 and the import onAllNodesWithText. Drop _and_no_made_up_bookmark from the name. |
+| `ShareViewModelTest.a_restored_process_shows_the_same_bookmark_and_writes_nothing` | Needed. Its last block starts from an empty state, so it tests a first start, which text_without_a_link_saves_nothing_and_two_links_save_the_first already does. | Cut lines 322-326. |
+| `SmartCollectionScreenTest.theTitleAndTheCountShow` | Needed, but line 129 repeats the wait on line 127. | Cut line 129. |
+
+## Keep: 260 tests
+
+The first reader judged these needed, and I did not check each one again. These need a word:
+
+| Test | Why it stays |
+|---|---|
+| `AppStateStoreTest.stored_settings_come_back_and_unkept_state_does_not` | Flaky: it failed in 3 of the 10 saved runs. It may show a real race in the app (a setting changed right after start-up is lost), or its own file polling may block the save on Windows. Neither is proven, so it stays until that is settled. |
+| `AppStateStoreTest.the_file_the_library_writes_is_read_back_at_once_before_any_library_restore` | The only test that the app can read the settings file in the form in which it is really written. Same open question about a race as stored_settings_come_back_and_unkept_state_does_not. |
+| `ExampleInstrumentedTest.useAppContext` | A template test with a worthless check, but it starts the real app class, which no PC test does. The second reader was unsure. It can go when a real start-up test replaces it. |
+| `NavigationTest.each_folder_entry_has_its_own_view_model_and_popping_clears_it` | The only check that a folder opens as itself and not as Home (line 125). |
+| `NewBookmarkViewModelTest.startNew_at_home_reads_save_in_home` | The only firm check that the form says "Home" and not the stored name "HOME". The second reader was unsure that another test catches it. |
+| `SelectionScopeTest.aCollectionSelectionStaysInItsEntry` | The part that looked spare is the only check that a collection opened again starts with nothing selected. |
+| `SelectionScopeTest.aRecentsSelectionDoesNotShowInACollection` | The only test that long-presses a row in Recents. |
+| `ThemeSchemeTest.lightSchemeIsTheApprovedTokens` | Mostly a copy of the colour table, but the only check of the colour used for selected text. It also covers a deleted ElevationOverlayTest test. |
+| `ThemeSchemeTest.darkSchemeIsTheApprovedTokens` | The only check that the dark theme uses the dark colours in its Material scheme. It also covers a deleted ElevationOverlayTest test. |
+
+## Where I changed the readers' verdicts
+
+The first reader marked 37 tests delete and 14 trim. The second reader agreed with 30 of the deletes and 12 of the trims.
+
+- **Two of the 30 deletes became trims.** The 48 dp test of ShareSheetTest caught a real mistake. The sign-in test in BookmarkViewModelTest guards a rule that nothing else checks.
+- **One delete that the second reader refused became a trim**, as that reader advised: `ShareSheetTest.the_longest_title_and_link_are_shown_whole`. The other four refused deletes and the two unsure ones are keeps.
+- **Two trims that the second reader refused are keeps**: `SelectionScopeTest.aCollectionSelectionStaysInItsEntry` and the benchmark `scrollRecents`.
+- **Five keeps became trims**: the four tests that wait 5 s, and the short swipe test.
+
+## Why the counts differ
+
+| Count | What it holds |
+|---|---|
+| 332 | Every test function that was read |
+| 328 | Without 4 benchmark functions, which measure speed on a real phone. This list and its checker cover the 328. |
+| 326 | Without 2 tests that need a device or a simulator. These run in the unit suite. |
+
+The four benchmark functions all stay: `RecentsScrollBenchmark.scrollRecents`, `StartupBenchmark.startupNone`, `StartupBenchmark.startupPartial`, `BaselineProfileGenerator.generate`. The first holds 156 s of fixed waiting, but the second reader found that the waits have a purpose, and no change to them can be checked on this PC.

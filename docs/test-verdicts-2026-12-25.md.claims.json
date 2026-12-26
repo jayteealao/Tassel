@@ -1,0 +1,452 @@
+{
+  "claims": [
+    {
+      "claim": "20 tests have the verdict good",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='good').length)\" => 20"
+    },
+    {
+      "claim": "260 tests have the verdict keep",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='keep').length)\" => 260"
+    },
+    {
+      "claim": "20 tests have the verdict trim",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='trim').length)\" => 20"
+    },
+    {
+      "claim": "28 tests have the verdict delete",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='delete').length)\" => 28"
+    },
+    {
+      "claim": "The list covers 328 tests, one entry for each test function",
+      "source": "node .ai/run/test-purge-slop-perf/harness/check-verdicts.mjs --root . => 328 verdicts, 328 tests in the source, 328 at db20d0a"
+    },
+    {
+      "claim": "24 tests have proof of a catch: 20 good and 4 trims",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.caught).length)\" => 24"
+    },
+    {
+      "claim": "Deleting 28 tests saves about 1.6 s at most",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='delete').reduce((a,t)=>a+(t.seconds||0),0).toFixed(3))\" => 1.606"
+    },
+    {
+      "claim": "Mending the 5 waiting tests saves about 23 s",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='trim'&&t.seconds>3).reduce((a,t)=>a+t.seconds,0).toFixed(3))\" => 23.131 (the wait is about 23.0 s of it: 4 x 5 s and 3 s)"
+    },
+    {
+      "claim": "The other 15 trims save almost nothing",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='trim'&&t.seconds<3).reduce((a,t)=>a+t.seconds,0).toFixed(3))\" => 0.653 (their whole time)"
+    },
+    {
+      "claim": "The median run took 72.8 s",
+      "source": "docs/test-baseline-2026-12-25.md:9"
+    },
+    {
+      "claim": "The single test times are from the last of the ten runs, which took 50.8 s",
+      "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-10.json => \"testTaskSeconds\": 50.804; app/build/test-results/testDebugUnitTest/TEST-*.xml of 2026-12-26T22:07 (overwritten by the next run; the times are kept as \"seconds\" in docs/test-verdicts-2026-12-25.json)"
+    },
+    {
+      "claim": "In all ten runs the three waiting classes never took less than 15.3, 5.1 and 3.0 s",
+      "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-*.json, classSeconds => lowest FolderViewModelTest 15.272, FolderMoveUndoTest 5.126, ShareFolderMoveSyncTest 3.041"
+    },
+    {
+      "claim": "0.9 s of the deleted time is one test",
+      "source": "docs/test-verdicts-2026-12-25.json => \"bookmark count follows added bookmarks\" \"seconds\":0.876"
+    },
+    {
+      "claim": "CI runs the whole suite twice",
+      "source": "docs/test-baseline-2026-12-25.md => The whole suite runs twice: in `test`, then in the screenshot step"
+    },
+    {
+      "claim": "FolderViewModelTest waits until the selection equals a list",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:344"
+    },
+    {
+      "claim": "FolderMoveUndoTest waits until the selection equals a list",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderMoveUndoTest.kt:183"
+    },
+    {
+      "claim": "The app holds the folder selection as a set",
+      "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:459"
+    },
+    {
+      "claim": "The app holds the Recents selection as a set",
+      "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:301"
+    },
+    {
+      "claim": "The wait stops after 5 seconds and the test goes on",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:357; app/src/test/java/xyz/graphitenerd/tassel/FolderMoveUndoTest.kt:206"
+    },
+    {
+      "claim": "The four tests took 5.01 to 5.04 s each",
+      "source": "docs/test-verdicts-2026-12-25.json => \"seconds\" 5.039, 5.012, 5.017 (FolderViewModelTest) and 5.023 (FolderMoveUndoTest)"
+    },
+    {
+      "claim": "ShareFolderMoveSyncTest sleeps 3 s",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ShareFolderMoveSyncTest.kt:75 and :85"
+    },
+    {
+      "claim": "SearchViewModelTest sleeps 0.1 s five times",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/SearchViewModelTest.kt:216-221 (20 x 5 ms); letTheFrameRun is called once in results_wait_for_the_pause and four times in typing_quickly_runs_one_search"
+    },
+    {
+      "claim": "AppStateStoreTest costs 10 s when it fails",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:115"
+    },
+    {
+      "claim": "FolderSheetScreenshotTest.moveSheetLight: Local agent session, 2026-11-30: the current folder in the path had lost its side padding, minutes after the change that caused it. Fixed in the app in 799b3b6; the saved image did not change.",
+      "source": ".ai/run/logs/check-screenshot-goldens-compare-1796063757182.log:159; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "FolderSheetScreenshotTest.moveSheetDark: Local agent session, 2026-11-30: the current folder in the path had lost its side padding, minutes after the change that caused it. Fixed in the app in 799b3b6; the saved image did not change.",
+      "source": ".ai/run/logs/check-screenshot-goldens-compare-1796063757182.log:95; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "NewBookmarkFormRaceTest.every_edit_form_shows_the_bookmarks_own_folder: CI run 49019924277, 2026-12-12: the edit form could keep folder Home and no edit id, so saving an edit made a copy in Home. Fixed in the app in c5d72bb.",
+      "source": "gh run view 49019924277 --log => line 1193: NewBookmarkFormRaceTest > every_edit_form_shows_the_bookmarks_own_folder FAILED; git show --stat c5d72bb => NewBookmarkViewModel.kt | 20; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "NewBookmarkViewModelTest.testResettingFormStateafterLoading: Local agent session, 2026-11-30: after a reset the rebuilt form still showed the old link. Fixed in the app in 776349e.",
+      "source": ".ai/run/logs/check-unit-tests-1796064438941.log:306; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "NewBookmarkViewModelTest.editing_a_bookmark_saves_it_in_its_own_folder: Local agent session, 2026-12-02: failed on and off with folder 1 instead of 20. It was first taken for a flake; it was the same bug that c5d72bb fixed ten days later.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-of-the-files-1796233546674.log:287; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "NewBookmarkViewModelTest.aChangedTitleIsSavedAndTheFolderKept: Local agent session, 2026-11-30: failed in the same run on the same rebuilt form as aChangedLinkIsSaved. Fixed in the app in 776349e.",
+      "source": ".ai/run/logs/check-unit-tests-1796064438941.log:402; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "NewBookmarkViewModelTest.aChangedLinkIsSaved: Local agent session, 2026-11-30: an edit that changed the link did not end up under the new link; the old bookmark stayed behind. Fixed in the app in 776349e.",
+      "source": ".ai/run/logs/check-unit-tests-1796064438941.log:340; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "RecentsScreenTest.atDoubleFontSizeTheControlsKeepTheirTargets: Local agent session, 2026-11-30: the menu and search buttons were 40 dp high, below the 48 dp a finger needs. Fixed in the app in fe7e7c2.",
+      "source": "session file agent-a6712c61e4d183ec8.jsonl line 670 (2026-11-30T16:09:55Z) => atDoubleFontSizeTheControlsKeepTheirTargets FAILED, Open menu height 40.0.dp; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "SearchScreenTest.aSwipePastTheThresholdDeletesTheResult: Local agent session, 2026-11-30: a fast swipe did not delete the row. The fault was in older app code. Fixed in eb4389a. The gesture in the test was changed too.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796059884768.log:246; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "SearchScreenshotTest.searchLight: Local agent session, 2026-12-13: failed on and off because the search field sometimes opened without focus. Fixed in the app in 05c8ebe; the same commit made the test wait for a settled screen.",
+      "source": "local session log line 19383 (2026-12-13T00:29:16Z) => run 1 exit=1 SearchScreenshotTest > searchDark FAILED, searchLight FAILED, searchEmptyLight FAILED; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "SearchScreenshotTest.searchDark: Local agent session, 2026-12-13: failed on and off because the search field sometimes opened without focus. Fixed in the app in 05c8ebe; the same commit made the test wait for a settled screen.",
+      "source": "local session log line 19383 (2026-12-13T00:29:16Z) => run 1 exit=1 SearchScreenshotTest > searchDark FAILED, searchLight FAILED, searchEmptyLight FAILED; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "SearchScreenshotTest.searchEmptyLight: Local agent session, 2026-12-13: failed on and off because the search field sometimes opened without focus. Fixed in the app in 05c8ebe; the same commit made the test wait for a settled screen.",
+      "source": "local session log line 19383 (2026-12-13T00:29:16Z) => run 1 exit=1 SearchScreenshotTest > searchDark FAILED, searchLight FAILED, searchEmptyLight FAILED; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "ShareSheetTest.saved_card_names_the_folder_the_page_and_both_actions: Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796067641215.log:547; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "ShareSheetTest.a_failed_preview_still_says_saved: Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796067641215.log:404; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "ShareSheetTest.no_link_says_not_saved_quotes_the_text_and_offers_close: Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796067641215.log:377; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "ShareSheetTest.a_failed_save_offers_try_again: Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796067641215.log:350; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "ShareSheetTest.a_saved_status_is_announced_politely: Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61. It was then one half of the_status_is_announced_politely_and_at_once_when_not_saved, which 958ba02 split in two.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796067641215.log:574; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "ShareSheetTest.a_not_saved_status_is_announced_at_once: Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61. It was then one half of the_status_is_announced_politely_and_at_once_when_not_saved, which 958ba02 split in two.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796067641215.log:574; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "ShareSheetTest.a_tap_on_the_scrim_closes_and_a_tap_on_the_card_does_not: Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796067641215.log:458; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "ShareSheetTest.a_settled_card_closes_after_the_pause_and_a_touch_starts_it_again: Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796067641215.log:640; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "ShareSheetTest.loading_shows_the_placeholder_and_the_full_link_and_no_made_up_bookmark: Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796067641215.log:431; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "ShareSheetTest.every_button_keeps_a_48dp_target_at_double_font_size: Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796067641215.log:522; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "ShareSheetTest.the_longest_title_and_link_are_shown_whole: Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796067641215.log:602; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "ShareSheetTest.the_loading_card_is_still: Local agent session, 2026-11-30: the background behind the share card merged the card into one spoken item, which broke 11 tests of this class at once. Fixed in the app in 8b1ee61.",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-and-the-guards-o-1796067641215.log:491; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+    },
+    {
+      "claim": "FolderViewModelTest showed a crash in its set-up, fixed in 775a5aa",
+      "source": ".ai/run/logs/check-unit-tests-of-the-slice-1796032480863.log:152; git show -s --format=%s 775a5aa => fix: create the Folders bookmark list before the screen starts loading into it"
+    },
+    {
+      "claim": "958ba02 split the status test in two",
+      "source": "git show 958ba02 -- app/src/test/java/xyz/graphitenerd/tassel/ShareSheetTest.kt => a_saved_status_is_announced_politely and a_not_saved_status_is_announced_at_once"
+    },
+    {
+      "claim": "Delete A:DatabaseEntityReadWriteTest.writeUserAndReadInList: A copy, for a device, of the same test on the PC. No CI job runs it. Red when: Saving a bookmark or reading it by id breaks. Still caught by: NewBookmarkViewModelTest.aLinkThatAnotherBookmarkHasIsRefusedAndNothingChanges",
+      "source": "app/src/androidTest/java/xyz/graphitenerd/tassel/DatabaseTests.kt:39; app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:389"
+    },
+    {
+      "claim": "Delete BookmarkViewModelTest.bookmark count follows added bookmarks: It tests countBookmarks, which no screen or other app code calls. Red when: For the app: saving or reading a bookmark breaks. (A broken countBookmarks would go unseen, but nothing uses it.) Still caught by: NewBookmarkViewModelTest.aLinkThatAnotherBookmarkHasIsRefusedAndNothingChanges",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/BookmarkViewModelTest.kt:118; app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:389; app/src/main/java/xyz/graphitenerd/tassel/data/repository/IBookmarkRepository.kt:21; rg -n countBookmarks app/src/main => only BookmarkDao.kt, IBookmarkRepository.kt and BookmarkRepository.kt"
+    },
+    {
+      "claim": "Delete ContrastTest.hairlineAndShadowContrastIsReported: It checks nothing: it only prints four numbers. Move its comment to pairs(), because it says why these pairs have no limit. Red when: None. Still caught by: nothing to catch",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ContrastTest.kt:124"
+    },
+    {
+      "claim": "Delete DatabaseEntityReadWriteTest.writeUserAndReadInList: A template test: save one row, read it back. Red when: Saving a bookmark or reading it by id breaks. Still caught by: NewBookmarkViewModelTest.aLinkThatAnotherBookmarkHasIsRefusedAndNothingChanges",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/DatabaseTests.kt:49; app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:389"
+    },
+    {
+      "claim": "Delete ElevationOverlayTest.darkThemeHasNoElevationOverlay: The rest of it tests arithmetic of the Material library. Red when: The surface tint gets another colour than the surface. Still caught by: ThemeSchemeTest.darkSchemeIsTheApprovedTokens",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ElevationOverlayTest.kt:61; app/src/test/java/xyz/graphitenerd/tassel/ThemeSchemeTest.kt:158"
+    },
+    {
+      "claim": "Delete ElevationOverlayTest.lightThemeHasNoElevationOverlay: The rest of it tests arithmetic of the Material library. Red when: The surface tint gets another colour than the surface. Still caught by: ThemeSchemeTest.lightSchemeIsTheApprovedTokens",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ElevationOverlayTest.kt:64; app/src/test/java/xyz/graphitenerd/tassel/ThemeSchemeTest.kt:154"
+    },
+    {
+      "claim": "Delete FolderBottomSheetTest.move_mode_shows_its_title_subtitle_crumbs_and_confirm: It draws the same state as a screenshot test. Red when: The move sheet loses its title, subtitle, path or button. Still caught by: FolderSheetScreenshotTest.moveSheetLight, FolderBottomSheetTest.choose_mode_shows_its_title_subtitle_and_confirm",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderBottomSheetTest.kt:103; app/src/test/java/xyz/graphitenerd/tassel/FolderSheetScreenshotTest.kt:81; app/src/test/java/xyz/graphitenerd/tassel/FolderBottomSheetTest.kt:114"
+    },
+    {
+      "claim": "Delete FolderBottomSheetTest.a_folder_without_a_real_name_reads_untitled: It repeats the name rule, then reads back a label that the test itself passed in. Red when: A folder with no real name no longer reads \"Untitled folder\". Still caught by: FolderSheetControllerTest.opening_in_a_folder_lists_its_subfolders_with_counts",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderBottomSheetTest.kt:147; app/src/test/java/xyz/graphitenerd/tassel/FolderSheetControllerTest.kt:49"
+    },
+    {
+      "claim": "Delete FolderMoveUndoTest.a_move_records_the_folder_each_bookmark_came_from: Undo uses the same record and fails when it is wrong. Red when: A move remembers the wrong earlier folder. Still caught by: FolderMoveUndoTest.undo_puts_each_bookmark_back_in_its_own_folder",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderMoveUndoTest.kt:73; app/src/test/java/xyz/graphitenerd/tassel/FolderMoveUndoTest.kt:104"
+    },
+    {
+      "claim": "Delete FolderSheetControllerTest.a_sheet_opened_only_to_create_closes_after_creating: The same steps run through the screen model. Red when: The create sheet stays open, or creates in the wrong folder. Still caught by: FolderViewModelTest.the_create_action_makes_a_folder_in_the_folder_on_screen",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderSheetControllerTest.kt:169; app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:123"
+    },
+    {
+      "claim": "Delete FolderSheetControllerTest.folders_being_moved_are_not_offered_as_targets: The other test is stricter: it also checks that other folders are still there. Red when: A folder is offered as a place to move itself to. Still caught by: FolderViewModelTest.selected_folders_are_not_offered_as_targets",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderSheetControllerTest.kt:182; app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:143"
+    },
+    {
+      "claim": "Delete FolderSheetControllerTest.names_read_home_and_untitled_folder: Every case is also in the covering test. Red when: Home or untitled folders get a wrong name. Still caught by: FolderSheetControllerTest.opening_in_a_folder_lists_its_subfolders_with_counts",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderSheetControllerTest.kt:208; app/src/test/java/xyz/graphitenerd/tassel/FolderSheetControllerTest.kt:49"
+    },
+    {
+      "claim": "Delete FolderStackTest.entries_below_the_folders_are_never_touched: It takes the same path through the code, with one more screen below. Red when: Going up also removes a screen below the folders. Still caught by: FolderStackTest.up_from_a_folder_pops_one_entry_like_back",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderStackTest.kt:47; app/src/test/java/xyz/graphitenerd/tassel/FolderStackTest.kt:19; app/src/main/java/xyz/graphitenerd/tassel/navigation/FolderStack.kt:16-26"
+    },
+    {
+      "claim": "Delete LoginScreenTest.noEmailPathAndNoAddressIsShown: It checks that the removed email sign-in is gone. The screen gets no address that it could show. Red when: A second sign-in button appears. Still caught by: LoginScreenTest.readyOffersOneButtonAndSaysWhatIsSynced",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/LoginScreenTest.kt:86; app/src/test/java/xyz/graphitenerd/tassel/LoginScreenTest.kt:73"
+    },
+    {
+      "claim": "Delete NavChromeTest.aSwipeFromTheEdgeOpensTheDrawer: The drawer is built inside the test, so the swipe tests the Material library. Red when: The drawer loses its \"Tassel\" title. Still caught by: RecentsScreenshotTest.navDrawerLight",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/NavChromeTest.kt:122; app/src/test/java/xyz/graphitenerd/tassel/RecentsScreenshotTest.kt:144; app/src/test/screenshots/nav_drawer_light.png: the title has about 3,360 dark pixels, more than the 0.1% (2,586) that may differ (app/src/test/java/xyz/graphitenerd/tassel/ScreenshotTolerance.kt:33)"
+    },
+    {
+      "claim": "Delete NewBookmarkViewModelTest.testLoadingBookmarksForEditing: Three stronger tests load a bookmark the same way. Red when: The edit form loads a wrong link, title or folder. Still caught by: NewBookmarkViewModelTest.testResettingFormStateafterLoading, NewBookmarkViewModelTest.theEditRouteLoadsTheBookmarkIntoTheFields, NewBookmarkViewModelTest.editing_a_bookmark_saves_it_in_its_own_folder",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:109; app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:132; app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:321; app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:287"
+    },
+    {
+      "claim": "Delete NewBookmarkViewModelTest.empty_and_duplicate_names_are_refused: The same two rules and messages are tested where they live. Red when: A blank or a repeated folder name is accepted. Still caught by: FolderSheetControllerTest.a_blank_name_is_refused_and_nothing_is_created, FolderSheetControllerTest.a_name_a_sibling_already_has_is_refused_ignoring_case_and_spaces",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:240; app/src/test/java/xyz/graphitenerd/tassel/FolderSheetControllerTest.kt:109; app/src/test/java/xyz/graphitenerd/tassel/FolderSheetControllerTest.kt:120"
+    },
+    {
+      "claim": "Delete NewBookmarkViewModelTest.addition_isCorrect: The template test: 2 + 2 is 4. Red when: None. Still caught by: nothing to catch",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:448"
+    },
+    {
+      "claim": "Delete RecentsScreenTest.aDeletedBookmarkIsNamedInTheSnackbarAndCanBeUndone: The covering test does the same with the real screen model. Red when: The message names the wrong bookmark, or Undo does nothing. Still caught by: DeleteUndoOnceTest.aSecondDeleteOffersToUndoOnlyItself",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/RecentsScreenTest.kt:161; app/src/test/java/xyz/graphitenerd/tassel/DeleteUndoOnceTest.kt:59"
+    },
+    {
+      "claim": "Delete SearchTextTest.a_term_is_found_in_any_case: The covering test needs the same rule. Red when: Search marks become case-sensitive. Still caught by: SearchTextTest.each_term_of_the_query_is_found",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/SearchTextTest.kt:19; app/src/test/java/xyz/graphitenerd/tassel/SearchTextTest.kt:29"
+    },
+    {
+      "claim": "Delete SearchTextTest.a_match_is_black_and_underlined: The covering test makes the same three checks on the real row. Red when: A match loses its bold or underline. Still caught by: SearchScreenTest.matchedWordsAreBlackAndUnderlinedAndEachRowNamesItsFolder",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/SearchTextTest.kt:50; app/src/test/java/xyz/graphitenerd/tassel/SearchScreenTest.kt:135"
+    },
+    {
+      "claim": "Delete SharedLinkTest.a_link_alone_is_itself: The covering test shares the same link and checks the saved result. Red when: A plain shared link is changed. Still caught by: ShareViewModelTest.a_shared_link_is_saved_once_before_the_preview_and_survives_leaving",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/SharedLinkTest.kt:12; app/src/test/java/xyz/graphitenerd/tassel/ShareViewModelTest.kt:103"
+    },
+    {
+      "claim": "Delete SwipeBoxTest.theThresholdIsThreeQuartersOfTheWidth: It repeats a constant. Delete it only together with the change to aShortSwipeSnapsBackAndDoesNothing in the trim list. Red when: The swipe limit moves well away from 75%. Still caught by: SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing, SwipeBoxTest.aSwipeRightPastTheThresholdEdits",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/SwipeBoxTest.kt:95; app/src/test/java/xyz/graphitenerd/tassel/SwipeBoxTest.kt:101; app/src/test/java/xyz/graphitenerd/tassel/SwipeBoxTest.kt:113; app/src/main/java/xyz/graphitenerd/tassel/ui/SwipeBox.kt => SWIPE_COMMIT_FRACTION = 0.75f"
+    },
+    {
+      "claim": "Delete SwipeBoxTest.aRowWithoutActionsOffersNone: The covering test makes the same check on the real screen. Red when: A row with no actions still offers an empty list to a screen reader. Still caught by: RecentsScreenTest.inSelectionModeARowNeitherSwipesNorOffersItsActions",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/SwipeBoxTest.kt:171; app/src/test/java/xyz/graphitenerd/tassel/RecentsScreenTest.kt:218"
+    },
+    {
+      "claim": "Delete ThemeChoiceTest.noFileGivesSystem: The covering test also starts with no file. Red when: The theme no longer starts as \"follow the system\". Still caught by: AppStateStoreTest.an_empty_file_gives_every_default, ThemeChoiceTest.aDamagedFileGivesSystemWithoutThrowing",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ThemeChoiceTest.kt:64; app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:100; app/src/test/java/xyz/graphitenerd/tassel/ThemeChoiceTest.kt:69"
+    },
+    {
+      "claim": "Delete TransformRestoreTest.saveable_state_comes_back_on_a_handle_restored_from_its_bundle: A flaky test (it failed CI run 49046885836) of one small function that real screens also use. Keep the helper recreated() in a file of its own: other tests call it. Red when: Saved screen state no longer comes back. Still caught by: ScreenStateRestoreTest.a_folder_selection_comes_back, ScreenStateRestoreTest.the_typed_form_comes_back_and_the_route_is_not_applied_again",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/TransformRestoreTest.kt:30; app/src/test/java/xyz/graphitenerd/tassel/ScreenStateRestoreTest.kt:89; app/src/test/java/xyz/graphitenerd/tassel/ScreenStateRestoreTest.kt:107; docs/test-baseline-2026-12-25.md => 49046885836 TransformRestoreTest, saved state, Flaky test"
+    },
+    {
+      "claim": "Delete TransformRestoreTest.a_fresh_handle_gives_the_default: It reads back an empty text that the test itself wrote. Red when: A first start with no saved state crashes. Still caught by: ScreenStateRestoreTest.a_folder_selection_comes_back",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/TransformRestoreTest.kt:46; app/src/test/java/xyz/graphitenerd/tassel/ScreenStateRestoreTest.kt:89"
+    },
+    {
+      "claim": "Delete WideWindowScreenshotTest.wideWindowDark: Each part of the picture is in another picture. Delete wide_window_dark.png too, and correct \"in both themes\" in the class comment. Red when: A dark colour in the two panes or the bottom bar changes. Still caught by: WideWindowScreenshotTest.wideWindowRailDark, FolderScreenshotTest.foldersDark",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/WideWindowScreenshotTest.kt:151; app/src/test/java/xyz/graphitenerd/tassel/WideWindowScreenshotTest.kt:165; app/src/test/java/xyz/graphitenerd/tassel/FolderScreenshotTest.kt:160"
+    },
+    {
+      "claim": "Trim BookmarkViewModelTest.test that repository makes call to isUserSet: It says nobody is signed in and only checks that a question was asked. No other test covers the real rule: a cold start while signed in must point the cloud store at that person. So it is mended, not deleted.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/BookmarkViewModelTest.kt:113"
+    },
+    {
+      "claim": "Trim FolderBottomSheetTest.rows_and_chevrons_keep_48dp_targets_at_double_font_size: The arrow half is a real check. The row half uses touchBoundsInRoot, which is padded up to 48 dp and cannot see a small row.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderBottomSheetTest.kt:190; .ai/run/test-purge-slop-perf/audit/raw.json => weakTests T012, second.proof"
+    },
+    {
+      "claim": "Trim FolderMoveUndoTest.recents_shows_the_move_then_undo_puts_each_bookmark_back: The wait compares a Set with a List, which is never equal, so it always runs to its 5 s limit. The rest of the test is needed.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderMoveUndoTest.kt:173"
+    },
+    {
+      "claim": "Trim FolderSheetControllerTest.one_bookmark_reads_singular_and_errors_clear: The error half is the only check of clearError. The title half is covered by \"Move 1 folder\" in FolderViewModelTest.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderSheetControllerTest.kt:197"
+    },
+    {
+      "claim": "Trim FolderViewModelTest.undoing_a_delete_restores_the_folder_under_its_parent_with_its_bookmarks: The wait compares a Set with a List, which is never equal, so it always runs to its 5 s limit. The rest of the test is needed.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:270"
+    },
+    {
+      "claim": "Trim FolderViewModelTest.deleting_a_folder_moves_its_bookmarks_and_subfolders_up_and_undo_puts_them_back: The wait compares a Set with a List, which is never equal, so it always runs to its 5 s limit. The rest of the test is needed.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:300"
+    },
+    {
+      "claim": "Trim FolderViewModelTest.undoing_the_delete_of_an_empty_folder_changes_no_other_folder: The wait compares a Set with a List, which is never equal, so it always runs to its 5 s limit. The rest of the test is needed.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:320"
+    },
+    {
+      "claim": "Trim NavChromeTest.signedOutTheDrawerHasNoSignOut: Needed for the hidden Sign out. The drawer has no About row in any state.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/NavChromeTest.kt:145"
+    },
+    {
+      "claim": "Trim NavigationTest.every_route_is_registered_for_saving: The loop is needed. The fixed number 7 only breaks when a route is added correctly.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/NavigationTest.kt:49"
+    },
+    {
+      "claim": "Trim NewBookmarkViewModelTest.theEditRouteLoadsTheBookmarkIntoTheFields: Needed, but line 327 repeats the wait above it.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:321"
+    },
+    {
+      "claim": "Trim NewBookmarkViewModelTest.whileTheBookmarkLoadsTheFormIsLoadingAndCannotSave: Needed, but line 350 repeats the wait above it.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:334"
+    },
+    {
+      "claim": "Trim ScreenStateRestoreTest.recents_selection_and_query_come_back: The selection half is the only one of its kind. The query half repeats SearchViewModelTest.a_restored_query_searches_again_by_itself, and the real database is not used by any check.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ScreenStateRestoreTest.kt:52"
+    },
+    {
+      "claim": "Trim ShareFolderMoveSyncTest.a_folder_change_moves_the_bookmark_and_sends_nothing_to_the_cloud: Guards a real fix (348766b), but sleeps a fixed 3 s. Its synced check cannot fail either, because the bookmark starts out not synced.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ShareFolderMoveSyncTest.kt:72"
+    },
+    {
+      "claim": "Trim ShareSheetTest.loading_shows_the_placeholder_and_the_full_link_and_no_made_up_bookmark: The first three checks are needed. The last one looks for a sample text that the share card cannot show.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ShareSheetTest.kt:136"
+    },
+    {
+      "claim": "Trim ShareSheetTest.every_button_keeps_a_48dp_target_at_double_font_size: It caught a real mistake, so it stays. But touchBoundsInRoot is padded up to 48 dp for any clickable item, so its size check cannot see a small button.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ShareSheetTest.kt:198; .ai/run/test-purge-slop-perf/audit/raw.json => weakTests T038, second.proof"
+    },
+    {
+      "claim": "Trim ShareSheetTest.the_longest_title_and_link_are_shown_whole: It claims that long text is never cut, but the app cuts it on purpose since cf5d76b. The useful half checks that a screen reader still gets the whole title and link.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ShareSheetTest.kt:214; git show -s --format=%b cf5d76b => The title stops at three lines and the link at two, with an ellipsis"
+    },
+    {
+      "claim": "Trim ShareSheetTest.the_loading_card_is_still: Its comment is wrong: Compose stops endless animations in tests, so a normal shimmer would pass. Line 319 repeats loading_shows_the_placeholder.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ShareSheetTest.kt:315; .ai/run/test-purge-slop-perf/audit/raw.json => weakTests T040, second.proof"
+    },
+    {
+      "claim": "Trim ShareViewModelTest.a_restored_process_shows_the_same_bookmark_and_writes_nothing: Needed. Its last block starts from an empty state, so it tests a first start, which text_without_a_link_saves_nothing_and_two_links_save_the_first already does.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ShareViewModelTest.kt:289"
+    },
+    {
+      "claim": "Trim SmartCollectionScreenTest.theTitleAndTheCountShow: Needed, but line 129 repeats the wait on line 127.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/SmartCollectionScreenTest.kt:125"
+    },
+    {
+      "claim": "Trim SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing: Needed, but a drag of 0.4 lets the 75% limit fall to 0.5 unnoticed. This change must come before theThresholdIsThreeQuartersOfTheWidth goes.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/SwipeBoxTest.kt:101"
+    },
+    {
+      "claim": "Keep AppStateStoreTest.stored_settings_come_back_and_unkept_state_does_not: Flaky: it failed in 3 of the 10 saved runs. It may show a real race in the app (a setting changed right after start-up is lost), or its own file polling may block the save on Windows. Neither is proven, so it stays until that is settled.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:45; docs/test-baseline-2026-12-25.md section 4; .ai/run/test-purge-slop-perf/audit/raw.json => bugs, AppStateStoreTest.kt:55 and :56"
+    },
+    {
+      "claim": "Keep AppStateStoreTest.the_file_the_library_writes_is_read_back_at_once_before_any_library_restore: The only test that the app can read the settings file in the form in which it is really written. Same open question about a race as stored_settings_come_back_and_unkept_state_does_not.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:76; docs/test-baseline-2026-12-25.md section 4; .ai/run/test-purge-slop-perf/audit/raw.json => bugs, AppStateStoreTest.kt:55 and :56"
+    },
+    {
+      "claim": "Keep A:ExampleInstrumentedTest.useAppContext: A template test with a worthless check, but it starts the real app class, which no PC test does. The second reader was unsure. It can go when a real start-up test replaces it.",
+      "source": "app/src/androidTest/java/xyz/graphitenerd/tassel/ExampleInstrumentedTest.kt:17; .ai/run/test-purge-slop-perf/audit/raw.json => weakTests, second.proof of this test"
+    },
+    {
+      "claim": "Keep NavigationTest.each_folder_entry_has_its_own_view_model_and_popping_clears_it: The only check that a folder opens as itself and not as Home (line 125).",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/NavigationTest.kt:83; .ai/run/test-purge-slop-perf/audit/raw.json => weakTests, second.proof of this test"
+    },
+    {
+      "claim": "Keep NewBookmarkViewModelTest.startNew_at_home_reads_save_in_home: The only firm check that the form says \"Home\" and not the stored name \"HOME\". The second reader was unsure that another test catches it.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:193; .ai/run/test-purge-slop-perf/audit/raw.json => weakTests, second.proof of this test"
+    },
+    {
+      "claim": "Keep SelectionScopeTest.aCollectionSelectionStaysInItsEntry: The part that looked spare is the only check that a collection opened again starts with nothing selected.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/SelectionScopeTest.kt:134; .ai/run/test-purge-slop-perf/audit/raw.json => weakTests, second.proof of this test"
+    },
+    {
+      "claim": "Keep SelectionScopeTest.aRecentsSelectionDoesNotShowInACollection: The only test that long-presses a row in Recents.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/SelectionScopeTest.kt:161; .ai/run/test-purge-slop-perf/audit/raw.json => weakTests, second.proof of this test"
+    },
+    {
+      "claim": "Keep ThemeSchemeTest.lightSchemeIsTheApprovedTokens: Mostly a copy of the colour table, but the only check of the colour used for selected text. It also covers a deleted ElevationOverlayTest test.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ThemeSchemeTest.kt:154; .ai/run/test-purge-slop-perf/audit/raw.json => weakTests, second.proof of this test"
+    },
+    {
+      "claim": "Keep ThemeSchemeTest.darkSchemeIsTheApprovedTokens: The only check that the dark theme uses the dark colours in its Material scheme. It also covers a deleted ElevationOverlayTest test.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ThemeSchemeTest.kt:158; .ai/run/test-purge-slop-perf/audit/raw.json => weakTests, second.proof of this test"
+    },
+    {
+      "claim": "The first reader marked 37 delete and 14 trim; the second agreed with 30 and 12",
+      "source": "node -e \"const c={};for(const t of require('./.ai/run/test-purge-slop-perf/audit/raw.json').weakTests){const k=t.verdict+'/'+t.second.verdict;c[k]=(c[k]||0)+1}console.log(c)\" => trim/needed 2, delete/not-needed 30, delete/unsure 2, trim/not-needed 12, delete/needed 5"
+    },
+    {
+      "claim": "332 functions were read: 326 unit, 2 androidTest, 4 benchmark",
+      "source": ".ai/run/test-purge-slop-perf/audit/raw.json => tests: 332 entries; file paths under app/src/test 326, app/src/androidTest 2, benchmark/src 4"
+    },
+    {
+      "claim": "326 tests run in the unit suite",
+      "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-10.json => \"total\": 326"
+    },
+    {
+      "claim": "Two tests wait for the owner because they touch sign-in",
+      "source": ".ai/run/test-purge-slop-perf/audit/raw.json => weakTests T004 and T019, second.waitsForPerson true"
+    },
+    {
+      "claim": "scrollRecents holds 156 s of fixed waiting, which the second reader found needed",
+      "source": ".ai/run/test-purge-slop-perf/audit/raw.json => weakTests T001"
+    },
+    {
+      "claim": "The screenshots are compared only in the step verifyRoborazziDebug",
+      "source": "git show db20d0a:.github/workflows/android_build.yml => line 52: run: ./gradlew :app:verifyRoborazziDebug --stacktrace"
+    }
+  ]
+}
