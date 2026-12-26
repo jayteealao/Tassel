@@ -1,0 +1,280 @@
+{
+ "claims": [
+  {
+   "claim": "liftoff StripesTest.kt asserts Mustard.value against Mustard.value; the commit that added it names Claude as co-author",
+   "source": "https://github.com/corporealshift/liftoff/commit/5d2b82c91a13618822f47c3325919c7af8f2a8fb"
+  },
+  {
+   "claim": "liftoff PR 84 replaced the theme tests that cannot fail",
+   "source": "https://github.com/corporealshift/liftoff/pull/84"
+  },
+  {
+   "claim": "Kotlin assert() only throws under -ea",
+   "source": "https://github.com/corporealshift/liftoff/pull/84"
+  },
+  {
+   "claim": "In a study of eight agent-assisted repos, 15-30% of the Python tests were weak: they check only that a value exists",
+   "source": "https://arxiv.org/html/2612.22284"
+  },
+  {
+   "claim": "enclave PR 67 deleted ChatRepositoryTest, which tests FakeChatRepository: no production ChatRepository implementation was ever exercised",
+   "source": "https://github.com/shippopotamuslabs/enclave/pull/67"
+  },
+  {
+   "claim": "enclave ModelTypeTest has 14 checks of an enum name against its own text",
+   "source": "https://github.com/shippopotamuslabs/enclave/pull/67"
+  },
+  {
+   "claim": "The commit that added enclave ChatRepositoryTest and ModelTypeTest names Cursor as co-author",
+   "source": "https://github.com/shippopotamuslabs/enclave/commit/4e158a029921911aa87531017b82332bbf3db260"
+  },
+  {
+   "claim": "ThystTV PR 207 removed a test exercising only Kotlin compiler-generated data class copy/equals",
+   "source": "https://github.com/tzii/ThystTV/pull/207"
+  },
+  {
+   "claim": "beevibe has a test that builds the same key twice and asserts toEqual; the commit names Claude as co-author",
+   "source": "https://github.com/beevibe-ai/beevibe/commit/6e030c0da1da5e116affb4289fa413519aeb6fa7"
+  },
+  {
+   "claim": "beevibe PR 516 proposed to remove the structural equality test and the DEFAULT_TASK_CAP test",
+   "source": "https://github.com/beevibe-ai/beevibe/pull/516"
+  },
+  {
+   "claim": "citysocial has a test 'no longer renders notifications inside the profile page body'; the commit names Claude as co-author",
+   "source": "https://github.com/danecjensen/citysocial/commit/b99428161423790c5a49d4482e88f971ec48c0ec"
+  },
+  {
+   "claim": "citysocial PR 59 removed that test: it only fails if someone re-adds that exact subtitle string",
+   "source": "https://github.com/danecjensen/citysocial/pull/59"
+  },
+  {
+   "claim": "beevibe asserts that DEFAULT_TASK_CAP is 1; the commit names Claude as co-author",
+   "source": "https://github.com/beevibe-ai/beevibe/commit/561c4eecf75fe5890c6743593961130a5598b7ed"
+  },
+  {
+   "claim": "flora-validation has a test that greps inspect.getsource(xo.create_children); the commit names Claude as co-author",
+   "source": "https://github.com/forrtproject/flora-validation/commit/fceed20eaee6c38411ab9972af90353312685136"
+  },
+  {
+   "claim": "flora-validation PR 40 proposed to remove brittle source-grep tests",
+   "source": "https://github.com/forrtproject/flora-validation/pull/40"
+  },
+  {
+   "claim": "hayzen brightspaceOf only calls connectionOf(connections, \"brightspace\"); the commit names Claude as co-author",
+   "source": "https://github.com/omaribrahim6/hayzen/commit/86bb1c468e0608cb22e18f93c29770ac31b0ee9e"
+  },
+  {
+   "claim": "hayzen i18n.tsx is an English-only stand-in for the gt-react API, and m() returns its argument; the commit names Claude as co-author",
+   "source": "https://github.com/omaribrahim6/hayzen/commit/40be68431fb113ac47009ac3eaf5b4d69baeb3fb"
+  },
+  {
+   "claim": "hayzen PR 124 removed brightspaceOf, the fake i18n wrapper and the browser-only SSR guards",
+   "source": "https://github.com/omaribrahim6/hayzen/pull/124"
+  },
+  {
+   "claim": "classroom-widgets constants.js has '// Time constants' over TIME; the commit names Claude as co-author",
+   "source": "https://github.com/tinkertanker/classroom-widgets/commit/5171b96548dd88d48681792b171eab46d3abe37a"
+  },
+  {
+   "claim": "classroom-widgets constants.js has the comment 'Reduced from 1000 for better UX'; the commit names Claude as co-author",
+   "source": "https://github.com/tinkertanker/classroom-widgets/commit/278ceffa49f7fa1bdad1eace7cc9871ce93073af"
+  },
+  {
+   "claim": "classroom-widgets PR 323 removed comments that restate the code and the unused composite-action outputs",
+   "source": "https://github.com/tinkertanker/classroom-widgets/pull/323"
+  },
+  {
+   "claim": "Users report comments that make references to the chat with Claude itself",
+   "source": "https://github.com/anthropics/claude-code/issues/65961"
+  },
+  {
+   "claim": "neonink PR 182 removed legacySession compatibility code, verified via git history to have never been written by any shipped build",
+   "source": "https://github.com/pandemicsyn/neonink/pull/182"
+  },
+  {
+   "claim": "async_wallpaper PR 65 removed pre-Android 7 code that can never run with minSdk 24",
+   "source": "https://github.com/codenameakshay/async_wallpaper/pull/65"
+  },
+  {
+   "claim": "hayzen themeEffects.ts guards with typeof document === \"undefined\"; the commit names Claude as co-author",
+   "source": "https://github.com/omaribrahim6/hayzen/commit/8dd250099ca7fb32aeb0e479bd1bde380473b081"
+  },
+  {
+   "claim": "magnet sub-agent-lifecycle.ts has a catch that holds only the comment 'The folder stays; the next end of the task asks again.'; the commit names Claude as co-author",
+   "source": "https://github.com/SCD-24/magnet/commit/40f393c84acb74c71f0e14b239de43f6d34a7f4f"
+  },
+  {
+   "claim": "magnet PR 280 replaced the empty catch {} with a logged warning",
+   "source": "https://github.com/SCD-24/magnet/pull/280"
+  },
+  {
+   "claim": "sintonia-iptv stored a credential as plain Base64 when encryption failed, until PR 1",
+   "source": "https://github.com/Lucosec/sintonia-iptv/pull/1"
+  },
+  {
+   "claim": "In pale-blue-kmp-core, runCatching around the request turned a cancelled coroutine into a failed request",
+   "source": "https://github.com/PaleBlueApps/pale-blue-kmp-core/pull/18"
+  },
+  {
+   "claim": "PoolTrack PR 289 merged two MonthDay builders and two copies of METERS_PER_KM, and removed recordSwimDuration, which only tests used",
+   "source": "https://github.com/SamiPr0/PoolTrack/pull/289"
+  },
+  {
+   "claim": "PoolTrack MonthModel.kt builds MonthDay twice; the commit names Claude as co-author",
+   "source": "https://github.com/SamiPr0/PoolTrack/commit/2da041cc0a624c9e842cd86f0ac08f00aa24b515"
+  },
+  {
+   "claim": "Every commit of PoolTrack MonthModel.kt names Claude as co-author",
+   "source": "gh api \"repos/SamiPr0/PoolTrack/commits?path=app/src/main/java/com/github/se/pooltrack/ui/history/heatmap/MonthModel.kt\" --jq '.[].commit.message' => Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+  },
+  {
+   "claim": "Every commit of PoolTrack MonthModel.kt names Claude as co-author",
+   "source": "gh api \"repos/SamiPr0/PoolTrack/commits?path=app/src/main/java/com/github/se/pooltrack/ui/history/heatmap/month/MonthModel.kt\" --jq '.[].commit.message' => Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>"
+  },
+  {
+   "claim": "The PoolTrack commit that added recordSwimDuration names Claude as co-author",
+   "source": "https://github.com/SamiPr0/PoolTrack/commit/02df04c4ad2f4f8868c91d1f379eb8ebc3e342e1"
+  },
+  {
+   "claim": "In a study of agent pull requests, the redundancy score of agents was 1.87 times that of people (0.2867 against 0.1532)",
+   "source": "https://arxiv.org/html/2601.21276v1"
+  },
+  {
+   "claim": "sceneview PR 5608 removed seven version-catalog aliases that no build file read",
+   "source": "https://github.com/sceneview/sceneview/pull/5608"
+  },
+  {
+   "claim": "The classroom-widgets commit that added the action outputs names an Amp agent thread",
+   "source": "https://github.com/tinkertanker/classroom-widgets/commit/18afbb9aea8d8bbe3a5a15cf65ef0e453cc9f378"
+  },
+  {
+   "claim": "Austrian-law-mcp runs 'npm test || true' in its publish workflow; the commit names Claude as co-author",
+   "source": "https://github.com/nl97/Austrian-law-mcp/commit/f8070c8f5f3193f50f782a13b8ac99c284a3fa03"
+  },
+  {
+   "claim": "groote-ai set continue-on-error: true on lint, type check and test jobs, in a commit by Claude",
+   "source": "https://github.com/rom-orlovich/groote-ai/commit/2bf452de0ba2ae510b9a5659bcc50413803213fa"
+  },
+  {
+   "claim": "A study of build files that agents changed counts 97 wildcard versions, its most common smell",
+   "source": "https://arxiv.org/html/2601.16839v1"
+  },
+  {
+   "claim": "LexiMind PR 41 deleted 9 MB of unused data and a page that repeated others",
+   "source": "https://github.com/OliverPerrin/LexiMind/pull/41"
+  },
+  {
+   "claim": "The oh-my-openagent test table asks for a mutation of the app code as proof that a test is junk",
+   "source": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/packages/shared-skills/skills/programming/references/testing/junk-classes.md"
+  },
+  {
+   "claim": "The Roborazzi verify task compares the screenshots with the goldens",
+   "source": ".github/workflows/android_build.yml:55"
+  },
+  {
+   "claim": "FakeRepository.kt holds a fake of the repository",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/FakeRepository.kt:39"
+  },
+  {
+   "claim": "CloudBookmarkMappingTest.kt tests how cloud data maps to a bookmark",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/CloudBookmarkMappingTest.kt:12"
+  },
+  {
+   "claim": "ExampleInstrumentedTest.kt is the template test: it checks only the package name",
+   "source": "app/src/androidTest/java/xyz/graphitenerd/tassel/ExampleInstrumentedTest.kt:20"
+  },
+  {
+   "claim": "dependency-gate.gradle fails the build when a retired library comes back",
+   "source": "buildscripts/dependency-gate.gradle:1"
+  },
+  {
+   "claim": "dependency-gate.gradle takes a seed that a person can set",
+   "source": "buildscripts/dependency-gate.gradle:5"
+  },
+  {
+   "claim": "ColorGateTest.kt forbids colour literals outside the theme",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/ColorGateTest.kt:31"
+  },
+  {
+   "claim": "ColorGateTest.kt has a planted failure",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/ColorGateTest.kt:50"
+  },
+  {
+   "claim": "DataLayerContractTest.kt forbids runBlocking in app code",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/DataLayerContractTest.kt:21"
+  },
+  {
+   "claim": "RepositoryModule.kt says that the interfaces let tests use a fake",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/di/RepositoryModule.kt:12"
+  },
+  {
+   "claim": "PreviewModule.kt says that the interface lets tests use a fake",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/di/PreviewModule.kt:10"
+  },
+  {
+   "claim": "LinkCheck.kt has KDoc on a rule that the signature cannot show",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/LinkCheck.kt:21"
+  },
+  {
+   "claim": "In LinkCheck.kt a URL that does not parse is LinkCheck.Invalid",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/LinkCheck.kt:30"
+  },
+  {
+   "claim": "AppStateSync.kt has an sdlc-debt note with an upgrade path",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/appstate/AppStateSync.kt:68"
+  },
+  {
+   "claim": "AppStateSync.kt logs a damaged file and keeps the defaults",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/appstate/AppStateSync.kt:43"
+  },
+  {
+   "claim": "minSdk is 24 here",
+   "source": "app/build.gradle:64"
+  },
+  {
+   "claim": "The Room database has AutoMigrations from version 1 to 4",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/AppDatabase.kt:16"
+  },
+  {
+   "claim": "NightMode.kt has an SDK_INT check above 24",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/theme/NightMode.kt:23"
+  },
+  {
+   "claim": "IntentActivity.kt has an SDK_INT check above 24",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/IntentActivity.kt:63"
+  },
+  {
+   "claim": "StorageServiceImpl.kt has commented-out code",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt:159"
+  },
+  {
+   "claim": "worker.kt has commented-out code",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/utils/worker.kt:11"
+  },
+  {
+   "claim": "The profile installer is a dependency of the app",
+   "source": "app/build.gradle:235"
+  },
+  {
+   "claim": "manual-release.yml has inputs that a person sets by hand",
+   "source": ".github/workflows/manual-release.yml:4"
+  },
+  {
+   "claim": "The build step of pr_check.yml has continue-on-error: true",
+   "source": ".github/workflows/pr_check.yml:92"
+  },
+  {
+   "claim": "A later step of pr_check.yml fails the job when the build failed",
+   "source": ".github/workflows/pr_check.yml:179"
+  },
+  {
+   "claim": "The ktlint and detekt step of android_build.yml does not fail the build, for a written reason",
+   "source": ".github/workflows/android_build.yml:69"
+  },
+  {
+   "claim": "Work that touches billing, auth, migrations or deleting data waits for the owner (D-005)",
+   "source": ".ai/run/test-purge-slop-perf/orchestrate/task-4.md:22"
+  }
+ ]
+}
