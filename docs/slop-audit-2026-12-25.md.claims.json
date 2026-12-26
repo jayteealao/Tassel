@@ -106,7 +106,7 @@
   },
   {
    "claim": "H. Link preview, last folder: 2 places, 59 lines, medium risk",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^(H |F2|G2)/.test(r.group))),[...new Set(a.filter(r=>/^(H |F2|G2)/.test(r.group)).map(r=>r.risk))].join('+'))\" => 2 59 medium"
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^H /.test(r.group))),[...new Set(a.filter(r=>/^H /.test(r.group)).map(r=>r.risk))].join('+'))\" => 2 59 medium"
   },
   {
    "claim": "I. Settings of the release build: 2 places, 43 lines, medium risk",
@@ -118,11 +118,11 @@
   },
   {
    "claim": "K. Wait helpers and similar in tests: 5 places, 43 lines, medium risk",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^J2/.test(r.group))),[...new Set(a.filter(r=>/^J2/.test(r.group)).map(r=>r.risk))].join('+'))\" => 5 43 medium"
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^K /.test(r.group))),[...new Set(a.filter(r=>/^K /.test(r.group)).map(r=>r.risk))].join('+'))\" => 5 43 medium"
   },
   {
    "claim": "L. Waits for the owner: 37 places, 230 lines",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^K /.test(r.group))),[...new Set(a.filter(r=>/^K /.test(r.group)).map(r=>r.risk))].join('+'))\" => 37 230 low+medium"
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(n(a.filter(r=>/^L /.test(r.group))),[...new Set(a.filter(r=>/^L /.test(r.group)).map(r=>r.risk))].join('+'))\" => 37 230 low+medium"
   },
   {
    "claim": "bookmarkfoldercsvjson.json is 397 lines, is not read by a test, and holds a folder tree",
@@ -206,7 +206,7 @@
   },
   {
    "claim": "Own page download of the link preview 50 lines, last folder 9 lines",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(['^H ','^F2'].map(x=>n(a.filter(r=>new RegExp(x).test(r.group)))).join(', '))\" => 1 50, 1 9"
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(['link preview','last folder'].map(x=>n(a.filter(r=>new RegExp(x).test(r.group)))).join(', '))\" => 1 50, 1 9"
   },
   {
    "claim": "OpenGraphunfurlExtension.kt has its own page download, and the Add form has its own preview fetch",
@@ -325,6 +325,10 @@
    "source": "git grep -n -i 'delete' e57ed66 -- app/src/main/java/xyz/graphitenerd/tassel/service/ | rg -v '//' || echo 'no delete outside comments' => no delete outside comments"
   },
   {
+   "claim": "Bug 1: the undo of a folder delete makes the folder again with a new number, and a sign-in adds each folder of the cloud",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:343-346 at commit e57ed66 => val restored = folderRepository.createFolder( ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderRepository.kt:117 at commit e57ed66 => val created = folder.copy(id = folderDao.insertNewFolder(folder)) ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderRepository.kt:74 at commit e57ed66 => folderDao.insertFolder(folder)"
+  },
+  {
    "claim": "Bug 2: sign-in only downloads",
    "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/AccountViewModel.kt:71 at commit e57ed66 => folders.syncFoldersFromCloud(onComplete = { bookmarks.syncBookmarksFromCloud() }) ; app/src/main/java/xyz/graphitenerd/tassel/screens/share/ShareViewModel.kt:159-160 at commit e57ed66 => * after its preview; signed out, or when that fails, it stays unsynced for the next sync."
   },
@@ -347,6 +351,14 @@
   {
    "claim": "Bug 6: an edit keeps the uploaded mark, and a cloud copy replaces an uploaded row",
    "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:286-293 at commit e57ed66 => stored.copy( ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:142-143 at commit e57ed66 => if (local != null && !local.synced) return@forEach"
+  },
+  {
+   "claim": "Bug 6: an edit made without a connection is lost in the same way when the app is closed first: the waiting upload is only in memory",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/di/NetworkModule.kt:25 at commit e57ed66 => .setPersistenceEnabled(false) ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:104-107 at commit e57ed66 => bookmarkDao.addBookmark(bookmark) ; .ai/run/test-purge-slop-perf/audit/raw.json, bugs[148] => The same happens after an offline edit if the process ends before the network returns"
+  },
+  {
+   "claim": "Bug 6: Recents uses the id of a bookmark as the key of its row, and two rows with one key may crash it (likely)",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt:288 at commit e57ed66 => key = bookmarks.itemKey { it.id }, ; .ai/run/test-purge-slop-perf/audit/raw.json, bugs[97] => Recents and collections key their rows by id, and Compose throws when a key is used twice."
   },
   {
    "claim": "Bug 7: a failed folder read is not handled, and sign-in returns Done",
@@ -413,6 +425,10 @@
    "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt:424-425 at commit e57ed66 => favIcon = this.favicon.toString(),"
   },
   {
+   "claim": "Bug 19: the row checks the icon address only for blank text, so it tries to load null",
+   "source": ".ai/run/test-purge-slop-perf/audit/raw.json, bugs[47] => BookmarkCard.kt:175 checks only isNullOrBlank, so it asks the image loader for the URL \"null\". ; app/src/main/java/xyz/graphitenerd/tassel/ui/BookmarkCard.kt:175 at commit e57ed66 => if (!favIcon.isNullOrBlank()) {"
+  },
+  {
    "claim": "Bug 20: java.net.URI decides which links are valid",
    "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/create/LinkCheck.kt:30-33 at commit e57ed66 => val uri = runCatching { URI(url) }.getOrNull() ?: return LinkCheck.Invalid"
   },
@@ -426,7 +442,7 @@
   },
   {
    "claim": "Bug 22: the message value is set and shown again for the same id; nothing clears it",
-   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt:131 at commit e57ed66 => if (sentHome > 0) _undoFallback.value = UndoFallback(nextId++, sentHome) ; app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt:180-184 at commit e57ed66 => val undoFallback = recentScreenState.undoFallback"
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt:131 at commit e57ed66 => if (sentHome > 0) _undoFallback.value = UndoFallback(nextId++, sentHome) ; app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt:180-184 at commit e57ed66 => val undoFallback = recentScreenState.undoFallback ; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderScreen.kt:232-235 at commit e57ed66 => LaunchedEffect(undoFallback?.id) {"
   },
   {
    "claim": "Bug 22: _undoFallback is written in one place only",
@@ -449,8 +465,12 @@
    "source": "app/src/main/java/xyz/graphitenerd/tassel/screens/recents/RecentsScreen.kt:317 at commit e57ed66 => context.startActivity( ; app/src/main/java/xyz/graphitenerd/tassel/screens/recents/SearchContent.kt:162 at commit e57ed66 => context.startActivity( ; app/src/main/java/xyz/graphitenerd/tassel/screens/collections/SmartCollectionScreen.kt:225 at commit e57ed66 => context.startActivity( ; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderScreen.kt:520 at commit e57ed66 => context.startActivity("
   },
   {
-   "claim": "Bug 26: the seven-day limit is computed once when the list is made",
-   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:172 at commit e57ed66 => val sevenDaysAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7); ; app/src/main/java/xyz/graphitenerd/tassel/model/SmartCollection.kt:51 at commit e57ed66 => title = \"This week\","
+   "claim": "Bug 26: the count on the This week chip gets its seven-day limit once, when the Recents view model is made",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:205 at commit e57ed66 => val sevenDaysAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7) ; app/src/main/java/xyz/graphitenerd/tassel/screens/recents/BookmarkViewModel.kt:256-257 at commit e57ed66 => bookmarkRepository.getSmartCollectionsWithCounts() ; app/src/main/java/xyz/graphitenerd/tassel/ui/SmartCollectionCard.kt:67 at commit e57ed66 => text = count.toString(), ; app/src/main/java/xyz/graphitenerd/tassel/model/SmartCollection.kt:51 at commit e57ed66 => title = \"This week\", ; .ai/run/test-purge-slop-perf/audit/raw.json, bugs[45] and bugs[160] => The chip still counts from seven days before the app was opened, so ten days in total."
+  },
+  {
+   "claim": "Bug 26: the list takes a new seven-day limit each time it is opened, because each opened collection makes its own view model, and keeps it while it is open",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:172-173 at commit e57ed66 => { bookmarkDao.getRecentlyAddedBookmarks(sevenDaysAgo) } ; app/src/main/java/xyz/graphitenerd/tassel/screens/collections/SmartCollectionViewModel.kt:59-61 at commit e57ed66 => ?.let { bookmarkRepository.getSmartCollectionBookmarks(it).cachedIn(viewModelScope) } ; app/src/main/java/xyz/graphitenerd/tassel/navigation/TasselNavDisplay.kt:58 at commit e57ed66 => rememberViewModelStoreNavEntryDecorator() ; app/src/main/java/xyz/graphitenerd/tassel/navigation/TasselNavDisplay.kt:112 at commit e57ed66 => val vm = hiltViewModel<SmartCollectionViewModel, SmartCollectionViewModel.Factory> {"
   },
   {
    "claim": "Bug 27: marking splits the query into words; the search uses the whole text",
@@ -493,8 +513,16 @@
    "source": "app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt:17-20 at commit e57ed66 => val htmlMetadata = with(HtmlMetadataUnfurlerExtension()) { ; app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt:54 at commit e57ed66 => .header(\"Range\", \"bytes=0-32_768\")"
   },
   {
+   "claim": "Bug 35: a server may ignore the malformed range and send the whole page",
+   "source": ".ai/run/test-purge-slop-perf/audit/raw.json, bugs[48] => The underscore is a Kotlin number separator inside a string, so the header is malformed and servers may ignore it and send the whole page."
+  },
+  {
    "claim": "Bug 36: a local file is packed into local builds",
    "source": "unzip -l on a local build, names of the entries only => the file is in the list"
+  },
+  {
+   "claim": "Bug 36: no code uses the file",
+   "source": "rg for the name of the file in the .kt, .gradle and .xml files of app/src and in app/build.gradle => no match"
   },
   {
    "claim": "Bug 36: git ignores the file, so a CI build does not have it",
@@ -507,6 +535,10 @@
   {
    "claim": "Bug 37: the workflow stops without its secret, uses other signing names, and leaves out an unsigned APK",
    "source": ".github/workflows/manual-release.yml:76-79 at commit e57ed66 => exit 1 ; .github/workflows/manual-release.yml:50 at commit e57ed66 => B64: ${{ secrets.SIGNING_STORE_FILE_B64 }} ; .github/workflows/manual-release.yml:100 at commit e57ed66 => APK=$(find . -type f -path \"*/build/outputs/apk/*elease/*.apk\" ! -name \"*-unsigned.apk\" ! -name \"*-unaligned.apk\" | head -n1)"
+  },
+  {
+   "claim": "Bug 37: once the first stop is mended, the workflow can draft a release without an APK and still end green",
+   "source": ".ai/run/test-purge-slop-perf/audit/raw.json, bugs[120] => When signing secrets are missing, the workflow can draft a GitHub release with no APK and still end green."
   },
   {
    "claim": "Bug 38: the version is fixed, and the build gets no version",
@@ -555,6 +587,10 @@
   {
    "claim": "The places that must go together name each other in the JSON",
    "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json').filter(r=>!r.defended);const n=l=>l.length+' '+l.reduce((s,r)=>s+r['removable-lines'],0);console.log(['S059','S064','S022','S061','S157','S158'].map(i=>a.find(r=>r.id===i).what).join(' / '))\" => Three queries without a caller. S059, S062, S063, S069, S102, S180, S261, S262 and S263 are one change; BookmarkViewModelTest.kt:119, 123 lose their count checks, and FakeRepository.kt:69 stays without override. / getLastSavedBookmark, used only by the unused cloud upload. S060, S064, S065, S070, S077, S080 and lines 109-110 and 118 of S181 are one change. / WorkManager and its Hilt parts; no worker exists. S022, S026, S046 and S094 are one change. / Queries of two collections that no screen shows. S061, S066, S092 and S182 are one change. Keep the columns openCount and last_opened, and incrementOpenCount, which also marks a bookmark as read. / showPlaceholder: the app always passes false, so the placeholder is never drawn. Reword the comment at lines 230-231. Before S158, or in the same change. / Drawing of that option. Only with or after S157: BookmarkCard.kt:242 loads this drawing."
+  },
+  {
+   "claim": "S168 and S169 name each other as one change",
+   "source": "node -e \"console.log(require('./docs/slop-audit-2026-12-25.json').filter(r=>['S168','S169'].includes(r.id)).map(r=>r.what.match(/One change with [^,;.]*/)[0]).join(' / '))\" => One change with S169 / One change with S168 and S170"
   },
   {
    "claim": "placeholder.xml is loaded by BookmarkCard.kt:242",
@@ -785,12 +821,24 @@
    "source": "app/src/main/java/xyz/graphitenerd/tassel/data/repository/BookmarkRepository.kt:262 at commit e57ed66 => scope.launch { syncUnsyncedBookmarks() } ; app/src/main/java/xyz/graphitenerd/tassel/data/repository/FolderRepository.kt:40 at commit e57ed66 => folders.forEach { saveToCloud(it) } ; node -e \"console.log(require('./docs/slop-audit-2026-12-25.json').filter(r=>['S119','S125','S175','S176'].includes(r.id)).map(r=>r.id+' '+r.file.split('/').pop()).join(', '))\" => S119 FolderViewModel.kt, S125 FolderScreen.kt, S175 FolderMoveController.kt, S176 FolderMoveController.kt"
   },
   {
+   "claim": "S120 and S078 hold only comments, so they do not wait, although some of the lines are in functions that delete, undo or read the cloud copy",
+   "source": "node -e \"const x=(f,l)=>{const s=require('child_process').execSync('git show e57ed66:'+f).toString().split(/\\r?\\n/);return l.split(',').flatMap(r=>{const[a,b]=r.split('-').map(Number);return s.slice(a-1,b||a)}).filter(t=>!/^\\s*(\\/\\/|\\/?\\*|$)/.test(t)).length};console.log(require('./docs/slop-audit-2026-12-25.json').filter(r=>['S078','S120'].includes(r.id)).map(r=>r.id+' code lines: '+x(r.file,r.lines)).join(', '))\" => S078 code lines: 0, S120 code lines: 0"
+  },
+  {
    "claim": "All 263 entries were compared again; the text, lines, risk or waiting mark of 138 changed, and S264 was added",
-   "source": "node -e \"const o=JSON.parse(require('child_process').execSync('git show 9554b73:docs/slop-audit-2026-12-25.json',{maxBuffer:1e8})),n=require('./docs/slop-audit-2026-12-25.json');const m=new Map(o.map(r=>[r.id,JSON.stringify(r)]));console.log(o.length,n.filter(r=>m.has(r.id)&&m.get(r.id)!==JSON.stringify(r)).length,n.filter(r=>!m.has(r.id)).map(r=>r.id).join())\" => 263 138 S264"
+   "source": "node -e \"const g=c=>JSON.parse(require('child_process').execSync('git show '+c+':docs/slop-audit-2026-12-25.json',{maxBuffer:1e8})),o=g('9554b73'),n=g('42c48c0');const m=new Map(o.map(r=>[r.id,JSON.stringify(r)]));console.log(o.length,n.filter(r=>m.has(r.id)&&m.get(r.id)!==JSON.stringify(r)).length,n.filter(r=>!m.has(r.id)).map(r=>r.id).join())\" => 263 138 S264"
   },
   {
    "claim": "A second checker found short texts that had lost a condition or the right reason",
    "source": ".ai/run/test-purge-slop-perf/orchestrate/result-26.json, field found => F1 to F3 and F5 have the right reason or the missing step in raw.json; it was lost when the findings were shortened."
+  },
+  {
+   "claim": "A third checker found that bug 26 described the wrong fault",
+   "source": ".ai/run/test-purge-slop-perf/orchestrate/result-33.json, field verdicts => F1. Bug 26 names the wrong fault and the wrong line, and the reported bug is nowhere on the page."
+  },
+  {
+   "claim": "All 43 bugs were compared with their full reports; bug 26 was corrected, and 1, 6, 19, 22, 35, 36 and 37 were completed",
+   "source": ".ai/run/test-purge-slop-perf/orchestrate/result-34.json, field did => Bugs whose text or place changed: 26, 1, 6, 19, 22, 35, 36, 37."
   },
   {
    "claim": "Many places are changes and not plain removals",

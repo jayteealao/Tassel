@@ -1057,7 +1057,7 @@
   "raw": [
    "F057"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S061",
@@ -1128,7 +1128,7 @@
   "raw": [
    "F057"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S261",
@@ -1170,7 +1170,7 @@
   "raw": [
    "F057"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S066",
@@ -1204,7 +1204,7 @@
   "raw": [
    "F061"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S068",
@@ -1221,7 +1221,7 @@
   "raw": [
    "F062"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S069",
@@ -1259,7 +1259,7 @@
   "raw": [
    "F057"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S071",
@@ -1277,7 +1277,7 @@
    "F063",
    "F069"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S072",
@@ -1295,7 +1295,7 @@
    "F065",
    "F066"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S262",
@@ -1331,7 +1331,7 @@
   "raw": [
    "F069"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S074",
@@ -1348,7 +1348,7 @@
   "raw": [
    "F071"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S263",
@@ -1384,7 +1384,7 @@
    "F048",
    "F049"
   ],
-  "group": "F2 last folder setting"
+  "group": "H last folder setting"
  },
  {
   "id": "S076",
@@ -1401,7 +1401,7 @@
   "raw": [
    "F144"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S077",
@@ -1418,7 +1418,7 @@
   "raw": [
    "F148"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S078",
@@ -1431,7 +1431,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Commented-out code and comments that say nothing. Keep the empty failure listener at lines 118-120 or give it a log; the USER_ID constant is S082.",
+  "what": "Commented-out code and comments that say nothing. Keep the empty failure listener at lines 118-120; a log in it belongs to the repair of bug 7. The USER_ID constant is S082.",
   "raw": [
    "F145",
    "F152",
@@ -1455,7 +1455,7 @@
    "F146",
    "F147"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S080",
@@ -1472,7 +1472,7 @@
   "raw": [
    "F148"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S081",
@@ -1489,7 +1489,7 @@
   "raw": [
    "F149"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S082",
@@ -1523,7 +1523,7 @@
   "raw": [
    "F151"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S084",
@@ -1643,7 +1643,7 @@
    "F079",
    "F115"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S091",
@@ -1747,7 +1747,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "A flag that every caller sets the same. Edit the function only; its five calls stay as they are.",
+  "what": "A flag that no caller sets. Edit the function only; its five calls stay as they are.",
   "raw": [
    "F203",
    "F204"
@@ -1839,7 +1839,7 @@
    "F120",
    "F121"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S102",
@@ -1891,7 +1891,7 @@
    "F101",
    "F102"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S105",
@@ -1908,7 +1908,7 @@
   "raw": [
    "F100"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S106",
@@ -1925,7 +1925,7 @@
   "raw": [
    "F106"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S107",
@@ -2010,7 +2010,7 @@
   "raw": [
    "F098"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S112",
@@ -2027,7 +2027,7 @@
   "raw": [
    "F098"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S113",
@@ -2164,7 +2164,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Banners and comments that repeat the code",
+  "what": "Banners and comments that repeat the code. Three of them are in the functions that delete and undo (lines 320, 339 and 356); only the comments go, so nothing waits.",
   "raw": [
    "F112",
    "F114"
@@ -2186,7 +2186,7 @@
   "raw": [
    "F113"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S122",
@@ -2220,7 +2220,7 @@
   "raw": [
    "F088"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S124",
@@ -2238,7 +2238,7 @@
    "F089",
    "F127"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S125",
@@ -2274,7 +2274,7 @@
    "F091",
    "F131"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S127",
@@ -2292,7 +2292,7 @@
    "F108",
    "F131"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S128",
@@ -2310,7 +2310,7 @@
    "F134",
    "F131"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S129",
@@ -2380,7 +2380,7 @@
   "raw": [
    "F130"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S133",
@@ -2397,7 +2397,7 @@
   "raw": [
    "F135"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S134",
@@ -2414,7 +2414,7 @@
   "raw": [
    "F092"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S135",
@@ -2484,7 +2484,7 @@
    "F139",
    "F140"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S139",
@@ -2501,7 +2501,7 @@
   "raw": [
    "F139"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S140",
@@ -2552,7 +2552,7 @@
   "raw": [
    "F143"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S143",
@@ -2730,7 +2730,7 @@
   "raw": [
    "F178"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S153",
@@ -3000,7 +3000,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Two versions of the same function. With or after S170, so that the onRetry of ShareSheet.kt goes first. The one that stays takes the events and keeps the comment at lines 76-80.",
+  "what": "Two versions of the same function. One change with S169, and with or after S170, so that the onRetry of ShareSheet.kt goes first. The one that stays takes the events and keeps the comment at lines 76-80.",
   "raw": [
    "F162"
   ],
@@ -3234,7 +3234,7 @@
    "F069",
    "F065"
   ],
-  "group": "K waits for the owner"
+  "group": "L waits for the owner"
  },
  {
   "id": "S182",
@@ -3562,7 +3562,7 @@
    "F248",
    "F249"
   ],
-  "group": "J2 test helpers with other waits"
+  "group": "K wait helpers and similar in tests"
  },
  {
   "id": "S201",
@@ -3580,7 +3580,7 @@
    "F233",
    "F240"
   ],
-  "group": "J2 test helpers with other waits"
+  "group": "K wait helpers and similar in tests"
  },
  {
   "id": "S202",
@@ -3597,7 +3597,7 @@
   "raw": [
    "F233"
   ],
-  "group": "J2 test helpers with other waits"
+  "group": "K wait helpers and similar in tests"
  },
  {
   "id": "S203",
@@ -4125,7 +4125,7 @@
   "raw": [
    "F247"
   ],
-  "group": "J2 test helpers with other waits"
+  "group": "K wait helpers and similar in tests"
  },
  {
   "id": "S234",
@@ -4176,7 +4176,7 @@
   "raw": [
    "F244"
   ],
-  "group": "J2 test helpers with other waits"
+  "group": "K wait helpers and similar in tests"
  },
  {
   "id": "S237",

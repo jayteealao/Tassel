@@ -99,9 +99,9 @@ Ten places count 0 lines, because they need a change and not a removal, or becau
 **L. Waits for you.** These lines look as unneeded as the rest. One rule decides which places wait. **A place waits when its edit touches code that signs in or out, reads or writes the cloud copy, changes a table or a database update, or starts, carries out or undoes a deletion of your data.** I applied it to each place like this:
 
 - **Functions:** a line waits when it is in a function that does one of these things, or that directly calls the function that does it. So the save of the Add form waits, because it calls the upload.
-- **Screens:** the button, row or message that starts or undoes a deletion waits. So does the row in Settings for signing in and out.
+- **Screens:** in the code that draws a screen, only the button, row or message that starts or undoes a deletion waits, and the row in Settings for signing in and out. The rest of that screen does not.
 - **What belongs to it:** a place also waits when it is one change with such a place, or exists only for one.
-- **What does not wait:** commented-out code, because it never runs. A screen around a move of bookmarks or folders does not wait either (S119, S125, S175, S176): a move deletes nothing, and the code that uploads it is not touched.
+- **What does not wait:** comments of every kind and commented-out code, also inside such a function (S078, S120). They never run, so nothing changes when they go. A screen around a move of bookmarks or folders does not wait either (S119, S125, S175, S176): a move deletes nothing, and the code that uploads it is not touched.
 
 No place changes the database tables.
 
@@ -171,12 +171,12 @@ The agents reported 161 bugs. Many were the same bug seen from several files. Th
 
 **Only for people who sign in:**
 
-1. **Deleted bookmarks and folders come back.** Shown. `BookmarkRepository.kt:61-65`, `FolderRepository.kt:99-102`. Delete a bookmark, sign out, sign in: it is back. The app never deletes anything in the cloud.
+1. **Deleted bookmarks and folders come back.** Shown. `BookmarkRepository.kt:61-65`, `FolderRepository.kt:99-102`. Delete a bookmark, sign out, sign in: it is back. The app never deletes anything in the cloud. If you undo the delete of a folder, the restored folder gets a new number, so the next sign-in can add the old one beside it.
 2. **Signing in uploads nothing.** Shown. `AccountViewModel.kt:71`. Save links while signed out, then sign in. The links stay on this phone only, although `ShareViewModel.kt:159-160` counts on a "next sync". Moving any bookmark later does upload the bookmarks, but not the older folders.
 3. **Two phones overwrite each other's folders.** Shown. `Folder.kt:23`, `StorageServiceImpl.kt:155`. Each phone numbers its folders 1, 2, 3, and that number is also the name in the cloud. Make "Work" on one phone and "Recipes" on another: the later one replaces the first, and bookmarks end up in the wrong folder.
 4. **Signing in resets what you have read.** Shown. `StorageServiceImpl.kt:248-260`, `BookmarkRepository.kt:143`. For each uploaded bookmark, the read mark, the favorite mark, the open count and the last opened time go back to empty.
 5. **A slow upload undoes a newer change.** Shown. `BookmarkRepository.kt:97-102`. Save a link on a slow connection and delete or edit it before the upload ends. The app then writes the old copy back.
-6. **An edit made while signed out is lost at the next sign-in.** Shown. `NewBookmarkViewModel.kt:286-293`, `BookmarkRepository.kt:142-143`. The edited bookmark still counts as uploaded, so the old cloud copy replaces it. If the link itself was edited, the old link comes back as a second bookmark with the same id.
+6. **An edit made while signed out is lost at the next sign-in.** Shown. `NewBookmarkViewModel.kt:286-293`, `BookmarkRepository.kt:142-143`. The edited bookmark still counts as uploaded, so the old cloud copy replaces it. The same happens to an edit made without a connection, if the app is closed before the connection returns. If the link itself was edited, the old link comes back as a second bookmark with the same id. Recents may then crash (likely), because its list needs a different id for each row.
 7. **If reading the folders fails, no bookmarks arrive, and sign-in still says it is done.** Shown. `StorageServiceImpl.kt:123-132`, `AccountViewModel.kt:71-72`. Nothing handles the failure.
 8. **A folder made or moved offline may never reach the cloud.** Likely. `NetworkModule.kt:25`, `StorageServiceImpl.kt:153-157`. If the app is closed before the connection returns, the upload is gone, and nothing marks the folder as not uploaded.
 
@@ -206,14 +206,14 @@ The agents reported 161 bugs. Many were the same bug seen from several files. Th
 | # | What happens | Where | Certainty |
 |---|---|---|---|
 | 18 | A refused save shows "couldn't write to this phone's storage", also when the real reason is that the link is already saved | `AddNewBookmarkScreen.kt:168-171` | Shown |
-| 19 | For a page without a picture, the text "null" is saved as the address of the picture | `NewBookmarkViewModel.kt:424-425` | Shown |
+| 19 | For a page without an icon or a picture, the text "null" is saved as its address. For the icon, the row then tries to load "null". | `NewBookmarkViewModel.kt:424-425` | Shown |
 | 20 | Some valid links are refused, for example with a `\|` or an accented letter in the host | `LinkCheck.kt:30-33` | Likely |
 | 21 | After a move to a folder made during the search, the result still says "Home" | `BookmarkViewModel.kt:91-97` | Shown |
-| 22 | The "went to Home" message after an undo appears again each time the screen returns | `FolderMoveController.kt:131`, `RecentsScreen.kt:180-184` | Shown |
+| 22 | The "went to Home" message after an undo appears again each time the screen returns | `FolderMoveController.kt:131`, `RecentsScreen.kt:180-184`, `FolderScreen.kt:232-235` | Shown |
 | 23 | Favorites is always empty, because no button stars a bookmark | `BookmarkViewModel.kt:268`, `SmartCollection.kt:71` | Shown |
 | 24 | When Undo of a move fails, nothing tells you | `FolderMoveController.kt:134-136` | Shown |
 | 25 | Opening a link crashes when no app can open it | `RecentsScreen.kt:317` and three more screens | Likely |
-| 26 | The seven-day limit of the "This week" list is set when the list opens and does not move | `BookmarkRepository.kt:172` | Shown |
+| 26 | The number on the "This week" chip in Recents keeps the seven-day limit from the moment Recents was made. After three days in memory it counts ten days, so it can be higher than the list that the chip opens. The list is right: it takes a new limit each time you open it, and keeps that one while it is open. | `BookmarkRepository.kt:205`, `BookmarkViewModel.kt:256-257` | Shown |
 | 27 | Search marks each word, but only finds the words together and in that order | `SearchText.kt:23-30`, `BookmarkRepository.kt:39` | Shown |
 | 28 | In the share window, the folder sheet disappears at once and does not slide away | `ShareSheet.kt:85` | Shown |
 | 29 | After you confirm a folder, or make one in a sheet that was opened only for that, the sheet slides away with its content already empty. Closing with the X is fine. | `FolderBottomSheet.kt:101-114`, `FolderSheetController.kt:182-183, 211-214` | Shown |
@@ -222,7 +222,7 @@ The agents reported 161 bugs. Many were the same bug seen from several files. Th
 | 32 | On a wide window, Home without bookmarks says "Nothing filed yet" beside a list of folders | `FolderScreen.kt:450-457` | Shown |
 | 33 | A bookmark without a title shows the last part of its address twice when the app cannot read the host: `https://my_site.example.com/a` becomes `https://my_site.example.com/a/a` | `BookmarkCard.kt:206-223` | Shown |
 | 34 | Moving bookmarks out of a collection offers no Undo; this may be a choice | `SmartCollectionViewModel.kt:68-70` | Shown |
-| 35 | Each link preview downloads the page twice, and asks for the first part in a form that is not valid | `OpenGraphunfurlExtension.kt:17-20, 54` | Shown |
+| 35 | Each link preview downloads the page twice, and asks for the first part in a form that is not valid, so a server may send the whole page | `OpenGraphunfurlExtension.kt:17-20, 54` | Shown |
 | 42 | When search opens with the last query still in it, the cursor stands before the text. Type "x" and "rust" becomes "xrust". The reference screenshot `search_light.png` shows it. | `TopAppBar.kt:293-295` | Shown |
 
 ### Release, CI and tests
@@ -230,7 +230,7 @@ The agents reported 161 bugs. Many were the same bug seen from several files. Th
 | # | What happens | Where | Certainty |
 |---|---|---|---|
 | 36 | **A local file is packed into local builds, although no code uses it.** Git ignores the file, so a build in CI does not have it. | `app/src/main/assets`, `.gitignore:20` | Shown |
-| 37 | Manual Release always stops, because a secret that it needs does not exist. The signing secrets have other names too, so the APK would be left out. | `manual-release.yml:50, 76-79, 100` | Shown |
+| 37 | Manual Release always stops, because a secret that it needs does not exist. The signing secrets have other names too. So once the first stop is mended, the workflow can draft a release without an APK and still end green. | `manual-release.yml:50, 76-79, 100` | Shown |
 | 38 | Each release has version code 1 and name 1.0, whatever version you type in. Android cannot tell two releases apart. | `app/build.gradle:66-67`, `manual-release.yml:92` | Shown |
 | 39 | A manual PR check builds the chosen branch, not the pull request, but posts the result on the pull request | `pr_check.yml:24-25, 100` | Shown |
 | 40 | Four tests always wait their full five seconds, because they compare a set with a list | `FolderViewModelTest.kt:344`, `FolderMoveUndoTest.kt:183` | Shown |
@@ -270,8 +270,8 @@ The agents reported 161 bugs. Many were the same bug seen from several files. Th
 - **283 findings:** 267 were judged not needed, 9 needed and 7 unsure. Many described the same lines, so I merged them.
 - **Counting:** each line counts once. For a duplicate, one copy stays, and the count is what is left after the merge. For merges the number is therefore an estimate. It is a little high, because the lines of a new shared function are not taken off everywhere.
 - **Overlap with the test list:** five findings are not counted here, because the test list already covers those lines.
-- **Checked:** a script found the quoted text of every place inside its own lines at commit `e57ed66`. A separate checker opened every medium-risk place, every place that waited at that time, more than 40 others and all 41 bugs of the first version. A second checker found that some short texts had lost a condition or the right reason of the full finding.
-- **Compared again:** I then compared all 263 entries of the list, one by one, with their full findings and with the code. The text, lines, risk or waiting mark of 138 changed, and one place was added (S264).
+- **Checked:** a script found the quoted text of every place inside its own lines at commit `e57ed66`. A separate checker opened every medium-risk place, every place that waited at that time, more than 40 others and all 41 bugs of the first version. A second checker found that some short texts had lost a condition or the right reason of the full finding. A third checker found that bug 26 described the wrong fault.
+- **Compared again:** I then compared all 263 entries of the list, one by one, with their full findings and with the code. The text, lines, risk or waiting mark of 138 changed, and one place was added (S264). After the third check I compared all 43 bugs with their full reports: bug 26 was corrected, and the text or place of seven others was completed (1, 6, 19, 22, 35, 36 and 37).
 - **Order:** the sets in section 2 come from a search for each removed name in the rest of the code, not from a build.
 - **Main limit:** the findings come from reading. Nothing was removed, built or run to test them. Each group still needs a build, the full test suite and the screenshot check after its removal.
 
