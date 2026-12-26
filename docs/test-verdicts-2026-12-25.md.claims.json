@@ -5,16 +5,16 @@
       "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='good').length)\" => 20"
     },
     {
-      "claim": "260 tests have the verdict keep",
-      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='keep').length)\" => 260"
+      "claim": "256 tests have the verdict keep",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='keep').length)\" => 256"
     },
     {
-      "claim": "20 tests have the verdict trim",
-      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='trim').length)\" => 20"
+      "claim": "22 tests have the verdict trim",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='trim').length)\" => 22"
     },
     {
-      "claim": "28 tests have the verdict delete",
-      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='delete').length)\" => 28"
+      "claim": "30 tests have the verdict delete",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='delete').length)\" => 30"
     },
     {
       "claim": "The list covers 328 tests, one entry for each test function",
@@ -25,20 +25,20 @@
       "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.caught).length)\" => 24"
     },
     {
-      "claim": "Deleting 28 tests saves about 1.6 s at most",
-      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='delete').reduce((a,t)=>a+(t.seconds||0),0).toFixed(3))\" => 1.606"
+      "claim": "Deleting 30 tests saves about 1.6 s at most",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='delete').reduce((a,t)=>a+(t.seconds||0),0).toFixed(3))\" => 1.626"
     },
     {
       "claim": "Mending the 5 waiting tests saves about 23 s",
       "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='trim'&&t.seconds>3).reduce((a,t)=>a+t.seconds,0).toFixed(3))\" => 23.131 (the wait is about 23.0 s of it: 4 x 5 s and 3 s)"
     },
     {
-      "claim": "The other 15 trims save almost nothing",
-      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='trim'&&t.seconds<3).reduce((a,t)=>a+t.seconds,0).toFixed(3))\" => 0.653 (their whole time)"
+      "claim": "The other 17 trims save almost nothing",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='trim'&&t.seconds<3).reduce((a,t)=>a+t.seconds,0).toFixed(3))\" => 0.686 (their whole time)"
     },
     {
       "claim": "The median run took 72.8 s",
-      "source": "docs/test-baseline-2026-12-25.md:9"
+      "source": "docs/test-baseline-2026-12-25.md:7"
     },
     {
       "claim": "The single test times are from the last of the ten runs, which took 50.8 s",
@@ -89,6 +89,10 @@
       "source": "app/src/test/java/xyz/graphitenerd/tassel/SearchViewModelTest.kt:216-221 (20 x 5 ms); letTheFrameRun is called once in results_wait_for_the_pause and four times in typing_quickly_runs_one_search"
     },
     {
+      "claim": "Apart from the five tests to mend, SearchViewModelTest is the only unit test with a fixed wait",
+      "source": "rg -n \"Thread.sleep|delay\\(\" app/src/test/java => ShareFolderMoveSyncTest.kt:75 (3 s) and SearchViewModelTest.kt:218 (repeat(20)) are fixed; the others (AppStateStoreTest.kt:119, BookmarkFormScreenTest.kt:248, NewBookmarkFormRaceTest.kt:87, FolderMoveUndoTest.kt:211, FolderViewModelTest.kt:360, ScreenStateRestoreTest.kt:147, NewBookmarkViewmodelUnitTest.kt:172, :316 and :413, SearchViewModelTest.kt:206) are inside loops that end when their condition holds"
+    },
+    {
       "claim": "AppStateStoreTest costs 10 s when it fails",
       "source": "app/src/test/java/xyz/graphitenerd/tassel/AppStateStoreTest.kt:115"
     },
@@ -105,8 +109,8 @@
       "source": "gh run view 49019924277 --log => line 1193: NewBookmarkFormRaceTest > every_edit_form_shows_the_bookmarks_own_folder FAILED; git show --stat c5d72bb => NewBookmarkViewModel.kt | 20; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
     },
     {
-      "claim": "NewBookmarkViewModelTest.testResettingFormStateafterLoading: Local agent session, 2026-11-30: after a reset the rebuilt form still showed the old link. Fixed in the app in 776349e.",
-      "source": ".ai/run/logs/check-unit-tests-1796064438941.log:306; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
+      "claim": "NewBookmarkViewModelTest.testResettingFormStateafterLoading: Local agent session, 2026-11-30: right after a bookmark was loaded for editing, the link in the rebuilt form was empty. The test failed there, before it came to the reset. Fixed in the app in 776349e, which reads the link straight from its field.",
+      "source": ".ai/run/logs/check-unit-tests-1796064438941.log:306-311 => expected:<[]> but was:<[https://github.com/pChochura/richtext-compose]> at NewBookmarkViewmodelUnitTest.kt:131; git show 776349e~1:app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt => lines 131-134 compare form()?.address (expected) with the stored rawUrl after loadBookmark, and resetForm comes after; git show 776349e -- app/src/main => form is a derivedStateOf that reads addressField.text"
     },
     {
       "claim": "NewBookmarkViewModelTest.editing_a_bookmark_saves_it_in_its_own_folder: Local agent session, 2026-12-02: failed on and off with folder 1 instead of 20. It was first taken for a flake; it was the same bug that c5d72bb fixed ten days later.",
@@ -257,8 +261,8 @@
       "source": "app/src/test/java/xyz/graphitenerd/tassel/NavChromeTest.kt:122; app/src/test/java/xyz/graphitenerd/tassel/RecentsScreenshotTest.kt:144; app/src/test/screenshots/nav_drawer_light.png: the title has about 3,360 dark pixels, more than the 0.1% (2,586) that may differ (app/src/test/java/xyz/graphitenerd/tassel/ScreenshotTolerance.kt:33)"
     },
     {
-      "claim": "Delete NewBookmarkViewModelTest.testLoadingBookmarksForEditing: Three stronger tests load a bookmark the same way. Red when: The edit form loads a wrong link, title or folder. Still caught by: NewBookmarkViewModelTest.testResettingFormStateafterLoading, NewBookmarkViewModelTest.theEditRouteLoadsTheBookmarkIntoTheFields, NewBookmarkViewModelTest.editing_a_bookmark_saves_it_in_its_own_folder",
-      "source": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:109; app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:132; app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:321; app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:287"
+      "claim": "Delete NewBookmarkViewModelTest.testLoadingBookmarksForEditing: Three stronger tests load a bookmark the same way. It failed once on 2026-11-30, perhaps as an early sign of the bug that c5d72bb fixed; that is not proven. Red when: The edit form loads a wrong link, title or folder. Still caught by: NewBookmarkViewModelTest.testResettingFormStateafterLoading, NewBookmarkViewModelTest.theEditRouteLoadsTheBookmarkIntoTheFields, NewBookmarkViewModelTest.editing_a_bookmark_saves_it_in_its_own_folder",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:109; app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:132; app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:321; app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:287; .ai/run/test-purge-slop-perf/orchestrate/result-6.json => F11: testLoadingBookmarksForEditing (11-30 19:54; ... it may be a missed sign of it: unknown)"
     },
     {
       "claim": "Delete NewBookmarkViewModelTest.empty_and_duplicate_names_are_refused: The same two rules and messages are tested where they live. Red when: A blank or a repeated folder name is accepted. Still caught by: FolderSheetControllerTest.a_blank_name_is_refused_and_nothing_is_created, FolderSheetControllerTest.a_name_a_sibling_already_has_is_refused_ignoring_case_and_spaces",
@@ -309,6 +313,14 @@
       "source": "app/src/test/java/xyz/graphitenerd/tassel/WideWindowScreenshotTest.kt:151; app/src/test/java/xyz/graphitenerd/tassel/WideWindowScreenshotTest.kt:165; app/src/test/java/xyz/graphitenerd/tassel/FolderScreenshotTest.kt:160"
     },
     {
+      "claim": "Delete BookmarkFormScreenshotTest.editBookmarkDark: Each part of the picture is in another picture, and no colour of the form depends on Edit. Delete edit_bookmark_dark.png too. Red when: A dark colour of the form, or the layout of Edit, changes. Still caught by: BookmarkFormScreenshotTest.addBookmarkDark, BookmarkFormScreenshotTest.editBookmarkLight",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/BookmarkFormScreenshotTest.kt:109; app/src/test/java/xyz/graphitenerd/tassel/BookmarkFormScreenshotTest.kt:68; app/src/test/java/xyz/graphitenerd/tassel/BookmarkFormScreenshotTest.kt:102; app/src/main/java/xyz/graphitenerd/tassel/screens/create/AddNewBookmarkScreen.kt:142-223 => isEdit picks words, the focus, the Paste link row and the Preview, no colour"
+    },
+    {
+      "claim": "Delete FolderViewModelTest.the_list_state_follows_a_new_subfolder: The covering test does the same steps and makes the same check, plus one more. Red when: The list of subfolders no longer follows the database. Still caught by: FolderViewModelTest.the_folder_list_shows_a_new_subfolder_without_a_refresh",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:245; app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:161"
+    },
+    {
       "claim": "Trim BookmarkViewModelTest.test that repository makes call to isUserSet: It says nobody is signed in and only checks that a question was asked. No other test covers the real rule: a cold start while signed in must point the cloud store at that person. So it is mended, not deleted.",
       "source": "app/src/test/java/xyz/graphitenerd/tassel/BookmarkViewModelTest.kt:113"
     },
@@ -335,6 +347,14 @@
     {
       "claim": "Trim FolderViewModelTest.undoing_the_delete_of_an_empty_folder_changes_no_other_folder: The wait compares a Set with a List, which is never equal, so it always runs to its 5 s limit. The rest of the test is needed.",
       "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:320"
+    },
+    {
+      "claim": "Trim FolderViewModelTest.moving_from_recents_moves_every_selected_bookmark: Only its first half is needed: no other test checks that the sheet names the place it was opened from (\"From Recents\"). The move itself is covered by a_failed_move_keeps_the_sheet_open_with_an_error_and_moves_nothing and by FolderMoveUndoTest.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:56-69; app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:118-119 (three bookmarks moved, sheet closed); app/src/test/java/xyz/graphitenerd/tassel/FolderMoveUndoTest.kt:189-192 (moved, onDone cleared the selection); app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt:77; rg -n \"From \" app/src/test/java => FolderBottomSheetTest.kt:107 and FolderSheetControllerTest.kt:66 build the mode themselves"
+    },
+    {
+      "claim": "Trim FolderViewModelTest.the_create_action_makes_a_folder_in_the_folder_on_screen: The only test of openCreateSheet and of the message \"Folder created\". But line 137 cannot fail, because line 136 already picks the folder by that parent, and line 131 only says line 130 again.",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:130-131 and :136-137; app/src/test/java/xyz/graphitenerd/tassel/FolderBottomSheetTest.kt:140; rg -n \"openCreateSheet|Folder created\" app/src/test/java => only FolderViewModelTest.kt"
     },
     {
       "claim": "Trim NavChromeTest.signedOutTheDrawerHasNoSignOut: Needed for the hidden Sign out. The drawer has no About row in any state.",
@@ -425,8 +445,76 @@
       "source": "app/src/test/java/xyz/graphitenerd/tassel/ThemeSchemeTest.kt:158; .ai/run/test-purge-slop-perf/audit/raw.json => weakTests, second.proof of this test"
     },
     {
+      "claim": "Keep FolderViewModelTest.the_move_sheet_names_folders_as_folders: only it catches this change: FolderMoveController.open leaves the folders out of its count, or FolderSheetMode.Move.what counts them as bookmarks",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:48; app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt:76"
+    },
+    {
+      "claim": "Keep FolderViewModelTest.confirming_with_no_folder_picked_does_nothing: only it catches this change: FolderMoveController.confirm falls back to the folder on show when confirmTarget() is null, so the bookmarks move there",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:72; app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt:91"
+    },
+    {
+      "claim": "Keep FolderViewModelTest.bookmarks_already_in_the_target_close_the_sheet_without_an_error: only it catches this change: FolderMoveController.confirm calls sheet.dismiss() only when something moved, so the sheet stays open",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:86; app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt:107-108; app/src/test/java/xyz/graphitenerd/tassel/FolderMoveUndoTest.kt:135"
+    },
+    {
+      "claim": "Keep FolderViewModelTest.a_failed_move_keeps_the_sheet_open_with_an_error_and_moves_nothing: only it catches this change: a failed move drops the pick or leaves the sheet busy, so the second try moves nothing",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:100; app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt:112-114; app/src/test/java/xyz/graphitenerd/tassel/FolderMoveUndoTest.kt:161"
+    },
+    {
+      "claim": "Keep FolderViewModelTest.selected_folders_are_not_offered_as_targets: only it catches this change: FolderMoveController.open does not pass the selected folders as excludedFolderIds, or folderRows ignores them",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:143; app/src/main/java/xyz/graphitenerd/tassel/ui/foldersheet/FolderMoveController.kt:78"
+    },
+    {
+      "claim": "Keep FolderViewModelTest.moving_folders_changes_their_parent: only it catches this change: FolderViewModel.confirmMove does not pass the folder ids on, so selected folders stay where they are",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:151; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:405-406"
+    },
+    {
+      "claim": "Keep FolderViewModelTest.the_folder_list_shows_a_new_subfolder_without_a_refresh: only it catches this change: FolderViewModel.listState reads the subfolders once instead of observing them",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:161; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:120"
+    },
+    {
+      "claim": "Keep FolderViewModelTest.the_bookmark_list_follows_moves: only it catches this change: FolderViewModel.listState reads the bookmarks once instead of observing them",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:171; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:121"
+    },
+    {
+      "claim": "Keep FolderViewModelTest.deleting_the_folder_on_screen_goes_back_to_its_parent: only it catches this change: currentFolder no longer sets goneTo, or goes to Home instead of the parent, when the open folder is deleted",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:184; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:95-98; rg -n goneTo app/src/test/java => only FolderViewModelTest.kt"
+    },
+    {
+      "claim": "Keep FolderViewModelTest.home_lists_its_subfolders_and_bookmarks_with_no_way_up: only it catches this change: listState loads only after refreshScreen, so a folder that was just opened stays on its loading rows",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:197; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:115-134; rg -n listState app/src/test/java => only FolderViewModelTest.kt, where every other use follows refreshScreen"
+    },
+    {
+      "claim": "Keep FolderViewModelTest.a_nested_folder_carries_its_path_from_home_and_its_parent: only it catches this change: listState builds the path from the last path shown plus this folder, so a folder opened directly loses the folders between",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:213; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:124-127"
+    },
+    {
+      "claim": "Keep FolderViewModelTest.a_failed_read_shows_the_error_and_retry_loads_the_folder: only it catches this change: the catch on listState is removed, or retry() does not subscribe again",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:225; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:131 and :421-423; rg -n failFolderList app/src/test/java => set only in FolderViewModelTest.kt"
+    },
+    {
+      "claim": "Keep FolderViewModelTest.a_move_from_folders_can_be_undone: only it catches this change: FolderViewModel.undoMove does not pass the record on, or lastMove does not show the move",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:254; app/src/main/java/xyz/graphitenerd/tassel/screens/folders/FolderViewModel.kt:409 and :415"
+    },
+    {
+      "claim": "Sixteen tests of FolderViewModelTest were kept only because the class was on a list to always keep",
+      "source": "git show 27bd510:docs/test-verdicts-2026-12-25.json | rg -c \"always-keep list\" => 16"
+    },
+    {
+      "claim": "No single test of FolderViewModelTest caught a mistake",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.class==='FolderViewModelTest'&&t.caught).length)\" => 0; .ai/run/test-purge-slop-perf/orchestrate/result-6.json => A6: the tests themselves PASSED"
+    },
+    {
+      "claim": "22 other entries had a general reason; one is now a delete and 21 stay with a reason of their own",
+      "source": "git diff 27bd510 -- docs/test-verdicts-2026-12-25.json => changed \"reason\" of BookmarkFormScreenshotTest (6), RecentsScreenshotTest (6), BookmarkRowTextTest (2) and one each in LoginScreenshotTest, FolderScreenshotTest, SettingsScreenshotTest, SmartCollectionScreenshotTest, SharedLinkTest, ColorGateTest, DataLayerContractTest and AccountViewModelTest"
+    },
+    {
       "claim": "The first reader marked 37 delete and 14 trim; the second agreed with 30 and 12",
       "source": "node -e \"const c={};for(const t of require('./.ai/run/test-purge-slop-perf/audit/raw.json').weakTests){const k=t.verdict+'/'+t.second.verdict;c[k]=(c[k]||0)+1}console.log(c)\" => trim/needed 2, delete/not-needed 30, delete/unsure 2, trim/not-needed 12, delete/needed 5"
+    },
+    {
+      "claim": "The readers' verdicts were changed so: 2 of the 30 agreed deletes became trims, 1 refused delete became a trim, 4 refused and 2 unsure deletes are keeps, 2 refused trims are keeps, 7 keeps became trims and 2 keeps became deletes",
+      "source": "node -e \"const w=require('./.ai/run/test-purge-slop-perf/audit/raw.json').weakTests,a=require('./docs/test-verdicts-2026-12-25.json');for(const e of a){const r=w.find(x=>x.file===e.file&&x.class===e.class&&x.test===e.test);const k=r?r.verdict+'/'+r.second.verdict:'keep';const x={'delete/not-needed':'delete','trim/not-needed':'trim'}[k]||'keep';if(e.verdict!=='good'&&x!==e.verdict)console.log(k,'->',e.verdict,e.class+'.'+e.test)}\" => 2 lines delete/not-needed -> trim, 1 line delete/needed -> trim, 7 lines keep -> trim, 2 lines keep -> delete; the refused trims are trim/needed in raw.json: SelectionScopeTest.aCollectionSelectionStaysInItsEntry and RecentsScrollBenchmark.scrollRecents"
     },
     {
       "claim": "332 functions were read: 326 unit, 2 androidTest, 4 benchmark",
@@ -445,8 +533,16 @@
       "source": ".ai/run/test-purge-slop-perf/audit/raw.json => weakTests T001"
     },
     {
-      "claim": "The screenshots are compared only in the step verifyRoborazziDebug",
+      "claim": "The pictures are checked only when :app:verifyRoborazziDebug runs, which CI does",
       "source": "git show db20d0a:.github/workflows/android_build.yml => line 52: run: ./gradlew :app:verifyRoborazziDebug --stacktrace"
+    },
+    {
+      "claim": "In a plain test run 44 of the 47 screenshot tests stop before they build their screen, and the 3 in SearchScreenshotTest build it but take no picture",
+      "source": "docs/test-baseline-2026-12-25.md:17; .ai/run/test-purge-slop-perf/orchestrate/result-19.json (field did)"
+    },
+    {
+      "claim": "Four deletes lean on screenshot tests",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict==='delete'&&(t.coveredBy||[]).some(x=>/ScreenshotTest/.test(x))).map(t=>t.test).join())\" => editBookmarkDark, move_mode_shows_its_title_subtitle_crumbs_and_confirm, aSwipeFromTheEdgeOpensTheDrawer, wideWindowDark"
     }
   ]
 }
