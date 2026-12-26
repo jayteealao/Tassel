@@ -12,7 +12,9 @@ The state before any test is removed or changed. The ten local runs were made on
 
 ## 1. How long does the full suite take?
 
-One run is `:app:testDebugUnitTest`, forced to run again with everything already compiled: 326 tests in 56 classes. It draws the screenshots but does not compare them with the saved images, so the screenshot check is not in these times. "Test task" is the time Gradle reports for that task. "Whole command" adds Gradle's own start and end.
+One run is `:app:testDebugUnitTest`, forced to run again with everything already compiled: 326 tests in 56 classes. "Test task" is the time Gradle reports for that task. "Whole command" adds Gradle's own start and end.
+
+**These times leave out the screenshots.** The suite has 47 screenshot tests, and in a plain run none of them takes a picture or compares one. 44 of them stop before they build their screen, so they pass without checking anything. The other 3, in `SearchScreenshotTest`, build the screen but take no picture. All 47 together took 0.7 to 3.2 s of a run. Only `:app:verifyRoborazziDebug` checks the pictures, and it is not in these times.
 
 **These times are noisy.** The CPU of the whole PC was at 92 to 100 percent just before each run. It was also at 92 to 100 percent during each run, a figure that includes the suite itself. The saved files do not show which programs used it. Compare a later result only with runs made under a similar load.
 
@@ -49,7 +51,7 @@ The slowest test classes, by their median over the 10 runs:
 
 FolderViewModelTest, FolderMoveUndoTest and ShareFolderMoveSyncTest hardly change from run to run. That suggests they wait for a fixed time instead of computing; this was not examined.
 
-**The screenshot check** adds 59 to 71 s in CI (section 2). It runs all the tests a second time, now comparing the images. It was not timed on the PC.
+**The screenshot check** adds 59 to 71 s in CI (section 2). It runs all the tests a second time, and this time the screenshot tests draw their screens and compare them with the saved images. It was not timed on the PC.
 
 ## 2. How long does CI take?
 

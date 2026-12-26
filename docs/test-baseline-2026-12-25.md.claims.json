@@ -29,8 +29,36 @@
    "source": ".ai/run/test-purge-slop-perf/harness/suite-runs.mjs:221"
   },
   {
-   "claim": "The plain test run draws the screenshots but compares nothing",
-   "source": "git show 4740545:.github/workflows/android_build.yml => # The plain test run draws the screenshots but compares nothing; this compares them with the"
+   "claim": "The suite has 47 screenshot tests",
+   "source": "rg -c \"@Test\" -g \"*ScreenshotTest.kt\" app/src/test => BookmarkForm 7, Folder 5, FolderSheet 2, Login 7, Recents 6, Search 3, Settings 2, ShareSheet 8, SmartCollection 3, WideWindow 4; sum 47"
+  },
+  {
+   "claim": "In a plain run no screenshot test takes a picture or compares one: roborazzi is off unless record, compare or verify is set",
+   "source": "javap -p -c RoborazziPropertiesKt and RoborazziTaskType on classes.jar of ~/.gradle/caches/modules-2/files-2.1/io.github.takahirom.roborazzi/roborazzi-core-android/1.79.0/dae612f3ed46a39d38d893ddd9759e56e63944f7/roborazzi-core.aar => roborazziSystemPropertyTaskType reads roborazzi.test.record, roborazzi.test.compare and roborazzi.test.verify, each equal to \"true\"; with none set the type is None, and isEnabled is false only for None. The version is in gradle/libs.versions.toml:45"
+  },
+  {
+   "claim": "The plain local runs set none of the three",
+   "source": ".ai/run/test-purge-slop-perf/harness/suite-runs.mjs:277 (the command has no roborazzi option); rg \"finalizeTestRoborazziDebug\" .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.log\" => > Task :app:finalizeTestRoborazziDebug SKIPPED in all ten logs; rg -i \"roborazzi\\.\" gradle.properties => no match"
+  },
+  {
+   "claim": "44 of the 47 stop before they build their screen, so they pass without checking anything",
+   "source": "javap -p -c RoborazziComposeKt on classes.jar of ~/.gradle/caches/modules-2/files-2.1/io.github.takahirom.roborazzi/roborazzi-compose/1.79.0/f96c97ec2972b75e3d0bd0d00e79ce9a9a2583b3/roborazzi-compose-1.79.0.aar => captureRoboImage(File, RoborazziOptions, RoborazziComposeOptions, Function2), offsets 25 to 34: getTaskType, isEnabled, ifne 35, return; the content is used only after that. rg \"captureRoboImage\\(\" -g \"*ScreenshotTest.kt\" app/src/test => every class except SearchScreenshotTest calls captureRoboImage(path) { content }"
+  },
+  {
+   "claim": "The other 3, in SearchScreenshotTest, build the screen but take no picture",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/SearchScreenshotTest.kt:51-55 (compose.setContent, waitForIdle, then onView(isRoot()).captureRoboImage(path)); javap -p -c RoborazziKt on classes.jar of ~/.gradle/caches/modules-2/files-2.1/io.github.takahirom.roborazzi/roborazzi/1.79.0/f4a123239e4b0e13f89034932d377349d0d2180d/roborazzi-1.79.0.aar => captureRoboImage(ViewInteraction, File, RoborazziOptions), offsets 19 to 28: getTaskType, isEnabled, ifne 29, return"
+  },
+  {
+   "claim": "All 47 together took 0.7 to 3.2 s of a run",
+   "source": "node -e \"for(let i=1;i<11;i++){const c=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-'+i+'.json')).classSeconds;console.log(Object.keys(c).filter(k=>/ScreenshotTest$/.test(k)).reduce((s,k)=>s+c[k],0).toFixed(3))}\" => sorted 0.699 0.714 0.724 0.771 0.776 0.872 1.249 1.428 2.416 3.232"
+  },
+  {
+   "claim": "Only :app:verifyRoborazziDebug checks the pictures",
+   "source": "gh run view 51558055248 --log => in the test step > Task :app:finalizeTestRoborazziDebug SKIPPED (09:49:13.3); after ##[group]Run ./gradlew :app:verifyRoborazziDebug the same task runs (09:50:12.8). .github/workflows/android_build.yml:57 and README.md:19 name no other command that compares; gh run view 49043024960 --log => the 47 screenshot tests passed in the test step and failed in the step Verify screenshot goldens"
+  },
+  {
+   "claim": "In the screenshot step the screenshot tests draw their screens and compare them",
+   "source": "gh run view 49043024960 --log => 47 lines \"...ScreenshotTest > ... FAILED\", all in the step Verify screenshot goldens; its artifact screenshot-differences holds the 47 newly drawn *_actual.png images"
   },
   {
    "claim": "A run holds 326 tests in 56 classes",
@@ -278,7 +306,7 @@
   },
   {
    "claim": "A missing secret had replaced google-services.json with an empty file; the fault was in the workflow file and was fixed there in 256e929",
-   "source": "gh run view 49019911676 --log => File size: 0 bytes; git show 256e929 -- .github/workflows/pr_check.yml => the step now replaces the file only when the secret is set; its message: The repository has no such secret, so the step wrote an empty file and the debug build failed in processDebugGoogleServices."
+   "source": "gh run view 49019911676 --log => step Decode google-services.json: GOOGLE_SERVICES_JSON_B64 is empty in its environment, then File size: 0 bytes; gh secret list => four signing secrets, no GOOGLE_SERVICES_JSON_B64; git show 256e929 -- .github/workflows/pr_check.yml => the step now replaces the file only when the secret is set"
   },
   {
    "claim": "Run 49019924277: NewBookmarkFormRaceTest and ShareSheetTest failed",
@@ -314,7 +342,7 @@
   },
   {
    "claim": "The images were made on Windows and compared on Linux",
-   "source": "git show a3edd42 => The goldens are recorded on Windows and compared on Linux in CI"
+   "source": ".ai/run/logs/record-rail-goldens-20261130T211050Z-e70b.log:3 and :43 => :app:recordRoborazziDebug, run under ~/...; gh run view 49043024960 --log => Image: ubuntu-26.04; git show a3edd42 => The goldens are recorded on Windows and compared on Linux in CI"
   },
   {
    "claim": "Run 49046885836 failed only on TransformRestoreTest",
@@ -330,15 +358,15 @@
   },
   {
    "claim": "The ShareSheetTest failures were flakes of the test",
-   "source": "git show 01775b1 => in a full run the pause was sometimes not restarted and the card closed on the first timer"
+   "source": "git diff --stat 348766b 01775b1 -- app/src app/build.gradle => only ShareSheetTest.kt, 5 insertions; gh run view 49024916490 --log (348766b) => a_settled_card_closes_after_the_pause_and_a_touch_starts_it_again FAILED; gh run view 49025801802 --log (01775b1) => the same test PASSED on the same app code. Cause: git show 01775b1 => the pause was sometimes not restarted"
   },
   {
    "claim": "The BookmarkFormScreenTest failure was a flake of the test",
-   "source": "git show c410fc8 => On loaded CI machines each run failed a different test; Two tests changed state and then waited with waitUntil (the commit after 01775b1, the commit of run 49025801802)"
+   "source": "gh run view 49024916490 --log (348766b) => thePreviewShowsTheRealRowItsNotesAndItsLoadingState PASSED; gh run view 49025801802 --log (01775b1) => the same test FAILED; git diff --stat 348766b 01775b1 -- app/src app/build.gradle => only ShareSheetTest.kt differs"
   },
   {
    "claim": "The TransformRestoreTest failure was a flake of the test",
-   "source": "git show 3de1b45 => TransformRestoreTest intermittently saw the old value in full runs"
+   "source": "gh run view 49046885836 --log (a3edd42) => saveable_state_comes_back_on_a_handle_restored_from_its_bundle FAILED; gh run view 49059020790 --log (3de1b45) => the same test PASSED twice; git diff --stat a3edd42 3de1b45 -- app/src app/build.gradle => only TasselTestApplication.kt and robolectric.properties, both under app/src/test"
   },
   {
    "claim": "Failed runs by group: 1 good reason, 4 flaky tests, 1 wrong tests, 3 workflow faults, 1 outside fault; 9 of 10 runs and 10 of 11 attempts had no good reason; 6 of 10 and 7 of 11 without the workflow faults",
@@ -366,7 +394,7 @@
   },
   {
    "claim": "Earlier work found that a setting changed right after start-up can be lost; the cause is not proven and no fix was made",
-   "source": ".ai/run/test-purge-slop-perf/orchestrate/result-6.json:3 (search for \"OPEN, real fault found but NOT fixed\")"
+   "source": ".ai/run/test-purge-slop-perf/orchestrate/result-6.json:3 (search for \"OPEN, real fault found but NOT fixed\"); git log -1 --format=%h_%ad -- app/src/main/java/xyz/graphitenerd/tassel/data/appstate/AppStateSync.kt => 116a908, Mon Nov 30: the sync has not changed since that work of 12-13"
   }
  ]
 }
