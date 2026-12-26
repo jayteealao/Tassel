@@ -82,11 +82,11 @@ Every other Android Build step took 3 s or less.
 
 Every other PR Build Check step took 4 s or less.
 
-Work that is done twice, largest first:
+Work that is done twice, largest first by the time that the repeat takes:
 
-1. **The debug build runs in both workflows.** A push to a branch with an open pull request starts both. On 12-24, commit `db20d0a` was built three times: for the branch, the pull request and `master`.
-2. **The app is compiled again in the test step.** `test` ran 41 of 41 tasks from scratch, `compileDebugKotlin` included, right after `assembleDebug` had run it. In the three runs, 67 to 88 s passed before the tests could start; part of that is compiling the tests themselves. The cause was not examined.
-3. **The whole suite runs twice**: in `test`, then in the screenshot step. `test` runs only the debug variant, so no tests are repeated for other variants.
+1. **The debug build runs in both workflows.** A push to a branch with an open pull request starts both. On 12-24, commit `db20d0a` was built three times: for the branch, the pull request and `master`. The build step of PR Build Check takes 214 to 235 s.
+2. **The whole suite runs twice**: in `test`, then in the screenshot step. The second run took 57, 58 and 68 s in the three Android Build runs, in the order of the table and without the start of Gradle. `test` runs only the debug variant, so no tests are repeated for other variants.
+3. **The app is compiled again in the test step.** `test` ran 41 of 41 tasks from scratch, `compileDebugKotlin` included, right after `assembleDebug` had run it. Building the app again took at most 43, 41 and 58 s in the same three runs, also without the start of Gradle. In all, 67 to 88 s passed before the tests could start, but that includes the start of Gradle and compiling the tests, which is done only once. The cause was not examined.
 
 None of these six runs had a Gradle cache: each restore failed with "Cache service responded with 400", so each started from an empty Gradle folder.
 

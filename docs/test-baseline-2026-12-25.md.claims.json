@@ -10,7 +10,7 @@
   },
   {
    "claim": "The ten runs were made on 2026-12-26 at commit 4740545",
-   "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-1.json:4"
+   "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-1.json:4-5; .ai/run/test-purge-slop-perf/suite/baseline/run-2.json:4-5; .ai/run/test-purge-slop-perf/suite/baseline/run-3.json:4-5; .ai/run/test-purge-slop-perf/suite/baseline/run-4.json:4-5; .ai/run/test-purge-slop-perf/suite/baseline/run-5.json:4-5; .ai/run/test-purge-slop-perf/suite/baseline/run-6.json:4-5; .ai/run/test-purge-slop-perf/suite/baseline/run-7.json:4-5; .ai/run/test-purge-slop-perf/suite/baseline/run-8.json:4-5; .ai/run/test-purge-slop-perf/suite/baseline/run-9.json:4-5; .ai/run/test-purge-slop-perf/suite/baseline/run-10.json:4-5 => each \"commit\": \"4740545f3c955a7ed50d779cb032d2ef9352cfc6\" and a \"startedAt\" of 2026-12-26"
   },
   {
    "claim": "One run forces :app:testDebugUnitTest to run again",
@@ -157,6 +157,14 @@
    "source": "rg \"tassel.FolderBottomSheetTest\" .ai/run/test-purge-slop-perf/suite/baseline/ -g \"*.json\" => sorted 0.985 0.997 1.025 1.181 1.36 1.472 1.661 2.314 3.359 4.543"
   },
   {
+   "claim": "The eight classes of the table are the slowest of the 56 by their median, in the order of the table",
+   "source": "node -e \"const m={};for(let i=1;i<11;i++){const c=JSON.parse(require('fs').readFileSync('.ai/run/test-purge-slop-perf/suite/baseline/run-'+i+'.json')).classSeconds;for(const k in c)(m[k]??=[]).push(c[k])}console.log(Object.entries(m).map(([k,v])=>{v.sort((a,b)=>a-b);return [k.split('.').pop(),((v[4]+v[5])/2).toFixed(2)]}).sort((a,b)=>b[1]-a[1]).slice(0,9).join(' '))\" => FolderViewModelTest,15.45 BookmarkFormScreenTest,5.81 FolderMoveUndoTest,5.24 AccountViewModelTest,4.00 NewBookmarkFormRaceTest,3.32 ShareFolderMoveSyncTest,3.07 DeleteUndoOnceTest,2.00 FolderBottomSheetTest,1.42 BookmarkViewModelTest,1.37"
+  },
+  {
+   "claim": "FolderViewModelTest, FolderMoveUndoTest and ShareFolderMoveSyncTest hardly change from run to run: their highest time is at most 1.09 times their lowest; for the other five classes of the table it is at least 3 times",
+   "source": "highest divided by lowest of the ten times in the claims above => 16.682/15.272 = 1.09, 5.554/5.126 = 1.08, 3.153/3.041 = 1.04; BookmarkFormScreenTest 12.646/4.115 = 3.07, DeleteUndoOnceTest 3.42, FolderBottomSheetTest 4.61, NewBookmarkFormRaceTest 8.07, AccountViewModelTest 10.46"
+  },
+  {
    "claim": "Run 51558055248 took 506 s from its start to its last update",
    "source": "gh run view 51558055248 --json startedAt,updatedAt --jq \"((.updatedAt|fromdate)-(.startedAt|fromdate))\" => 506"
   },
@@ -261,8 +269,8 @@
    "source": "gh run view 49059020790 --log => 03:02:51.5 ##[group]Run ./gradlew test --stacktrace; 03:04:19.4 > Task :app:transformDebugUnitTestClassesWithAsm (the last task before testDebugUnitTest)"
   },
   {
-   "claim": "Part of the time before the tests start is compiling the tests",
-   "source": "gh run view 51558055248 --log => 09:47:56.0 > Task :app:compileDebugUnitTestKotlin, before the first test; the same task runs at that place in 51558025187 (09:47:38.0) and 49059020790 (03:04:12.8)"
+   "claim": "The 67 to 88 s before the tests start include the start of Gradle and compiling the tests, and the tests are compiled only once",
+   "source": "gh run view <id> --log => in the test step the first task line, > Task :app:preBuild, comes 14 to 16 s after ##[group]Run ./gradlew test: 51558055248 09:46:53.4 to 09:47:07.3, 51558025187 09:46:36.6 to 09:46:51.0, 49059020790 03:02:51.5 to 03:03:07.3; > Task :app:compileDebugUnitTestKotlin runs before the first test at 09:47:56.0, 09:47:38.0 and 03:04:12.8; the assembleDebug step has no UnitTest task, and the screenshot step has > Task :app:compileDebugUnitTestKotlin UP-TO-DATE"
   },
   {
    "claim": "The screenshot step runs the whole suite a second time",
@@ -271,6 +279,18 @@
   {
    "claim": "test runs only the debug variant",
    "source": "gh run view 51558055248 --log => the only unit test tasks in it are :app:testDebugUnitTest and :benchmark:test UP-TO-DATE"
+  },
+  {
+   "claim": "The second run of the suite took 57, 58 and 68 s without the start of Gradle",
+   "source": "gh run view <id> --log => in the screenshot step, from > Task :app:transformDebugUnitTestClassesWithAsm UP-TO-DATE (the last task before testDebugUnitTest) to > Task :app:finalizeTestRoborazziDebug: 51558055248 09:49:15.76 to 09:50:12.85 = 57.1 s; 51558025187 09:48:58.57 to 09:49:56.27 = 57.7 s; 49059020790 03:05:44.57 to 03:06:52.54 = 68.0 s"
+  },
+  {
+   "claim": "Building the app again in the test step took at most 43, 41 and 58 s without the start of Gradle",
+   "source": "gh run view <id> --log => in the test step, from the first task > Task :app:preBuild UP-TO-DATE to the last task that builds the app, > Task :app:bundleDebugClassesToRuntimeJar: 51558055248 09:47:07.31 to 09:47:50.31 = 43.0 s; 51558025187 09:46:51.02 to 09:47:32.52 = 41.498 s; 49059020790 03:03:07.31 to 03:04:05.51 = 58.2 s; \"at most\", because some test tasks such as kspDebugUnitTestKotlin run in the same span"
+  },
+  {
+   "claim": "By the time that the repeat takes, the order is: the debug build, the second run of the suite, the second build of the app",
+   "source": "the step times and the two claims above => debug build in PR Build Check 235, 214 and 218 s (51558032435, 49059025345, 49046889769); suite against app build 57.1 > 43.0 s (51558055248), 57.7 > 41.498 s (51558025187), 68.0 > 58.2 s (49059020790)"
   },
   {
    "claim": "None of the six runs had a Gradle cache",
