@@ -9,9 +9,13 @@ it is junk. If you are not sure, report it as "unsure". Do not delete it.
 **How the examples were chosen.** Each one is public code that I opened. "LLM link" says how we know that a
 model had a part in it:
 
-- **shown**: the commit that first added the code names a coding agent, as author or co-author.
+- **shown**: the commit that first added the code, on any branch or pull request, names a coding agent, as
+  author or co-author.
 - **not shown**: a cleanup called the code slop or dead, or fixed it as a bug, but the commit that first added
   it names no agent.
+
+A kind whose example has no shown link is here because the pattern is real. That example does not prove that
+LLMs add it.
 
 Code people wrote can hold the same junk, so judge the code, never its author.
 
@@ -62,7 +66,7 @@ assertEquals(offline, offline.copy(profileImageURL = offline.profileImageURL))
 ```
 [ThystTV PR 207](https://github.com/tzii/ThystTV/pull/207): "exercising only Kotlin compiler-generated
 `data class copy/equals`". LLM link: not shown
-([first commit](https://github.com/tzii/ThystTV/commit/7061795eae34392cc8928e80f40b4e38ff6f61cf)).
+([first commit](https://github.com/tzii/ThystTV/commit/978da48e4566a459afda6e6efd561c9b99ad717d)).
 An example with a shown link (Claude), in TypeScript: [beevibe](https://github.com/beevibe-ai/beevibe/commit/6e030c0da1da5e116affb4289fa413519aeb6fa7)
 builds the same key twice and asserts `toEqual`; [PR 516](https://github.com/beevibe-ai/beevibe/pull/516) proposed to
 remove it.
@@ -196,7 +200,8 @@ Built twice in one file of PoolTrack; [PR 289](https://github.com/SamiPr0/PoolTr
 the [first](https://github.com/SamiPr0/PoolTrack/commit/d6ae78033513c8cd4f3880e9d02c3f8c4ec59178) and the
 [second](https://github.com/SamiPr0/PoolTrack/commit/3ee69459d976ce3cfe55121d55f4f1a9338d9305) copy). In a
 [study of agent pull requests](https://arxiv.org/html/2601.21276v1), the redundancy score of agents was 1.87
-times that of people.
+times that of people. That figure comes from one repo, crewAI, and the study says that it might not
+generalize.
 
 ### SLOP-DEAD: code that nothing uses
 Unreachable or uncalled code, unread fields, unused dependencies and resources, commented-out code, and code
@@ -209,10 +214,14 @@ Kept in an interface, two repositories and a fake, with tests of its own, until
 [PoolTrack PR 289](https://github.com/SamiPr0/PoolTrack/pull/289). LLM link: shown
 ([Claude](https://github.com/SamiPr0/PoolTrack/commit/02df04c4ad2f4f8868c91d1f379eb8ebc3e342e1)). In Gradle,
 [sceneview PR 5608](https://github.com/sceneview/sceneview/pull/5608) removed seven aliases of
-`libs.versions.toml` that no build file read. LLM link: shown (Claude, in the
-[three](https://github.com/sceneview/sceneview/commit/e913680cd1a54e80f17ba3468c2aff2c0736e3b9)
-[adding](https://github.com/sceneview/sceneview/commit/efc8dad8d97c4b2593708b02498f4adf12d3206d)
-[commits](https://github.com/sceneview/sceneview/commit/390d7fc5da2c1821b9c658aa9e78db8ef3c451e6)).
+`libs.versions.toml` that no build file read. LLM link of three: shown (Claude), for
+[`publish-gradlePlugin` and `detekt-gradlePlugin`](https://github.com/sceneview/sceneview/commit/efc8dad8d97c4b2593708b02498f4adf12d3206d)
+and for
+[`androidx-compose-ui-text-google-fonts`](https://github.com/sceneview/sceneview/commit/390d7fc5da2c1821b9c658aa9e78db8ef3c451e6).
+LLM link of the other four: not shown. `androidx-media3-exoplayer`, `androidx-media3-ui`,
+`kotlin-gradlePlugin` and `android-gradlePlugin` came with an
+[earlier commit](https://github.com/sceneview/sceneview/commit/217e5a7c77c528b5fe76ef348c574fe2601f10d6) that
+names no agent.
 
 ### SLOP-OPTION: an option that nobody sets
 A parameter, flag, input, output or config key that has one value everywhere, or that nobody reads.
@@ -278,12 +287,12 @@ examples, not a full list.
 | SLOP-FRAMEWORK | Tests of `copy`, `equals`, `StateFlow` or a plain Room insert, with no query or rule of ours. The template test `ExampleInstrumentedTest.kt` is a candidate. | Tests of our SQL, converters, migrations and custom semantics. A test that pins a library behaviour we rely on, with that reason written down. |
 | SLOP-GONE | Names with "no longer", "removed", "is gone"; `assertDoesNotExist` on text that no code can show any more. | A negative check of a live rule: the bar hides while selecting, an error is absent on success. A guard against a return that would harm, such as the retired-library gate in `buildscripts/dependency-gate.gradle`. |
 | SLOP-PIN | A constant or default compared with the same literal; a copied list of all entries. | A number with an outside reason: contrast ratio, minimum touch size, stored format, server limit. Test the reason where you can. |
-| SLOP-GREP | `File("src/…").readText()` in a test, then `contains`. | A rule over the whole code that no type can hold, best with a planted failure: `ColorGateTest.kt` (no colour literals) and `DataLayerContractTest.kt` (no `runBlocking`). |
+| SLOP-GREP | `File("src/…").readText()` in a test, then `contains`. | A rule over the whole code that no type can hold: `ColorGateTest.kt` (no colour literals outside the theme) and `DataLayerContractTest.kt` (no `runBlocking`). Best with a planted failure, which proves that the search finds something: `ColorGateTest.kt` has one, `DataLayerContractTest.kt` has none. |
 | SLOP-WRAP | A one-line body with the same arguments; a use case that calls one repository function; a composable that only forwards; a `typealias` with one use. | Hilt `@Provides` and `@Binds`. A wrapper that fixes an argument for many callers, narrows access, or hides an Android type from a test. |
 | SLOP-ABSTRACT | An interface with one implementation and no fake; a factory for one class; a sealed type with one case; a generic with one type; a one-use `Manager`, `Helper` or `Handler`. | An interface that tests replace: `RepositoryModule.kt` and `PreviewModule.kt` say so. Room DAOs, Hilt modules and assisted factories, which the tools require. |
 | SLOP-COMMENT | KDoc that spells out the name; `@param id the id`; a heading over each block; "Step 1". | Comments that give a reason, a limit, a unit, a trap or a link. KDoc on a rule that the signature cannot show, as in `LinkCheck.kt`. |
 | SLOP-HISTORY | "now", "previously", "changed from", "new", "fixed", a task or finding number, "as requested". | A reason that is still true: "an older file has no such column, so…". An upgrade note with a condition, such as the `sdlc-debt` note in `AppStateSync.kt`. |
-| SLOP-LEGACY | `legacy`, `old`, `compat`, `V1`; `@Deprecated` with no callers; `SDK_INT` checks at or below `minSdk`, which is 24 here; a flag whose old side is dead. | The Room `AutoMigration`s 1 to 4 and `app/schemas`: an installed app can hold any of those versions. `SDK_INT` checks above 24 (`NightMode.kt`, `IntentActivity.kt`). Readers of data that a shipped build, the cloud or an export wrote. |
+| SLOP-LEGACY | `legacy`, `old`, `compat`, `V1`; `@Deprecated` with no callers; `SDK_INT` checks at or below `minSdk`, which is 24 here; a flag whose old side is dead. | The Room `AutoMigration`s from version 1 to 4 and the schemas 1 to 4 in `app/schemas`. They show that the database had those versions, not that an installed app still holds an old one. That is a reason to be careful: keep them unless the owner says otherwise. `SDK_INT` checks above 24 (`NightMode.kt`, `IntentActivity.kt`). Readers of data that a shipped build, the cloud or an export wrote. |
 | SLOP-IMPOSSIBLE | `?.` or `?:` on a non-null type; an `else` on a complete `when`; the same check in caller and callee; `try` around code that cannot throw; `!= null` just after a non-null return. | Checks where data comes in: shared links, intents, Firestore, files, JSON, web pages, Java types with unknown nullness. Races, process death, a view that is already gone. A `require` that stops a wrong call early. |
 | SLOP-SWALLOW | `catch (_: Exception) {}`; `getOrNull()`, `getOrDefault` or `emptyList()` with no log or error state; a broad `catch` in a coroutine that does not rethrow `CancellationException`; a "safe" value after a failed save. | A failure that is a normal answer: a bad URL is `LinkCheck.Invalid`. A logged fallback with a stated reason: `AppStateSync.kt` keeps the defaults for a damaged file. `catch (e: CancellationException) { throw e }` is needed before a broad `catch`; it is not noise. |
 | SLOP-DUP | Two functions with the same steps and other names; the same `when`, colour, size or text in several files; the same setup in many tests; the same shell lines in several workflows. Search by what it does, not by its name. | Things that are equal by chance and change for different reasons. Two similar helpers with a wanted difference. Short repeats in tests that make each one readable. |

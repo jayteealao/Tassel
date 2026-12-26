@@ -113,6 +113,10 @@
    "source": "https://arxiv.org/html/2601.21276v1"
   },
   {
+   "claim": "The 1.87 figure comes from one repo, crewAI (617 pull requests), and the study says that the results might not generalize",
+   "source": "https://arxiv.org/html/2601.21276v1"
+  },
+  {
    "claim": "sceneview PR 5608 removed seven version-catalog aliases that no build file read",
    "source": "https://github.com/sceneview/sceneview/pull/5608"
   },
@@ -133,8 +137,8 @@
    "source": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/packages/shared-skills/skills/programming/references/testing/junk-classes.md"
   },
   {
-   "claim": "The Roborazzi verify task compares the screenshots with the goldens",
-   "source": ".github/workflows/android_build.yml:55"
+   "claim": "The Roborazzi verify task compares the screenshots with the goldens (line number at HEAD)",
+   "source": ".github/workflows/android_build.yml:50"
   },
   {
    "claim": "CloudBookmarkMappingTest.kt tests how cloud data maps to a bookmark",
@@ -159,6 +163,10 @@
   {
    "claim": "ColorGateTest.kt has a planted failure",
    "source": "app/src/test/java/xyz/graphitenerd/tassel/ColorGateTest.kt:50"
+  },
+  {
+   "claim": "DataLayerContractTest.kt has no planted failure: its two tests check only the real sources and the real DAOs",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/DataLayerContractTest.kt:18"
   },
   {
    "claim": "DataLayerContractTest.kt forbids runBlocking in app code",
@@ -221,16 +229,16 @@
    "source": ".github/workflows/manual-release.yml:4"
   },
   {
-   "claim": "The build step of pr_check.yml has continue-on-error: true",
-   "source": ".github/workflows/pr_check.yml:92"
+   "claim": "The build step of pr_check.yml has continue-on-error: true (line number at HEAD)",
+   "source": ".github/workflows/pr_check.yml:87"
   },
   {
-   "claim": "A later step of pr_check.yml fails the job when the build failed",
-   "source": ".github/workflows/pr_check.yml:179"
+   "claim": "A later step of pr_check.yml fails the job when the build failed (line number at HEAD)",
+   "source": ".github/workflows/pr_check.yml:174"
   },
   {
-   "claim": "The ktlint and detekt step of android_build.yml does not fail the build, for a written reason",
-   "source": ".github/workflows/android_build.yml:69"
+   "claim": "The ktlint and detekt step of android_build.yml does not fail the build, for a written reason (line number at HEAD)",
+   "source": ".github/workflows/android_build.yml:64"
   },
   {
    "claim": "Work that touches billing, auth, migrations or deleting data waits for the owner (D-005)",
@@ -254,14 +262,18 @@
   },
   {
    "claim": "ThystTV copy(profileImageURL) test: the commit that first added it names no agent (LLM link: not shown)",
-   "source": "https://github.com/tzii/ThystTV/commit/7061795eae34392cc8928e80f40b4e38ff6f61cf"
+   "source": "https://github.com/tzii/ThystTV/commit/978da48e4566a459afda6e6efd561c9b99ad717d"
   },
   {
    "claim": "beevibe key test, on its branch before the squash: the commit that first added it names Claude as co-author (LLM link: shown)",
    "source": "https://github.com/beevibe-ai/beevibe/commit/7e21a63eb7418d844fa01b190707aaa5c2bd7016"
   },
   {
-   "claim": "beevibe DEFAULT_TASK_CAP test, on its branch before the squash: the commit that first added it names Claude as co-author (LLM link: shown)",
+   "claim": "beevibe expect(DEFAULT_TASK_CAP).toBe(1), on its branch before the squash and under another test title: the commit that first added it names Claude as co-author (LLM link: shown)",
+   "source": "https://github.com/beevibe-ai/beevibe/commit/bc5118e1973c83a230f3c46dd864a1ac64ae621a"
+  },
+  {
+   "claim": "beevibe: a later commit gave that test the title \"DEFAULT_TASK_CAP is 1\"; it names Claude as co-author",
    "source": "https://github.com/beevibe-ai/beevibe/commit/60027446706930eec9e4965283fc4e016360cf51"
   },
   {
@@ -313,8 +325,8 @@
    "source": "git grep -n recordSwimDuration 9a1c0e164f66ac2938c0385a22e9d88e0e346edb (clone of SamiPr0/PoolTrack) => app/src/test/java/com/github/se/pooltrack/utils/FakeEntryRepository.kt:33:  override suspend fun recordSwimDuration(entry: Entry, durationMillis: Long) {"
   },
   {
-   "claim": "sceneview aliases androidx-media3-exoplayer, androidx-media3-ui, kotlin-gradlePlugin and android-gradlePlugin: the commit that first added it names Claude as co-author (LLM link: shown)",
-   "source": "https://github.com/sceneview/sceneview/commit/e913680cd1a54e80f17ba3468c2aff2c0736e3b9"
+   "claim": "sceneview aliases androidx-media3-exoplayer, androidx-media3-ui, kotlin-gradlePlugin and android-gradlePlugin: the commit that first added them (2025-10-23, in PR 642) names no agent (LLM link: not shown)",
+   "source": "https://github.com/sceneview/sceneview/commit/217e5a7c77c528b5fe76ef348c574fe2601f10d6"
   },
   {
    "claim": "sceneview aliases publish-gradlePlugin and detekt-gradlePlugin: the commit that first added it names Claude as co-author (LLM link: shown)",
@@ -326,7 +338,7 @@
   },
   {
    "claim": "classroom-widgets action outputs, on their branch before the squash: the commit that first added it names the agent Amp as author, with its thread (LLM link: shown)",
-   "source": "https://github.com/tinkertanker/classroom-widgets/commit/94c3bf39850885d80ab00e30a7f687526d2e7b66"
+   "source": "https://github.com/tinkertanker/classroom-widgets/commit/c07f514142cab477cdd007c4dd965f1b8c2bd67c"
   },
   {
    "claim": "groote-ai continue-on-error on lint and type check, one commit earlier: the commit that first added it names Claude as author (LLM link: shown)",
@@ -405,8 +417,8 @@
    "source": "https://dagger.dev/dev-guide/assisted-injection"
   },
   {
-   "claim": "pr_check.yml comments the build result on the pull request in a later step",
-   "source": ".github/workflows/pr_check.yml:100"
+   "claim": "pr_check.yml comments the build result on the pull request in a later step (line number at HEAD)",
+   "source": ".github/workflows/pr_check.yml:95"
   },
   {
    "claim": "The app has R8 keep rules in proguard-rules.pro",
