@@ -28,7 +28,6 @@ import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 import xyz.graphitenerd.tassel.screens.recents.RecentScreen
 import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
-import xyz.graphitenerd.tassel.screens.recents.ScreenState
 import xyz.graphitenerd.tassel.screens.recents.SearchResult
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
 import xyz.graphitenerd.tassel.screens.recents.SearchStatus
@@ -125,7 +124,7 @@ class SearchScreenshotTest {
             }.collectAsLazyPagingItems()
             RecentScreen(
                 bookmarks = items,
-                recentScreenState = RecentScreenState(screenState = ScreenState.SEARCH),
+                recentScreenState = RecentScreenState(),
                 searchScreenState = state,
                 smartCollections = chips
             )

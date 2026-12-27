@@ -93,8 +93,6 @@ class SmartCollectionViewModel @AssistedInject constructor(
                         if (selected.isEmpty()) selectionMode = false
                     }
 
-                    CollectionEvent.ToggleSelectionMode -> selectionMode = !selectionMode
-
                     CollectionEvent.ClearSelection -> {
                         selected = emptySet()
                         selectionMode = false
@@ -163,7 +161,6 @@ class SmartCollectionViewModel @AssistedInject constructor(
 sealed interface CollectionEvent {
     /** Taps bookmark [id] in selection mode; [isSelected] is whether it was selected before. */
     data class SelectBookmark(val id: Long, val isSelected: Boolean) : CollectionEvent
-    data object ToggleSelectionMode : CollectionEvent
     data object ClearSelection : CollectionEvent
 
     /** Long-presses bookmark [id]: selection starts with that row selected. */

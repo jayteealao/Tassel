@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel.screens.recents
 
-import android.util.Log
 import androidx.appstate.transform.transform
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -178,7 +177,6 @@ class BookmarkViewModel @Inject constructor(
                 selectedBookmarks = selected,
                 isSelectionMode = selectionMode,
                 deletedBookmarks = deleted,
-                screenState = if (searchOpen) ScreenState.SEARCH else ScreenState.RECENT,
                 lastMove = lastMove,
                 undoFallback = undoFallback
             ),
@@ -222,8 +220,6 @@ class BookmarkViewModel @Inject constructor(
             bookmarkRepository.addBookmarks(bookmarks)
         }
     }
-
-    fun log(message: String) = Log.d(this.javaClass.name, message)
 
     /**
      * Deletes [bookmarkIds] and keeps them for one Undo. A newer delete takes the Undo over, so
@@ -297,7 +293,6 @@ data class RecentScreenState(
     val selectedBookmarks: Set<Long> = emptySet(),
     val isSelectionMode: Boolean = false,
     val deletedBookmarks: List<Bookmark> = emptyList(),
-    val screenState: ScreenState = ScreenState.RECENT,
     /** The last move, shown in a snackbar with Undo until it closes. */
     val lastMove: MoveRecord? = null,
     /** The last undo that sent bookmarks to Home because their folder is gone. */
@@ -363,13 +358,4 @@ internal fun searchScreenState(
             status = if (outcome.query == query) SearchStatus.Failed else SearchStatus.Searching
         )
     }
-}
-
-/**
- * Whether Recents shows its list or the search results. Loading and an empty list are not states
- * here: the screen reads them from the paging load state.
- */
-enum class ScreenState {
-    SEARCH,
-    RECENT
 }

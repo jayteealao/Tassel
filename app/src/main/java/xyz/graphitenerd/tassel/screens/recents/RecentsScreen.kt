@@ -112,7 +112,7 @@ fun RecentScreen(
                     onMoveToFolder = { onMoveSelected(selected) },
                     onSelectAll = { onEvent(RecentsEvent.SelectAll) }
                 )
-            } else if (recentScreenState.screenState == ScreenState.SEARCH) {
+            } else if (searchScreenState.showSearchResults) {
                 NestedTopBar(
                     title = "Search",
                     onBack = { onEvent(RecentsEvent.ShowSearchResults(false)) }
@@ -214,24 +214,11 @@ fun RecentScreenContent(
     onEditBookmark: (Long) -> Unit = {}
 ) {
     AnimatedContent(
-        targetState = recentScreenState.screenState,
+        targetState = searchScreenState.showSearchResults,
         modifier = modifier
-    ) { targetState ->
-        when (targetState) {
-            ScreenState.RECENT -> RecentBookmarks(
-                bookmarks,
-                deleteAction,
-                recentScreenState,
-                searchScreenState,
-                onEvent,
-                smartCollections,
-                onCollectionClick,
-                onBookmarkOpen,
-                onAddBookmark,
-                onEditBookmark
-            )
-
-            ScreenState.SEARCH -> SearchScreenContent(
+    ) { searchOpen ->
+        if (searchOpen) {
+            SearchScreenContent(
                 state = searchScreenState,
                 selection = recentScreenState,
                 onEvent = onEvent,
@@ -242,6 +229,18 @@ fun RecentScreenContent(
                 onDelete = deleteAction,
                 onEditBookmark = onEditBookmark
             )
+        } else {
+            RecentBookmarks(
+                bookmarks,
+                deleteAction,
+                recentScreenState,
+                onEvent,
+                smartCollections,
+                onCollectionClick,
+                onBookmarkOpen,
+                onAddBookmark,
+                onEditBookmark
+            )
         }
     }
 }
@@ -251,7 +250,6 @@ private fun RecentBookmarks(
     bookmarks: LazyPagingItems<Bookmark>,
     deleteAction: (Bookmark) -> Unit,
     recentScreenState: RecentScreenState,
-    searchScreenState: SearchScreenState,
     onEvent: (RecentsEvent) -> Unit,
     smartCollections: List<SmartCollectionWithCount>,
     onCollectionClick: (SmartCollection) -> Unit,
@@ -266,7 +264,7 @@ private fun RecentBookmarks(
 
     LazyColumn(Modifier.fillMaxSize()) {
         item(key = "search", contentType = "search") {
-            SearchBlock(searchScreenState, onEvent, smartCollections, onCollectionClick)
+            SearchBlock(SearchScreenState(), onEvent, smartCollections, onCollectionClick)
         }
 
         if (refresh is LoadState.Error) {

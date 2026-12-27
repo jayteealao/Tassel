@@ -168,8 +168,6 @@ class FolderViewModel @AssistedInject constructor(
                                 bookmarks + event.id
                             }
 
-                    FolderEvent.ToggleSelectionMode -> selectionMode = !selectionMode
-
                     FolderEvent.EnterSelectionMode -> selectionMode = true
 
                     FolderEvent.ClearSelection -> {
@@ -214,7 +212,6 @@ class FolderViewModel @AssistedInject constructor(
         viewModelScope.launch {
             folderSheet.created.collect {
                 _snackbarMessage.value = "Folder created"
-                refreshScreen(currentFolderId)
             }
         }
     }
@@ -251,8 +248,6 @@ class FolderViewModel @AssistedInject constructor(
         }
     }
 
-    // ========== Multiselect Functions ==========
-
     /**
      * Clear all selections and exit selection mode.
      */
@@ -262,9 +257,6 @@ class FolderViewModel @AssistedInject constructor(
         selectionEvents.trySend(event)
     }
 
-    /**
-     * Select all folders and bookmarks in the current folder.
-     */
     fun selectAllInCurrentFolder() {
         viewModelScope.launch(coroutineDispatcher) {
             val currentFolders = folderRepository.getFoldersByParentId(currentFolderId)
@@ -317,7 +309,6 @@ class FolderViewModel @AssistedInject constructor(
                 }
             }
 
-            // Delete bookmarks
             selected.bookmarks.forEach { bookmarkId ->
                 val bookmark = bookmarkRepository.getBookmarkById(bookmarkId)
                 bookmarkRepository.deleteBookmark(listOf(bookmark))
@@ -331,12 +322,8 @@ class FolderViewModel @AssistedInject constructor(
         }
     }
 
-    /**
-     * Undo the last delete operation.
-     */
     fun undoDelete() {
         viewModelScope.launch(coroutineDispatcher) {
-            // Restore folders
             _deletedFolders.value.forEach { deleted ->
                 // Re-create the folder under its original parent and use the id it comes back
                 // with: another folder may share its name, so it is never looked up by name.
@@ -353,7 +340,6 @@ class FolderViewModel @AssistedInject constructor(
                 }
             }
 
-            // Restore bookmarks
             _deletedBookmarks.value.forEach { bookmark ->
                 bookmarkRepository.addBookmark(bookmark)
             }
@@ -365,12 +351,11 @@ class FolderViewModel @AssistedInject constructor(
 
     /**
      * Moves the selected folders and bookmarks into the folder the sheet confirms, then clears the
-     * selection and reloads the folder on screen.
+     * selection.
      */
     fun moveSelectedItems() {
         confirmMove(selection.value.bookmarks.toList(), selection.value.folders.toList()) {
             clearAllSelections()
-            refreshScreen(currentFolderId)
         }
     }
 
@@ -387,8 +372,6 @@ class FolderViewModel @AssistedInject constructor(
     fun clearSnackbarMessage() {
         _snackbarMessage.value = null
     }
-
-    // ========== End Multiselect Functions ==========
 
     /** Opens the folder sheet to move [bookmarkIds] (and [folderIds]) away from [fromLabel]. */
     fun openMoveSheet(
@@ -448,7 +431,6 @@ data class FolderListUi(
 sealed interface FolderEvent {
     data class ToggleFolder(val id: Long) : FolderEvent
     data class ToggleBookmark(val id: Long) : FolderEvent
-    data object ToggleSelectionMode : FolderEvent
     data object EnterSelectionMode : FolderEvent
     data object ClearSelection : FolderEvent
     data class Select(val folders: List<Long>, val bookmarks: List<Long>) : FolderEvent
