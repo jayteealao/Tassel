@@ -549,8 +549,8 @@
       "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-10.json => \"total\": 326"
     },
     {
-      "claim": "Four tests wait for the owner because they touch sign-in",
-      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.waitsForPerson).map(t=>t.test).join())\" => test that repository makes call to isUserSet,anyOtherCredentialFails,noEmailPathAndNoAddressIsShown,loginDark"
+      "claim": "Six tests wait for the owner: four touch sign-in, two guard the deletion of bookmarks",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.waitsForPerson).map(t=>t.test).join())\" => test that repository makes call to isUserSet,anyOtherCredentialFails,noEmailPathAndNoAddressIsShown,loginDark,aDeletedBookmarkIsNamedInTheSnackbarAndCanBeUndone,theThresholdIsThreeQuartersOfTheWidth"
     },
     {
       "claim": "scrollRecents holds 156 s of fixed waiting, which the second reader found needed",
@@ -575,6 +575,42 @@
     {
       "claim": "The texts of all 328 entries were compared with the source; 43 were corrected, and 7 of those got another verdict",
       "source": "git diff --numstat dbb78d1 -- docs/test-verdicts-2026-12-25.json => 43 43 (one entry a line); the entries and the new verdicts are named in .ai/run/test-purge-slop-perf/orchestrate/result-30.json (field did)"
+    },
+    {
+      "claim": "The two deletion tests check the Undo after a delete and the swipe limit of the row that edits or deletes",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/RecentsScreenTest.kt:170-173; app/src/test/java/xyz/graphitenerd/tassel/SwipeBoxTest.kt:96-97; app/src/main/java/xyz/graphitenerd/tassel/ui/SwipeBox.kt:54 => rememberSwipeToDismissBoxState(positionalThreshold = ::swipeThreshold)"
+    },
+    {
+      "claim": "The three trims of FolderViewModelTest that delete a folder change only the shared wait",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:344 (the wait in selectFolder); app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt:278, :303 and :325 => viewModel.deleteSelectedItems()"
+    },
+    {
+      "claim": "The trim of close_sends_the_final_bookmark_once_and_undo_sends_nothing keeps every check: it cuts a wait and changes a setup",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ShareViewModelTest.kt:334 => runAll(); app/src/test/java/xyz/graphitenerd/tassel/ShareViewModelTest.kt:341 => val undoRepo = repo(); the checks are at :338, :339 and :348"
+    },
+    {
+      "claim": "The trim of aShortSwipeSnapsBackAndDoesNothing keeps every check: it changes how far the test drags",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/SwipeBoxTest.kt:105 => drag(0.4f); the checks are at :107-109"
+    },
+    {
+      "claim": "The trim of a_restored_process_shows_the_same_bookmark_and_writes_nothing keeps the check of Undo",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ShareViewModelTest.kt:311-321 (Undo, stays); app/src/test/java/xyz/graphitenerd/tassel/ShareViewModelTest.kt:322-326 (first start without a link, goes)"
+    },
+    {
+      "claim": "A test of ShareSheetTest that stays checks the Undo button of the share card",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/ShareSheetTest.kt:95 => onUndo = { undos++ }"
+    },
+    {
+      "claim": "The mend of anyOtherCredentialFails changes only a setup",
+      "source": "app/src/test/java/xyz/graphitenerd/tassel/GoogleIdTokenSourceTest.kt:52 => toTokenResult(CustomCredential(\"other.type\", Bundle()))"
+    },
+    {
+      "claim": "bookmark count follows added bookmarks is the only test that calls countBookmarks",
+      "source": "rg -n 'countBookmarks' app/src/test => BookmarkViewModelTest.kt:119 and :123, and the fake at FakeRepository.kt:87"
+    },
+    {
+      "claim": "S059, S067 and S068 change the code that BookmarkViewModelTest checks",
+      "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json');console.log(a.filter(r=>/BookmarkViewModelTest/.test(r.what)).map(r=>r.id).join())\" => S059,S067,S068"
     }
   ]
 }

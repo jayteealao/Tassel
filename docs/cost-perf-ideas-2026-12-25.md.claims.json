@@ -105,7 +105,7 @@
    "source": "app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt:54 => .header(\"Range\", \"bytes=0-32_768\")"
   },
   {
-   "claim": "C18 (Download each page once for its preview): verdict survives. Strongest case against: Sites that ignore the request for \"only the first part\" still send the whole page. A page that names its type late would lose it, and the Videos collection needs that type. Why it survived: Each preview really downloads the page twice. In the 8 pages tried, all tags stood in the first 25 KB of each page that answered with HTML.",
+   "claim": "C18 (Download each page once for its preview): verdict survives, but without the 32 KB limit. Strongest case against: Sites that ignore the request for \"only the first part\" still send the whole page. With the 32 KB limit of the library, a page that names its type late would lose it, and the Videos collection needs that type. Why it survived: Each preview really downloads the page twice. In the 8 pages tried, all tags stood in the first 25 KB of each page that answered with HTML.",
    "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C18').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | Servers that ignore a valid Range header still send the whole page, so for them the change halves the data instead of cutting it to 32 KB. The app's own request reads the site name and type from the full page today, so a page with og:type after the first 32 KB would lose it. That matters because the Videos collection filters on mediaType (BookmarkDao.kt:111). The library's LRU cache (100 entries) already avoids repeat fetches of the same link within one Unfurler."
   },
   {
@@ -709,7 +709,7 @@
    "source": "node -e \"const r=require('./.ai/run/test-purge-slop-perf/costs/raw.json');const g=i=>r.ideas.find(x=>x.id===i).skeptic;console.log(g('C24').gain,'/',g('C25').gain)\" => Measured with apkanalyzer on the release APK (10,716,472 bytes): androidx.work is 131,450 bytes of dex and androidx.room 31,085, together 162,535 of 6,601,949 attributed bytes (2.5%), in 263 classes. At the dex compression of that APK (3,934,627 of 8,057,660) that is roughly 80 to 100 KB of download, about 0.8 to 0.9% (estimate). Two permissions go, RECEIVE_BOOT_COMPLETED and FOREGROUND_SERVICE; WAKE_LOCK stays because Google Analytics adds it. Six WorkManager components (three services, three receivers) and Room 2's MultiInstanceInvalidationService leave the manifest. One KSP processor less per build, time not measured. / Release initializers go from 5 to 3, and 4 manifest receivers go away, one of them exported without a permission. apkanalyzer puts the removable code at roughly 60 KB of raw dex at most (com.squareup.wire 35,750 bytes, androidx.tracing 27,546 of which part stays for DataStore, compose tracing 3,493). The start-up time saved is unmeasured and should not be quoted as a number."
   },
   {
-   "claim": "C18: The Verge sends 967,766 bytes for the app's own request and 32,769 for the right form; BBC sent 658,731 for both",
+   "claim": "C18, measured on 26 December: BBC sent 658,731 bytes for both forms of the request. The Verge sent 32,769 bytes with the 32 KB limit, which C18 must not use",
    "source": "curl -s -o /dev/null -H 'Range: bytes=0-32_768' (then bytes=0-32768) -w '%{http_code} %{size_download}' <url> => theverge.com 200 967766, 206 32769; github.com 416 0, 206 32769; bbc.com 200 658731, 200 658731"
   },
   {
@@ -806,7 +806,7 @@
   },
   {
    "claim": "Overlaps with the slop audit",
-   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json');for(const i of ['S007','S008','S013','S014','S015','S016','S017','S022','S026','S031','S046','S081','S094','S095','S096','S105','S106','S120','S202','S247','S255']){const r=a.find(x=>x.id===i);console.log(i,r.file.split('/').pop(),r.lines,'waits:'+r['waits-for-person'])}\" => S007 android_build.yml 44 waits:false ; S008 android_build.yml 46-48 waits:false ; S013 pr_check.yml 36-45 waits:false ; S014 pr_check.yml 46-70 waits:false ; S015 pr_check.yml 71-84 waits:false ; S016 pr_check.yml 91-93 waits:false ; S017 pr_check.yml 112-126 waits:false ; S022 build.gradle 197-198,228-229 waits:false ; S026 libs.versions.toml 28,78-79,109-110 waits:false ; S031 gradle.properties 6-7 waits:false ; S046 AndroidManifest.xml 66-77 waits:false ; S081 StorageServiceImpl.kt 3-4,108-111 waits:true ; S094 worker.kt 1-94 waits:false ; S095 OpenGraphunfurlExtension.kt 40-76,114-126 waits:false ; S096 OpenGraphunfurlExtension.kt 78,83 waits:false ; S105 NewBookmarkViewModel.kt 303-317 waits:false ; S106 NewBookmarkViewModel.kt 73-75,419-426 waits:false ; S120 FolderViewModel.kt 254-255,265-267,320,334-336,339,356,391-392 waits:false ; S202 FolderMoveUndoTest.kt 201-214 waits:false ; S247 android_build.yml 66-68 waits:false ; S255 pr_check.yml 1 waits:false"
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json');for(const i of ['S007','S008','S013','S014','S015','S016','S017','S022','S026','S031','S046','S081','S094','S095','S096','S105','S106','S120','S202','S247','S255']){const r=a.find(x=>x.id===i);console.log(i,r.file.split('/').pop(),r.lines,'waits:'+r['waits-for-person'])}\" => S007 android_build.yml 44 waits:false ; S008 android_build.yml 46-48 waits:false ; S013 pr_check.yml 36-45 waits:false ; S014 pr_check.yml 46-70 waits:false ; S015 pr_check.yml 71-84 waits:false ; S016 pr_check.yml 91-93 waits:false ; S017 pr_check.yml 112-126 waits:false ; S022 build.gradle 197-198,228-229 waits:false ; S026 libs.versions.toml 28,78-79,109-110 waits:false ; S031 gradle.properties 6-7 waits:false ; S046 AndroidManifest.xml 66-77 waits:false ; S081 StorageServiceImpl.kt 3-4,108-111 waits:true ; S094 worker.kt 1-94 waits:false ; S095 OpenGraphunfurlExtension.kt 40-76,114-126 waits:false ; S096 OpenGraphunfurlExtension.kt 78,83 waits:false ; S105 NewBookmarkViewModel.kt 303-317 waits:true ; S106 NewBookmarkViewModel.kt 73-75,419-426 waits:true ; S120 FolderViewModel.kt 254-255,265-267,320,334-336,339,356,391-392 waits:false ; S202 FolderMoveUndoTest.kt 201-214 waits:false ; S247 android_build.yml 66-68 waits:false ; S255 pr_check.yml 1 waits:false"
   },
   {
    "claim": "Bugs 1, 2, 4, 5, 6, 7, 9, 13, 14, 21, 35, 36, 40 and 43 of the slop audit",
@@ -819,6 +819,50 @@
   {
    "claim": "The warning about local files in debug APKs stands in AGENTS.md, lines 127-128",
    "source": "git show HEAD:AGENTS.md | sed -n '127,128p' => them. A debug APK built on the owner's PC can hold local files that are not in git, so never ; upload or share one."
+  },
+  {
+   "claim": "C18, The Verge: 969,446 + 32,769 = 1,002,215 bytes today, 969,446 after",
+   "source": "curl -sL -o /dev/null -A 'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)' -H 'Accept: text/html' -H 'Accept-Language: en-US,en;q=0.5' -H 'Range: bytes=<range>' -w '%{http_code} %{size_download}' <url>, with the ranges 0-32_768 (the app), 0-32768 (the library) and 0-2147483647 (after C18), on 27 December => https://www.theverge.com/ 200 969446, 206 32769, 206 969446"
+  },
+  {
+   "claim": "C18, BBC: 658,403 bytes for each form",
+   "source": "curl -sL -o /dev/null -A 'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)' -H 'Accept: text/html' -H 'Accept-Language: en-US,en;q=0.5' -H 'Range: bytes=<range>' -w '%{http_code} %{size_download}' <url>, with the ranges 0-32_768 (the app), 0-32768 (the library) and 0-2147483647 (after C18), on 27 December => https://www.bbc.com/ 200 658403, 200 658403, 200 658403"
+  },
+  {
+   "claim": "C18, Wikipedia: 1,327,694 + 1,327,325 bytes today, 1,327,685 after",
+   "source": "curl -sL -o /dev/null -A 'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)' -H 'Accept: text/html' -H 'Accept-Language: en-US,en;q=0.5' -H 'Range: bytes=<range>' -w '%{http_code} %{size_download}' <url>, with the ranges 0-32_768 (the app), 0-32768 (the library) and 0-2147483647 (after C18), on 27 December => https://en.wikipedia.org/wiki/Mercury_(planet) 200 1327694, 200 1327325, 200 1327685"
+  },
+  {
+   "claim": "C18, GitHub refuses the app's own request: 0 + 32,769 bytes today, 532,329 after",
+   "source": "curl -sL -o /dev/null -A 'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)' -H 'Accept: text/html' -H 'Accept-Language: en-US,en;q=0.5' -H 'Range: bytes=<range>' -w '%{http_code} %{size_download}' <url>, with the ranges 0-32_768 (the app), 0-32768 (the library) and 0-2147483647 (after C18), on 27 December => https://github.com/ 416 0, 206 32769, 206 532329"
+  },
+  {
+   "claim": "C18: GitHub has a site name and a media type, which its links do not get today",
+   "source": "the page of the GitHub request above => og:site_name at character 24328, og:type at 24377; app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt:21-22 reads both only from the app's own request, which gets 0 bytes"
+  },
+  {
+   "claim": "C18: htmlByteLimit is a number of the library class, 32768 by default, and is used only in the Range header",
+   "source": "javap -p -c of me.saket.unfurl.extension.HtmlMetadataUnfurlerExtension in unfurl-2.2.0.jar => constructor: ldc2_w long 32768l; downloadHtml: ldc String Range, getfield htmlByteLimit:J; Jsoup.parse reads the whole body stream"
+  },
+  {
+   "claim": "C18: today the title and the picture come from the request of the library, the site name and the media type from the own request",
+   "source": "app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt:18-34"
+  },
+  {
+   "claim": "C32: one Gradle call with both tasks lists :app:testDebugUnitTest once and still :benchmark:test",
+   "source": "./gradlew test :app:verifyRoborazziDebug --dry-run => :app:testDebugUnitTest SKIPPED, :app:test SKIPPED, :benchmark:test SKIPPED, :app:verifyRoborazziDebug SKIPPED"
+  },
+  {
+   "claim": "C32: :app:verifyRoborazziDebug alone does not run :benchmark:test",
+   "source": "./gradlew :app:verifyRoborazziDebug --dry-run => :app:testDebugUnitTest SKIPPED, :app:verifyRoborazziDebug SKIPPED, and no :benchmark:test"
+  },
+  {
+   "claim": "C32: only :app has unit tests today",
+   "source": "fd . benchmark/src -t f => src/main and src/profileGen only, no src/test"
+  },
+  {
+   "claim": "C18 and S095, and C32 and S008, are the same changes in both lists",
+   "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json');console.log(['S008','S095'].map(i=>i+' '+a.find(r=>r.id===i).what.match(/The same (edit|change) as C[0-9]+/)[0]).join(', '))\" => S008 The same edit as C32, S095 The same change as C18"
   }
  ]
 }

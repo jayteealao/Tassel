@@ -149,7 +149,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "CI",
-  "what": "The whole test suite runs, and runs again in the screenshot step. Reword the comment at lines 49-50, which names this step.",
+  "what": "The whole test suite runs here, and again in the screenshot step. The same edit as C32 of the cost list: the step at lines 51-52 becomes one Gradle call, ./gradlew test :app:verifyRoborazziDebug --stacktrace, and this step goes. No test task may be lost: test runs the unit tests of every module, and :app:verifyRoborazziDebug makes the tests of :app compare the screenshots. Do not keep :app:verifyRoborazziDebug alone, because it runs only the tests of :app. Reword the comment at lines 49-50, which names this step.",
   "raw": [
    "F005"
   ],
@@ -1032,7 +1032,7 @@
   "waits-for-person": false,
   "risk": "low",
   "area": "app code",
-  "what": "Three queries without a caller. S059, S062, S063, S069, S102, S180, S261, S262 and S263 are one change; BookmarkViewModelTest.kt:119, 123 lose their count checks, and FakeRepository.kt:69 stays without override.",
+  "what": "Three queries without a caller. S059, S062, S063, S069, S102, S180, S261, S262 and S263 are one change; the only test that calls countBookmarks, BookmarkViewModelTest.kt:117-125, is on the delete list of the test list: delete that whole test first, do not edit its checks. FakeRepository.kt:69 stays without override.",
   "raw": [
    "F050",
    "F047",
@@ -1200,7 +1200,7 @@
   "waits-for-person": true,
   "risk": "medium",
   "area": "app code",
-  "what": "Sets the signed-in user; same steps in FolderRepository. One change with S068: both use one new helper, and every call stays. The helper must ask isUserSet() also when nobody is signed in: BookmarkViewModelTest.kt:113 checks that. The helper takes back about 5 lines, so S067 and S068 save 3 together.",
+  "what": "Sets the signed-in user; same steps in FolderRepository. One change with S068: both use one new helper, and every call stays. First mend BookmarkViewModelTest.kt:113 as the test list says: signed in, it checks setUserId(\"uid\"). After that the helper need not ask isUserSet() when nobody is signed in; the old check needed that. The helper takes back about 5 lines, so S067 and S068 save 3 together.",
   "raw": [
    "F061"
   ],
@@ -1217,7 +1217,7 @@
   "waits-for-person": true,
   "risk": "medium",
   "area": "app code",
-  "what": "Sets the signed-in user; same steps in BookmarkRepository. One change with S067: both use one new helper, and every call stays. The helper must ask isUserSet() also when nobody is signed in: BookmarkViewModelTest.kt:113 checks that. The helper takes back about 5 lines, so S067 and S068 save 3 together.",
+  "what": "Sets the signed-in user; same steps in BookmarkRepository. One change with S067: both use one new helper, and every call stays. First mend BookmarkViewModelTest.kt:113 as the test list says: signed in, it checks setUserId(\"uid\"). After that the helper need not ask isUserSet() when nobody is signed in; the old check needed that. The helper takes back about 5 lines, so S067 and S068 save 3 together.",
   "raw": [
    "F062"
   ],
@@ -1728,7 +1728,7 @@
   "waits-for-person": false,
   "risk": "medium",
   "area": "app code",
-  "what": "Own copy of the page download of the link preview library, and the page is downloaded twice. Write a test first. In its place, extend the class of the library, download once and use that page for both. Give it a high byte limit: with the default of 32 KB, the site name and the media type of long pages would be lost.",
+  "what": "Own copy of the page download of the link preview library, and the page is downloaded twice. The same change as C18 of the cost list. Write a test first. In its place, extend the class of the library, download once and use that page for all fields. Set its htmlByteLimit to 2147483647, which means the whole page, as the own download reads today: with the default of 32 KB, a page whose tags come later would lose its site name and its media type, and the Videos collection filters on that type.",
   "raw": [
    "F201",
    "F202",
@@ -4226,40 +4226,6 @@
   "what": "The slow swipe, written twice. The copy in RecentsScreenTest.kt:237-246 becomes shared first. It takes the row and the test rule. Keep the reason for the hold.",
   "raw": [
    "F260"
-  ],
-  "group": "J test support code"
- },
- {
-  "id": "S240",
-  "type": "SLOP-NOFAIL",
-  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt",
-  "lines": "12,131",
-  "removable-lines": 2,
-  "snippet": "import org.junit.Assert.assertNotEquals",
-  "defended": false,
-  "waits-for-person": false,
-  "risk": "low",
-  "area": "tests",
-  "what": "A check that cannot fail: the line above already checks the exact text.",
-  "raw": [
-   "F237"
-  ],
-  "group": "J test support code"
- },
- {
-  "id": "S241",
-  "type": "SLOP-NOFAIL",
-  "file": "app/src/test/java/xyz/graphitenerd/tassel/FolderViewModelTest.kt",
-  "lines": "137",
-  "removable-lines": 1,
-  "snippet": "assertEquals(2L, rust.parentId)",
-  "defended": false,
-  "waits-for-person": false,
-  "risk": "low",
-  "area": "tests",
-  "what": "A check that cannot fail: line 136 already asks for parent 2. Keep the single() call of line 136.",
-  "raw": [
-   "F238"
   ],
   "group": "J test support code"
  },

@@ -16,14 +16,27 @@ Each test, with its reason, is in [test-verdicts-2026-12-25.json](test-verdicts-
 
 ## What the owner needs to decide
 
-Four tests touch sign-in, so they wait for your word:
+Six tests wait for your word. Four of them touch sign-in:
 
 - Delete `LoginScreenTest.noEmailPathAndNoAddressIsShown`, which checks that the old email sign-in is gone.
 - Delete `LoginScreenshotTest.loginDark`, a dark picture of the sign-in screen that two other pictures cover.
 - Mend `BookmarkViewModelTest.test that repository makes call to isUserSet`, so that it checks the real sign-in rule.
 - Mend `GoogleIdTokenSourceTest.anyOtherCredentialFails`, so that its check of a foreign credential can fail.
 
+Two guard the deletion of your bookmarks:
+
+- Delete `RecentsScreenTest.aDeletedBookmarkIsNamedInTheSnackbarAndCanBeUndone`, which checks the message and the Undo after a delete.
+- Delete `SwipeBoxTest.theThresholdIsThreeQuartersOfTheWidth`, which holds how far you must swipe before a bookmark is deleted.
+
 None of them changes the app.
+
+**The rule.** A test waits when its delete or trim takes away or changes a check of sign-in, or a check of the deletion of your data or its Undo. **A trim that keeps every check and only mends a wait or a setup does not wait.** I looked through all 33 deletes and 26 trims with it:
+
+- These trims touch a deletion or its Undo, but keep every check, so they can go ahead: the three tests of FolderViewModelTest that delete a folder, `ShareViewModelTest.close_sends_the_final_bookmark_once_and_undo_sends_nothing` and `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing`.
+- `ShareViewModelTest.a_restored_process_shows_the_same_bookmark_and_writes_nothing` loses only a check of a first start. Its check of Undo stays.
+- A move deletes nothing, so a test of the Undo of a move does not wait.
+- `ShareSheetScreenshotTest.failedDark` shows an Undo button, but it guards only how the card looks. ShareSheetTest checks the button, and it stays.
+- One exception: the mend of `GoogleIdTokenSourceTest.anyOtherCredentialFails` changes only a setup, but it stays with you, because it decides what a sign-in check can see.
 
 ## Time: deleting against trimming
 
@@ -111,23 +124,24 @@ I opened each test and asked which change to the app would turn it red, and whic
 | `NewBookmarkViewModelTest.testLoadingBookmarksForEditing` | Three stronger tests load a bookmark the same way. It failed five times on 2026-11-30, and none is a proven catch. Four failures came before 776349e, the commit that brought in the bug that c5d72bb fixed: one was a set-up error, and three read an empty link because the test did not wait for the bookmark. The fifth, after that commit, read folder Home; it may be an early sign of the bug, but that is not proven. | The edit form loads a wrong link, title or folder. | `NewBookmarkViewModelTest.testResettingFormStateafterLoading`, `NewBookmarkViewModelTest.theEditRouteLoadsTheBookmarkIntoTheFields`, `NewBookmarkViewModelTest.editing_a_bookmark_saves_it_in_its_own_folder` |
 | `NewBookmarkViewModelTest.empty_and_duplicate_names_are_refused` | The same two rules and messages are tested where they live. | A blank or a repeated folder name is accepted. | `FolderSheetControllerTest.a_blank_name_is_refused_and_nothing_is_created`, `FolderSheetControllerTest.a_name_a_sibling_already_has_is_refused_ignoring_case_and_spaces` |
 | `NewBookmarkViewModelTest.addition_isCorrect` | The template test: 2 + 2 is 4. | None. | Nothing to catch |
-| `RecentsScreenTest.aDeletedBookmarkIsNamedInTheSnackbarAndCanBeUndone` | The covering test does the same with the real screen model. | The message names the wrong bookmark, or Undo does nothing. | `DeleteUndoOnceTest.aSecondDeleteOffersToUndoOnlyItself` |
+| `RecentsScreenTest.aDeletedBookmarkIsNamedInTheSnackbarAndCanBeUndone` **(waits for you)** | The covering test does the same with the real screen model. | The message names the wrong bookmark, or Undo does nothing. | `DeleteUndoOnceTest.aSecondDeleteOffersToUndoOnlyItself` |
 | `SearchTextTest.a_term_is_found_in_any_case` | The covering test needs the same rule. | Search marks become case-sensitive. | `SearchTextTest.each_term_of_the_query_is_found` |
 | `SearchTextTest.a_match_is_black_and_underlined` | The covering test makes the same three checks on the real row. | A match loses its bold or underline. | `SearchScreenTest.matchedWordsAreBlackAndUnderlinedAndEachRowNamesItsFolder` |
 | `ShareSheetScreenshotTest.failedDark` | Each part of the picture is in another picture, and no colour of the card depends on the preview. Delete share_sheet_failed_dark.png too. | A dark colour of the saved card, or the layout or words of the card with no preview, changes. | `ShareSheetScreenshotTest.savedDark`, `ShareSheetScreenshotTest.failedLight` |
 | `SharedLinkTest.a_link_alone_is_itself` | The covering test shares the same link and checks the saved result. | A plain shared link is changed. | `ShareViewModelTest.a_shared_link_is_saved_once_before_the_preview_and_survives_leaving` |
-| `SwipeBoxTest.theThresholdIsThreeQuartersOfTheWidth` | It repeats a constant. Delete it only together with the change to aShortSwipeSnapsBackAndDoesNothing in the trim list. | The swipe limit is not exactly 75%. After the trim, the covering tests see a limit below about 70% or above about 85%. | `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing`, `SwipeBoxTest.aSwipeRightPastTheThresholdEdits` |
+| `SwipeBoxTest.theThresholdIsThreeQuartersOfTheWidth` **(waits for you)** | It repeats a constant. Delete it only together with the change to aShortSwipeSnapsBackAndDoesNothing in the trim list. | The swipe limit is not exactly 75%. After the trim, the covering tests see a limit below about 70% or above about 85%. | `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing`, `SwipeBoxTest.aSwipeRightPastTheThresholdEdits` |
 | `SwipeBoxTest.aRowWithoutActionsOffersNone` | The covering test makes the same check on the real screen. | A row with no actions still offers an empty list to a screen reader. | `RecentsScreenTest.inSelectionModeARowNeitherSwipesNorOffersItsActions` |
 | `ThemeChoiceTest.noFileGivesSystem` | The covering test also starts with no file. | The theme no longer starts as "follow the system". | `AppStateStoreTest.an_empty_file_gives_every_default`, `ThemeChoiceTest.aDamagedFileGivesSystemWithoutThrowing` |
 | `TransformRestoreTest.saveable_state_comes_back_on_a_handle_restored_from_its_bundle` | A flaky test (it failed CI run 49046885836) of one small function that real screens also use. Keep the helper recreated() in a file of its own: other tests call it. | Saved screen state no longer comes back. | `ScreenStateRestoreTest.a_folder_selection_comes_back`, `ScreenStateRestoreTest.the_typed_form_comes_back_and_the_route_is_not_applied_again` |
 | `TransformRestoreTest.a_fresh_handle_gives_the_default` | It reads back an empty text that the test itself wrote. | A first start with no saved state crashes. | `ScreenStateRestoreTest.a_folder_selection_comes_back` |
 | `WideWindowScreenshotTest.wideWindowDark` | Each part of the picture is in another picture. Delete wide_window_dark.png too, and correct "in both themes" in the class comment. | A dark colour in the two panes or the bottom bar changes. | `WideWindowScreenshotTest.wideWindowRailDark`, `FolderScreenshotTest.foldersDark` |
 
-The deletes come with three conditions:
+The deletes come with four conditions:
 
 1. Change the drag in `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing` first, then delete the threshold test.
 2. Keep the helper `recreated()` when TransformRestoreTest goes.
 3. Six deletes lean on screenshot tests: `FolderBottomSheetTest.move_mode_shows_its_title_subtitle_crumbs_and_confirm`, `NavChromeTest.aSwipeFromTheEdgeOpensTheDrawer`, `BookmarkFormScreenshotTest.editBookmarkDark`, `LoginScreenshotTest.loginDark`, `ShareSheetScreenshotTest.failedDark` and `WideWindowScreenshotTest.wideWindowDark`. That cover works only when `:app:verifyRoborazziDebug` runs, which CI does. In a plain test run, 44 of the 47 screenshot tests stop before they build their screen, and the 3 in SearchScreenshotTest build it but take no picture. So a plain run on the PC would miss those mistakes.
+4. Change BookmarkViewModelTest before the app code that it checks. Delete `bookmark count follows added bookmarks` before `S059` of the [slop audit](slop-audit-2026-12-25.md) and the places that go with it. Mend `test that repository makes call to isUserSet` before `S067` and `S068`.
 
 ## Trim: 26 tests
 

@@ -50,7 +50,7 @@ So an idea that only lowers the number of reads, writes or stored bytes saves no
 | Sort | Answer | Survived | Fell |
 |---|---|---|---|
 | Repeated database trips | **Yes.** The table is scanned once for each deleted or looked-up bookmark, and a sign-in stores bookmarks one by one. | C01, C04, C14, C15 | C02, C03, C10, C11, C13, C16, C17, C23 |
-| Fetches more than it uses | **Yes.** A count that is only logged, and whole web pages where the first 32 KB would do. | C06, C18 | C05, C12 |
+| Fetches more than it uses | **Yes.** A count that is only logged, and each web page twice for one preview. | C06, C18 | C05, C12 |
 | Misses a cache | **Yes, in CI:** the Gradle cache has not worked in any run that was read. In the app, no miss was worth mending. | C31 | C19, C21, C41 |
 | Sends large payloads | **Yes, the app file itself:** unused libraries, translations and text files. The uploads to the cloud are small. | C24, C25, C27, C28, C29 | C08, C26, C30, C42 |
 | Writes noisy logs | **None worth a change.** The app has 13 log lines: 9 report a fault, and 1 of the other 4 is never called. The CI log is long but costs nothing. | none | C40 |
@@ -80,7 +80,7 @@ I then opened the code of all 20 survivors and repeated the cheap measurements. 
 | **C07** Convert downloaded bookmarks off the main thread | `StorageServiceImpl.kt:115, 116` | It happens once per sign-in. With 100 to 1,000 bookmarks the stall may be a few frames or none, and only a phone can show it. | **Survived.** The conversion does run on the thread that draws the screen, and it grows with the collection. Change the bookmarks only; there are few folders. |
 | **C14** Delete and restore a selection in a folder in one go | `FolderViewModel.kt:321, 322, 323, 357` | Large deletes are rare and run in the background. Undo becomes all or nothing: one bad row would stop all of them from coming back. | **Survived.** Each selected bookmark costs a scan of the whole table plus its own write. The calls that do it in one go already exist. |
 | **C15** Delete by link, not by id, in Recents and collections | `BookmarkViewModel.kt:234, 235`, `SmartCollectionViewModel.kt:134` | With 500 to 1,000 bookmarks the gain is a few milliseconds. | **Survived.** The rows are already loaded, and the link is the key of the table. Two small edits, no migration. |
-| **C18** Download each page once for its preview | `OpenGraphunfurlExtension.kt:17, 19, 54` | Sites that ignore the request for "only the first part" still send the whole page. A page that names its type late would lose it, and the Videos collection needs that type. | **Survived.** Each preview really downloads the page twice. In the 8 pages tried, all tags stood in the first 25 KB of each page that answered with HTML. |
+| **C18** Download each page once for its preview | `OpenGraphunfurlExtension.kt:17, 19, 54` | Sites that ignore the request for "only the first part" still send the whole page. With the 32 KB limit of the library, a page that names its type late would lose it, and the Videos collection needs that type. | **Survived, but without the 32 KB limit.** Each preview really downloads the page twice. The one download that stays must read the whole page (see [section 5](#c18-one-download-of-the-whole-page)). In the 8 pages tried, all tags stood in the first 25 KB of each page that answered with HTML, but 8 pages do not speak for all. |
 | **C20** Save a new bookmark first, fetch its details later | `NewBookmarkViewModel.kt:302, 303, 319` | The wait exists only when you tap Save before the preview is ready. A later write can collide with an edit, a move or a delete. | **Survived.** Pasting a link and tapping Save is normal use, and nothing is stored until the page has answered. The share card already saves first. |
 | **C24** Remove the unused WorkManager libraries | `app/build.gradle:197, 198, 228, 229`, `worker.kt:41`, `AndroidManifest.xml:74` | The gain is under 1% of the APK, nothing starts faster, and you may want background sync later. | **Survived.** No worker exists. Its only use is a constant that nothing reads. |
 | **C25** Keep the tracing library out of the release app | `app/build.gradle:173` | The time saved at start is a few milliseconds at most and cannot be shown without a phone. | **Survived.** The release app starts two helpers that only trace recording needs. One of its receivers is open to every other app. |
@@ -167,7 +167,7 @@ Every "before" is measured or read from the code. Every "after" is what to expec
 | 1 | C29 | A local file that no code uses is packed into local builds | The file is gone | `unzip -l` on a local build |
 | 2 | C44 | Five tests take 5.02, 5.01, 5.04, 5.02 and 3.04 s | Each under 1 to 2 s, about 23 s less per run of the tests | Times in the test result files |
 | 3 | C46 | A total break waits up to 50 minutes (worked out: 300 × 10 s) | About 30 s | Break the form in a scratch copy and run this test. A good run must take as long as now (2.2 s in the last one). |
-| 4 | C32 | 652 passed lines in a CI log: 326 tests, twice. The second run takes 59 to 71 s. | 326 lines, about one run less | Count the lines in the CI log |
+| 4 | C32 | 652 passed lines in a CI log: 326 tests, twice. The second run takes 59 to 71 s. | 326 lines, about one run less | Count the lines in the CI log. How to build it: see [below](#c32-one-step-and-no-lost-test-task). |
 | 5 | C33 | The test step repeats 41 of 41 tasks | Most tasks "up-to-date", an estimated 35 to 60 s less | The line "N executed, M up-to-date" in the log. Commit it apart from C32. |
 | 6 | C34 | 3 runs for commit `db20d0a` | 2 runs | `gh run list`, runs per commit |
 | 7 | C38 | A hang can last 360 minutes | 25 minutes, and 40 for a release | Read the workflow files |
@@ -176,9 +176,22 @@ Every "before" is measured or read from the code. Every "after" is what to expec
 | 10 | C28 | 92 `.proto` files, 225,915 bytes packed | 0 files | `unzip -v` |
 | 11 | C27 | `resources.arsc` is 878,912 bytes | 504,024 bytes, tried on a copy of the APK: 374,888 bytes less | Size of the file in the APK |
 | 12 | C25 | 5 start-up helpers and 4 tracing receivers | 3 helpers and no tracing receiver. At most 67 KB of code before packing goes; part of it stays for another library. | `apkanalyzer manifest print` |
-| 13 | C18 | 2 downloads per preview. The Verge sends 967,766 bytes for the app's own request. | 1 download, 32,769 bytes from The Verge | A test with a fake server that counts requests and bytes. Write it first. |
+| 13 | C18 | 2 downloads per preview. The Verge: 1,002,215 bytes for both. | 1 download of the whole page. The Verge: 969,446 bytes. | A test with a fake server that counts requests and bytes. Write it first. |
 
 **Sizes together:** C27 and C28 add up to 600,803 bytes, 5.6% of the 10,716,472 bytes of the release APK. C29 comes on top, only for local builds.
+
+<a id="c18-one-download-of-the-whole-page"></a>**C18: one download of the whole page.** Extend the class of the library and set its `htmlByteLimit` to 2,147,483,647. The title and the picture come from the first 32 KB today, where a site respects the limit; the site name and the media type come from the whole page. With the whole page for all four, a page whose tags come later loses nothing. The price is that C18 saves one of two downloads, and not most of the bytes:
+
+| Page, bytes sent on 27 December | Today, both downloads | After, one download |
+|---|---|---|
+| The Verge | 969,446 + 32,769 | 969,446 |
+| BBC | 658,403 + 658,403 | 658,403 |
+| Wikipedia, "Mercury (planet)" | 1,327,694 + 1,327,325 | 1,327,685 |
+| GitHub | 0 + 32,769 | 532,329 |
+
+GitHub refuses the app's own request today, so its links get no site name and no media type. After C18 they get both, for a larger download. An earlier version of this list expected 32,769 bytes from The Verge: that was measured with the 32 KB limit, which C18 must not use.
+
+<a id="c32-one-step-and-no-lost-test-task"></a>**C32: one step and no lost test task.** Remove the step "Run unit tests" and let the screenshot step run `./gradlew test :app:verifyRoborazziDebug --stacktrace`. `test` runs the unit tests of every module; today only `:app` has any. `:app:verifyRoborazziDebug` makes the same run of `:app` compare the screenshots. A dry run on this PC lists `:app:testDebugUnitTest` once, and still `:benchmark:test`. With `:app:verifyRoborazziDebug` alone, `:benchmark:test` is gone. The CI log must still show 326 passed tests and a screenshot check.
 
 **CI together:** C32, C33 and C44 take an estimated 118 to 143 s off the usual 506 s. C44 counts once here, because after C32 the tests run only once.
 
@@ -202,7 +215,7 @@ The times are for made-up bookmarks in SQLite on this PC, not in the app and not
 | 17 | C20, after C18 | With a page that takes 5 s, the first write comes after about 5 s | About 0 s | A test with a fake preview and a simulated clock |
 | 18 | C01 | First page of Recents with 5,000 bookmarks 2.3 ms, lookup by id 1.4 ms, both by scan | 0.13 ms and 0.005 ms, both by index | `EXPLAIN QUERY PLAN`, and the migration test for version 5 |
 
-**Where my numbers differ from the separate agent's:** it measured 614 ms and 84 ms for C15, 220 ms and 5 ms for C14, and 58 to 177 ms and 4 to 5 ms for C04. The made-up bookmarks were not the same. The direction is the same each time. For the BBC front page it measured about 970,000 bytes per download, and I got 658,731.
+**Where my numbers differ from the separate agent's:** it measured 614 ms and 84 ms for C15, 220 ms and 5 ms for C14, and 58 to 177 ms and 4 to 5 ms for C04. The made-up bookmarks were not the same. The direction is the same each time. For the BBC front page it measured about 970,000 bytes per download, and I got 658,731 on 26 December and 658,403 on 27 December.
 
 ## 6. What must not be built twice?
 
@@ -212,10 +225,10 @@ The times are for made-up bookmarks in SQLite on this PC, not in the app and not
 |---|---|---|
 | **C24** | `S022`, `S026`, `S046`, `S094` | **The same change, line for line. Build it once, all four together.** |
 | C06 | `S081` | The same lines. Build it once. |
-| C32 | `S008` | The same step. Build it once. |
+| C32 | `S008` | The same edit: one Gradle call with `test` and `:app:verifyRoborazziDebug`, and the unit test step goes. Build it once. |
 | C33 | `S007` | The same option. Build it once. |
 | C31 | Bug 43 | The same fault. Build it once. |
-| C18 | `S095`, `S096`, bug 35 | C18 removes the lines of `S095` and mends bug 35. `S096` edits a function that stays. |
+| C18 | `S095`, `S096`, bug 35 | C18 and `S095` are the same change: one download of the whole page, without the 32 KB limit. Build it once. It mends bug 35. `S096` edits a function that stays. |
 | C20 | `S105`, `S106`, bugs 9 and 13 | C20 replaces the code that `S105` merges. Mend bug 9 first: saving first would overwrite a stored bookmark even sooner. |
 | C29 | Bug 36 | The same fault. Build it once. Then correct the warning in `AGENTS.md`, lines 127-128. |
 | C34 | `S255`; `S013` to `S017` | Decide C34 before you tidy the steps of `pr_check.yml` |

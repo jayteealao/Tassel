@@ -1,13 +1,13 @@
 # Slop audit of the whole codebase, 2026-12-25
 
-**About 4,040 lines can go, in 250 places in 119 files.** Nothing has been removed or fixed yet. 1,233 of those lines are one generated report and 483 are test data that no test reads. That leaves about 2,320 lines of code, settings, drawings and comments.
+**About 4,030 lines can go, in 248 places in 119 files.** Nothing has been removed or fixed yet. 1,233 of those lines are one generated report and 483 are test data that no test reads. That leaves about 2,320 lines of code, settings, drawings and comments.
 
 | | Places | Lines that can go |
 |---|---|---|
-| Can go now, low risk | 191 | 3,450 |
+| Can go now, low risk | 189 | 3,447 |
 | Can go now, medium risk: test or look first | 22 | 357 |
 | Waits for you: sign-in, cloud copy or deleting data | 37 | 230 |
-| **Total** | **250** | **4,037** |
+| **Total** | **248** | **4,034** |
 
 **The audit also found 43 real bugs. None of them was fixed at commit `e57ed66`.** The worst ones lose or change bookmarks, most of them only for people who sign in. Start with section 4.
 
@@ -30,11 +30,10 @@
 | `SLOP-ABSTRACT` | Structure that nobody needs yet | 2 | 10 |
 | `SLOP-LEGACY` | Support for something old that is gone | 2 | 4 |
 | `SLOP-HISTORY` | A comment that tells an old story | 1 | 4 |
-| `SLOP-NOFAIL` | A check that cannot fail | 2 | 3 |
 | `SLOP-IMPOSSIBLE` | Handling for a case that cannot happen | 1 | 3 |
 | `SLOP-SWALLOW` | An error that disappears | 3 | 0 |
 
-By area: app code 1,071 lines, tests 825, build files 409, drawings and other resources 393, CI 106, and the generated report 1,233.
+By area: app code 1,071 lines, tests 822, build files 409, drawings and other resources 393, CI 106, and the generated report 1,233.
 
 Ten places count 0 lines, because they need a change and not a removal, or because the change adds as much as it takes away. Three of those are errors that disappear without a trace.
 
@@ -51,7 +50,7 @@ Ten places count 0 lines, because they need a change and not a removal, or becau
 | G. Duplicates and wrappers in the app | 36 | 277 | Low; S115, S136, S137 and S144 are medium |
 | H. Link preview, saved "last folder" | 2 | 59 | Medium |
 | I. Settings of the release build | 2 | 43 | Medium |
-| J. Shared test code | 58 | 282 | Low |
+| J. Shared test code | 56 | 279 | Low |
 | K. Wait helpers and similar in tests | 5 | 43 | Medium |
 | L. Waits for you | 37 | 230 | See below |
 
@@ -60,15 +59,16 @@ Ten places count 0 lines, because they need a change and not a removal, or becau
 - **S169, the folder sheet.** One of its lines is the "Try again" button after a failed move. If the line is only removed, the button disappears, and no test looks for it. The line must call the move again instead. Write a test for the button first.
 - **S144, the Back button.** The round mark while you press grows from 40 to 48 dp, as on the other bar buttons. No test looks at it.
 - **S115, S136 and S137, the section headings.** They look the same. TalkBack, the screen reader, marks a larger area around them. No test looks at that area.
-- **S095 and S106, the link preview.** Done without care, S095 loses the site name of long pages. S106 also mends bug 19.
+- **S095 and S106, the link preview.** S095 downloads each page once and reads all of it. With the 32 KB limit of the library, a page whose tags come later would lose its site name and its media type, which the Videos collection filters on. S106 also mends bug 19.
 
 **Some places must go together or in a fixed order**, or the build breaks. The `what` text of each place in the JSON names the others and the lines to edit with it. The largest sets:
 
 | Go together | Places |
 |---|---|
-| Functions without a caller, from the view model down to the database and the test fake | S059, S062, S063, S069, S102, S180, S261, S262, S263 |
+| Functions without a caller, from the view model down to the database and the test fake | First delete the test `bookmark count follows added bookmarks`, as the test list says. Then S059, S062, S063, S069, S102, S180, S261, S262, S263 |
 | The unused upload of all bookmarks (waits) | S060, S064, S065, S070, S077, S080, part of S181 |
 | WorkManager | S022, S026, S046, S094 |
+| Setting the signed-in user (waits) | First mend `test that repository makes call to isUserSet`, as the test list says. Then S067 and S068 as one change |
 | The two hidden collections | S061, S066, S092, S182 |
 | The retry of the folder sheet | S170 first or with them; S168 and S169 as one change; S171 after S170 |
 | The form that adds a bookmark (waits) | S104, S111 and S112 as one change; S105, then S106 |
@@ -78,7 +78,7 @@ Ten places count 0 lines, because they need a change and not a removal, or becau
 
 **B. Build files, style rules, manifest.** 302 lines are in `config/detekt/detekt.yml`: 89 rules that are switched off, 13 rules that can never run here, a check that ktlint has too, and old comments. The rest is unused libraries, repeated default settings, an old setting for resource names (S031), and a Wi-Fi permission that nothing uses.
 
-**C. CI steps.** The largest are the signing steps in two workflows that only make debug builds. In Android Build, the unit test step repeats the work of the screenshot step after it.
+**C. CI steps.** The largest are the signing steps in two workflows that only make debug builds. In Android Build, the unit test step repeats the work of the screenshot step after it. The two become one Gradle call, `./gradlew test :app:verifyRoborazziDebug --stacktrace`, so the tests of every module still run. This is C32 of the [cost list](cost-perf-ideas-2026-12-25.md).
 
 **D. WorkManager.** The app includes this library, but its only worker is commented out. The four parts only work as one change: `utils/worker.kt`, `app/build.gradle`, `gradle/libs.versions.toml` and the start-up entry in the manifest.
 
@@ -89,7 +89,7 @@ Ten places count 0 lines, because they need a change and not a removal, or becau
 **G. Duplicates and wrappers.** The thin line between rows is written out by hand 14 times (57 lines, without the copy in the search header). The search header exists twice (34). The folder sheet has two versions (27). The small icon button is written out four times; one of the four is the Delete button and waits.
 
 **H. Two changes to test first.**
-- `OpenGraphunfurlExtension.kt` copies the page download of the library it uses (50 lines). No test covers this, so write one first. The Add form has its own copy of the preview fetch; that part is in the save and waits (group L).
+- `OpenGraphunfurlExtension.kt` copies the page download of the library it uses (50 lines). This is C18 of the cost list. No test covers this, so write one first. The Add form has its own copy of the preview fetch; that part is in the save and waits (group L).
 - A saved "last folder" setting is never read (9 lines). Three tests use it and must move to another setting.
 
 **I. Settings of the release build.** 40 lines of `proguard-rules.pro` repeat rules that a library brings itself. The `profileable` entry in the manifest is on in release builds although the build file switches it off. Test a real release build after this change.
@@ -269,7 +269,7 @@ The agents reported 161 bugs. Many were the same bug seen from several files. Th
 - **Checking:** a second agent gave its own verdict on each of the 283 findings, with its proof.
 - **283 findings:** 267 were judged not needed, 9 needed and 7 unsure. Many described the same lines, so I merged them.
 - **Counting:** each line counts once. For a duplicate, one copy stays, and the count is what is left after the merge. For merges the number is therefore an estimate. It is a little high, because the lines of a new shared function are not taken off everywhere.
-- **Overlap with the test list:** five findings are not counted here, because the test list already covers those lines.
+- **Overlap with the test list:** seven findings are not counted here, because the test list already covers those lines. Two of them were counted in earlier versions, as S240 and S241: three lines of FolderViewModelTest.
 - **Checked:** a script found the quoted text of every place inside its own lines at commit `e57ed66`. A separate checker opened every medium-risk place, every place that waited at that time, more than 40 others and all 41 bugs of the first version. A second checker found that some short texts had lost a condition or the right reason of the full finding. A third checker found that bug 26 described the wrong fault.
 - **Compared again:** I then compared all 263 entries of the list, one by one, with their full findings and with the code. The text, lines, risk or waiting mark of 138 changed, and one place was added (S264). After the third check I compared all 43 bugs with their full reports: bug 26 was corrected, and the text or place of seven others was completed (1, 6, 19, 22, 35, 36 and 37).
 - **Order:** the sets in section 2 come from a search for each removed name in the rest of the code, not from a build.
