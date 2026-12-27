@@ -39,6 +39,7 @@ import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.BOOKMARK_GONE
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
+import xyz.graphitenerd.tassel.screens.create.FormEvent
 import xyz.graphitenerd.tassel.screens.create.LINK_ERROR
 import xyz.graphitenerd.tassel.screens.create.LINK_TAKEN
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
@@ -117,8 +118,8 @@ class NewBookmarkViewModelTest {
             repository.getBookmarkById(5327466503284867000).rawUrl
         )
 
-        viewModel?.resetForm()
-        formWhen { !it.isEdit }
+        viewModel?.onEvent(FormEvent.AddressChanged(""))
+        formWhen { it.address.isEmpty() }
 
         assertEquals(
             form()?.address,
@@ -163,7 +164,7 @@ class NewBookmarkViewModelTest {
         formWhen { it.folderId == 20L }
 
         assertEquals(20L, formFolder()?.folderId)
-        assertEquals("Save in: Work", FolderSheetCopy.saveInSpoken(vm.saveInLabel()))
+        assertEquals("Work", vm.form.value.folderLabel)
     }
 
     @Test
@@ -178,7 +179,7 @@ class NewBookmarkViewModelTest {
         formWhen { it.folderLabel != "Work" }
 
         assertEquals(1L, formFolder()?.folderId)
-        assertEquals("Save in: Home", FolderSheetCopy.saveInSpoken(vm.saveInLabel()))
+        assertEquals("Home", vm.form.value.folderLabel)
     }
 
     @Test

@@ -131,7 +131,6 @@ object FolderSheetCopy {
     const val TRY_AGAIN = "Try again"
     const val NAME = "Name"
     const val NAME_REQUIRED = "Name the folder."
-    const val CURRENT_LOCATION = "Current location"
     const val SAVE_IN = "Save in"
     const val MOVE_FAILED_BODY = "Nothing was moved. Your bookmarks are safe on this phone. Try again."
     const val LOAD_FAILED_TITLE = "Couldn’t load your folders"
@@ -217,9 +216,6 @@ object FolderSheetCopy {
     /** "Programming already has a folder named Rust. Pick another name." */
     fun duplicateName(parentLabel: String, name: String): String =
         "$parentLabel already has a folder named ${quoteIfNeeded(name)}. Pick another name."
-
-    /** "Save in: Work", the spoken name of Add Bookmark's folder field. */
-    fun saveInSpoken(label: String): String = "$SAVE_IN: $label"
 
     const val UNDO = "Undo"
     const val OPEN = "Open"

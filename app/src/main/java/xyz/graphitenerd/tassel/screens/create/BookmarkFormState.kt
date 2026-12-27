@@ -41,6 +41,4 @@ sealed interface FormEvent {
         val folderId: Long,
         val folderLabel: String
     ) : FormEvent
-
-    data object Reset : FormEvent
 }

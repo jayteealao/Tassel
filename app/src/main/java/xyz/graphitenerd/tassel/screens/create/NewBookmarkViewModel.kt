@@ -3,7 +3,6 @@ package xyz.graphitenerd.tassel.screens.create
 import android.util.Log
 import androidx.appstate.transform.transform
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -169,17 +168,6 @@ class NewBookmarkViewModel @AssistedInject constructor(
                         folderId = event.folderId
                         folderLabel = event.folderLabel
                         loading = false
-                    }
-
-                    FormEvent.Reset -> {
-                        addressField.clearText()
-                        titleField.clearText()
-                        address = ""
-                        title = ""
-                        loading = false
-                        folderId = HOME_FOLDER_ID
-                        folderLabel = FolderSheetCopy.HOME
-                        editId = 0L
                     }
                 }
             }
@@ -394,12 +382,12 @@ class NewBookmarkViewModel @AssistedInject constructor(
         }
     }
 
-    /** The name of the folder the bookmark saves in. */
-    fun saveInLabel(): String = form.value.folderLabel
-
     /** Opens the folder sheet to choose where the bookmark is saved. */
     fun openChooseSheet() {
-        folderSheet.open(FolderSheetMode.Choose(nowLabel = saveInLabel()), form.value.folderId)
+        folderSheet.open(
+            FolderSheetMode.Choose(nowLabel = form.value.folderLabel),
+            form.value.folderId
+        )
     }
 
     /** Saves the bookmark in the folder the sheet confirms and closes the sheet. */
@@ -407,11 +395,6 @@ class NewBookmarkViewModel @AssistedInject constructor(
         val target = folderSheet.confirmTarget() ?: return
         onEvent(FormEvent.FolderChosen(target.id, target.label))
         folderSheet.dismiss()
-    }
-
-    fun resetForm() {
-        onEvent(FormEvent.Reset)
-        _bookmarkStateFlow.value = EmptyBookmark
     }
 
 }
