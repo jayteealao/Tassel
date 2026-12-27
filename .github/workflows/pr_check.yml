@@ -43,55 +43,6 @@ jobs:
           # With it the wrapper check needs no download; after a Gradle upgrade the action fetches the new one.
           ALLOWED_GRADLE_WRAPPER_CHECKSUMS: 497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7
 
-      - name: Fix gradlew perms & line endings
-        run: |
-          sed -i 's/\r$//' gradlew
-          chmod +x gradlew
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
-        with:
-          packages: platform-tools platforms;android-36 build-tools;36.0.0
-
-      - name: check for signing secrets
-        id: has_signing
-        env:
-          B64: ${{ secrets.SIGNING_STORE_FILE_B64 }}
-        run: |
-          if [ -n "$B64" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
-
-      # --- Optional: Decode keystore & expose signing to Gradle ---
-      - name: Decode keystore (optional)
-        if: ${{ steps.has_signing.outputs.present == 'true' }}
-        env:
-          SIGNING_STORE_FILE_B64: ${{ secrets.SIGNING_STORE_FILE_B64 }}
-        run: |
-          echo "$SIGNING_STORE_FILE_B64" | base64 -d > keystore.jks
-
-      - name: Write signing properties (optional)
-        if: ${{ steps.has_signing.outputs.present == 'true' }}
-        run: |
-          {
-            echo "SIGNING_STORE_FILE=$(pwd)/keystore.jks"
-            echo "SIGNING_STORE_PASSWORD=${{ secrets.SIGNING_STORE_PASSWORD }}"
-            echo "SIGNING_KEY_ALIAS=${{ secrets.SIGNING_KEY_ALIAS }}"
-            echo "SIGNING_KEY_PASSWORD=${{ secrets.SIGNING_KEY_PASSWORD }}"
-          } >> $GITHUB_ENV
-
-      # --- google-services.json ---
-      # The repository commits app/google-services.json. A GOOGLE_SERVICES_JSON_B64 secret, when
-      # set, replaces it; without the secret the committed file is used as it is.
-      - name: Decode google-services.json (optional)
-        env:
-          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
-        run: |
-          if [ -z "$GOOGLE_SERVICES_JSON_B64" ]; then
-            echo "No GOOGLE_SERVICES_JSON_B64 secret: using the committed app/google-services.json"
-          else
-            printf '%s' "$GOOGLE_SERVICES_JSON_B64" | tr -d '[:space:]' | base64 -d > app/google-services.json
-          fi
-          python3 -m json.tool app/google-services.json > /dev/null || { echo "app/google-services.json is not valid JSON"; exit 1; }
-
       - name: Build debug APK
         id: build
         continue-on-error: true
@@ -100,9 +51,6 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew --no-daemon clean assembleDebug 2>&1 | tee build-log.txt
-          status=${PIPESTATUS[0]}
-          echo "build_status=$status" >> "$GITHUB_OUTPUT"
-          exit "$status"
 
       - name: Check build result and comment on PR
         if: always()
@@ -121,21 +69,6 @@ jobs:
             if (!prNumber) {
               console.log('Skipping PR comment: no PR number available');
               console.log(`Build status: ${buildStatus}`);
-              if (buildStatus === 'failure') {
-                console.log('Build failed - check the workflow logs for details');
-                try {
-                  const buildLog = fs.readFileSync('build-log.txt', 'utf8');
-                  const errorLines = buildLog.split('\n').filter(line =>
-                    line.includes('error:') || line.includes('FAILURE:') ||
-                    line.includes('BUILD FAILED') || line.includes('Execution failed')
-                  );
-                  if (errorLines.length > 0) {
-                    console.log('Error summary:', errorLines.slice(0, 10).join('\n'));
-                  }
-                } catch (error) {
-                  console.log('Could not read build log');
-                }
-              }
               return;
             }
 
