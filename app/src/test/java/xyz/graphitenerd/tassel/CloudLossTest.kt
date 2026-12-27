@@ -433,7 +433,10 @@ class CloudLossTest {
         phone.connect()
 
         val sent = cloud.bookmarks.getValue("1")
-        assertEquals(listOf("Cloud", 5L, true), listOf("title", "folderId", "favorite").map { sent[it] })
+        assertEquals(
+            listOf("Cloud", 5L, true),
+            listOf("title", "folderId", "favorite").map { sent[it] }
+        )
         assertEquals("From the page", phone.bookmark(1).title)
         assertEquals("the cloud had none", "From the page", cloud.bookmarks["2"]?.get("title"))
         assertTrue(phone.signOut() is Question)
@@ -651,6 +654,76 @@ class CloudLossTest {
 
         assertEquals(names(2), cloud.bookmarks.keys)
         assertEquals(emptyList<Long>(), phone.waitingDeletes())
+    }
+
+    // A folder that another phone deleted while this one saved something into it
+
+    /** This phone saves 1 into Work without a connection, and another one deletes Work. */
+    private fun savedIntoDeletedFolder(id: Long): Phone {
+        cloud.putFolder(id, "Work", 1)
+        putMark(9)
+        val phone = phone(signedIn = false)
+        phone.signIn()
+        val other = phone(signedIn = false)
+        other.signIn()
+        cloud.offline = true
+        phone.save(mark(1, folderId = id))
+        phone.settle()
+        cloud.offline = false
+        other.deleteForGood(folderIds = listOf(id))
+        other.settle()
+        assertTrue(cloud.folders.isEmpty())
+        return phone
+    }
+
+    @Test
+    fun a_bookmark_saved_into_a_folder_that_is_gone_from_the_cloud_brings_the_folder_back() {
+        for (id in listOf(3L, FIRST_RANDOM_FOLDER_ID)) {
+            val phone = savedIntoDeletedFolder(id)
+
+            phone.connect()
+
+            assertEquals(id, cloud.bookmarks.getValue("1")["folderId"])
+            assertEquals("Work", cloud.folders.getValue("$id")["name"])
+            cloud.remove("Folders", id)
+        }
+    }
+
+    @Test
+    fun a_bookmark_does_not_land_in_another_folder_that_got_the_number_of_its_deleted_one() {
+        val phone = savedIntoDeletedFolder(3)
+        cloud.putFolder(3, "Recipes", 1)
+
+        phone.connect()
+
+        val work = phone.folderNamed("Work").id
+        assertTrue(work != 3L)
+        assertEquals(work, phone.bookmark(1).folderId)
+        assertEquals(work, cloud.bookmarks.getValue("1")["folderId"])
+        assertEquals("Work", cloud.folders.getValue("$work")["name"])
+        assertEquals("Recipes", cloud.folders.getValue("3")["name"])
+    }
+
+    @Test
+    fun an_edit_that_loses_does_not_bring_a_deleted_folder_back() {
+        cloud.putFolder(3, "Work", 1)
+        putMark(1, "folderId" to 3L)
+        val phone = phone(signedIn = false)
+        phone.signIn()
+        val other = phone(signedIn = false)
+        other.signIn()
+        cloud.offline = true
+        phone.edit(1) { it.copy(title = "Edited") }
+        phone.settle()
+        Thread.sleep(2)
+        cloud.offline = false
+        other.deleteForGood(folderIds = listOf(3))
+        other.settle()
+
+        phone.connect()
+
+        assertTrue(cloud.folders.isEmpty())
+        assertEquals(1L, cloud.bookmarks.getValue("1")["folderId"])
     }
 
     // Folders of earlier versions

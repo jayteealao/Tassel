@@ -408,7 +408,36 @@ class CloudSync @Inject constructor(
 
     /** Deletes come last, so what was in a deleted folder has its new place by then. */
     private suspend fun sendTo(account: String) {
-        if (sendFolders(account) && sendBookmarks(account)) sendDeletes(account)
+        val filedIn: MutableSet<Long> = ConcurrentHashMap.newKeySet()
+        if (sendFolders(account) && sendBookmarks(account, filedIn) &&
+            confirmFolders(account, filedIn)
+        ) {
+            sendDeletes(account)
+        }
+    }
+
+    /**
+     * Another phone can have deleted a folder that this one just sent a bookmark into. The bookmark
+     * would point to a folder that is gone, or to another one that got its number since. So the
+     * folder comes back, as it does at a sign-in when something is in it, and has a new number when
+     * its own is taken; what is in it is then sent once more.
+     */
+    private suspend fun confirmFolders(account: String, filedIn: Set<Long>): Boolean {
+        var renumbered = false
+        val folders = folders.getFolders().filter { it.id in filedIn && it.cloudOf == account }
+        for (folder in folders) {
+            val outcome = attempt("folder") {
+                var clash = false
+                storage.updateFolder(folder.id) { cloud ->
+                    clash = cloud != null && !sameFolder(folder, cloud.copy(cloudOf = account))
+                    folder.takeIf { cloud == null }
+                }
+                if (clash) renumber(folder.id, keepUnproven = true)
+                renumbered = renumbered || clash
+            }
+            if (outcome == Outcome.NoConnection) return false
+        }
+        return !renumbered || (sendFolders(account) && sendBookmarks(account))
     }
 
     /** Sends the folders, a parent before its subfolders; false when there is no connection. */
@@ -439,11 +468,14 @@ class CloudSync @Inject constructor(
         }
     }
 
-    private suspend fun sendBookmarks(account: String): Boolean =
-        sendEach(
-            "bookmark",
-            notHeld({ bookmarks.getWaitingBookmarks() }) { it.id !in this.bookmarks }
-        ) { sendBookmark(it, account) }
+    /** Sends the bookmarks; [filedIn] gets each folder that a sent change of this phone names. */
+    private suspend fun sendBookmarks(
+        account: String,
+        filedIn: MutableSet<Long> = ConcurrentHashMap.newKeySet()
+    ): Boolean = sendEach(
+        "bookmark",
+        notHeld({ bookmarks.getWaitingBookmarks() }) { it.id !in this.bookmarks }
+    ) { sendBookmark(it, account, filedIn) }
 
     /**
      * What [read] finds, without what an open Undo can still put back. That is asked before and after
@@ -524,8 +556,13 @@ class CloudSync @Inject constructor(
         own.kept != null || certain ||
             (delete.sentAt != null && own.upload != UploadEnd.Running)
 
-    private suspend fun sendBookmark(bookmark: Bookmark, account: String) {
+    private suspend fun sendBookmark(
+        bookmark: Bookmark,
+        account: String,
+        filedIn: MutableSet<Long>
+    ) {
         var merged = bookmark
+        var written = false
         // Set when only the opens are sent: nobody knows which content is newer, so each side keeps
         // its own. The row stays without a mark of the cloud, so a sign-out names it.
         var unclear = false
@@ -539,7 +576,12 @@ class CloudSync @Inject constructor(
             // from this phone too when a whole download confirms that.
             val deletedThere = cloud == null && bookmark.synced && bookmark.cloudOf == account
             val same = cloud != null && merged.sameChange(cloud) && merged.sameOpens(cloud)
-            merged.takeUnless { deletedThere || same }
+            written = !deletedThere && !same
+            merged.takeIf { written }
+        }
+        val folder = merged.folderId
+        if (written && !bookmark.synced && folder != null && folder == bookmark.folderId) {
+            filedIn += folder
         }
         db.withWriteTransaction {
             // Changed or deleted while it was on its way: what the phone has now stays, and waits.
