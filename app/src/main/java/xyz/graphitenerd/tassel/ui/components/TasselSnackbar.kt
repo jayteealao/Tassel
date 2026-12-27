@@ -22,6 +22,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
 import xyz.graphitenerd.tassel.ui.foldersheet.UndoFallback
@@ -78,6 +80,35 @@ fun TasselSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
                 )
             }
         }
+    }
+}
+
+/**
+ * Says in [host] that the [deleted] bookmarks are gone, with Undo, and then calls
+ * [onDeleteSnackbarDone]. Keyed on their ids, so one deletion shows one snackbar however often the
+ * screen recomposes.
+ */
+@Composable
+fun DeleteSnackbar(
+    host: SnackbarHostState,
+    deleted: List<Bookmark>,
+    onUndoDelete: (List<Bookmark>) -> Unit,
+    onDeleteSnackbarDone: (List<Bookmark>) -> Unit
+) {
+    LaunchedEffect(deleted.map { it.id }) {
+        if (deleted.isEmpty()) return@LaunchedEffect
+        val message = if (deleted.size == 1) {
+            "Deleted “${bookmarkRowTitle(deleted.first()).text}”"
+        } else {
+            "Deleted ${deleted.size} bookmarks"
+        }
+        val result = host.showSnackbar(
+            message = message,
+            actionLabel = FolderSheetCopy.UNDO,
+            duration = SnackbarDuration.Long
+        )
+        if (result == SnackbarResult.ActionPerformed) onUndoDelete(deleted)
+        onDeleteSnackbarDone(deleted)
     }
 }
 

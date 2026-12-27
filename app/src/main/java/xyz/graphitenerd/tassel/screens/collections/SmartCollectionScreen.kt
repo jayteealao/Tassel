@@ -8,12 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -29,7 +26,7 @@ import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.NestedTopBar
 import xyz.graphitenerd.tassel.ui.SelectionTopBar
-import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
+import xyz.graphitenerd.tassel.ui.components.DeleteSnackbar
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.components.SectionLabel
@@ -78,23 +75,12 @@ fun SmartCollectionScreen(
     )
     BackHandler(enabled = state.isSelectionMode) { onEvent(CollectionEvent.ClearSelection) }
 
-    val deleted = state.deletedBookmarks
-    // Keyed on the ids, so one deletion shows one snackbar however often the screen recomposes.
-    LaunchedEffect(deleted.map { it.id }) {
-        if (deleted.isEmpty()) return@LaunchedEffect
-        val message = if (deleted.size == 1) {
-            "Deleted “${bookmarkRowTitle(deleted.first()).text}”"
-        } else {
-            "Deleted ${deleted.size} bookmarks"
-        }
-        val result = snackbarHostState.showSnackbar(
-            message = message,
-            actionLabel = "Undo",
-            duration = SnackbarDuration.Long
-        )
-        if (result == SnackbarResult.ActionPerformed) onUndoDelete(deleted)
-        onDeleteSnackbarDone(deleted)
-    }
+    DeleteSnackbar(
+        host = snackbarHostState,
+        deleted = state.deletedBookmarks,
+        onUndoDelete = onUndoDelete,
+        onDeleteSnackbarDone = onDeleteSnackbarDone
+    )
 
     Scaffold(
         containerColor = colors.ground,
