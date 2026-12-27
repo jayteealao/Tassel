@@ -1,15 +1,10 @@
 package xyz.graphitenerd.tassel.service
 
-import android.util.Log
-import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.CollectionReference
-import com.google.firebase.firestore.DocumentChange.Type.REMOVED
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
-import com.google.firebase.firestore.toObject
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -23,8 +18,6 @@ open class StorageServiceImpl @Inject constructor(
     val firestore: FirebaseFirestore,
     val scope: CoroutineScope
 ) : StorageService {
-    private var listenerRegistration: ListenerRegistration? = null
-
     private var userId: String? = null
 
     override fun setUserId(userId: String) {
@@ -50,35 +43,6 @@ open class StorageServiceImpl @Inject constructor(
     }
     override fun isUserSet() = userId != null
 
-    override fun addListener(
-        userId: String,
-        onDocumentEvent: (Boolean, Bookmark) -> Unit,
-        onError: (Throwable) -> Unit
-    ) {
-        val query = firestore.collection(
-            APPDATA_COLLECTION
-        ).document(userId).collection("Bookmarks").orderBy("creationDate")
-
-        listenerRegistration = query.addSnapshotListener { value, error ->
-            if (error != null) {
-                onError(error)
-                return@addSnapshotListener
-            }
-
-            value?.documentChanges?.forEach {
-                val wasDocumentDeleted = it.type == REMOVED
-//                val task = it.document
-                it.document.toObject<Bookmark>()
-                val bookmark = it.document.toObject<Bookmark>()
-                onDocumentEvent(wasDocumentDeleted, bookmark)
-            }
-        }
-    }
-
-    override fun removeListener() {
-        listenerRegistration?.remove()
-    }
-
     override suspend fun syncBookmarksToFirebase(
         getLocalBookmark: suspend (Long) -> List<Bookmark>,
         onError: (Throwable) -> Unit
@@ -103,10 +67,6 @@ open class StorageServiceImpl @Inject constructor(
         onError: (Throwable) -> Unit,
         onResult: (List<Bookmark>) -> Unit
     ) {
-        bookmarksRef?.count()?.get(AggregateSource.SERVER)?.addOnSuccessListener {
-            val count = it.count.toInt()
-            Log.d("sync storage service", "count: $count")
-        }
         bookmarksRef?.orderBy(
             "creationDate",
             Query.Direction.DESCENDING

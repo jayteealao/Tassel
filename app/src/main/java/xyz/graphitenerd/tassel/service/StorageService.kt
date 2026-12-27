@@ -6,13 +6,6 @@ import xyz.graphitenerd.tassel.model.BookmarkFolder
 interface StorageService {
     fun isUserSet(): Boolean
 
-    fun addListener(
-        userId: String,
-        onDocumentEvent: (Boolean, Bookmark) -> Unit,
-        onError: (Throwable) -> Unit
-    )
-
-    fun removeListener()
     suspend fun syncBookmarksToFirebase(
         getLocalBookmark: suspend (Long) -> List<Bookmark>,
         onError: (Throwable) -> Unit
