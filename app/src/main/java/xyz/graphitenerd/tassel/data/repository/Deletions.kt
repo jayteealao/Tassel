@@ -162,7 +162,8 @@ class Deletions @Inject constructor(
             deletion.folders.asReversed().forEach {
                 if (it.folder.id !in here) folders.insertNewFolder(it.folder.back(asItWas, here))
                 here += it.folder.id
-                bookmarks.undoChanges(it.moved, compare = !asItWas)
+                // What moved up was held back until now; see [held].
+                bookmarks.undoChanges(it.moved, neverSent = true, compare = !asItWas)
                 it.subfolders.forEach { sub ->
                     folders.moveBack(sub.id, it.movedTo, it.folder.id, sub.synced)
                 }

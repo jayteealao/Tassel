@@ -110,12 +110,18 @@ data class BookmarkChange(val before: Bookmark, val after: Bookmark) {
      * When the change never got to the cloud, the row is as before, with its old time and marks: it
      * is no newer than it was. When it did, the Undo is later than that change by the smallest step,
      * so it wins over it and over nothing that another phone changed since. A row that got another
-     * change meanwhile keeps that one, and only goes back to its folder.
+     * change meanwhile keeps that one, and only goes back to its folder. So does one whose page
+     * preview filled in meanwhile, which gives no new time. That marks the row as not sent, so only
+     * [neverSent] says then that the change did not get to the cloud.
      */
-    fun undone(now: Bookmark, folders: Set<Long>): Bookmark? {
+    fun undone(now: Bookmark, folders: Set<Long>, neverSent: Boolean = false): Bookmark? {
         val folder = before.folderId.takeIf { it == null || it in folders } ?: HOME_FOLDER_ID
         val untouched = now.changedAt == after.changedAt
+        val filledIn = untouched &&
+            now.copy(folderId = after.folderId).content() != after.content()
         val back = when {
+            filledIn -> now.copy(changedAt = before.changedAt)
+
             untouched -> before.copy(
                 openWaits = now.openWaits,
                 cloudOf = now.cloudOf,
@@ -130,10 +136,11 @@ data class BookmarkChange(val before: Bookmark, val after: Bookmark) {
 
             else -> return null
         }.copy(folderId = if (before.folderId == null && folder == HOME_FOLDER_ID) null else folder)
-        val asBefore = untouched && back.content() == before.content()
+        val asBefore = untouched && folder == (before.folderId ?: HOME_FOLDER_ID)
+        val sent = now.synced || (filledIn && !neverSent)
         return when {
             back.content() == now.content() -> null
-            asBefore && !now.synced -> back
+            asBefore && !sent -> back
             else -> back.copy(changedAt = now.lastChange() + 1, synced = false)
         }
     }

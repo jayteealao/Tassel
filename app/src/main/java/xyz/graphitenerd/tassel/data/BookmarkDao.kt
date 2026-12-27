@@ -106,12 +106,17 @@ interface BookmarkDao {
 
     /** Takes [changes] back; see [BookmarkChange.undone]. With [compare], each is sent, to be compared. */
     @Transaction
-    suspend fun undoChanges(changes: List<BookmarkChange>, compare: Boolean = false) {
+    suspend fun undoChanges(
+        changes: List<BookmarkChange>,
+        neverSent: Boolean = false,
+        compare: Boolean = false
+    ) {
         val rows = getBookmarksById(changes.map { it.before.id }).associateBy { it.id }
         val folders = getFolderIds().toSet()
         addBookmarks(
-            changes.mapNotNull { change -> rows[change.before.id]?.let { change.undone(it, folders) } }
-                .map { if (compare) it.copy(openWaits = true) else it }
+            changes.mapNotNull { change ->
+                rows[change.before.id]?.let { change.undone(it, folders, neverSent) }
+            }.map { if (compare) it.copy(openWaits = true) else it }
         )
     }
 

@@ -288,6 +288,54 @@ class CloudUnchangedTest {
         assertTrue(phone.bookmark(1).synced)
     }
 
+    // The preview of the page, which can fill in between a move and its Undo
+
+    private fun Phone.fillIn() = runBlocking {
+        bookmarks.fillIn(1) { it.copy(desc = "Page text", imageUrl = "https://site.example/p.png") }
+        bookmarks.sendToCloud()
+    }
+
+    private fun assertFilledIn(title: String?) {
+        phone.connect()
+        val row = phone.bookmark(1)
+        assertEquals(listOf(work, title, "Page text"), listOf(row.folderId, row.title, row.desc))
+        val sent = cloud.bookmarks.getValue("1")
+        assertEquals(
+            listOf(work, title, "Page text"),
+            listOf(sent["folderId"], sent["title"], sent["desc"])
+        )
+    }
+
+    @Test
+    fun the_undo_of_a_move_keeps_the_preview_that_came_since() {
+        val moves = FolderMoves(phone.bookmarks, phone.folders)
+        for (sent in listOf(true, false)) {
+            cloud.offline = !sent
+            val moved = runBlocking { moves.move(listOf(1), emptyList(), inner) }!!
+            phone.settle()
+            phone.fillIn()
+            phone.settle()
+
+            runBlocking { moves.undo(moved) }
+            phone.settle()
+
+            assertFilledIn("Title")
+        }
+    }
+
+    @Test
+    fun the_undo_of_a_folder_delete_keeps_the_preview_and_is_no_newer() {
+        val changedAt = phone.bookmark(1).changedAt
+        val deletion = phone.deleteWork()
+        phone.fillIn()
+        phone.settle()
+
+        phone.undo(deletion)
+
+        assertFilledIn("Title")
+        assertEquals(changedAt, phone.bookmark(1).changedAt)
+    }
+
     private fun share(): ShareViewModel {
         val card = ShareViewModel(
             phone.bookmarks,
