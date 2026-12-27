@@ -26,6 +26,7 @@ import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 /**
  * The edit form, run as the app runs it: its transform and its loads on [Dispatchers.IO], opened
  * many times in a row. Each form must end up showing the bookmark's own folder and its edit id.
+ * One miss fails the test. After [MAX_MISSES] it opens no more forms: each miss takes 10 seconds.
  */
 @RunWith(AndroidJUnit4::class)
 class NewBookmarkFormRaceTest {
@@ -56,7 +57,9 @@ class NewBookmarkFormRaceTest {
     @Test
     fun every_edit_form_shows_the_bookmarks_own_folder() {
         val misses = mutableListOf<String>()
-        repeat(RUNS) { run ->
+        var opened = 0
+        while (opened < RUNS && misses.size < MAX_MISSES) {
+            val run = opened++
             val vm = NewBookmarkViewModel(
                 bookmarks,
                 folders,
@@ -73,10 +76,15 @@ class NewBookmarkFormRaceTest {
             }
             if (!(state.isEdit && state.folderId == 20L)) misses += "run $run: $state"
         }
-        assertEquals("forms that never showed their folder: $misses", 0, misses.size)
+        assertEquals(
+            "forms that never showed their folder, of $opened opened (at most $RUNS): $misses",
+            0,
+            misses.size
+        )
     }
 
     private companion object {
         const val RUNS = 300
+        const val MAX_MISSES = 3
     }
 }
