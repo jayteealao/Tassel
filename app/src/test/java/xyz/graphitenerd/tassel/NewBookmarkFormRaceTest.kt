@@ -3,11 +3,13 @@ package xyz.graphitenerd.tassel
 import android.content.Context
 import android.os.Looper
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -56,24 +58,27 @@ class NewBookmarkFormRaceTest {
     @Test
     fun every_edit_form_shows_the_bookmarks_own_folder() {
         val misses = mutableListOf<String>()
+        val work = BackgroundWork()
         var opened = 0
         while (opened < RUNS && misses.size < MAX_MISSES) {
             val run = opened++
             val vm = bookmarkForm(
                 bookmarks,
                 folders,
-                Dispatchers.IO,
+                work,
                 SavedStateHandle(),
                 TasselRoute.EditBookmark(7)
             )
             val deadline = System.nanoTime() + 10_000_000_000L
             var state = vm.form.value
             while (!(state.isEdit && state.folderId == 20L) && System.nanoTime() < deadline) {
-                shadowOf(Looper.getMainLooper()).idle()
-                Thread.sleep(2)
+                val done = work.isDoneAfter { shadowOf(Looper.getMainLooper()).idle() }
+                if (done) Thread.sleep(2) else work.awaitEnd(2)
                 state = vm.form.value
             }
             if (!(state.isEdit && state.folderId == 20L)) misses += "run $run: $state"
+            // A form left open hears of each change of every later one, also in the tests after this.
+            vm.viewModelScope.cancel()
         }
         assertEquals(
             "forms that never showed their folder, of $opened opened (at most $RUNS): $misses",

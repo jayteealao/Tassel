@@ -216,9 +216,12 @@ class Phone(
     // Deletes, as the screens make them
 
     val recents by lazy {
-        BookmarkViewModel(bookmarks, folders, SavedStateHandle(), cloud.work)
+        BookmarkViewModel(bookmarks, folders, SavedStateHandle(), cloud.work).also { screens += it }
     }
-    val folderScreen by lazy { FolderViewModel(bookmarks, folders, cloud.work) }
+    val folderScreen by lazy {
+        FolderViewModel(bookmarks, folders, cloud.work).also { screens += it }
+    }
+    private val screens = mutableListOf<ViewModel>()
     private var notice: DeleteNotice? = null
 
     /** Deletes the bookmarks [ids] in Recents, whose message with Undo shows from now on. */
@@ -313,6 +316,7 @@ class Phone(
 
     /** The app is closed: what runs stops, and only the database file stays. */
     fun close() {
+        (screens + account).forEach { it.viewModelScope.cancel() }
         scope.cancel()
         db.close()
     }
