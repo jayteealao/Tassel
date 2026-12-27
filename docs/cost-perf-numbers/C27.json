@@ -51,7 +51,7 @@
       "Drawn on the screen: Autofill, in the menu of a text field after a long press"
     ],
     "likelyNote": "These come from the names of the texts in the libraries and the widgets that the app uses, not from a run.",
-    "googlePlayServicesTexts": "17 of the 54 texts are messages of the Play services library about missing or old Play services. No code of the app asks for them; whether a library shows one by itself was not checked.",
+    "googlePlayServicesTexts": "16 of the 54 texts are messages of the Play services library about missing or old Play services. No code of the app asks for them; whether a library shows one by itself was not checked.",
     "datePicker": "The app has no date picker.",
     "signIn": "The texts of the app's sign-in screen are its own. The list of Google accounts was not opened; it is expected to come from Google Play services on the phone, outside the APK."
   },
