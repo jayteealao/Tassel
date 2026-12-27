@@ -160,7 +160,7 @@ class FolderMoveUndoTest {
         assertFalse(moved.isSelectionMode)
         assertEquals(listOf(9L, 9L), listOf(101L, 102L).map { repository.folderOf(it) })
 
-        vm.undoMove(moved.lastMove!!)
+        vm.undoMove(moved.lastMove)
 
         assertEquals(5L, repository.folderOf(101))
         assertEquals(7L, repository.folderOf(102))

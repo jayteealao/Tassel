@@ -273,7 +273,7 @@ private fun SearchField(
         },
         trailingIcon = when {
             showClear -> {
-                { BarIconButton(Icons.Filled.Close, "Clear search") { onClear?.invoke() } }
+                { BarIconButton(Icons.Filled.Close, "Clear search") { onClear() } }
             }
 
             onClear == null -> {
