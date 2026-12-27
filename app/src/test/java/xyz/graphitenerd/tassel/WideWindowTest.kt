@@ -2,6 +2,7 @@ package xyz.graphitenerd.tassel
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -20,9 +21,12 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -44,7 +48,9 @@ import org.junit.runner.RunWith
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoice
 import xyz.graphitenerd.tassel.data.appstate.WideNavForm
 import xyz.graphitenerd.tassel.navigation.FOLDER_ID_METADATA
+import xyz.graphitenerd.tassel.navigation.FolderPane
 import xyz.graphitenerd.tassel.navigation.FolderPaneSceneStrategy
+import xyz.graphitenerd.tassel.navigation.LocalFolderPane
 import xyz.graphitenerd.tassel.navigation.NavChrome
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.navigation.navChrome
@@ -53,6 +59,7 @@ import xyz.graphitenerd.tassel.navigation.showFolders
 import xyz.graphitenerd.tassel.navigation.showRecents
 import xyz.graphitenerd.tassel.navigation.showSettings
 import xyz.graphitenerd.tassel.screens.folders.FolderEvent
+import xyz.graphitenerd.tassel.screens.folders.FolderScreen
 import xyz.graphitenerd.tassel.screens.folders.FolderViewModel
 import xyz.graphitenerd.tassel.screens.settings.SettingsAccount
 import xyz.graphitenerd.tassel.screens.settings.SettingsContent
@@ -292,6 +299,45 @@ class WideWindowTest {
         // The entries end on the main thread, before the rule tears the window down.
         compose.runOnIdle { shown = false }
         compose.waitForIdle()
+    }
+
+    /**
+     * Shows Home in [pane], long-presses a folder and taps Select all; gives the selected folders
+     * and bookmarks.
+     */
+    private fun selectAllIn(pane: FolderPane): Pair<Set<Long>, Set<Long>> {
+        val repo = FakeRepository(sheetTreeBookmarks(), sheetTreeFolders)
+        val vm = FolderViewModel(repo, repo, UnconfinedTestDispatcher())
+        compose.setContent {
+            TasselTheme {
+                CompositionLocalProvider(LocalFolderPane provides pane) { FolderScreen(vm) }
+            }
+        }
+        compose.onNodeWithContentDescription("Programming, Empty")
+            .performTouchInput { longClick() }
+        compose.waitForIdle()
+        compose.awaitText("1 selected")
+        compose.onNodeWithContentDescription("Select all").performClick()
+        compose.waitForIdle()
+        compose.waitUntil(timeoutMillis = 5_000) { vm.selection.value.folders.size > 1 }
+        return vm.selection.value.let { it.folders to it.bookmarks }
+    }
+
+    @Test
+    fun select_all_in_the_folder_list_pane_takes_no_bookmark_that_it_does_not_show() {
+        val (folders, bookmarks) = selectAllIn(FolderPane.List(openFolderId = 2))
+
+        assertEquals(sheetTreeFolders.filter { it.parentId == 1L }.map { it.id }.toSet(), folders)
+        assertEquals(emptySet<Long>(), bookmarks)
+        compose.onNodeWithText("${folders.size} selected").assertExists()
+    }
+
+    @Test
+    fun select_all_takes_the_bookmarks_where_they_show_beside_the_folders() {
+        val (folders, bookmarks) = selectAllIn(FolderPane.Both)
+
+        assertEquals(sheetTreeFolders.filter { it.parentId == 1L }.map { it.id }.toSet(), folders)
+        assertEquals(setOf(101L, 102L, 103L), bookmarks)
     }
 
     private companion object {

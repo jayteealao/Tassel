@@ -231,20 +231,15 @@ class FolderViewModel @AssistedInject constructor(
         selectionEvents.trySend(event)
     }
 
-    fun selectAllInCurrentFolder() {
-        viewModelScope.launch(coroutineDispatcher) {
-            val currentFolders = folderRepository.getFoldersByParentId(currentFolderId)
-            val currentBookmarks = bookmarkRepository.getBookmarksByFolderId(currentFolderId)
-
-            onEvent(
-                FolderEvent.Select(
-                    currentFolders.map {
-                        it.id
-                    },
-                    currentBookmarks.map { it.id }
-                )
-            )
-        }
+    /**
+     * Selects every row of the folder on screen. The folder list pane of a wide window shows no
+     * bookmarks, so there [withBookmarks] is false and none is taken.
+     */
+    fun selectAll(withBookmarks: Boolean) {
+        val list = listState.value
+        val bookmarks = if (withBookmarks) list.bookmarks else emptyList()
+        if (list.rows.isEmpty() && bookmarks.isEmpty()) return
+        onEvent(FolderEvent.Select(list.rows.map { it.id }, bookmarks.map { it.id }))
     }
 
     /**

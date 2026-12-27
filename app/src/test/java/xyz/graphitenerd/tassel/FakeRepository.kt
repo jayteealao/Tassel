@@ -95,9 +95,6 @@ class FakeRepository(
     override fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>> =
         bookmarkState.map { list -> list.filter { it.folderId == id } }.distinctUntilChanged()
 
-    override suspend fun getBookmarksByFolderId(folderId: Long): List<Bookmark> =
-        storedBookmarks.filter { it.folderId == folderId }
-
     /** Every bookmark sent to the cloud, in order. */
     val cloudSaves = mutableListOf<Bookmark>()
 
@@ -156,7 +153,7 @@ class FakeRepository(
         val gone = folderIds.map { id ->
             val deleted = DeletedFolder(
                 getFolderById(id),
-                getBookmarksByFolderId(id).map { it.id },
+                storedBookmarks.filter { it.folderId == id }.map { it.id },
                 getFoldersByParentId(id).map { it.id }
             )
             moveBookmarks(deleted.bookmarkIds, deleted.movedTo)

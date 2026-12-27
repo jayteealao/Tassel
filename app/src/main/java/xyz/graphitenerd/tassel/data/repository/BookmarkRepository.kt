@@ -67,9 +67,6 @@ class BookmarkRepository @Inject constructor(
 
     override fun getBookmarksByFolders(id: Long) = bookmarkDao.getBookmarksByFolder(id)
 
-    override suspend fun getBookmarksByFolderId(folderId: Long) =
-        bookmarkDao.getBookmarksByFolderId(folderId)
-
     override suspend fun saveBookmark(bookmark: Bookmark) =
         bookmarkDao.saveChange(bookmark, System.currentTimeMillis())
 

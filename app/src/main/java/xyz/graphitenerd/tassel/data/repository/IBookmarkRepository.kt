@@ -62,7 +62,6 @@ interface IBookmarkRepository {
     suspend fun getBookmarkByUrl(rawUrl: String): Bookmark?
     suspend fun getBookmarksById(ids: List<Long>): List<Bookmark>
     fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>>
-    suspend fun getBookmarksByFolderId(folderId: Long): List<Bookmark>
     fun bookmarksPagingData(): Flow<PagingData<Bookmark>>
 
     /**

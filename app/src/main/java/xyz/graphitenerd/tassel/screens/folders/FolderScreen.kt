@@ -83,6 +83,7 @@ fun FolderScreen(
     val deleteNotice by VM.deleteNotice.collectAsStateWithLifecycle()
     val lastMove by VM.lastMove.collectAsStateWithLifecycle()
     val undoFallback by VM.undoFallback.collectAsStateWithLifecycle()
+    val pane = LocalFolderPane.current
 
     FolderScreenContent(
         state = listState,
@@ -100,7 +101,7 @@ fun FolderScreen(
         onNewFolder = VM::openCreateSheet,
         onAddBookmark = onAddBookmark,
         onRetry = VM::retry,
-        onSelectAll = VM::selectAllInCurrentFolder,
+        onSelectAll = { VM.selectAll(withBookmarks = pane !is FolderPane.List) },
         onDeleteSelected = VM::deleteSelectedItems,
         onMoveSelected = {
             VM.openMoveSheet(
@@ -118,7 +119,7 @@ fun FolderScreen(
         onUndoMove = VM::undoMove,
         onMoveSnackbarDone = VM::moveSnackbarDone,
         onCreatedShown = VM::clearSnackbarMessage,
-        pane = LocalFolderPane.current,
+        pane = pane,
         footer = LocalPaneFooter.current,
         onShowFolder = onShowFolder
     )

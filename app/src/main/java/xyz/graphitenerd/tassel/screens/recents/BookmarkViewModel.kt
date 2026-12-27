@@ -8,6 +8,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
@@ -137,6 +138,23 @@ class BookmarkViewModel @Inject constructor(
             searchRequest.value = if (searchOpen) SearchRequest(query, attempt) else null
         }
 
+        val search = searchScreenState(query, searchOpen, outcome)
+        // Once a search has answered, only its rows can be selected: a delete or a move never takes
+        // a row that the person does not see. Null where every bookmark shows, and until the answer
+        // is there (a restored search keeps its selection).
+        val shown = remember(search.results, searchOpen, outcome is SearchOutcome.Idle) {
+            if (searchOpen && outcome !is SearchOutcome.Idle) {
+                search.results.map { it.bookmark.id }.toSet()
+            } else {
+                null
+            }
+        }
+        val visible = if (shown == null) selected else selected intersect shown
+        val hidesSome = visible.size < selected.size
+        LaunchedEffect(shown, hidesSome) {
+            if (shown != null && hidesSome) events.send(KeepSelected(shown))
+        }
+
         LaunchedEffect(Unit) {
             for (event in events) {
                 when (event) {
@@ -158,6 +176,11 @@ class BookmarkViewModel @Inject constructor(
                         selectionMode = true
                     }
 
+                    is KeepSelected -> {
+                        selected = selected intersect event.shown
+                        if (selected.isEmpty()) selectionMode = false
+                    }
+
                     is RecentsEvent.QueryChanged -> {
                         query = event.query
                         if (event.query.isNotBlank()) searchOpen = true
@@ -177,13 +200,13 @@ class BookmarkViewModel @Inject constructor(
 
         RecentsUiState(
             recent = RecentScreenState(
-                selectedBookmarks = selected,
-                isSelectionMode = selectionMode,
+                selectedBookmarks = visible,
+                isSelectionMode = selectionMode && !(hidesSome && visible.isEmpty()),
                 deleteNotice = deleteNotice,
                 lastMove = lastMove,
                 undoFallback = undoFallback
             ),
-            search = searchScreenState(query, searchOpen, outcome)
+            search = search
         )
     }
 
@@ -192,11 +215,21 @@ class BookmarkViewModel @Inject constructor(
 
     fun onEvent(event: RecentsEvent) {
         when (event) {
-            RecentsEvent.SelectAll -> viewModelScope.launch(dispatcher) {
-                events.send(RecentsEvent.SelectIds(bookmarkRepository.getAllBookmarkIds()))
-            }
+            RecentsEvent.SelectAll -> selectAll()
 
             else -> events.trySend(event)
+        }
+    }
+
+    /** Selects all of the list on screen: the rows that Search shows, or every bookmark in Recents. */
+    private fun selectAll() {
+        val search = searchScreenState.value
+        if (!search.showSearchResults) {
+            viewModelScope.launch(dispatcher) {
+                events.send(RecentsEvent.SelectIds(bookmarkRepository.getAllBookmarkIds()))
+            }
+        } else if (search.results.isNotEmpty()) {
+            events.trySend(RecentsEvent.SelectIds(search.results.map { it.bookmark.id }))
         }
     }
 
@@ -247,6 +280,8 @@ sealed interface RecentsEvent {
     data class SelectBookmark(val id: Long, val isSelected: Boolean) : RecentsEvent
     data object ToggleSelectionMode : RecentsEvent
     data object ClearSelection : RecentsEvent
+
+    /** Selects every row of the list on screen; in Search, the results that show. */
     data object SelectAll : RecentsEvent
     data class SelectIds(val ids: List<Long>) : RecentsEvent
     data class QueryChanged(val query: String) : RecentsEvent
@@ -258,6 +293,9 @@ sealed interface RecentsEvent {
     /** Asks again after a search failed. */
     data object RetrySearch : RecentsEvent
 }
+
+/** The search shows only the bookmarks [shown]: the others are no longer selected. */
+private data class KeepSelected(val shown: Set<Long>) : RecentsEvent
 
 data class RecentsUiState(
     val recent: RecentScreenState = RecentScreenState(),
