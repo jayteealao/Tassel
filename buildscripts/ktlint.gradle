@@ -6,7 +6,6 @@ ktlint {
 
     reporters {
         reporter "plain"
-        reporter "checkstyle"
         reporter "html"
     }
     outputColorName = "RED"
