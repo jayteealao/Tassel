@@ -21,12 +21,11 @@ class ContrastTest {
 
     private class Pair(val name: String, val fg: Color, val bg: Color, val min: Double)
 
-    private class Notices(val info: Color, val warning: Color, val success: Color, val error: Color)
+    /** The approved tokens that no screen draws yet. */
+    private class Reserved(val info: Color, val warning: Color, val success: Color)
 
-    private val lightNotices =
-        with(DesignTokens.ColorsLight) { Notices(info, warning, success, error) }
-    private val darkNotices =
-        with(DesignTokens.ColorsDark) { Notices(info, warning, success, error) }
+    private val lightReserved = with(DesignTokens.ColorsLight) { Reserved(info, warning, success) }
+    private val darkReserved = with(DesignTokens.ColorsDark) { Reserved(info, warning, success) }
 
     private fun ratio(fg: Color, bg: Color): Double {
         // A translucent colour is seen over what it is drawn on.
@@ -40,7 +39,7 @@ class ContrastTest {
      * a control whose own border already reaches 3.0: neither marks a control's edge alone. The dark
      * shadow is the approved token, a soft lift on the dark ground rather than an edge.
      */
-    private fun pairs(c: TasselColors, s: ColorScheme, n: Notices): List<Pair> {
+    private fun pairs(c: TasselColors, s: ColorScheme, r: Reserved): List<Pair> {
         val list = mutableListOf<Pair>()
         fun text(name: String, fg: Color, bg: Color) = list.add(Pair(name, fg, bg, TEXT))
         fun control(name: String, fg: Color, bg: Color) = list.add(Pair(name, fg, bg, CONTROL))
@@ -58,7 +57,7 @@ class ContrastTest {
         }
         text("textOnAccent on accent", c.textOnAccent, c.accent)
         for ((bgName, bg) in grounds.take(4)) text("error on $bgName", c.error, bg)
-        text("share status on surfaceRaised", n.success, c.surfaceRaised)
+        text("success on surfaceRaised", r.success, c.surfaceRaised)
 
         text("onPrimary on primary", s.onPrimary, s.primary)
         text("onPrimaryContainer on primaryContainer", s.onPrimaryContainer, s.primaryContainer)
@@ -96,10 +95,8 @@ class ContrastTest {
             control("focus on $bgName", c.focus, bg)
             control("accent on $bgName", c.accent, bg)
         }
-        control("info on surfaceRaised", n.info, c.surfaceRaised)
-        control("warning on surfaceRaised", n.warning, c.surfaceRaised)
-        control("success on surfaceRaised", n.success, c.surfaceRaised)
-        control("error notice on surfaceRaised", n.error, c.surfaceRaised)
+        control("info on surfaceRaised", r.info, c.surfaceRaised)
+        control("warning on surfaceRaised", r.warning, c.surfaceRaised)
         return list
     }
 
@@ -110,13 +107,13 @@ class ContrastTest {
 
     @Test
     fun lightPairsAreReadable() {
-        val bad = failures("light", pairs(LightTasselColors, TasselLightColorScheme, lightNotices))
+        val bad = failures("light", pairs(LightTasselColors, TasselLightColorScheme, lightReserved))
         assertTrue("Pairs below their contrast floor:\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
     @Test
     fun darkPairsAreReadable() {
-        val bad = failures("dark", pairs(DarkTasselColors, TasselDarkColorScheme, darkNotices))
+        val bad = failures("dark", pairs(DarkTasselColors, TasselDarkColorScheme, darkReserved))
         assertTrue("Pairs below their contrast floor:\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 

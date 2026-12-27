@@ -48,11 +48,6 @@ import xyz.graphitenerd.tassel.service.StorageServiceImpl
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 
-/**
- * Example local unit test, which will execute on the development machine (host).
- *
- * See [testing documentation](http://d.android.com/tools/testing).
- */
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)
 @Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
@@ -137,23 +132,25 @@ class NewBookmarkViewModelTest {
     }
 
     /**
-     * The form once [ready] holds. A stored bookmark is read on the database's own thread, so the
-     * form fills in a moment after [NewBookmarkViewModel.loadBookmark] returns. On a busy machine
-     * that moment can be seconds, so the wait is long, and a form that never gets ready fails here
-     * as a timeout instead of as a wrong value in the test's own assertions.
+     * What [read] gives once [ready] holds. A stored bookmark is read on the database's own thread,
+     * so the form fills in a moment after [NewBookmarkViewModel.loadBookmark] returns. On a busy
+     * machine that moment can be seconds, so the wait is long, and a form that never gets ready
+     * fails here as a timeout instead of as a wrong value in the test's own assertions.
      */
-    private fun formWhen(ready: (BookmarkFormState) -> Boolean): BookmarkFormState? {
+    private fun <T> awaitReady(read: () -> T, ready: (T) -> Boolean): T {
         val deadline = System.nanoTime() + 30_000_000_000L
-        var state = form()
-        while (state != null && !ready(state)) {
+        while (true) {
+            form()
+            val state = read()
+            if (ready(state)) return state
             check(System.nanoTime() < deadline) { "The form did not get ready in 30 s: $state" }
             Thread.sleep(5)
-            state = form()
         }
-        return state
     }
 
-    private fun formFolder() = form()
+    /** The form once [ready] holds. */
+    private fun formWhen(ready: (BookmarkFormState) -> Boolean): BookmarkFormState? =
+        awaitReady({ viewModel?.form?.value }) { it == null || ready(it) }
 
     @Test
     fun startNew_in_a_folder_saves_there() = runTest {
@@ -163,7 +160,7 @@ class NewBookmarkViewModelTest {
         vm.startNew(20)
         formWhen { it.folderId == 20L }
 
-        assertEquals(20L, formFolder()?.folderId)
+        assertEquals(20L, form()?.folderId)
         assertEquals("Work", vm.form.value.folderLabel)
     }
 
@@ -178,7 +175,7 @@ class NewBookmarkViewModelTest {
         vm.startNew(1)
         formWhen { it.folderLabel != "Work" }
 
-        assertEquals(1L, formFolder()?.folderId)
+        assertEquals(1L, form()?.folderId)
         assertEquals("Home", vm.form.value.folderLabel)
     }
 
@@ -186,7 +183,7 @@ class NewBookmarkViewModelTest {
     fun startNew_with_a_missing_folder_saves_at_home() = runTest {
         viewModel!!.startNew(999)
 
-        assertEquals(1L, formFolder()?.folderId)
+        assertEquals(1L, form()?.folderId)
     }
 
     @Test
@@ -215,7 +212,7 @@ class NewBookmarkViewModelTest {
         vm.confirmChoose()
         formWhen { it.folderId == rust.id }
 
-        assertEquals(rust.id, formFolder()?.folderId)
+        assertEquals(rust.id, form()?.folderId)
         assertFalse(vm.folderSheet.state.value.visible)
     }
 
@@ -250,8 +247,8 @@ class NewBookmarkViewModelTest {
         // The folder's name is read after the bookmark, so wait for both.
         formWhen { it.isEdit && it.folderLabel == "Work" }
 
-        assertEquals(20L, formFolder()?.folderId)
-        assertEquals("Work", formFolder()?.folderLabel)
+        assertEquals(20L, form()?.folderId)
+        assertEquals("Work", form()?.folderLabel)
     }
 
     @Test
@@ -263,8 +260,8 @@ class NewBookmarkViewModelTest {
         viewModel!!.loadBookmark(stray.id)
         formWhen { it.isEdit }
 
-        assertEquals(1L, formFolder()?.folderId)
-        assertEquals("Home", formFolder()?.folderLabel)
+        assertEquals(1L, form()?.folderId)
+        assertEquals("Home", form()?.folderLabel)
     }
 
     /** A form opened on the Edit route of [id], as the navigation opens it. */
@@ -279,12 +276,7 @@ class NewBookmarkViewModelTest {
     /** Saves the form and waits until the save finished or failed. */
     private fun save(vm: NewBookmarkViewModel) {
         vm.saveBookmarkForm()
-        val deadline = System.nanoTime() + 30_000_000_000L
-        do {
-            form()
-            if (!vm.uiState.value.isSaving) break
-            Thread.sleep(5)
-        } while (System.nanoTime() < deadline)
+        awaitReady({ vm.uiState.value }) { !it.isSaving }
     }
 
     @Test
@@ -375,11 +367,7 @@ class NewBookmarkViewModelTest {
     fun anEditOfABookmarkThatIsGoneSaysSoAndDoesNotCrash() = runTest {
         val vm = editForm(404L)
 
-        val deadline = System.nanoTime() + 30_000_000_000L
-        while (vm.uiState.value.saveError == null && System.nanoTime() < deadline) {
-            form()
-            Thread.sleep(5)
-        }
+        awaitReady({ vm.uiState.value }) { it.saveError != null }
 
         assertEquals(BOOKMARK_GONE, vm.uiState.value.saveError)
         assertFalse(form()!!.canSave)

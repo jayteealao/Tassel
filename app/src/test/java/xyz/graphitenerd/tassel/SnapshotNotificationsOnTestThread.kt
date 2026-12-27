@@ -17,13 +17,11 @@ import org.robolectric.pluginapi.TestEnvironmentLifecyclePlugin
  *
  * The appstate transform library has a process-wide notifier, started by the first transform that
  * runs and kept on that transform's dispatcher. A moment after each write to global snapshot state
- * it calls `Snapshot.sendApplyNotifications()` there. MainApplication's state sync runs a transform
- * on Dispatchers.IO in every test, so that call came from a background thread at a time set by the
- * scheduler. It could take the test thread's pending writes and tell the observers about them on
- * its own thread while the test went on: the test's own `sendApplyNotifications()`, or the Compose
- * rule's idle check, found nothing pending and returned before the recomposer had heard of the
- * change. Which write was missed depended on how busy the machine was, and each loaded CI run
- * failed a different test.
+ * it calls `Snapshot.sendApplyNotifications()` there. If the first transform of a process ran on a
+ * background dispatcher, that call could take the test thread's pending writes and tell the
+ * observers about them on its own thread while the test went on: the test's own
+ * `sendApplyNotifications()`, or the Compose rule's idle check, would find nothing pending and
+ * return before the recomposer had heard of the change.
  *
  * Before each test's application starts, this plugin runs one transform on [MainLooperDispatcher]
  * and stops it. The notifier keeps that dispatcher for the rest of the process, so it now runs on

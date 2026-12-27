@@ -32,7 +32,6 @@ import xyz.graphitenerd.tassel.service.StorageServiceImpl
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)
 @Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
-// @RunWith(RobolectricTestRunner::class)
 open class BookmarkViewModelTest {
 
     @get:Rule
@@ -76,11 +75,9 @@ open class BookmarkViewModelTest {
             folderRepository = folderRepository,
             storageService = storageService,
             accountService = accountService
-//            coroutineDispatcher = testDispatcher
         )
 
         runTest {
-//            launch(Dispatchers.IO) {
             db.folderDao().insertFolder(
                 BookmarkFolder(
                     id = 1,
@@ -91,12 +88,6 @@ open class BookmarkViewModelTest {
             folders.forEach {
                 db.folderDao().insertFolder(it)
             }
-//            }
-//            advanceUntilIdle()
-//            bookmarks.forEach {
-// //                this.launch(Dispatchers.IO) {
-//                    bookmarkDao.insertBookmark(it)
-//                }
             advanceUntilIdle()
         }
     }

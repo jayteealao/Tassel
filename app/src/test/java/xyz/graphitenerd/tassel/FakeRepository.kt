@@ -16,12 +16,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import kotlinx.serialization.KSerializer
-import kotlinx.serialization.descriptors.PrimitiveKind
-import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
 import xyz.graphitenerd.tassel.data.BookmarkId
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
@@ -277,21 +271,6 @@ private val loaded = LoadStates(
     prepend = LoadState.NotLoading(endOfPaginationReached = true),
     append = LoadState.NotLoading(endOfPaginationReached = true)
 )
-
-object BoolAsStringSerializer : KSerializer<Boolean> {
-    override val descriptor: SerialDescriptor =
-        PrimitiveSerialDescriptor("synced", PrimitiveKind.STRING)
-
-    override fun deserialize(decoder: Decoder): Boolean {
-        val string = decoder.decodeString()
-        return if (string.toInt() == 1) true else false
-    }
-
-    override fun serialize(encoder: Encoder, value: Boolean) {
-        val string = if (value) 1 else 0
-        encoder.encodeString(string.toString())
-    }
-}
 
 val bookmarks = listOf(
     Bookmark(
