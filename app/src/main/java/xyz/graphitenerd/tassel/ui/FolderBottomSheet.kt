@@ -73,20 +73,15 @@ import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * The folder sheet: one modal sheet that moves bookmarks, chooses where a bookmark is saved, and
- * creates folders. [state] says which job and what to show; the callbacks report what the person
- * did. It shows while [FolderSheetUiState.visible] is true and slides away when it turns false.
+ * creates folders. [state] says which job and what to show; [events] and [onConfirm] report
+ * what the person did. It shows while [FolderSheetUiState.visible] is true and slides away when it
+ * turns false.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FolderBottomSheet(
     state: FolderSheetUiState,
-    onDismiss: () -> Unit,
-    onBrowse: (Long) -> Unit,
-    onPick: (Long) -> Unit,
-    onStartCreate: () -> Unit,
-    onNameChange: (String) -> Unit,
-    onSubmitCreate: () -> Unit,
-    onCancelCreate: () -> Unit,
+    events: FolderSheetEvents,
     onConfirm: () -> Unit
 ) {
     val sheetState = rememberBottomSheetState(
@@ -107,10 +102,10 @@ fun FolderBottomSheet(
 
     val colors = tasselColors()
     val close: () -> Unit = {
-        scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
+        scope.launch { sheetState.hide() }.invokeOnCompletion { events.onDismiss() }
     }
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = events.onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(
             topStart = DesignTokens.Radius.radiusLg,
@@ -132,35 +127,15 @@ fun FolderBottomSheet(
             state = state,
             colors = colors,
             onClose = close,
-            onBrowse = onBrowse,
-            onPick = onPick,
-            onStartCreate = onStartCreate,
-            onNameChange = onNameChange,
-            onSubmitCreate = onSubmitCreate,
-            onCancelCreate = onCancelCreate,
+            onBrowse = events.onBrowse,
+            onPick = events.onPick,
+            onStartCreate = events.onStartCreate,
+            onNameChange = events.onNameChange,
+            onSubmitCreate = events.onSubmitCreate,
+            onCancelCreate = events.onCancelCreate,
             onConfirm = onConfirm
         )
     }
-}
-
-/** The folder sheet with its events in one [events] bundle; [onConfirm] is the screen's. */
-@Composable
-fun FolderBottomSheet(
-    state: FolderSheetUiState,
-    events: FolderSheetEvents,
-    onConfirm: () -> Unit
-) {
-    FolderBottomSheet(
-        state = state,
-        onDismiss = events.onDismiss,
-        onBrowse = events.onBrowse,
-        onPick = events.onPick,
-        onStartCreate = events.onStartCreate,
-        onNameChange = events.onNameChange,
-        onSubmitCreate = events.onSubmitCreate,
-        onCancelCreate = events.onCancelCreate,
-        onConfirm = onConfirm
-    )
 }
 
 /** The inside of the folder sheet, without the sheet itself, so tests and previews can draw it. */
