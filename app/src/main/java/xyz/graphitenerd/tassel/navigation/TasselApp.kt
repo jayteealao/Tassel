@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -53,37 +54,13 @@ fun TasselApp(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val colors = tasselColors()
-    ModalNavigationDrawer(
+    TasselDrawer(
         drawerState = drawerState,
-        gesturesEnabled = true,
-        scrimColor = colors.scrim,
-        drawerContent = {
-            // The whole sheet, under the system bars too, is one flat raised surface.
-            ModalDrawerSheet(
-                drawerState = drawerState,
-                drawerShape = RoundedCornerShape(
-                    topEnd = DesignTokens.Radius.radiusLg,
-                    bottomEnd = DesignTokens.Radius.radiusLg
-                ),
-                drawerContainerColor = colors.surfaceRaised,
-                drawerContentColor = colors.text,
-                drawerTonalElevation = 0.dp,
-                windowInsets = WindowInsets.safeDrawing.only(
-                    WindowInsetsSides.Vertical + WindowInsetsSides.Start
-                )
-            ) {
-                NavDrawerContent(
-                    signedIn = signedIn,
-                    onSettingsClick = backStack::showSettings,
-                    onSignOutClick = {
-                        onSignOut()
-                        backStack.add(TasselRoute.Login)
-                    },
-                    onCloseDrawer = {
-                        scope.launch { drawerState.close() }
-                    }
-                )
-            }
+        signedIn = signedIn,
+        onSettingsClick = backStack::showSettings,
+        onSignOutClick = {
+            onSignOut()
+            backStack.add(TasselRoute.Login)
         }
     ) {
         // The frame paints the ground behind the system bars and keeps the content
@@ -150,4 +127,48 @@ fun TasselApp(
             }
         }
     }
+}
+
+/** The menu of the app in its drawer, over [content]. */
+@Composable
+internal fun TasselDrawer(
+    drawerState: DrawerState,
+    signedIn: Boolean,
+    onSettingsClick: () -> Unit,
+    onSignOutClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    val colors = tasselColors()
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = true,
+        scrimColor = colors.scrim,
+        drawerContent = {
+            // The whole sheet, under the system bars too, is one flat raised surface.
+            ModalDrawerSheet(
+                drawerState = drawerState,
+                drawerShape = RoundedCornerShape(
+                    topEnd = DesignTokens.Radius.radiusLg,
+                    bottomEnd = DesignTokens.Radius.radiusLg
+                ),
+                drawerContainerColor = colors.surfaceRaised,
+                drawerContentColor = colors.text,
+                drawerTonalElevation = 0.dp,
+                windowInsets = WindowInsets.safeDrawing.only(
+                    WindowInsetsSides.Vertical + WindowInsetsSides.Start
+                )
+            ) {
+                NavDrawerContent(
+                    signedIn = signedIn,
+                    onSettingsClick = onSettingsClick,
+                    onSignOutClick = onSignOutClick,
+                    onCloseDrawer = {
+                        scope.launch { drawerState.close() }
+                    }
+                )
+            }
+        },
+        content = content
+    )
 }

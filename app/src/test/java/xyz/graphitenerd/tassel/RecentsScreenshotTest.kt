@@ -4,15 +4,11 @@ import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -27,12 +23,11 @@ import org.robolectric.annotation.GraphicsMode
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
+import xyz.graphitenerd.tassel.navigation.TasselDrawer
 import xyz.graphitenerd.tassel.screens.recents.RecentScreen
 import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
 import xyz.graphitenerd.tassel.ui.BottomNavButton
-import xyz.graphitenerd.tassel.ui.NavDrawerContent
 import xyz.graphitenerd.tassel.ui.ToggleButtonState
-import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
@@ -76,28 +71,11 @@ class RecentsScreenshotTest {
 
     @Composable
     private fun Drawer() {
-        val colors = tasselColors()
-        ModalNavigationDrawer(
+        TasselDrawer(
             drawerState = rememberDrawerState(DrawerValue.Open),
-            scrimColor = colors.scrim,
-            drawerContent = {
-                ModalDrawerSheet(
-                    drawerShape = RoundedCornerShape(
-                        topEnd = DesignTokens.Radius.radiusLg,
-                        bottomEnd = DesignTokens.Radius.radiusLg
-                    ),
-                    drawerContainerColor = colors.surfaceRaised,
-                    drawerContentColor = colors.text,
-                    drawerTonalElevation = 0.dp
-                ) {
-                    NavDrawerContent(
-                        signedIn = true,
-                        onSettingsClick = {},
-                        onSignOutClick = {},
-                        onCloseDrawer = {}
-                    )
-                }
-            }
+            signedIn = true,
+            onSettingsClick = {},
+            onSignOutClick = {}
         ) {
             Frame(full)
         }
