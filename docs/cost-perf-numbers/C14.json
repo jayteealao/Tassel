@@ -1,0 +1,88 @@
+{
+  "id": "C14",
+  "title": "Delete and restore a selection in a folder in one go",
+  "date": "2026-12-27",
+  "how": {
+    "machine": "a PC, in the JVM (Robolectric, SQLite 3.32.2), not a phone",
+    "data": "200 of 1,000 made-up bookmarks, signed out",
+    "run": "one temporary probe in :app:testDebugUnitTest, the same for before and after; a warm-up round, then five; every number is a median of the five",
+    "screen": "the selection of a folder, FolderViewModel.deleteSelectedItems and undoDelete",
+    "transactions": "BEGIN statements that reached SQLite, nested ones and those of the database library included; after the change the work itself is in one outer transaction",
+    "reads": "SELECT statements, those of the database library included",
+    "writes": "INSERT, UPDATE and DELETE statements",
+    "ms": "from the tap until all work of the screen and the app is done"
+  },
+  "builds": {
+    "before": "commit 7cbde81, which has the index on the id (C01) already",
+    "after": "the commit before this file"
+  },
+  "actions": [
+    {
+      "action": "delete",
+      "before": {
+        "transactions": 243,
+        "reads": 293,
+        "writes": 233,
+        "medianMs": 119.0,
+        "allMs": [
+          119.0,
+          125.6,
+          112.3,
+          84.3,
+          120.3
+        ]
+      },
+      "after": {
+        "transactions": 4,
+        "reads": 2,
+        "writes": 2,
+        "medianMs": 4.2,
+        "allMs": [
+          4.2,
+          4.6,
+          3.9,
+          4.2,
+          5.0
+        ]
+      }
+    },
+    {
+      "action": "undo",
+      "before": {
+        "transactions": 384,
+        "reads": 707,
+        "writes": 380,
+        "medianMs": 213.5,
+        "allMs": [
+          210.1,
+          221.5,
+          256.0,
+          213.5,
+          170.8
+        ]
+      },
+      "after": {
+        "transactions": 3,
+        "reads": 2,
+        "writes": 201,
+        "medianMs": 5.1,
+        "allMs": [
+          7.7,
+          4.8,
+          3.6,
+          5.1,
+          10.2
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "After the change a delete also stores, in the same step, what the cloud still has to delete.",
+    "An Undo writes each bookmark with a statement of its own, all in one transaction, so it brings back all or nothing."
+  ],
+  "keptBy": "CloudDeleteTest.a_large_delete_and_its_undo_are_one_step_each",
+  "notMeasured": [
+    "time on a phone",
+    "the requests to the cloud"
+  ]
+}
