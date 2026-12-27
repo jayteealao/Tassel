@@ -115,6 +115,13 @@ android {
         }
     }
 
+    // No code uses the local, git-ignored file Bookmarks.json, so no APK carries it. This setting
+    // replaces the built-in list of the Android Gradle Plugin, so that list (from 9.5.3) comes first.
+    androidResources {
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~" +
+            ":!Bookmarks.json"
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
