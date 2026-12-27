@@ -24,6 +24,28 @@ import xyz.graphitenerd.tassel.ui.foldersheet.folderRows
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
+/** The first six rows of Home, and of the collection "This week". */
+val firstRows = listOf(
+    Bookmark(
+        id = 1,
+        rawUrl = "https://ardia.dev/",
+        title = "Ardia · a free Arc alternative for Mac, built on Chromium"
+    ),
+    Bookmark(
+        id = 2,
+        rawUrl = "https://pub.dev/packages/motor",
+        title = "motor 2.0.0-dev.0 | Flutter package"
+    ),
+    Bookmark(id = 3, rawUrl = "https://ui.effect.website/", title = "Introducing Effect UI"),
+    Bookmark(
+        id = 4,
+        rawUrl = "https://kevinkern.dev/agentic-coding",
+        title = "Agentic coding meta and tier list | Kevin Kern"
+    ),
+    Bookmark(id = 5, rawUrl = "https://d2l.ai/", title = "Dive into Deep Learning"),
+    Bookmark(id = 6, rawUrl = "https://anoma.ly/hex", title = "Hex: local voice dictation")
+)
+
 /**
  * Folders as the person sees it, against the goldens: Home in both themes, a deep folder with long
  * names and titles, an empty folder, and the first load.
@@ -48,26 +70,7 @@ class FolderScreenshotTest {
     )
 
     /** The first six bookmarks of Home, then the rest of its 564 below the fold. */
-    private val homeBookmarks = listOf(
-        Bookmark(
-            id = 1,
-            rawUrl = "https://ardia.dev/",
-            title = "Ardia · a free Arc alternative for Mac, built on Chromium"
-        ),
-        Bookmark(
-            id = 2,
-            rawUrl = "https://pub.dev/packages/motor",
-            title = "motor 2.0.0-dev.0 | Flutter package"
-        ),
-        Bookmark(id = 3, rawUrl = "https://ui.effect.website/", title = "Introducing Effect UI"),
-        Bookmark(
-            id = 4,
-            rawUrl = "https://kevinkern.dev/agentic-coding",
-            title = "Agentic coding meta and tier list | Kevin Kern"
-        ),
-        Bookmark(id = 5, rawUrl = "https://d2l.ai/", title = "Dive into Deep Learning"),
-        Bookmark(id = 6, rawUrl = "https://anoma.ly/hex", title = "Hex: local voice dictation")
-    ) + filler(from = 7, count = 558)
+    private val homeBookmarks = firstRows + filler(from = 7, count = 558)
 
     /** Articles, under Home / Programming / Rust: seven folders, one with a long name. */
     private val articlesPath = listOf(

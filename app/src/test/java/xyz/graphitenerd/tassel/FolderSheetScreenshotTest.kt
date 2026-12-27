@@ -12,10 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import xyz.graphitenerd.tassel.ui.FolderSheetContent
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
-import xyz.graphitenerd.tassel.ui.foldersheet.FolderRowUi
-import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
@@ -32,29 +29,7 @@ class FolderSheetScreenshotTest {
         mode = FolderSheetMode.Move(3, "Home"),
         folderId = 4,
         path = listOf(FolderCrumb(1, "Home"), FolderCrumb(4, "Programming")),
-        rows = listOf(
-            FolderRowUi(
-                id = 7,
-                label = "Kotlin",
-                untitled = false,
-                countLine = "Empty",
-                hasSubfolders = false
-            ),
-            FolderRowUi(
-                id = 8,
-                label = "Rust",
-                untitled = false,
-                countLine = "2 bookmarks · 1 folder",
-                hasSubfolders = true
-            ),
-            FolderRowUi(
-                id = 9,
-                label = FolderSheetCopy.UNTITLED,
-                untitled = true,
-                countLine = "Empty",
-                hasSubfolders = false
-            )
-        ),
+        rows = sheetRows,
         pickedId = 8
     )
 
@@ -62,17 +37,7 @@ class FolderSheetScreenshotTest {
     @Composable
     private fun Sheet() {
         Box(Modifier.background(tasselColors().surfaceRaised)) {
-            FolderSheetContent(
-                state = state,
-                onClose = {},
-                onBrowse = {},
-                onPick = {},
-                onStartCreate = {},
-                onNameChange = {},
-                onSubmitCreate = {},
-                onCancelCreate = {},
-                onConfirm = {}
-            )
+            StillFolderSheet(state)
         }
     }
 

@@ -1,5 +1,6 @@
 package xyz.graphitenerd.tassel
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -39,6 +40,47 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
 
+/** Three folders inside Programming: an empty one, one with a subfolder and one with no name. */
+val sheetRows = listOf(
+    FolderRowUi(
+        id = 7,
+        label = "Kotlin",
+        untitled = false,
+        countLine = "Empty",
+        hasSubfolders = false
+    ),
+    FolderRowUi(
+        id = 8,
+        label = "Rust",
+        untitled = false,
+        countLine = "2 bookmarks · 1 folder",
+        hasSubfolders = true
+    ),
+    FolderRowUi(
+        id = 9,
+        label = FolderSheetCopy.UNTITLED,
+        untitled = true,
+        countLine = "Empty",
+        hasSubfolders = false
+    )
+)
+
+/** The content of the folder sheet showing [state]; its buttons do nothing. */
+@Composable
+fun StillFolderSheet(state: FolderSheetUiState) {
+    FolderSheetContent(
+        state = state,
+        onClose = {},
+        onBrowse = {},
+        onPick = {},
+        onStartCreate = {},
+        onNameChange = {},
+        onSubmitCreate = {},
+        onCancelCreate = {},
+        onConfirm = {}
+    )
+}
+
 @RunWith(AndroidJUnit4::class)
 class FolderBottomSheetTest {
 
@@ -48,36 +90,12 @@ class FolderBottomSheetTest {
     private val home = FolderCrumb(1, "Home")
     private val programming = FolderCrumb(4, "Programming")
 
-    private val rows = listOf(
-        FolderRowUi(
-            id = 7,
-            label = "Kotlin",
-            untitled = false,
-            countLine = "Empty",
-            hasSubfolders = false
-        ),
-        FolderRowUi(
-            id = 8,
-            label = "Rust",
-            untitled = false,
-            countLine = "2 bookmarks · 1 folder",
-            hasSubfolders = true
-        ),
-        FolderRowUi(
-            id = 9,
-            label = FolderSheetCopy.UNTITLED,
-            untitled = true,
-            countLine = "Empty",
-            hasSubfolders = false
-        )
-    )
-
     private fun browse(mode: FolderSheetMode, pickedId: Long? = null) = FolderSheetUiState(
         visible = true,
         mode = mode,
         folderId = 4,
         path = listOf(home, programming),
-        rows = rows,
+        rows = sheetRows,
         pickedId = pickedId
     )
 
@@ -85,17 +103,7 @@ class FolderBottomSheetTest {
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                FolderSheetContent(
-                    state = state,
-                    onClose = {},
-                    onBrowse = {},
-                    onPick = {},
-                    onStartCreate = {},
-                    onNameChange = {},
-                    onSubmitCreate = {},
-                    onCancelCreate = {},
-                    onConfirm = {}
-                )
+                StillFolderSheet(state)
             }
         }
     }
