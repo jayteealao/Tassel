@@ -261,10 +261,6 @@ class BookmarkViewModel @Inject constructor(
                 emptyList()
             )
 
-    fun toggleReadStatus(bookmark: Bookmark) {
-        bookmarkRepository.updateReadStatus(bookmark.rawUrl, !bookmark.isRead)
-    }
-
     fun toggleFavoriteStatus(bookmark: Bookmark) {
         bookmarkRepository.updateFavoriteStatus(bookmark.rawUrl, !bookmark.isFavorite)
     }

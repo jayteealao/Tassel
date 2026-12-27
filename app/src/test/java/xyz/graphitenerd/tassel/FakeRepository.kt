@@ -66,7 +66,7 @@ class FakeRepository(
         bookmarkState.update { list -> list.map { if (it.rawUrl == url) change(it) else it } }
     }
 
-    override fun getAllBookmarks(): Flow<List<Bookmark>> = bookmarkState
+    fun getAllBookmarks(): Flow<List<Bookmark>> = bookmarkState
 
     override suspend fun getAllBookmarkIds(): List<Long> = storedBookmarks.map { it.id }
 
@@ -84,8 +84,6 @@ class FakeRepository(
         )
     }
 
-    override fun countBookmarks(): Flow<Int> = bookmarkState.map { it.size }.distinctUntilChanged()
-
     override suspend fun addBookmark(bookmark: Bookmark): Long {
         bookmarkState.update { list -> list.filterNot { it.rawUrl == bookmark.rawUrl } + bookmark }
         return bookmark.id
@@ -94,9 +92,6 @@ class FakeRepository(
     override suspend fun addBookmarks(bookmarks: List<Bookmark>) {
         bookmarks.forEach { addBookmark(it) }
     }
-
-    override fun getRecentBookmarks(): Flow<List<Bookmark>> =
-        bookmarkState.map { list -> list.sortedByDescending { it.creationDate }.take(20) }
 
     override suspend fun getBookmarkById(id: Long): Bookmark = storedBookmarks.first { it.id == id }
 
@@ -192,10 +187,6 @@ class FakeRepository(
     override fun getSmartCollectionsWithCounts(): Flow<List<SmartCollectionWithCount>> =
         flowOf(emptyList())
 
-    override fun updateReadStatus(url: String, isRead: Boolean) {
-        updateBookmarksByUrl(url) { it.copy(isRead = isRead) }
-    }
-
     override fun updateFavoriteStatus(url: String, isFavorite: Boolean) {
         updateBookmarksByUrl(url) { it.copy(isFavorite = isFavorite) }
     }
@@ -239,16 +230,8 @@ class FakeRepository(
         folderState.update { list -> list.filterNot { it.id == folderId } }
     }
 
-    override suspend fun getFolderSummaries(parentId: Long): List<FolderSummary> =
-        summaries(storedFolders, storedBookmarks, parentId)
-
     override fun observeFolder(id: Long): Flow<BookmarkFolder?> =
         folderState.map { list -> list.firstOrNull { it.id == id } }.distinctUntilChanged()
-
-    override fun observeChildFolders(parentId: Long): Flow<List<BookmarkFolder>> =
-        folderState.map { list ->
-            list.filter { it.parentId == parentId }.sortedBy { it.name.lowercase() }
-        }.distinctUntilChanged()
 
     override fun observeFolderSummaries(parentId: Long): Flow<List<FolderSummary>> = flow {
         if (failFolderList) error("folder list failed")

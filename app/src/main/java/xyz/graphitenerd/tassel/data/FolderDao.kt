@@ -18,9 +18,6 @@ interface FolderDao {
     @Insert
     suspend fun insertNewFolder(folder: BookmarkFolder): Long
 
-    @Query(FOLDER_SUMMARIES)
-    suspend fun getFolderSummaries(parentId: Long): List<FolderSummary>
-
     /** The subfolders of [parentId] with their counts, again each time a folder or bookmark changes. */
     @Query(FOLDER_SUMMARIES)
     fun observeFolderSummaries(parentId: Long): Flow<List<FolderSummary>>
@@ -36,10 +33,6 @@ interface FolderDao {
 
     @Query("SELECT * FROM bookmark_folder WHERE parentId = :id")
     suspend fun getFolderChildren(id: Long?): List<BookmarkFolder>
-
-    /** The subfolders of [parentId] sorted by name, again each time a folder changes. */
-    @Query("SELECT * FROM bookmark_folder WHERE parentId = :parentId ORDER BY name COLLATE NOCASE")
-    fun observeChildFolders(parentId: Long): Flow<List<BookmarkFolder>>
 
     @Query("SELECT * FROM bookmark_folder WHERE id = :id")
     suspend fun getFolderById(id: Long): BookmarkFolder

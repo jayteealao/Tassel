@@ -31,21 +31,15 @@ class BookmarkRepository @Inject constructor(
     private val scope: CoroutineScope
 ) : IBookmarkRepository {
 
-    override fun getAllBookmarks(): Flow<List<Bookmark>> = bookmarkDao.getAllBookmarks()
-
     override suspend fun getAllBookmarkIds(): List<Long> = bookmarkDao.getAllBookmarkIds()
 
     override fun observeSearch(query: String, limit: Int): Flow<List<Bookmark>> =
         bookmarkDao.observeSearch("%" + escapeLike(query.trim()) + "%", limit)
 
-    override fun countBookmarks() = bookmarkDao.countBookmarks()
-
     override suspend fun addBookmark(bookmark: Bookmark) = bookmarkDao.addBookmark(bookmark)
 
     override suspend fun addBookmarks(bookmarks: List<Bookmark>) =
         bookmarkDao.addBookmarks(bookmarks)
-
-    override fun getRecentBookmarks() = bookmarkDao.getRecentBookmarks()
 
     override suspend fun getBookmarkById(id: Long) = bookmarkDao.getBookmarkById(id)
 
@@ -53,8 +47,6 @@ class BookmarkRepository @Inject constructor(
         bookmarkDao.getBookmarkByUrl(rawUrl)
 
     override suspend fun getBookmarksById(ids: List<Long>) = bookmarkDao.getBookmarksById(ids)
-
-//    fun deleteBookmarkById(id: Long) = bookmarkDao.deleteBookmarkById(id)
 
     override suspend fun getLastSavedBookmark(time: Long) = bookmarkDao.getLastSavedBookmark(time)
 
@@ -71,7 +63,6 @@ class BookmarkRepository @Inject constructor(
 
     init {
         if (accountService.hasUser() and !storageService.isUserSet()) {
-//            Log.d("foldervm", "user will be set")
             storageService.setUserId(accountService.getUserId())
         }
     }
@@ -108,9 +99,7 @@ class BookmarkRepository @Inject constructor(
 
     override suspend fun syncUnsyncedBookmarks() {
         delay(1000)
-//        Log.d("sync-unsynced", "syncing")
         bookmarkDao.getUnsyncedBookmarks().forEach {
-//            Log.d("sync-unsynced", "$it")
             scope.launch {
                 saveBookmarkToCloud(it)
             }
@@ -228,12 +217,6 @@ class BookmarkRepository @Inject constructor(
             collections.mapIndexed { index, collection ->
                 SmartCollectionWithCount(collection, counts[index])
             }
-        }
-    }
-
-    override fun updateReadStatus(url: String, isRead: Boolean) {
-        scope.launch(Dispatchers.IO) {
-            bookmarkDao.updateReadStatus(url, isRead)
         }
     }
 

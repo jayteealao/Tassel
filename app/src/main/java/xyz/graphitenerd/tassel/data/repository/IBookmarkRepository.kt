@@ -8,7 +8,6 @@ import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 
 interface IBookmarkRepository {
-    fun getAllBookmarks(): Flow<List<Bookmark>>
     suspend fun getAllBookmarkIds(): List<Long>
 
     /**
@@ -18,9 +17,7 @@ interface IBookmarkRepository {
      * [limit] bookmarks come back, so a broad query never loads the whole table.
      */
     fun observeSearch(query: String, limit: Int = SEARCH_RESULT_LIMIT): Flow<List<Bookmark>>
-    fun countBookmarks(): Flow<Int>
     suspend fun addBookmark(bookmark: Bookmark): Long
-    fun getRecentBookmarks(): Flow<List<Bookmark>>
     suspend fun getBookmarkById(id: Long): Bookmark
 
     /** The bookmark stored under the link [rawUrl], or null when there is none. */
@@ -53,7 +50,6 @@ interface IBookmarkRepository {
     fun getSmartCollectionBookmarks(collection: SmartCollection): Flow<PagingData<Bookmark>>
     fun getSmartCollectionCount(collection: SmartCollection): Flow<Int>
     fun getSmartCollectionsWithCounts(): Flow<List<SmartCollectionWithCount>>
-    fun updateReadStatus(url: String, isRead: Boolean)
     fun updateFavoriteStatus(url: String, isFavorite: Boolean)
     fun incrementOpenCount(url: String, timestamp: Long = System.currentTimeMillis())
 }

@@ -101,13 +101,7 @@ class FolderRepository @Inject constructor(
         folderDao.deleteFolder(folder)
     }
 
-    override suspend fun getFolderSummaries(parentId: Long): List<FolderSummary> =
-        folderDao.getFolderSummaries(parentId)
-
     override fun observeFolder(id: Long): Flow<BookmarkFolder?> = folderDao.observeFolder(id)
-
-    override fun observeChildFolders(parentId: Long): Flow<List<BookmarkFolder>> =
-        folderDao.observeChildFolders(parentId)
 
     override fun observeFolderSummaries(parentId: Long): Flow<List<FolderSummary>> =
         folderDao.observeFolderSummaries(parentId)

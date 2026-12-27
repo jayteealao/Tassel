@@ -26,14 +26,8 @@ interface BookmarkDao {
     @Query("SELECT * FROM bookmark WHERE synced = 0")
     suspend fun getUnsyncedBookmarks(): List<Bookmark>
 
-    @Query("SELECT * FROM bookmark")
-    fun getAllBookmarks(): Flow<List<Bookmark>>
-
     @Query("SELECT id FROM bookmark")
     suspend fun getAllBookmarkIds(): List<Long>
-
-    @Query("SELECT * FROM bookmark ORDER BY creation_date DESC LIMIT 20")
-    fun getRecentBookmarks(): Flow<List<Bookmark>>
 
     @Query("SELECT * FROM bookmark WHERE creation_date > :time ORDER BY creation_date DESC")
     suspend fun getLastSavedBookmark(time: Long): List<Bookmark>
@@ -73,9 +67,6 @@ interface BookmarkDao {
 
     @Query("SELECT * FROM bookmark WHERE folderId = :folderId ORDER BY creation_date DESC")
     suspend fun getBookmarksByFolderId(folderId: Long): List<Bookmark>
-
-    @Query("SELECT count(*) FROM bookmark")
-    fun countBookmarks(): Flow<Int>
 
     @Query("SELECT * FROM bookmark ORDER BY creation_date DESC")
     fun bookmarksPagingSource(): PagingSource<Int, Bookmark>
@@ -126,9 +117,6 @@ interface BookmarkDao {
      */
     @Query("UPDATE bookmark SET folderId = :folderId, synced = 0 WHERE id IN (:ids)")
     suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int
-
-    @Query("UPDATE bookmark SET isRead = :isRead WHERE rawUrl = :url")
-    suspend fun updateReadStatus(url: String, isRead: Boolean)
 
     @Query("UPDATE bookmark SET isFavorite = :isFavorite WHERE rawUrl = :url")
     suspend fun updateFavoriteStatus(url: String, isFavorite: Boolean)
