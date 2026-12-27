@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.paging.LoadState
-import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -56,14 +55,6 @@ class RecentsScreenTest {
     private val titled = Bookmark(id = 1, rawUrl = "https://www.example.com/a", title = "A page")
     private val untitled = Bookmark(id = 2, rawUrl = "https://kotlinlang.org/docs/home.html")
 
-    private fun states(refresh: LoadState) = LoadStates(
-        refresh = refresh,
-        prepend = LoadState.NotLoading(endOfPaginationReached = true),
-        append = LoadState.NotLoading(endOfPaginationReached = true)
-    )
-
-    private val loaded = states(LoadState.NotLoading(endOfPaginationReached = true))
-
     /**
      * Recents over [data]. A state flow keeps the page cached, so the list shows it on the first
      * frame instead of waiting for the main dispatcher to hand it over.
@@ -90,7 +81,7 @@ class RecentsScreenTest {
 
     @Test
     fun whileLoadingSkeletonRowsShowAndNoEmptyState() {
-        compose.setContent { Screen(PagingData.empty(states(LoadState.Loading))) }
+        compose.setContent { Screen(PagingData.empty(loadStates(LoadState.Loading))) }
         compose.onNodeWithContentDescription("Loading").assertExists()
         compose.onAllNodesWithText("No bookmarks yet").assertCountEquals(0)
     }
@@ -98,7 +89,7 @@ class RecentsScreenTest {
     @Test
     fun anEmptyListExplainsAndOffersToAddABookmark() {
         var added = 0
-        compose.setContent { Screen(PagingData.from(emptyList(), loaded), onAdd = { added++ }) }
+        compose.setContent { Screen(PagingData.from(emptyList(), allLoaded), onAdd = { added++ }) }
         awaitText("No bookmarks yet")
         compose.onNodeWithText("No bookmarks yet").assertExists()
         compose.onAllNodesWithContentDescription("Loading").assertCountEquals(0)
@@ -109,7 +100,7 @@ class RecentsScreenTest {
     @Test
     fun aFailedLoadShowsTheNoticeAndNotTheEmptyState() {
         compose.setContent {
-            Screen(PagingData.empty(states(LoadState.Error(IllegalStateException("disk")))))
+            Screen(PagingData.empty(loadStates(LoadState.Error(IllegalStateException("disk")))))
         }
         awaitText("Couldn’t load your bookmarks")
         compose.onNodeWithText("Couldn’t load your bookmarks").assertExists()
@@ -118,7 +109,7 @@ class RecentsScreenTest {
 
     @Test
     fun rowsShowTheirTitlesAndAnUntitledRowShowsItsHostAndPath() {
-        compose.setContent { Screen(PagingData.from(listOf(titled, untitled), loaded)) }
+        compose.setContent { Screen(PagingData.from(listOf(titled, untitled), allLoaded)) }
         awaitText("A page")
         compose.onNodeWithText("A page").assertExists()
         // The host and path stand in for the missing title; the host line under it stays the host.
@@ -131,7 +122,7 @@ class RecentsScreenTest {
     @Test
     fun theControlsAreNamedAndImagesAreNotDescribed() {
         val withIcon = titled.copy(favIcon = "https://icon.invalid/favicon.ico")
-        compose.setContent { Screen(PagingData.from(listOf(withIcon, untitled), loaded)) }
+        compose.setContent { Screen(PagingData.from(listOf(withIcon, untitled), allLoaded)) }
         compose.onNodeWithContentDescription("Open menu").assertHasClickAction()
         compose.onNodeWithContentDescription("Add bookmark").assertHasClickAction()
         compose.onNodeWithContentDescription("Search bookmarks").assertHasClickAction()
@@ -149,7 +140,7 @@ class RecentsScreenTest {
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
-                Screen(PagingData.from(listOf(titled, untitled), loaded))
+                Screen(PagingData.from(listOf(titled, untitled), allLoaded))
             }
         }
         awaitText("A page")
@@ -164,7 +155,7 @@ class RecentsScreenTest {
         var undone: List<Bookmark>? = null
         compose.setContent {
             Screen(
-                PagingData.from(listOf(untitled), loaded),
+                PagingData.from(listOf(untitled), allLoaded),
                 state = RecentScreenState(deletedBookmarks = listOf(titled)),
                 onUndo = { undone = it }
             )
@@ -179,7 +170,7 @@ class RecentsScreenTest {
     fun aSlowSwipeRightPastTheThresholdEditsTheRow() {
         val edited = mutableListOf<Long>()
         compose.setContent {
-            Screen(PagingData.from(listOf(titled, untitled), loaded), onEdit = { edited += it })
+            Screen(PagingData.from(listOf(titled, untitled), allLoaded), onEdit = { edited += it })
         }
         awaitText("A page")
 
@@ -195,7 +186,7 @@ class RecentsScreenTest {
         compose.setContent {
             TasselTheme(darkTheme = false) {
                 val items = remember {
-                    MutableStateFlow(PagingData.from(listOf(titled, untitled), loaded))
+                    MutableStateFlow(PagingData.from(listOf(titled, untitled), allLoaded))
                 }.collectAsLazyPagingItems()
                 RecentScreen(
                     bookmarks = items,
@@ -221,7 +212,7 @@ class RecentsScreenTest {
         val edited = mutableListOf<Long>()
         compose.setContent {
             Screen(
-                PagingData.from(listOf(titled, untitled), loaded),
+                PagingData.from(listOf(titled, untitled), allLoaded),
                 state = RecentScreenState(isSelectionMode = true),
                 onEdit = { edited += it }
             )

@@ -14,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
-import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -57,13 +56,7 @@ class RecentsScreenshotTest {
         SmartCollectionWithCount(SmartCollection.Favorites, 9)
     )
 
-    private fun states(refresh: LoadState) = LoadStates(
-        refresh = refresh,
-        prepend = LoadState.NotLoading(endOfPaginationReached = true),
-        append = LoadState.NotLoading(endOfPaginationReached = true)
-    )
-
-    private val full = PagingData.from(bookmarks, states(LoadState.NotLoading(true)))
+    private val full = PagingData.from(bookmarks, allLoaded)
 
     /** Recents inside the app frame: the screen over the bottom bar. */
     @Composable
@@ -128,7 +121,7 @@ class RecentsScreenshotTest {
     fun recentsEmptyLight() {
         captureRoboImage("src/test/screenshots/recents_empty_light.png") {
             TasselTheme(darkTheme = false) {
-                Frame(PagingData.from(emptyList(), states(LoadState.NotLoading(true))))
+                Frame(PagingData.from(emptyList(), allLoaded))
             }
         }
     }
@@ -136,7 +129,7 @@ class RecentsScreenshotTest {
     @Test
     fun recentsLoadingLight() {
         captureRoboImage("src/test/screenshots/recents_loading_light.png") {
-            TasselTheme(darkTheme = false) { Frame(PagingData.empty(states(LoadState.Loading))) }
+            TasselTheme(darkTheme = false) { Frame(PagingData.empty(loadStates(LoadState.Loading))) }
         }
     }
 

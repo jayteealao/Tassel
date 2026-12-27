@@ -3,8 +3,6 @@
 
 package xyz.graphitenerd.tassel
 
-import androidx.paging.LoadState
-import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.Flow
@@ -144,7 +142,7 @@ class FakeRepository(
     override fun getSmartCollectionBookmarks(
         collection: SmartCollection
     ): Flow<PagingData<Bookmark>> = bookmarkState.map { list ->
-        PagingData.from(inCollection(list, collection), sourceLoadStates = loaded)
+        PagingData.from(inCollection(list, collection), sourceLoadStates = allLoaded)
     }
 
     override fun getSmartCollectionCount(collection: SmartCollection): Flow<Int> =
@@ -265,12 +263,6 @@ class FakeRepository(
     /** The folder that bookmark [id] is in now. */
     fun folderOf(id: Long): Long? = storedBookmarks.first { it.id == id }.folderId
 }
-
-private val loaded = LoadStates(
-    refresh = LoadState.NotLoading(endOfPaginationReached = true),
-    prepend = LoadState.NotLoading(endOfPaginationReached = true),
-    append = LoadState.NotLoading(endOfPaginationReached = true)
-)
 
 val bookmarks = listOf(
     Bookmark(

@@ -8,8 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.Modifier
-import androidx.paging.LoadState
-import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.espresso.Espresso.onView
@@ -114,13 +112,8 @@ class SearchScreenshotTest {
     @Composable
     private fun Frame(state: SearchScreenState) {
         Box(Modifier.fillMaxSize().background(tasselColors().ground)) {
-            val loaded = LoadStates(
-                refresh = LoadState.NotLoading(true),
-                prepend = LoadState.NotLoading(true),
-                append = LoadState.NotLoading(true)
-            )
             val items = remember {
-                MutableStateFlow(PagingData.from(emptyList<Bookmark>(), loaded))
+                MutableStateFlow(PagingData.from(emptyList<Bookmark>(), allLoaded))
             }.collectAsLazyPagingItems()
             RecentScreen(
                 bookmarks = items,

@@ -3,8 +3,6 @@ package xyz.graphitenerd.tassel
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.paging.LoadState
-import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -26,12 +24,6 @@ import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [Build.VERSION_CODES.S], qualifiers = RobolectricDeviceQualifiers.MediumPhone)
 class SmartCollectionScreenshotTest {
-
-    private val loaded = LoadStates(
-        refresh = LoadState.NotLoading(true),
-        prepend = LoadState.NotLoading(true),
-        append = LoadState.NotLoading(true)
-    )
 
     /** The twelve rows saved this week. */
     private val thisWeek = listOf(
@@ -100,7 +92,7 @@ class SmartCollectionScreenshotTest {
 
     @Composable
     private fun Screen(rows: List<Bookmark>, state: SmartCollectionUiState) {
-        val items = remember { MutableStateFlow(PagingData.from(rows, loaded)) }
+        val items = remember { MutableStateFlow(PagingData.from(rows, allLoaded)) }
             .collectAsLazyPagingItems()
         SmartCollectionScreen(
             collection = SmartCollection.RecentlyAdded,

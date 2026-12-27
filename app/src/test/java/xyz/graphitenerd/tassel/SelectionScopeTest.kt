@@ -18,8 +18,6 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import androidx.paging.LoadState
-import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -62,17 +60,11 @@ class SelectionScopeTest {
     /** A row on the first screen of Recents, and in Read later too. */
     private val recentsRow = "Getting Started – Read Rust"
 
-    private val loaded = LoadStates(
-        refresh = LoadState.NotLoading(true),
-        prepend = LoadState.NotLoading(true),
-        append = LoadState.NotLoading(true)
-    )
-
     // Fixed rows as state flows, which show on the first frame; the selections under test are
     // the ViewModels' own.
-    private val recentRows = MutableStateFlow(PagingData.from(rustBookmarks, loaded))
+    private val recentRows = MutableStateFlow(PagingData.from(rustBookmarks, allLoaded))
     private val readLaterRows = MutableStateFlow(
-        PagingData.from(rustBookmarks.sortedByDescending { it.creationDate }, loaded)
+        PagingData.from(rustBookmarks.sortedByDescending { it.creationDate }, allLoaded)
     )
 
     private fun show(backStack: NavBackStack<NavKey>) {

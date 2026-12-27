@@ -19,7 +19,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.paging.LoadState
-import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -64,14 +63,6 @@ class SmartCollectionScreenTest {
         )
     }
 
-    private fun states(refresh: LoadState) = LoadStates(
-        refresh = refresh,
-        prepend = LoadState.NotLoading(endOfPaginationReached = true),
-        append = LoadState.NotLoading(endOfPaginationReached = true)
-    )
-
-    private val loadedStates = states(LoadState.NotLoading(endOfPaginationReached = true))
-
     /** The collection "This week" on a real ViewModel over [thisWeek]. */
     private fun showThisWeek() {
         val repo = FakeRepository(thisWeek, rustFolders, now = { now })
@@ -84,7 +75,7 @@ class SmartCollectionScreenTest {
         )
         // Fixed rows: a state flow shows its page on the first frame, which the paging of a whole
         // suite run can otherwise hold back; selection, count and events are the ViewModel's own.
-        val rows = MutableStateFlow(PagingData.from(thisWeek, loadedStates))
+        val rows = MutableStateFlow(PagingData.from(thisWeek, allLoaded))
         compose.setContent {
             TasselTheme(darkTheme = false) {
                 val count by vm.count.collectAsState()
@@ -171,7 +162,7 @@ class SmartCollectionScreenTest {
     @Test
     fun whileLoadingSkeletonRowsShow() {
         compose.setContent {
-            Fixed(PagingData.empty(states(LoadState.Loading)), SmartCollectionUiState())
+            Fixed(PagingData.empty(loadStates(LoadState.Loading)), SmartCollectionUiState())
         }
         compose.onNodeWithContentDescription("Loading").assertExists()
         compose.onNodeWithText("Saved in the last 7 days").assertExists()
@@ -182,10 +173,7 @@ class SmartCollectionScreenTest {
     fun anEmptyCollectionSaysWhyAndOffersToAddABookmark() {
         compose.setContent {
             Fixed(
-                PagingData.from(
-                    emptyList(),
-                    states(LoadState.NotLoading(endOfPaginationReached = true))
-                ),
+                PagingData.from(emptyList(), allLoaded),
                 SmartCollectionUiState(),
                 count = 0
             )
@@ -201,7 +189,7 @@ class SmartCollectionScreenTest {
     fun aFailedLoadSaysSo() {
         compose.setContent {
             Fixed(
-                PagingData.empty(states(LoadState.Error(IllegalStateException("disk")))),
+                PagingData.empty(loadStates(LoadState.Error(IllegalStateException("disk")))),
                 SmartCollectionUiState()
             )
         }

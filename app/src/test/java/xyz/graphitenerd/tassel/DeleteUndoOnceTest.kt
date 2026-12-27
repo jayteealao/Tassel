@@ -7,8 +7,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
-import androidx.paging.LoadState
-import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -48,12 +46,7 @@ class DeleteUndoOnceTest {
     private val first = rustBookmarks[0]
     private val second = rustBookmarks[1]
 
-    private val loaded = LoadStates(
-        refresh = LoadState.NotLoading(true),
-        prepend = LoadState.NotLoading(true),
-        append = LoadState.NotLoading(true)
-    )
-    private val rows = MutableStateFlow(PagingData.from(rustBookmarks, loaded))
+    private val rows = MutableStateFlow(PagingData.from(rustBookmarks, allLoaded))
 
     @Test
     fun aSecondDeleteOffersToUndoOnlyItself() {
