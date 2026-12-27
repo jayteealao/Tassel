@@ -24,7 +24,6 @@ import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
 import xyz.graphitenerd.tassel.service.AccountServiceImpl
 import xyz.graphitenerd.tassel.service.StorageServiceImpl
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
-import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
 
@@ -57,10 +56,10 @@ class FolderMoveUndoTest {
 
     private val dispatcher get() = mainDispatcherRule.testDispatcher
     private val repository = FakeRepository(undoBookmarks(), undoFolders)
-    private val sheet by lazy { FolderSheetController(repository, TestScope(dispatcher), dispatcher) }
     private val mover by lazy {
-        FolderMoveController(repository, repository, sheet, TestScope(dispatcher), dispatcher)
+        FolderMoveController(repository, repository, TestScope(dispatcher), dispatcher)
     }
+    private val sheet get() = mover.sheet
 
     private fun moveToArchive(bookmarkIds: List<Long>, folderIds: List<Long> = emptyList()) {
         mover.open(bookmarkIds, "Recents", folderIds.toSet())
