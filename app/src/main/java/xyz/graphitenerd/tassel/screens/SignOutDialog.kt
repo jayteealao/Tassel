@@ -111,8 +111,9 @@ fun SignOutCard(
     }
 }
 
-/** The words of the sign-out dialog. */
+/** The words of a sign-out: its row in Settings and the drawer, and its dialog. */
 object SignOutCopy {
+    const val ROW = "Removes your bookmarks from this phone. They stay in your account."
     const val CANCEL = "Cancel"
     const val CLOSE = "Close"
     const val ANYWAY = "Sign out anyway"

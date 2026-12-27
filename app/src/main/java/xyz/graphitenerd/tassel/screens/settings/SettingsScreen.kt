@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoice
 import xyz.graphitenerd.tassel.data.appstate.WideNavForm
 import xyz.graphitenerd.tassel.screens.AccountViewModel
+import xyz.graphitenerd.tassel.screens.SignOutCopy
 import xyz.graphitenerd.tassel.ui.NestedTopBar
 import xyz.graphitenerd.tassel.ui.components.SectionLabel
 import xyz.graphitenerd.tassel.ui.components.TasselListItem
@@ -121,7 +122,7 @@ fun SettingsContent(
                     )
                     TasselListItem(
                         headline = "Sign out",
-                        supporting = "Your bookmarks go from this phone and stay in your account",
+                        supporting = SignOutCopy.ROW,
                         leadingIcon = Icons.AutoMirrored.Outlined.Logout,
                         onClick = onSignOut
                     )

@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import xyz.graphitenerd.tassel.screens.SignOutCopy
 import xyz.graphitenerd.tassel.ui.components.TasselListItem
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
@@ -61,7 +62,7 @@ fun NavDrawerContent(
         if (signedIn) {
             TasselListItem(
                 headline = "Sign out",
-                supporting = "Removes your bookmarks from this phone",
+                supporting = SignOutCopy.ROW,
                 leadingIcon = Icons.AutoMirrored.Outlined.Logout,
                 ground = colors.surfaceRaised,
                 onClick = {

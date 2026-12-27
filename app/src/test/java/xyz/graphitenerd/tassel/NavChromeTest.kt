@@ -35,6 +35,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import xyz.graphitenerd.tassel.screens.SignOutCopy
 import xyz.graphitenerd.tassel.ui.BottomNavButton
 import xyz.graphitenerd.tassel.ui.NavDrawerContent
 import xyz.graphitenerd.tassel.ui.ToggleButtonState
@@ -140,7 +141,7 @@ class NavChromeTest {
         var signedOut = 0
         setDrawer(signedIn = true, onSignOut = { signedOut++ })
         openDrawer()
-        compose.onNodeWithText("Removes your bookmarks from this phone").assertExists()
+        compose.onNodeWithText(SignOutCopy.ROW).assertExists()
         compose.onNodeWithText("Sign out").performClick()
         compose.waitForIdle()
         assertEquals(1, signedOut)
