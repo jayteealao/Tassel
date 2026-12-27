@@ -132,6 +132,9 @@ android {
     packaging {
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
+            // Source text that Firebase and gRPC libraries ship beside their classes. No code of the
+            // release app loads a .proto file while running.
+            excludes += '**/*.proto'
         }
     }
 }
