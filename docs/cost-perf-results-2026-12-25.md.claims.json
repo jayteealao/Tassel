@@ -1,0 +1,96 @@
+{
+ "claims": [
+  {
+   "claim": "C01: before First page of Recents with 5,000 bookmarks reads 5,000 rows; after 60 rows; commit c70451f",
+   "source": "docs/cost-perf-numbers/C01.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "C04: before 5,355 transactions for 5,000 bookmarks, 817 ms; after 84, 418 ms; commit c70451f",
+   "source": "docs/cost-perf-numbers/C04.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "C06: before 2 server queries for the bookmarks of a sign-in; after 1; commit 291beda",
+   "source": "git show 291beda -- app/src/main/java/xyz/graphitenerd/tassel/service/StorageServiceImpl.kt => the call of count() goes; rg 'count\\(' on that file today => nothing"
+  },
+  {
+   "claim": "C07: before On the main thread; after On a background thread; commit c70451f",
+   "source": "docs/cost-perf-numbers/C07.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "C14: before Delete 119 ms, Undo 213.5 ms (200 of 1,000 bookmarks); after 4.2 ms and 5.1 ms; commit 308789c",
+   "source": "docs/cost-perf-numbers/C14.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "C15: before Delete 7.4 ms, Undo 1.7 ms (200 of 1,000); after 4.9 ms and 3.4 ms; commit 308789c",
+   "source": "docs/cost-perf-numbers/C15.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "C18: before 2 requests, 1,200,962 bytes, 441 ms for a page of 600 KB; after 1 request, 600,481 bytes, 273 ms; commit 15709f2",
+   "source": "docs/cost-perf-numbers/C18.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "C20: before Stored 5,000 ms after the tap, when the page takes 5 s; after 0 ms; commit 09c0130",
+   "source": "docs/cost-perf-numbers/C20.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "C24: before Release APK 10,698,492 bytes; after 10,590,811; commit bb6d5af, f379c23",
+   "source": "docs/cost-perf-numbers/C24.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "C25: before 5 start-up helpers, 7 receivers, APK 9,878,489 bytes; after 3, 3, 9,812,190; commit fe506df",
+   "source": "docs/cost-perf-numbers/C25.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "C27: before 86 locales, APK 10,253,081 bytes; after 0, 9,878,489; commit 43e158c",
+   "source": "docs/cost-perf-numbers/C27.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "C28: before 92 files, APK 10,491,432 bytes; after 0, 10,253,081; commit d2cdfe3",
+   "source": "docs/cost-perf-numbers/C28.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "C29: before File in the APK, release 10,640,027 bytes; after Not in it, 10,491,432; commit 4149dbe",
+   "source": "docs/cost-perf-numbers/C29.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "C31: before 0 of 44 build tasks from the cache; after 25 of 59; commit 02e7dea",
+   "source": "gh run view 51558055248 --log (db20d0a) => 44 actionable tasks: 44 executed; gh run view 52170910731 --log (bc0e8f6) => 59 actionable tasks: 34 executed, 25 from cache"
+  },
+  {
+   "claim": "C32: before 652 passed lines in the log: 326 tests, twice; after 332 tests, once; commit 3b0cb0a",
+   "source": "gh run view <id> --log | rg -c ' PASSED' => 652 for run 51558055248 (db20d0a), 332 for run 52080032935 (d1f0f4f)"
+  },
+  {
+   "claim": "C33: before `compileDebugKotlin` ran 2 times; after 1 time; commit 8175d6d, 7cbe090",
+   "source": "gh run view <id> --log | rg 'Task :app:compileDebugKotlin' => 2 runs and one UP-TO-DATE in 51558055248 (db20d0a), 1 in 52080032935 (d1f0f4f)"
+  },
+  {
+   "claim": "C34: before 2 builds for a commit of a pull request; after 1; commit db13162",
+   "source": "gh run list --commit <id> => db20d0a: PR Build Check (pull_request) beside Android Build (push); every push of this branch: Android Build only"
+  },
+  {
+   "claim": "C38: before A hang could last 360 minutes; after 25 minutes, 40 for a release; commit d2b2032",
+   "source": ".github/workflows/android_build.yml:16, pr_check.yml:15 and manual-release.yml:19 => timeout-minutes 25, 25 and 40; the default of GitHub is 360"
+  },
+  {
+   "claim": "C44: before 5.02, 5.01, 5.04, 5.02 and 3.04 s; after 0.075 s at most for any test of those three classes; commit a10adcc",
+   "source": "before: docs/test-baseline-2026-12-25.md and the ideas page, step 2; after: ./gradlew :app:testDebugUnitTest at 09c0130, app/build/test-results/testDebugUnitTest, classes FolderViewModelTest, FolderMoveUndoTest and ShareFolderMoveSyncTest => largest time 0.075"
+  },
+  {
+   "claim": "C46: before About 50 minutes, worked out from 29 forms; after 33 s; commit fe5f848",
+   "source": "docs/cost-perf-numbers/C46.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "PER-1: before 2 requests, 400,000 bytes for a PDF; after 1 request, 200,000 bytes; commit 421f9c2",
+   "source": "docs/cost-perf-numbers/PER-1.json => the commands under \"how\", the numbers under before and after"
+  },
+  {
+   "claim": "CI: 506 s in the middle before, 439 s for the first push, 147, 75, 219, 335, 251, 181 and 189 s for the next ones",
+   "source": "gh run list --branch orchestrate/test-purge-slop-perf --workflow \"Android Build\" --json headSha,startedAt,updatedAt => 439 d1f0f4f, 147 50605d2, 75 286ce5b, 219 6beb548, 335 d7765f9, 251 0134020, 181 20a43c3, 189 bc0e8f6; before: docs/test-baseline-2026-12-25.md"
+  },
+  {
+   "claim": "Release APK on this PC: 10,640,027 bytes before C29, 9,812,190 after C25, 827,837 less",
+   "source": "docs/cost-perf-numbers/C29.json before.release.apkBytes and C25.json after.apkBytes"
+  }
+ ]
+}

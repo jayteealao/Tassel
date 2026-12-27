@@ -1,6 +1,6 @@
 # Cost and speed ideas, 2026-12-25
 
-**Tassel costs you nothing today, and no idea here would save money.** The gains are speed, a smaller app and shorter CI runs. Nothing is built yet.
+**Tassel costs you nothing today, and no idea here would save money.** The gains are speed, a smaller app and shorter CI runs. The results are in [cost-perf-results-2026-12-25.md](cost-perf-results-2026-12-25.md).
 
 - 46 ideas were checked. A separate agent tried to prove each one wrong: **20 survived, 25 fell, 1 is unsure** and so is not built.
 - 13 of the 20 can start now. **7 wait for you**, because they touch sign-in, the cloud copy, the database tables or deleting ([section 4](#4-which-surviving-ideas-touch-billing-auth-migrations-or-deleting-data-and-so-wait-for-the-person)).
