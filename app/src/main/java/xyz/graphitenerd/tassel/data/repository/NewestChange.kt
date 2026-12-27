@@ -13,6 +13,7 @@ import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
  * Two dates of creation mean that a link was saved again where nobody knew the first bookmark. Such a
  * save is no change of it: the first one stays, and only takes the folder that was chosen for the
  * other since. Once more of the new save was changed than its folder, the newest change wins again.
+ * In each case the time of the last save stays, as a delete that is older than that takes nothing.
  */
 internal fun newest(phone: Bookmark, cloud: Bookmark): Bookmark {
     val (first, again) = if (phone.creationDate < cloud.creationDate) phone to cloud else cloud to phone
@@ -23,7 +24,15 @@ internal fun newest(phone: Bookmark, cloud: Bookmark): Bookmark {
         phoneWins(phone, cloud) -> phone.withOpensOf(cloud)
 
         else -> cloud.withOpensOf(phone)
-    }
+    }.withSavesOf(phone, cloud)
+}
+
+/** This one of the two versions, with the time when the link was last saved in either. */
+internal fun Bookmark.withSavesOf(phone: Bookmark, cloud: Bookmark): Bookmark {
+    val laterSave = maxOf(phone.creationDate, cloud.creationDate)
+        .takeIf { phone.creationDate != cloud.creationDate && it > lastChange() }
+    val saves = listOfNotNull(phone.savedAgainAt, cloud.savedAgainAt, laterSave)
+    return copy(savedAgainAt = saves.maxOrNull())
 }
 
 /** This bookmark in the folder of [again], when that was chosen after the last change of this one. */
@@ -45,8 +54,8 @@ private fun phoneWins(phone: Bookmark, cloud: Bookmark): Boolean = when {
  * Whether nobody knows if the phone or the cloud has the newer content. An earlier version marked this
  * bookmark as sent, also when its upload was lost, and no change of it on either side has a time.
  */
-internal fun Bookmark.unclearAgainst(cloud: Bookmark): Boolean = synced && cloudOf == null &&
-    !asSaved && changedAt == null && cloud.changedAt == null && content() != cloud.content()
+internal fun Bookmark.unclearAgainst(cloud: Bookmark): Boolean =
+    hasUnprovenMark() && cloud.changedAt == null && content() != cloud.content()
 
 /** Whether the change that [cloud] holds is this one, opens aside. */
 internal fun Bookmark.sameChange(cloud: Bookmark): Boolean = copy(
@@ -63,14 +72,14 @@ internal fun Bookmark.sameChange(cloud: Bookmark): Boolean = copy(
 
 /**
  * Whether the delete wins over the copy that the cloud has: that one is what was deleted, and nobody
- * changed it since. A delete of a link means every bookmark of it, any other the one bookmark.
+ * changed or saved it since. A delete of a link means every bookmark of it, any other the one bookmark.
  */
 internal fun WaitingDelete.beats(cloud: Bookmark): Boolean {
     val isMeant = when (rawUrl) {
         null -> id == cloud.id && creationDate == cloud.creationDate
         else -> id == cloud.id || rawUrl == cloud.rawUrl
     }
-    return kind == WaitingDelete.BOOKMARK && isMeant && cloud.lastChange() <= deletedAt
+    return kind == WaitingDelete.BOOKMARK && isMeant && cloud.lastWanted() <= deletedAt
 }
 
 /** The same for a folder, which has no time of a change; another name is another folder. */

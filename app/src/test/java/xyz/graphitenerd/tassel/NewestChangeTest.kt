@@ -52,12 +52,14 @@ class NewestChangeTest {
         val again = base.copy(id = 2, title = "Again", creationDate = 900, asSaved = true)
         val chosen = again.copy(folderId = 7, changedAt = 950)
         val inFolder = first.copy(folderId = 7, changedAt = 950)
+        // Saved again after its last change: an older delete does not take it.
+        val kept = first.copy(savedAgainAt = 900)
         val changedSince = first.copy(changedAt = 960)
         val edited = chosen.copy(asSaved = false)
 
         // The same on either side.
         for ((one, other, stays) in listOf(
-            Triple(first, again, first),
+            Triple(first, again, kept),
             Triple(first, chosen, inFolder),
             Triple(changedSince, chosen, changedSince),
             Triple(first, edited, edited)

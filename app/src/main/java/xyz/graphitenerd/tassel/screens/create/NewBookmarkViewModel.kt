@@ -292,7 +292,8 @@ class NewBookmarkViewModel @AssistedInject constructor(
                     }
                 } else {
                     // Known already: no need to fetch its page.
-                    bookmarkRepository.getBookmarkByUrl(url)?.let {
+                    bookmarkRepository.saveAgain(url)?.let {
+                        bookmarkRepository.sendToCloud()
                         refuse(it)
                         return@launch
                     }
@@ -322,6 +323,7 @@ class NewBookmarkViewModel @AssistedInject constructor(
                     // The page can take seconds: a sync or a share may have saved the link since.
                     val new = bookmark.copy(creationDate = System.currentTimeMillis())
                     bookmarkRepository.saveIfFree(new, isNew = true)?.let {
+                        bookmarkRepository.sendToCloud()
                         refuse(it)
                         return@launch
                     }

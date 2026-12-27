@@ -47,7 +47,7 @@ class CloudBookmarkMappingTest {
             id = -11, rawUrl = "https://a.example", url = "https://a.example/", title = "A", desc = "B",
             imageUrl = "https://a.example/i.png", name = "Site", mediaType = "video", favIcon = "https://a.example/f.ico",
             folderId = 4, creationDate = 1_700, synced = true, isRead = true, isFavorite = true, openCount = 3,
-            lastOpened = 1_800, changedAt = 1_900
+            lastOpened = 1_800, changedAt = 1_900, savedAgainAt = 1_950
         )
 
         assertEquals(

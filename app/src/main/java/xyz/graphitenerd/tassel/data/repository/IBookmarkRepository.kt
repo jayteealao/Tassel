@@ -31,9 +31,16 @@ interface IBookmarkRepository {
 
     /**
      * Stores [bookmark] unless another one has its link: that one stays as it is, and is returned. Both
-     * are one step. With [isNew] it is a new link, otherwise a changed bookmark, as in [saveBookmark].
+     * are one step. With [isNew] it is a new link, as in [saveAgain], otherwise a changed bookmark, as
+     * in [saveBookmark].
      */
     suspend fun saveIfFree(bookmark: Bookmark, isNew: Boolean): Bookmark?
+
+    /**
+     * The bookmark that has the link [rawUrl] already, or null when there is none. Somebody saves that
+     * link now, so a delete that another phone made before does not take it. [sendToCloud] sends that.
+     */
+    suspend fun saveAgain(rawUrl: String): Bookmark?
 
     /** Fills in the page preview of bookmark [id]; that is no change, so it beats no change. */
     suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark
@@ -71,8 +78,6 @@ interface IBookmarkRepository {
 
     suspend fun getBookmarkById(id: Long): Bookmark
 
-    /** The bookmark stored under the link [rawUrl], or null when there is none. */
-    suspend fun getBookmarkByUrl(rawUrl: String): Bookmark?
     suspend fun getBookmarksById(ids: List<Long>): List<Bookmark>
     fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>>
     fun bookmarksPagingData(): Flow<PagingData<Bookmark>>

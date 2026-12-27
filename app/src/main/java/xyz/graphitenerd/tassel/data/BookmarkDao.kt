@@ -34,7 +34,7 @@ interface BookmarkDao {
         val oldLink = getBookmarksById(listOf(bookmark.id)).filter { it.rawUrl != bookmark.rawUrl }
         if (oldLink.isEmpty() && sameLink?.content() == bookmark.content()) return
         // Later than every version known here, also when the clock of the phone is behind.
-        val known = (oldLink + listOfNotNull(sameLink, bookmark)).maxOf { it.lastChange() }
+        val known = (oldLink + listOfNotNull(sameLink, bookmark)).maxOf { it.lastWanted() }
         // It can have been opened since [bookmark] was read.
         val opened = (oldLink + listOfNotNull(sameLink)).fold(bookmark) { all, row ->
             all.withOpensOf(row)
@@ -54,13 +54,15 @@ interface BookmarkDao {
     }
 
     /**
-     * Stores [bookmark] unless another bookmark has its link: that one stays, and is returned. The
-     * look and the write are one step, so a download cannot bring the link in between. With [isNew]
-     * it is a save of a new link, otherwise a change of the bookmark; see [saveChange].
+     * Stores [bookmark] unless another bookmark has its link: that one stays, and is returned as it
+     * was. The look and the write are one step, so a download cannot bring the link in between. With [isNew]
+     * it is a save of a new link, see [saveAgain], otherwise a change of the bookmark, see
+     * [saveChange].
      */
     @Transaction
     suspend fun saveIfFree(bookmark: Bookmark, isNew: Boolean, now: Long): Bookmark? {
-        val taken = getBookmarkByUrl(bookmark.rawUrl)
+        val taken =
+            if (isNew) saveAgain(bookmark.rawUrl, now) else getBookmarkByUrl(bookmark.rawUrl)
         if (taken != null && (isNew || taken.id != bookmark.id)) return taken
         if (isNew) {
             addBookmark(bookmark.copy(synced = false, changedAt = null, asSaved = true))
@@ -68,6 +70,26 @@ interface BookmarkDao {
             saveChange(bookmark, now)
         }
         return null
+    }
+
+    /**
+     * Notes that somebody saves the link [rawUrl] at [now], when a bookmark has it already, and returns
+     * that one as it was; null when there is none. Another phone can have deleted it before, and its
+     * delete can arrive later.
+     */
+    @Transaction
+    suspend fun saveAgain(rawUrl: String, now: Long): Bookmark? {
+        val row = getBookmarkByUrl(rawUrl) ?: return null
+        // One that is not proven keeps its mark, or it would count as newer than its cloud copy.
+        val unproven = row.hasUnprovenMark()
+        addBookmark(
+            row.copy(
+                savedAgainAt = maxOf(now, row.lastWanted()),
+                synced = unproven,
+                openWaits = row.openWaits || unproven
+            )
+        )
+        return row
     }
 
     /**

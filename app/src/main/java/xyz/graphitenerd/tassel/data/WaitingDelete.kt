@@ -50,7 +50,7 @@ interface WaitingDeleteDao {
 
     /**
      * Notes the delete of the bookmarks of [account] stored under [links], made at [now]. It
-     * is later than their last change, also when the clock of the phone is behind.
+     * is later than their last change or save, also when the clock of the phone is behind.
      *
      * Here alone is decided what a delete means in the cloud. It means the link, in every document,
      * when a download showed this phone that the cloud has the link. When this phone only sent the
@@ -64,7 +64,8 @@ interface WaitingDeleteDao {
             CASE WHEN link_downloaded AND cloud_of = :account AND NOT :onlyTheseIds THEN rawUrl END,
             NULL,
             creation_date,
-            MAX(:now, COALESCE(changed_at, creation_date))
+            MAX(:now, COALESCE(changed_at, creation_date),
+                COALESCE(saved_again_at, creation_date))
         FROM bookmark WHERE rawUrl IN (:links)
     """
     )

@@ -38,9 +38,6 @@ class BookmarkRepository @Inject constructor(
 
     override suspend fun getBookmarkById(id: Long) = bookmarkDao.getBookmarkById(id)
 
-    override suspend fun getBookmarkByUrl(rawUrl: String): Bookmark? =
-        bookmarkDao.getBookmarkByUrl(rawUrl)
-
     override suspend fun getBookmarksById(ids: List<Long>) = bookmarkDao.getBookmarksById(ids)
 
     override suspend fun delete(bookmarkIds: List<Long>, folderIds: List<Long>): Deletion =
@@ -76,6 +73,9 @@ class BookmarkRepository @Inject constructor(
 
     override suspend fun saveIfFree(bookmark: Bookmark, isNew: Boolean): Bookmark? =
         bookmarkDao.saveIfFree(bookmark, isNew, System.currentTimeMillis())
+
+    override suspend fun saveAgain(rawUrl: String): Bookmark? =
+        bookmarkDao.saveAgain(rawUrl, System.currentTimeMillis())
 
     override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark =
         bookmarkDao.fillIn(id, fill)

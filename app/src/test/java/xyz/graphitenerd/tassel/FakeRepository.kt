@@ -87,7 +87,7 @@ class FakeRepository(
 
     override suspend fun getBookmarkById(id: Long): Bookmark = storedBookmarks.first { it.id == id }
 
-    override suspend fun getBookmarkByUrl(rawUrl: String): Bookmark? =
+    private fun getBookmarkByUrl(rawUrl: String): Bookmark? =
         storedBookmarks.firstOrNull { it.rawUrl == rawUrl }
 
     override suspend fun getBookmarksById(ids: List<Long>): List<Bookmark> =
@@ -110,6 +110,8 @@ class FakeRepository(
         saveBookmark(bookmark)
         return null
     }
+
+    override suspend fun saveAgain(rawUrl: String): Bookmark? = getBookmarkByUrl(rawUrl)
 
     override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark =
         fill(getBookmarkById(id)).copy(synced = false).also { addBookmark(it) }

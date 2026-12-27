@@ -118,7 +118,7 @@ class SavedAgainTest {
 
     /** The one bookmark of the link is Theirs, whole and in [folder], here and in the cloud. */
     private fun Phone.assertTheirs(folder: Long = RUST) {
-        val here = all().single()
+        val here = byLink(LINK)
         assertEquals(listOf("Theirs", "Their text", true), listOf(here.title, here.desc, here.isFavorite))
         assertEquals(folder, here.folderId)
         val there = cloud.bookmarks.getValue("${here.id}")
@@ -266,6 +266,102 @@ class SavedAgainTest {
             assertEquals(first.creationDate, it.all().single().creationDate)
             assertEquals(picked, it.all().single().folderId)
         }
+    }
+
+    // A save after another phone deleted the link
+
+    /**
+     * Another phone deletes Theirs without a connection; the cloud does not hear of it yet. It holds
+     * one more bookmark, as a phone removes nothing when it finds the cloud empty.
+     */
+    private fun phoneWithWaitingDelete(): Phone = phone().also { other ->
+        cloud.putBookmark(9, "id" to 9L, "rawUrl" to "https://nine.invalid/", "creationDate" to 9L)
+        other.signIn()
+        cloud.offline = true
+        other.deleteForGood(THEIRS)
+        other.settle()
+        cloud.offline = false
+        Thread.sleep(2) // a later save has a later time
+    }
+
+    @Test
+    fun a_save_survives_an_older_delete_of_a_phone_that_connects_later() {
+        val other = phoneWithWaitingDelete()
+        val phone = phone()
+        phone.share().close()
+        phone.signIn()
+
+        other.connect()
+
+        assertEquals(setOf("$THEIRS", "9"), cloud.bookmarks.keys)
+        phone.signInAgain()
+        phone.assertTheirs()
+        other.signInAgain()
+        other.assertTheirs()
+    }
+
+    @Test
+    fun a_save_survives_an_older_delete_that_arrives_before_its_upload() {
+        val other = phoneWithWaitingDelete()
+        val phone = phone()
+        phone.share().close()
+        cloud.writesUntilDrop = 0
+        phone.signIn()
+        cloud.writesUntilDrop = Int.MAX_VALUE
+
+        other.connect()
+        assertEquals(setOf("9"), cloud.bookmarks.keys)
+        phone.connect()
+
+        phone.signInAgain()
+        phone.assertTheirs()
+    }
+
+    @Test
+    fun a_known_link_that_is_saved_again_survives_an_older_delete_too() {
+        val saves = listOf<(Phone) -> Unit>(
+            { it.share().close() },
+            { phone -> assertNotNull(phone.saveInForm("Typed").uiState.value.saveError) }
+        )
+        for (save in saves) {
+            fill()
+            val phone = phone()
+            phone.signIn()
+            val other = phoneWithWaitingDelete()
+            save(phone)
+            phone.settle()
+
+            other.connect()
+
+            phone.signInAgain()
+            phone.assertTheirs()
+        }
+    }
+
+    @Test
+    fun a_delete_after_the_link_was_saved_again_still_deletes_it() {
+        val other = phone()
+        other.signIn()
+        val phone = phone()
+        phone.share().close()
+        phone.signIn()
+        phone.assertTheirs()
+        Thread.sleep(2)
+
+        other.deleteForGood(THEIRS)
+        other.settle()
+
+        assertTrue(cloud.bookmarks.isEmpty())
+        phone.share().close()
+        phone.settle()
+        assertEquals("saved once more", 1, cloud.bookmarks.size)
+        phone.deleteForGood(phone.byLink(LINK).id)
+        phone.settle()
+        listOf(phone, other).forEach {
+            it.signInAgain()
+            assertTrue(it.all().isEmpty())
+        }
+        assertTrue(cloud.bookmarks.isEmpty())
     }
 
     // A save at the same moment as a download

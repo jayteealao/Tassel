@@ -63,10 +63,26 @@ data class Bookmark(
      * preview that fills in by itself is no such change. The cloud has this mark too.
      */
     @ColumnInfo(name = "as_saved", defaultValue = "0")
-    var asSaved: Boolean = false
+    var asSaved: Boolean = false,
+    /**
+     * When its link was last saved again, here or on a phone that did not know it; null when it was
+     * not since the last change. It is no change, so it beats no edit, but an older delete does not
+     * take the bookmark. The cloud has this time too.
+     */
+    @ColumnInfo(name = "saved_again_at")
+    var savedAgainAt: Long? = null
 ) {
     /** The time that decides which of two versions is newer. */
     fun lastChange(): Long = changedAt ?: creationDate
+
+    /** When somebody last changed or saved it. A delete has to be later than that. */
+    fun lastWanted(): Long = maxOf(lastChange(), savedAgainAt ?: lastChange())
+
+    /**
+     * Whether only the mark of an earlier version says that it was sent, which proves nothing, and
+     * it has no time of a change. Then nobody knows whether the cloud has newer content.
+     */
+    fun hasUnprovenMark(): Boolean = synced && cloudOf == null && !asSaved && changedAt == null
 
     /**
      * What a person sees and changes. Only a change of this gives the bookmark a new time. A blank
@@ -103,7 +119,11 @@ data class BookmarkChange(val before: Bookmark, val after: Bookmark) {
             untouched -> before.copy(
                 openWaits = now.openWaits,
                 cloudOf = now.cloudOf,
-                linkDownloaded = now.linkDownloaded
+                linkDownloaded = now.linkDownloaded,
+                savedAgainAt = when (now.savedAgainAt) {
+                    after.savedAgainAt -> before.savedAgainAt
+                    else -> now.savedAgainAt
+                }
             ).withOpensOf(now)
 
             now.folderId == after.folderId -> now
