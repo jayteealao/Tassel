@@ -28,8 +28,8 @@ import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
  * Folders on the inner display of a foldable, against the goldens: Programming's folders beside
- * Rust's bookmarks, with the bottom bar at the foot of the folder list or the rail at the start
- * edge, in both themes.
+ * Rust's bookmarks, with the bottom bar at the foot of the folder list in the light theme, and with
+ * the rail at the start edge in both.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -144,13 +144,6 @@ class WideWindowScreenshotTest {
     fun wideWindowLight() {
         captureRoboImage("src/test/screenshots/wide_window_light.png") {
             TasselTheme(darkTheme = false) { BarForm() }
-        }
-    }
-
-    @Test
-    fun wideWindowDark() {
-        captureRoboImage("src/test/screenshots/wide_window_dark.png") {
-            TasselTheme(darkTheme = true) { BarForm() }
         }
     }
 

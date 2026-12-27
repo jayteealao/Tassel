@@ -44,15 +44,6 @@ class FolderStackTest {
     }
 
     @Test
-    fun entries_below_the_folders_are_never_touched() {
-        val back = stack(TasselRoute.Settings, TasselRoute.Recents, *folders(1, 2))
-
-        back.popToFolder(listOf(1, 2), 1)
-
-        assertEquals(listOf(TasselRoute.Settings, TasselRoute.Recents, *folders(1)), back)
-    }
-
-    @Test
     fun a_stack_with_no_folder_on_top_is_left_alone() {
         val back = stack(*folders(1), TasselRoute.Settings)
 

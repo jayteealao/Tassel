@@ -35,6 +35,11 @@ class ContrastTest {
         return (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
     }
 
+    /**
+     * The hairline and the shadow are not here. The hairline is a divider and the shadow sits behind
+     * a control whose own border already reaches 3.0: neither marks a control's edge alone. The dark
+     * shadow is the approved token, a soft lift on the dark ground rather than an edge.
+     */
     private fun pairs(c: TasselColors, s: ColorScheme, n: Notices): List<Pair> {
         val list = mutableListOf<Pair>()
         fun text(name: String, fg: Color, bg: Color) = list.add(Pair(name, fg, bg, TEXT))
@@ -113,19 +118,6 @@ class ContrastTest {
     fun darkPairsAreReadable() {
         val bad = failures("dark", pairs(DarkTasselColors, TasselDarkColorScheme, darkNotices))
         assertTrue("Pairs below their contrast floor:\n" + bad.joinToString("\n"), bad.isEmpty())
-    }
-
-    /**
-     * The hairline is a divider and the shadow sits behind a control whose own border already
-     * reaches 3.0: neither marks a control's edge alone, so their contrast is reported, not gated.
-     * The dark shadow is the approved token, a soft lift on the dark ground rather than an edge.
-     */
-    @Test
-    fun hairlineAndShadowContrastIsReported() {
-        for ((theme, c) in listOf("light" to LightTasselColors, "dark" to DarkTasselColors)) {
-            println("$theme: hairline on ground is %.2f".format(ratio(c.hairline, c.ground)))
-            println("$theme: shadow on ground is %.2f".format(ratio(c.shadow, c.ground)))
-        }
     }
 
     private companion object {

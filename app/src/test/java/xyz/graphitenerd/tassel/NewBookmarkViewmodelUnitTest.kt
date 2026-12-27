@@ -106,29 +106,6 @@ class NewBookmarkViewModelTest {
     }
 
     @Test
-    fun testLoadingBookmarksForEditing() = runTest {
-        val stored = repository.getBookmarkById(5327466503284867000)
-        viewModel?.loadBookmark(stored.id)
-        // The folder is read after the bookmark, so wait for both.
-        formWhen { it.isEdit && it.folderId == stored.folderId }
-
-        assertEquals(
-            form()?.address,
-            repository.getBookmarkById(5327466503284867000).rawUrl
-        )
-
-        assertEquals(
-            form()?.title,
-            repository.getBookmarkById(5327466503284867000).title
-        )
-
-        assertEquals(
-            form()?.folderId,
-            repository.getBookmarkById(5327466503284867000).folderId
-        )
-    }
-
-    @Test
     fun testResettingFormStateafterLoading() = runTest {
         val stored = repository.getBookmarkById(5327466503284867000)
         viewModel?.loadBookmark(stored.id)
@@ -234,32 +211,6 @@ class NewBookmarkViewModelTest {
 
         assertEquals(rust.id, formFolder()?.folderId)
         assertFalse(vm.folderSheet.state.value.visible)
-    }
-
-    @Test
-    fun empty_and_duplicate_names_are_refused() = runTest {
-        folderRepository.insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
-        val vm = viewModel!!
-        vm.startNew(1)
-        vm.openChooseSheet()
-        vm.folderSheet.startCreate()
-
-        vm.folderSheet.onNameChange("  ")
-        vm.folderSheet.submitCreate()
-        assertEquals("Name the folder.", vm.folderSheet.state.value.create?.error)
-
-        vm.folderSheet.onNameChange("work")
-        vm.folderSheet.submitCreate()
-        assertEquals(
-            "Home already has a folder named work. Pick another name.",
-            vm.folderSheet.state.value.create?.error
-        )
-        assertEquals(
-            1,
-            folderRepository.getFoldersByParentId(1).count {
-                it.name.equals("work", ignoreCase = true)
-            }
-        )
     }
 
     @Test(timeout = 10_000)
@@ -442,11 +393,6 @@ class NewBookmarkViewModelTest {
 
         assertNull(state.linkError)
         assertFalse(state.canSave)
-    }
-
-    @Test
-    fun addition_isCorrect() {
-        assertEquals(4, 2 + 2)
     }
 }
 

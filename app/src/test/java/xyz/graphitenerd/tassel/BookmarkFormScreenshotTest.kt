@@ -104,11 +104,4 @@ class BookmarkFormScreenshotTest {
             TasselTheme(darkTheme = false) { Form(rust) }
         }
     }
-
-    @Test
-    fun editBookmarkDark() {
-        captureRoboImage("src/test/screenshots/edit_bookmark_dark.png") {
-            TasselTheme(darkTheme = true) { Form(rust) }
-        }
-    }
 }

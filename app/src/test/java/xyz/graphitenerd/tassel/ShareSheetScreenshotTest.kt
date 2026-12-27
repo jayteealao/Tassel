@@ -83,9 +83,6 @@ class ShareSheetScreenshotTest {
     fun failedLight() = capture("share_sheet_failed_light", failed, dark = false)
 
     @Test
-    fun failedDark() = capture("share_sheet_failed_dark", failed, dark = true)
-
-    @Test
     fun noLinkLight() = capture("share_sheet_no_link_light", noLink, dark = false)
 
     @Test

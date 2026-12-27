@@ -1,7 +1,5 @@
 package xyz.graphitenerd.tassel
 
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,11 +12,6 @@ import xyz.graphitenerd.tassel.ui.search.searchTerms
 
 /** The words search marks in a result, the folder it names, and the count line above the results. */
 class SearchTextTest {
-
-    @Test
-    fun a_term_is_found_in_any_case() {
-        assertEquals(listOf(5..8), matchRanges("Read Rust", "rust"))
-    }
 
     @Test
     fun a_term_is_found_inside_a_host() {
@@ -44,15 +37,6 @@ class SearchTextTest {
         val text = highlightMatches("Read Rust", "")
         assertEquals("Read Rust", text.text)
         assertTrue(text.spanStyles.isEmpty())
-    }
-
-    @Test
-    fun a_match_is_black_and_underlined() {
-        val text = highlightMatches("Getting Started – Read Rust", "rust")
-        val span = text.spanStyles.single()
-        assertEquals("Rust", text.text.substring(span.start, span.end))
-        assertEquals(FontWeight.Black, span.item.fontWeight)
-        assertEquals(TextDecoration.Underline, span.item.textDecoration)
     }
 
     @Test

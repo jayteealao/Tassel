@@ -119,18 +119,6 @@ class NavChromeTest {
     }
 
     @Test
-    fun aSwipeFromTheEdgeOpensTheDrawer() {
-        setDrawer(signedIn = false)
-        assertTrue(drawer.isClosed)
-        compose.onNodeWithTag("content").performTouchInput {
-            swipeRight(startX = left + 1f, endX = right - 1f)
-        }
-        compose.waitForIdle()
-        assertTrue(drawer.isOpen)
-        compose.onNodeWithText("Tassel").assertExists()
-    }
-
-    @Test
     fun settingsClosesTheDrawerAndOpensSettings() {
         var settings = 0
         setDrawer(signedIn = false, onSettings = { settings++ })

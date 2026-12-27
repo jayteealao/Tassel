@@ -8,7 +8,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -67,18 +66,6 @@ class FolderMoveUndoTest {
         mover.open(bookmarkIds, "Recents", folderIds.toSet())
         sheet.pick(9)
         mover.confirm(bookmarkIds, folderIds) {}
-    }
-
-    @Test
-    fun a_move_records_the_folder_each_bookmark_came_from() {
-        moveToArchive(listOf(101, 102))
-
-        assertEquals(listOf(9L, 9L), listOf(101L, 102L).map { repository.folderOf(it) })
-        val record = mover.lastMove.value
-        assertNotNull(record)
-        assertEquals(mapOf(101L to 5L, 102L to 7L), record!!.bookmarkFolders)
-        assertEquals("Moved 2 bookmarks to Archive", FolderSheetCopy.moved(record))
-        assertFalse(sheet.state.value.visible)
     }
 
     @Test

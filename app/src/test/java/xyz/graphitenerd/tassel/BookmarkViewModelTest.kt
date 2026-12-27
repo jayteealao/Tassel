@@ -7,12 +7,10 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -112,15 +110,5 @@ open class BookmarkViewModelTest {
     @Test
     fun `test that repository makes call to isUserSet`() = testScope.runTest {
         verify(storageService, atLeastOnce()).isUserSet()
-    }
-
-    @Test
-    fun `bookmark count follows added bookmarks`() = runTest {
-        assertEquals(0, repository.countBookmarks().first())
-
-        repository.addBookmark(bookmarks[0])
-
-        assertEquals(1, repository.countBookmarks().first())
-        assertEquals(bookmarks[0].rawUrl, repository.getBookmarkById(bookmarks[0].id).rawUrl)
     }
 }

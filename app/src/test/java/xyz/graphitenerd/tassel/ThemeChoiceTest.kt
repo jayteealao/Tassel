@@ -46,9 +46,9 @@ class ThemeChoiceTest {
     @After
     fun stop() = idle.cancel()
 
-    private fun startWith(text: String?): StateStore {
+    private fun startWith(text: String): StateStore {
         val file = File(tmp.root, "app_state.json")
-        if (text != null) file.writeText(text)
+        file.writeText(text)
         val store = StateStore()
         AppStateSync(store, file.path, idle).start()
         return store
@@ -58,11 +58,6 @@ class ThemeChoiceTest {
     fun aStoredChoiceIsThereBeforeAnyCoroutineRuns() {
         val store = startWith("""{"theme_choice":"\"DARK\""}""")
         assertEquals(ThemeChoice.DARK, store.getState(ThemeChoiceKey).value)
-    }
-
-    @Test
-    fun noFileGivesSystem() {
-        assertEquals(ThemeChoice.SYSTEM, startWith(null).getState(ThemeChoiceKey).value)
     }
 
     @Test

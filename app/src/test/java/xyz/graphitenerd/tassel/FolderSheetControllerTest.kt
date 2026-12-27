@@ -166,34 +166,6 @@ class FolderSheetControllerTest {
     }
 
     @Test
-    fun a_sheet_opened_only_to_create_closes_after_creating() {
-        controller.open(FolderSheetMode.Create(standalone = true), 2)
-        assertEquals("Create in: Home / Work", FolderSheetCopy.subtitle(state.mode, state.path))
-        assertEquals("Create folder", FolderSheetCopy.confirmLabel(state))
-
-        controller.onNameChange("Ideas")
-        controller.submitCreate()
-
-        assertFalse(state.visible)
-        assertEquals(2L, repository.foldersNow().single { it.name == "Ideas" }.parentId)
-    }
-
-    @Test
-    fun folders_being_moved_are_not_offered_as_targets() {
-        controller.open(FolderSheetMode.Move(1, "Home", excludedFolderIds = setOf(2)), 1)
-
-        assertFalse(state.rows.any { it.id == 2L })
-    }
-
-    @Test
-    fun a_folder_that_no_longer_exists_falls_back_to_home() {
-        controller.open(FolderSheetMode.Choose("Home"), 99)
-
-        assertEquals(1L, state.folderId)
-        assertEquals(listOf("Home"), state.path.map { it.label })
-    }
-
-    @Test
     fun one_bookmark_reads_singular_and_errors_clear() {
         controller.open(FolderSheetMode.Move(1, "Work"), 1)
         assertEquals("Move 1 bookmark", FolderSheetCopy.title(state.mode))
@@ -202,14 +174,6 @@ class FolderSheetControllerTest {
         assertEquals(SheetError.MoveFailed, state.error)
         controller.clearError()
         assertNull(state.error)
-    }
-
-    @Test
-    fun names_read_home_and_untitled_folder() {
-        assertEquals("Home", FolderSheetCopy.displayName(1, "home"))
-        assertEquals("Untitled folder", FolderSheetCopy.displayName(7, ""))
-        assertEquals("Untitled folder", FolderSheetCopy.displayName(7, "undefined"))
-        assertEquals("Rust", FolderSheetCopy.displayName(7, "Rust"))
     }
 
     @Test

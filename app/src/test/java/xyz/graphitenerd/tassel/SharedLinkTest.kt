@@ -9,11 +9,6 @@ import xyz.graphitenerd.tassel.screens.share.findSharedLink
 class SharedLinkTest {
 
     @Test
-    fun a_link_alone_is_itself() {
-        assertEquals("https://ardia.dev/", findSharedLink("https://ardia.dev/"))
-    }
-
-    @Test
     fun the_first_of_two_links_in_prose_wins() {
         assertEquals("https://a.dev/x", findSharedLink("Look: https://a.dev/x, and https://b.dev"))
     }

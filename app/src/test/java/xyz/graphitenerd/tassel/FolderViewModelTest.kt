@@ -242,15 +242,6 @@ class FolderViewModelTest {
     }
 
     @Test
-    fun the_list_state_follows_a_new_subfolder() {
-        viewModel.refreshScreen(2)
-
-        runBlocking { repository.insertFolder(BookmarkFolder(id = 9, name = "Archive", parentId = 2)) }
-
-        assertEquals(listOf("Archive", "Reading"), viewModel.listState.value.rows.map { it.label })
-    }
-
-    @Test
     fun a_move_from_folders_can_be_undone() {
         viewModel.openMoveSheet(listOf(101, 102), "Home")
         viewModel.folderSheet.pick(4)

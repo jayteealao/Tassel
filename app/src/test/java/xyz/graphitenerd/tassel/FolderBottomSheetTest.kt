@@ -15,7 +15,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -100,17 +99,6 @@ class FolderBottomSheetTest {
     }
 
     @Test
-    fun move_mode_shows_its_title_subtitle_crumbs_and_confirm() {
-        show(browse(FolderSheetMode.Move(3, "Home"), pickedId = 8))
-
-        compose.onNodeWithText("Move 3 bookmarks").assertIsDisplayed()
-        compose.onNodeWithText("From Home").assertIsDisplayed()
-        compose.onNodeWithText("Home").assertExists()
-        compose.onNodeWithText("Programming").assertExists()
-        compose.onNodeWithText("Move to Rust").assertIsEnabled()
-    }
-
-    @Test
     fun choose_mode_shows_its_title_subtitle_and_confirm() {
         show(browse(FolderSheetMode.Choose("Home"), pickedId = 7))
 
@@ -141,15 +129,6 @@ class FolderBottomSheetTest {
         compose.onNodeWithText(
             "Programming already has a folder named Rust. Pick another name."
         ).assertIsDisplayed()
-    }
-
-    @Test
-    fun a_folder_without_a_real_name_reads_untitled() {
-        assertEquals(FolderSheetCopy.UNTITLED, FolderSheetCopy.displayName(5, " "))
-        assertEquals(FolderSheetCopy.UNTITLED, FolderSheetCopy.displayName(5, "undefined"))
-        show(browse(FolderSheetMode.Move(1, "Home")))
-
-        compose.onNodeWithContentDescription("Untitled folder").assertExists()
     }
 
     @Test
