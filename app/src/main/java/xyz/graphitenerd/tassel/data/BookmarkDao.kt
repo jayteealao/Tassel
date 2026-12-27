@@ -45,10 +45,41 @@ interface BookmarkDao {
                 changedAt = maxOf(now, known + 1),
                 synced = false,
                 cloudOf = (sameLink ?: oldLink.firstOrNull())?.cloudOf,
-                linkDownloaded = sameLink?.linkDownloaded ?: false
+                linkDownloaded = sameLink?.linkDownloaded ?: false,
+                asSaved = sameLink != null && sameLink.asSaved &&
+                    sameLink.copy(folderId = bookmark.folderId).content() == bookmark.content()
             )
         )
         deleteBookmarks(oldLink.map { it.rawUrl })
+    }
+
+    /**
+     * Stores [bookmark] unless another bookmark has its link: that one stays, and is returned. The
+     * look and the write are one step, so a download cannot bring the link in between. With [isNew]
+     * it is a save of a new link, otherwise a change of the bookmark; see [saveChange].
+     */
+    @Transaction
+    suspend fun saveIfFree(bookmark: Bookmark, isNew: Boolean, now: Long): Bookmark? {
+        val taken = getBookmarkByUrl(bookmark.rawUrl)
+        if (taken != null && (isNew || taken.id != bookmark.id)) return taken
+        if (isNew) {
+            addBookmark(bookmark.copy(synced = false, changedAt = null, asSaved = true))
+        } else {
+            saveChange(bookmark, now)
+        }
+        return null
+    }
+
+    /**
+     * Fills in what the page of bookmark [id] says, and returns the bookmark. Nobody changed anything,
+     * so it is no newer than it was, but it has to be sent.
+     */
+    @Transaction
+    suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark {
+        val row = getBookmarkById(id)
+        val filled = fill(row)
+        if (filled.content() == row.content()) return row
+        return filled.copy(synced = false).also { addBookmark(it) }
     }
 
     /** Takes [changes] back; see [BookmarkChange.undone]. With [compare], each is sent, to be compared. */
@@ -192,7 +223,7 @@ interface BookmarkDao {
     suspend fun moveBookmarks(ids: List<Long>, folderId: Long, now: Long): Int
 
     @Query(
-        "UPDATE bookmark SET isFavorite = :isFavorite, $CHANGED " +
+        "UPDATE bookmark SET isFavorite = :isFavorite, as_saved = 0, $CHANGED " +
             "WHERE rawUrl = :url AND isFavorite != :isFavorite"
     )
     suspend fun updateFavoriteStatus(url: String, isFavorite: Boolean, now: Long)

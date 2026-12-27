@@ -9,9 +9,28 @@ import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 /**
  * What stays of one bookmark that the phone and the cloud both have. The newest change wins as a
  * whole. An open is no change: the higher count, the later time and a read mark stay either way.
+ *
+ * Two dates of creation mean that a link was saved again where nobody knew the first bookmark. Such a
+ * save is no change of it: the first one stays, and only takes the folder that was chosen for the
+ * other since. Once more of the new save was changed than its folder, the newest change wins again.
  */
-internal fun newest(phone: Bookmark, cloud: Bookmark): Bookmark =
-    if (phoneWins(phone, cloud)) phone.withOpensOf(cloud) else cloud.withOpensOf(phone)
+internal fun newest(phone: Bookmark, cloud: Bookmark): Bookmark {
+    val (first, again) = if (phone.creationDate < cloud.creationDate) phone to cloud else cloud to phone
+    return when {
+        again.asSaved && first.creationDate != again.creationDate ->
+            first.withFolderChosenFor(again).withOpensOf(again)
+
+        phoneWins(phone, cloud) -> phone.withOpensOf(cloud)
+
+        else -> cloud.withOpensOf(phone)
+    }
+}
+
+/** This bookmark in the folder of [again], when that was chosen after the last change of this one. */
+private fun Bookmark.withFolderChosenFor(again: Bookmark): Bookmark {
+    val chosenAt = again.changedAt ?: return this
+    return if (chosenAt > lastChange()) copy(folderId = again.folderId, changedAt = chosenAt) else this
+}
 
 private fun phoneWins(phone: Bookmark, cloud: Bookmark): Boolean = when {
     // Both from before changes had a time: the one that waits to be sent wins.
@@ -27,7 +46,7 @@ private fun phoneWins(phone: Bookmark, cloud: Bookmark): Boolean = when {
  * bookmark as sent, also when its upload was lost, and no change of it on either side has a time.
  */
 internal fun Bookmark.unclearAgainst(cloud: Bookmark): Boolean = synced && cloudOf == null &&
-    changedAt == null && cloud.changedAt == null && content() != cloud.content()
+    !asSaved && changedAt == null && cloud.changedAt == null && content() != cloud.content()
 
 /** Whether the change that [cloud] holds is this one, opens aside. */
 internal fun Bookmark.sameChange(cloud: Bookmark): Boolean = copy(
@@ -38,7 +57,8 @@ internal fun Bookmark.sameChange(cloud: Bookmark): Boolean = copy(
     lastOpened = cloud.lastOpened,
     openWaits = cloud.openWaits,
     cloudOf = cloud.cloudOf,
-    linkDownloaded = cloud.linkDownloaded
+    linkDownloaded = cloud.linkDownloaded,
+    asSaved = cloud.asSaved
 ) == cloud
 
 /**

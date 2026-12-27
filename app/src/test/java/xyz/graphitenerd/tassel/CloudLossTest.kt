@@ -171,12 +171,13 @@ class CloudLossTest {
         val card = phone.share()
         phone.connect()
         phone.signInAgain()
-        assertEquals(1, phone.all().size)
+        // Theirs was there first, so it stays when the new save is taken back.
+        assertEquals("Theirs", phone.all().single().title)
 
         card.undo()
-        phone.awaitThat { phone.all().isEmpty() }
 
         phone.awaitThat { cloud.bookmarks.size == 1 }
+        assertEquals("Theirs", phone.all().single().title)
         phone.settle()
         assertTheirsIsLeft()
     }

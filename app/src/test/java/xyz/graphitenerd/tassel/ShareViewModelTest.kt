@@ -159,6 +159,9 @@ class ShareViewModelTest {
         val gone = object : IBookmarkRepository by base {
             override suspend fun getBookmarkById(id: Long): Bookmark =
                 throw IllegalStateException("the bookmark went away")
+
+            override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark =
+                fill(getBookmarkById(id))
         }
         val vm = build(gone, base, { ardia })
         vm.start("https://ardia.dev/", null)

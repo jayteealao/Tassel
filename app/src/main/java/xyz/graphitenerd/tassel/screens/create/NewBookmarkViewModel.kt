@@ -273,18 +273,29 @@ class NewBookmarkViewModel @AssistedInject constructor(
                     val moved = linkChanged && url != stored.rawUrl
                     val titleChanged = currentTitle != before.title?.ifBlank { null }
                     val folderChanged = currentFolderId != (before.folderId ?: HOME_FOLDER_ID)
-                    if (moved && refuseTaken(url)) return@launch
-                    // With a new link, the row of the old link goes in the same step.
-                    bookmarkRepository.saveBookmark(
-                        stored.copy(
-                            rawUrl = if (linkChanged) url else stored.rawUrl,
-                            url = if (linkChanged) url else stored.url,
-                            title = if (titleChanged) currentTitle else stored.title,
-                            folderId = if (folderChanged) currentFolderId else stored.folderId
-                        )
+                    val edited = stored.copy(
+                        rawUrl = if (linkChanged) url else stored.rawUrl,
+                        url = if (linkChanged) url else stored.url,
+                        title = if (titleChanged) currentTitle else stored.title,
+                        folderId = if (folderChanged) currentFolderId else stored.folderId
                     )
+                    // With a new link, the row of the old link goes in the same step.
+                    val taken = if (moved) {
+                        bookmarkRepository.saveIfFree(edited, isNew = false)
+                    } else {
+                        bookmarkRepository.saveBookmark(edited)
+                        null
+                    }
+                    if (taken != null) {
+                        refuse(taken)
+                        return@launch
+                    }
                 } else {
-                    if (refuseTaken(url)) return@launch
+                    // Known already: no need to fetch its page.
+                    bookmarkRepository.getBookmarkByUrl(url)?.let {
+                        refuse(it)
+                        return@launch
+                    }
                     val preview = _bookmarkStateFlow.value
                     val bookmark = if (preview != null && preview.rawUrl == url) {
                         preview.copy(
@@ -309,8 +320,11 @@ class NewBookmarkViewModel @AssistedInject constructor(
                         )
                     }
                     // The page can take seconds: a sync or a share may have saved the link since.
-                    if (refuseTaken(url)) return@launch
-                    bookmarkRepository.saveBookmark(bookmark)
+                    val new = bookmark.copy(creationDate = System.currentTimeMillis())
+                    bookmarkRepository.saveIfFree(new, isNew = true)?.let {
+                        refuse(it)
+                        return@launch
+                    }
                 }
                 bookmarkRepository.sendToCloud()
                 _uiState.value = _uiState.value.copy(isSaving = false, bookmarkSaved = true)
@@ -328,17 +342,15 @@ class NewBookmarkViewModel @AssistedInject constructor(
     }
 
     /**
-     * True when a bookmark has the link [url] already. A bookmark is stored under its link, so a
-     * save would write over that one: the form says where it is instead.
+     * The bookmark [saved] has the link already. A bookmark is stored under its link, so a save would
+     * write over that one: the form says where it is instead.
      */
-    private suspend fun refuseTaken(url: String): Boolean {
-        val saved = bookmarkRepository.getBookmarkByUrl(url) ?: return false
+    private suspend fun refuse(saved: Bookmark) {
         val folder = folderOrHome(saved.folderId ?: HOME_FOLDER_ID)
         _uiState.value = _uiState.value.copy(
             isSaving = false,
             saveError = SaveError.LinkTaken(saved, folder.label)
         )
-        return true
     }
 
     fun clearSavedState() {

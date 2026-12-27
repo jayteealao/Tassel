@@ -47,6 +47,30 @@ class NewestChangeTest {
     }
 
     @Test
+    fun a_link_saved_again_leaves_the_first_bookmark_and_only_brings_a_folder_chosen_later() {
+        val first = base.copy(title = "First", isFavorite = true, changedAt = 300)
+        val again = base.copy(id = 2, title = "Again", creationDate = 900, asSaved = true)
+        val chosen = again.copy(folderId = 7, changedAt = 950)
+        val inFolder = first.copy(folderId = 7, changedAt = 950)
+        val changedSince = first.copy(changedAt = 960)
+        val edited = chosen.copy(asSaved = false)
+
+        // The same on either side.
+        for ((one, other, stays) in listOf(
+            Triple(first, again, first),
+            Triple(first, chosen, inFolder),
+            Triple(changedSince, chosen, changedSince),
+            Triple(first, edited, edited)
+        )) {
+            assertEquals(stays, newest(one, other))
+            assertEquals(stays, newest(other, one))
+        }
+        // The same bookmark on two phones: the newest change, as always.
+        assertEquals(chosen, newest(again, chosen))
+        assertEquals(chosen, newest(chosen, again))
+    }
+
+    @Test
     fun an_open_survives_on_the_side_that_loses() {
         val phone = base.copy(isRead = true, openCount = 2, lastOpened = 50)
         val cloud = base.copy(changedAt = 200, title = "cloud", openCount = 5)

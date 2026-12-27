@@ -1,0 +1,333 @@
+package xyz.graphitenerd.tassel
+
+import android.content.Context
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.navigation.TasselRoute
+import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
+import xyz.graphitenerd.tassel.screens.create.SaveError
+import xyz.graphitenerd.tassel.screens.share.LinkPreview
+import xyz.graphitenerd.tassel.screens.share.PreviewPhase
+import xyz.graphitenerd.tassel.screens.share.SharePhase
+import xyz.graphitenerd.tassel.screens.share.ShareViewModel
+
+/**
+ * A link that the account has as "Theirs", in Rust and as a favourite, is saved again on a phone that
+ * does not know it. The bookmark that was there first stays at the next sign-in.
+ */
+@RunWith(AndroidJUnit4::class)
+class SavedAgainTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val cloud = FakeCloud()
+    private val phones = mutableListOf<Phone>()
+
+    @Before
+    fun fill() {
+        context.deleteDatabase(FILE)
+        cloud.putFolder(RUST, "Rust", 1)
+        cloud.putBookmark(
+            THEIRS,
+            "id" to THEIRS,
+            "rawUrl" to LINK,
+            "title" to "Theirs",
+            "desc" to "Their text",
+            "folderId" to RUST,
+            "favorite" to true,
+            "creationDate" to 1_000L,
+            "changedAt" to 2_000L
+        )
+    }
+
+    @After
+    fun close() {
+        phones.forEach { it.close() }
+        context.deleteDatabase(FILE)
+    }
+
+    private fun phone(signedIn: Boolean = false, file: String? = null, driver: CountingDriver? = null) =
+        (if (driver == null) Phone(cloud, signedIn, file) else Phone(cloud, signedIn, file, driver))
+            .also { phones += it }
+
+    private fun Phone.card() = ShareViewModel(
+        bookmarks,
+        folders,
+        { LinkPreview(it, "From the page", "Page text", null, null, "Site", null) },
+        Dispatchers.IO,
+        CoroutineScope(Dispatchers.IO),
+        SavedStateHandle()
+    )
+
+    /** Shares the link; the card fills in its preview. */
+    private fun Phone.share(): ShareViewModel = card().also { card ->
+        card.start(LINK, null)
+        awaitThat {
+            card.state.value.phase == SharePhase.Saved &&
+                card.state.value.preview == PreviewPhase.Ready
+        }
+    }
+
+    private fun Phone.pick(card: ShareViewModel, folder: String) {
+        val id = folderNamed(folder).id
+        card.changeFolder()
+        awaitThat { card.folderSheet.state.value.visible }
+        card.folderSheet.pick(id)
+        awaitThat { card.folderSheet.confirmTarget()?.id == id }
+        card.confirmFolder()
+        awaitThat { byLink(LINK).folderId == id }
+    }
+
+    /** Saves the link with the form of Add, and waits for its answer. */
+    private fun Phone.saveInForm(title: String): NewBookmarkViewModel {
+        val form = NewBookmarkViewModel(
+            bookmarks,
+            folders,
+            Dispatchers.IO,
+            SavedStateHandle(),
+            TasselRoute.AddBookmark(1)
+        )
+        form.addressField.setTextAndPlaceCursorAtEnd(LINK)
+        form.titleField.setTextAndPlaceCursorAtEnd(title)
+        awaitThat { form.form.value.canSave }
+        form.saveBookmarkForm()
+        awaitThat { form.uiState.value.let { it.bookmarkSaved || it.saveError != null } }
+        form.viewModelScope.cancel()
+        settle()
+        return form
+    }
+
+    private fun Phone.signInAgain() {
+        accounts.signOut()
+        signIn()
+    }
+
+    /** The one bookmark of the link is Theirs, whole and in [folder], here and in the cloud. */
+    private fun Phone.assertTheirs(folder: Long = RUST) {
+        val here = all().single()
+        assertEquals(listOf("Theirs", "Their text", true), listOf(here.title, here.desc, here.isFavorite))
+        assertEquals(folder, here.folderId)
+        val there = cloud.bookmarks.getValue("${here.id}")
+        assertEquals(
+            listOf("Theirs", "Their text", true, folder),
+            listOf("title", "desc", "favorite", "folderId").map { there[it] }
+        )
+        assertTrue(here.synced)
+    }
+
+    @Test
+    fun the_first_bookmark_stays_when_its_link_is_shared_again() {
+        val phone = phone()
+        phone.share().close()
+
+        phone.signIn()
+
+        phone.assertTheirs()
+        assertEquals(setOf("$THEIRS"), cloud.bookmarks.keys)
+    }
+
+    @Test
+    fun the_first_bookmark_stays_when_its_link_is_added_again_in_the_form() {
+        val phone = phone()
+        phone.saveInForm("Typed")
+
+        phone.signIn()
+
+        phone.assertTheirs()
+    }
+
+    @Test
+    fun the_first_bookmark_goes_to_the_folder_that_was_picked_on_the_share_card() {
+        val phone = phone()
+        phone.folder("Picked")
+        val card = phone.share()
+        phone.pick(card, "Picked")
+        card.close()
+
+        phone.signIn()
+
+        phone.assertTheirs(phone.folderNamed("Picked").id)
+        assertEquals(setOf("$THEIRS"), cloud.bookmarks.keys)
+    }
+
+    @Test
+    fun a_folder_picked_before_the_first_bookmark_changed_does_not_move_it() {
+        val phone = phone()
+        phone.folder("Picked")
+        val card = phone.share()
+        phone.pick(card, "Picked")
+        card.close()
+        val other = phone()
+        other.signIn()
+        Thread.sleep(2) // a later change has a later time
+        other.bookmarks.updateFavoriteStatus(LINK, false)
+        other.settle()
+        other.bookmarks.updateFavoriteStatus(LINK, true)
+        other.settle()
+
+        phone.signIn()
+
+        phone.assertTheirs()
+    }
+
+    @Test
+    fun a_new_save_that_was_edited_wins_as_a_whole() {
+        val edits = listOf<(Phone) -> Unit>(
+            { phone -> phone.edit(phone.byLink(LINK).id) { it.copy(title = "Mine") } },
+            { phone -> phone.bookmarks.updateFavoriteStatus(LINK, true) }
+        )
+        val titles = edits.map { edit ->
+            val phone = phone()
+            phone.share().close()
+            edit(phone)
+            phone.settle()
+            phone.signIn()
+            assertEquals(1L, phone.all().single().folderId)
+            assertEquals("Page text", phone.all().single().desc)
+            phone.all().single().title
+        }
+        assertEquals(listOf("Mine", "From the page"), titles)
+    }
+
+    @Test
+    fun a_preview_that_fills_in_a_known_bookmark_does_not_beat_an_edit() {
+        cloud.putBookmark(
+            THEIRS,
+            "id" to THEIRS,
+            "rawUrl" to LINK,
+            "folderId" to 1L,
+            "creationDate" to 1_000L,
+            "changedAt" to 2_000L
+        )
+        val phone = phone()
+        phone.signIn()
+        val other = phone()
+        other.signIn()
+        other.edit(THEIRS) { it.copy(title = "Edited") }
+        other.settle()
+
+        phone.share().close()
+        phone.settle()
+
+        phone.signInAgain()
+        assertEquals("Edited", phone.all().single().title)
+        assertEquals("Edited", cloud.bookmarks.getValue("$THEIRS")["title"])
+    }
+
+    @Test
+    fun three_phones_that_shared_the_link_all_end_with_the_first_bookmark() {
+        // The first two are signed in and send theirs at once, before they have seen the cloud copy.
+        val all = listOf(phone(signedIn = true), phone(signedIn = true), phone())
+        all.forEach {
+            it.share().close()
+            it.settle()
+        }
+        assertEquals(3, cloud.bookmarks.size)
+
+        all.forEach { it.signInAgain() }
+        all.reversed().forEach { it.signInAgain() }
+
+        all.forEach { it.assertTheirs() }
+    }
+
+    @Test
+    fun of_three_new_saves_the_first_stays_and_the_last_picked_folder_holds() {
+        cloud.remove("Bookmarks", THEIRS)
+        val all = listOf(phone(), phone(), phone())
+        val first = all.map { phone ->
+            phone.share().close()
+            Thread.sleep(2)
+            phone.byLink(LINK)
+        }.first()
+        all[2].folder("Picked")
+        val card = all[2].share()
+        all[2].pick(card, "Picked")
+        card.close()
+
+        all.reversed().forEach { it.signIn() }
+        all.forEach { it.signInAgain() }
+
+        val picked = all[2].folderNamed("Picked").id
+        all.forEach {
+            assertEquals(first.creationDate, it.all().single().creationDate)
+            assertEquals(picked, it.all().single().folderId)
+        }
+    }
+
+    // A save at the same moment as a download
+
+    /** A phone whose look number [look] for the link is followed by a whole download, if one can run. */
+    private fun phoneWithDownloadDuringSave(look: Int): Phone {
+        val driver = CountingDriver()
+        val phone = phone(file = FILE, driver = driver)
+        val download = {
+            runBlocking {
+                withTimeoutOrNull(1_000) {
+                    phone.bookmarks.loadFromCloud({ true }) {
+                        phone.accounts.signInWithGoogleIdToken("t")
+                    }
+                }
+            }
+            Unit
+        }
+        val search = "SELECT * FROM bookmark WHERE rawUrl"
+        driver.afterRead = search to if (look == 1) download else ({ driver.afterRead = search to download })
+        return phone
+    }
+
+    @Test
+    fun a_share_during_a_download_of_its_link_does_not_replace_the_bookmark() {
+        val phone = phoneWithDownloadDuringSave(look = 1)
+
+        phone.share().close()
+        phone.settle()
+
+        phone.assertTheirs()
+        assertEquals(THEIRS, phone.all().single().id)
+    }
+
+    /** The form looks before it fetches the page, and once more when it saves. */
+    @Test
+    fun a_form_saved_during_a_download_of_its_link_does_not_replace_the_bookmark() {
+        val phone = phoneWithDownloadDuringSave(look = 2)
+
+        phone.saveInForm("Typed")
+
+        phone.assertTheirs()
+        assertEquals(THEIRS, phone.all().single().id)
+    }
+
+    @Test
+    fun a_form_says_so_when_the_link_came_since() {
+        val phone = phone()
+        phone.signIn()
+
+        val form = phone.saveInForm("Typed")
+
+        assertNotNull(form.uiState.value.saveError as? SaveError.LinkTaken)
+        phone.assertTheirs()
+    }
+
+    private companion object {
+        const val FILE = "saved-again"
+
+        // A host that never resolves: no test here reaches a page.
+        const val LINK = "https://saved.invalid/"
+        const val THEIRS = 77L
+        const val RUST = 5L
+    }
+}

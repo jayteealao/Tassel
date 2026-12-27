@@ -15,6 +15,9 @@ class CountingDriver(private val driver: SQLiteDriver = AndroidSQLiteDriver()) :
     /** While set, a statement that begins with it fails, as on a full disk. */
     @Volatile var failOn: String? = null
 
+    /** Runs once, right after the first statement that begins with its first part has been read. */
+    @Volatile var afterRead: Pair<String, () -> Unit>? = null
+
     fun clear() = ran.clear()
 
     /** How many statements that begin with one of [words] ran. */
@@ -36,7 +39,12 @@ class CountingDriver(private val driver: SQLiteDriver = AndroidSQLiteDriver()) :
                         }
                         if (!begun) ran += sql
                         begun = true
-                        return statement.step()
+                        val row = statement.step()
+                        afterRead?.takeIf { sql.trimStart().startsWith(it.first, true) }?.let {
+                            afterRead = null
+                            it.second()
+                        }
+                        return row
                     }
 
                     override fun reset() {

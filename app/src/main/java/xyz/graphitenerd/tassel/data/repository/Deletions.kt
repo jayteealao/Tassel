@@ -93,6 +93,13 @@ class Deletions @Inject constructor(
         val rows = bookmarks.getBookmarksById(ids)
         val links = rows.map { it.rawUrl }
         waiting.addBookmarks(links, account, now, onlyTheseIds)
+        if (onlyTheseIds) {
+            // A download put the first bookmark of the link in the place of this save. That one stays,
+            // and what this phone sent of the save goes.
+            (ids - rows.map { it.id }.toSet()).forEach { id ->
+                waiting.add(WaitingDelete(WaitingDelete.BOOKMARK, id, account, null, null, now))
+            }
+        }
         bookmarks.deleteBookmarks(links)
         return rows
     }

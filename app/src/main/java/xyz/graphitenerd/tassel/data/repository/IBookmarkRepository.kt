@@ -30,6 +30,15 @@ interface IBookmarkRepository {
     suspend fun saveBookmark(bookmark: Bookmark)
 
     /**
+     * Stores [bookmark] unless another one has its link: that one stays as it is, and is returned. Both
+     * are one step. With [isNew] it is a new link, otherwise a changed bookmark, as in [saveBookmark].
+     */
+    suspend fun saveIfFree(bookmark: Bookmark, isNew: Boolean): Bookmark?
+
+    /** Fills in the page preview of bookmark [id]; that is no change, so it beats no change. */
+    suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark
+
+    /**
      * Takes [changes] back, also in the cloud if one got there, but nothing that was changed later;
      * see [BookmarkChange.undone].
      */

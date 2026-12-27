@@ -189,14 +189,9 @@ class ShareViewModel @Inject constructor(
             onFailure = { _state.update { it.copy(phase = SharePhase.SaveFailed, link = link) } }
         ) {
             val (row, existing) = writes.withLock {
-                val existing = bookmarks.getBookmarkByUrl(link)
-                val row = existing ?: Bookmark(
-                    rawUrl = link,
-                    url = link,
-                    folderId = HOME_FOLDER_ID,
-                    synced = false
-                ).also { bookmarks.addBookmark(it) }
-                row to existing
+                val new = Bookmark(rawUrl = link, url = link, folderId = HOME_FOLDER_ID)
+                val existing = bookmarks.saveIfFree(new, isNew = true)
+                (existing ?: new) to existing
             }
             stored = existing
             savedId = row.id
@@ -229,19 +224,17 @@ class ShareViewModel @Inject constructor(
                 return@launchGuarded
             }
             val updated = writes.withLock {
-                val current = bookmarks.getBookmarkById(id)
-                current.copy(
-                    url = preview.url ?: current.url,
-                    title = current.title?.takeIf { it.isNotBlank() } ?: preview.title,
-                    desc = preview.description ?: current.desc,
-                    favIcon = preview.favicon ?: current.favIcon,
-                    imageUrl = preview.thumbnail ?: current.imageUrl,
-                    name = preview.name ?: current.name,
-                    mediaType = preview.mediaType ?: current.mediaType
-                ).also {
-                    bookmarks.saveBookmark(it)
-                    changed = bookmarks.getBookmarkById(id)
-                }
+                bookmarks.fillIn(id) { current ->
+                    current.copy(
+                        url = preview.url ?: current.url,
+                        title = current.title?.takeIf { it.isNotBlank() } ?: preview.title,
+                        desc = preview.description ?: current.desc,
+                        favIcon = preview.favicon ?: current.favIcon,
+                        imageUrl = preview.thumbnail ?: current.imageUrl,
+                        name = preview.name ?: current.name,
+                        mediaType = preview.mediaType ?: current.mediaType
+                    )
+                }.also { changed = it }
             }
             val title = updated.title?.takeIf { it.isNotBlank() }
             _state.update {

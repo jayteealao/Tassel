@@ -74,6 +74,12 @@ class BookmarkRepository @Inject constructor(
     override suspend fun saveBookmark(bookmark: Bookmark) =
         bookmarkDao.saveChange(bookmark, System.currentTimeMillis())
 
+    override suspend fun saveIfFree(bookmark: Bookmark, isNew: Boolean): Bookmark? =
+        bookmarkDao.saveIfFree(bookmark, isNew, System.currentTimeMillis())
+
+    override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark =
+        bookmarkDao.fillIn(id, fill)
+
     override suspend fun undoChanges(changes: List<BookmarkChange>) {
         bookmarkDao.undoChanges(changes)
         sendToCloud()

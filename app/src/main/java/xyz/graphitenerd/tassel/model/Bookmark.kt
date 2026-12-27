@@ -57,7 +57,13 @@ data class Bookmark(
      * leaves it false: another phone can have saved the same link, and nobody here has seen that.
      */
     @ColumnInfo(name = "link_downloaded", defaultValue = "0")
-    var linkDownloaded: Boolean = false
+    var linkDownloaded: Boolean = false,
+    /**
+     * True from the save of a new link until a person changes more of it than its folder. The page
+     * preview that fills in by itself is no such change. The cloud has this mark too.
+     */
+    @ColumnInfo(name = "as_saved", defaultValue = "0")
+    var asSaved: Boolean = false
 ) {
     /** The time that decides which of two versions is newer. */
     fun lastChange(): Long = changedAt ?: creationDate
