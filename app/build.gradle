@@ -120,6 +120,11 @@ android {
     androidResources {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~" +
             ":!Bookmarks.json"
+
+        // The app has English text only, so it leaves out the translations of its libraries.
+        // When you translate the app, add each new language here: without that, the build drops
+        // the translation and says nothing.
+        localeFilters += ["en"]
     }
 
     compileOptions {
