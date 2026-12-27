@@ -1,0 +1,43 @@
+{
+  "id": "C29",
+  "title": "Keep an unused local file out of local builds",
+  "date": "2026-12-27",
+  "how": {
+    "build": "ANDROID_SERIAL=none ./gradlew :app:assembleDebug :app:packageDebug --rerun :app:assembleRelease :app:packageRelease --rerun :app:mergeBenchmarkAssets :app:mergeProfileGenAssets -x :app:uploadCrashlyticsMappingFileRelease, on the same PC, one after the other",
+    "size": "bytes of app-debug.apk and app-release.apk; --rerun packs each APK anew, so no gaps of an earlier build count",
+    "listed": "file names from unzip -l; for benchmark and profileGen the names in the merged assets, which go into the APK; no content was read"
+  },
+  "builds": {
+    "before": "commit 0134020",
+    "after": "commit 4149dbe"
+  },
+  "before": {
+    "debug": { "apkBytes": 40345665, "entries": 1303, "fileListed": true, "roomSchemasListed": 5 },
+    "release": { "apkBytes": 10640027, "entries": 869, "fileListed": true, "roomSchemasListed": 0 },
+    "benchmark": { "fileInMergedAssets": true },
+    "profileGen": { "fileInMergedAssets": true }
+  },
+  "after": {
+    "debug": { "apkBytes": 40177934, "entries": 1302, "fileListed": false, "roomSchemasListed": 5 },
+    "release": { "apkBytes": 10491432, "entries": 868, "fileListed": false, "roomSchemasListed": 0 },
+    "benchmark": { "fileInMergedAssets": false },
+    "profileGen": { "fileInMergedAssets": false }
+  },
+  "saved": {
+    "debugBytes": 167731,
+    "releaseBytes": 148595
+  },
+  "notes": [
+    "The gain is only for builds on a PC that has the file. A clean checkout, such as CI, never had it, so its APKs do not get smaller.",
+    "The lists of names before and after differ in this one file, in debug and in release.",
+    "The setting replaces the built-in ignore list. The built-in list was read in the bytecode of the Android Gradle Plugin 9.5.3 (PatternBasedFileFilter in sdk-common 32.5.3) and written out before the file name. A later plugin version may change its list; ours does not follow by itself.",
+    "The pattern matches the file name in any asset folder, in upper or lower case.",
+    "MigrationTest, which reads the Room schemas as assets, passes after the change (6 tests).",
+    "APKs that were built before the change still hold the file."
+  ],
+  "notMeasured": [
+    "whole APKs of the benchmark and profileGen build types",
+    "an app bundle (bundleRelease)",
+    "install size, start-up time or memory, which need a phone"
+  ]
+}
