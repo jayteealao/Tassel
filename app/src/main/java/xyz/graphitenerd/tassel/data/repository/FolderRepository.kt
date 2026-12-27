@@ -40,8 +40,6 @@ class FolderRepository @Inject constructor(
         folders.forEach { saveToCloud(it) }
     }
 
-    override suspend fun deleteFolder(folder: BookmarkFolder) = folderDao.deleteFolder(folder)
-
     override suspend fun getFolders() = folderDao.getFolders()
 
     override fun syncFoldersToCloud() {

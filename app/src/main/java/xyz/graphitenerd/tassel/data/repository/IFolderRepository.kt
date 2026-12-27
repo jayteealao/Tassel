@@ -9,7 +9,6 @@ interface IFolderRepository {
     suspend fun getFoldersByParentId(id: Long?): List<BookmarkFolder>
     suspend fun insertFolder(folder: BookmarkFolder)
     suspend fun updateFolders(folders: List<BookmarkFolder>)
-    suspend fun deleteFolder(folder: BookmarkFolder)
     suspend fun getFolders(): List<BookmarkFolder>
     fun syncFoldersToCloud()
     fun syncFoldersFromCloud(onComplete: () -> Unit = {})

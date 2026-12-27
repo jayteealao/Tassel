@@ -194,10 +194,6 @@ class FakeRepository(
         folders.forEach { insertFolder(it) }
     }
 
-    override suspend fun deleteFolder(folder: BookmarkFolder) {
-        deleteFolderById(folder.id)
-    }
-
     override suspend fun getFolders(): List<BookmarkFolder> = storedFolders
 
     override fun syncFoldersToCloud() = Unit
