@@ -3,8 +3,6 @@ package xyz.graphitenerd.tassel.data.appstate
 import androidx.appstate.datastore.PersistToDataStore
 import androidx.appstate.statestore.StateStoreKey
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.serializer
-import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 /** How the app picks light or dark colours. */
 @Serializable
@@ -32,13 +30,6 @@ object ThemeChoiceKey :
     override val serializer = ThemeChoice.serializer()
 }
 
-/** The folder a bookmark was last saved in; Home by default. */
-@Serializable
-object LastFolderKey : StateStoreKey<Long>(HOME_FOLDER_ID), PersistToDataStore<Long> {
-    override val name: String = "last_folder_id"
-    override val serializer = Long.serializer()
-}
-
 /** The navigation form of wide windows; the bottom bar by default. */
 @Serializable
 object WideNavFormKey :
@@ -52,4 +43,4 @@ object WideNavFormKey :
 
 /** Every key that is kept across process death. Each must be registered before the sync starts. */
 val PERSISTED_APP_STATE_KEYS: List<StateStoreKey<*>> =
-    listOf(ThemeChoiceKey, LastFolderKey, WideNavFormKey)
+    listOf(ThemeChoiceKey, WideNavFormKey)

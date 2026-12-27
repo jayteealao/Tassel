@@ -23,13 +23,11 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.data.appstate.AppStateSync
-import xyz.graphitenerd.tassel.data.appstate.LastFolderKey
 import xyz.graphitenerd.tassel.data.appstate.PERSISTED_APP_STATE_KEYS
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoice
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoiceKey
 import xyz.graphitenerd.tassel.data.appstate.WideNavForm
 import xyz.graphitenerd.tassel.data.appstate.WideNavFormKey
-import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 /** Settings written to the app state file come back in a new process; others start fresh. */
 @RunWith(AndroidJUnit4::class)
@@ -61,12 +59,11 @@ class AppStateStoreTest {
         val storeA = StateStore()
         AppStateSync(storeA, path, first, PERSISTED_APP_STATE_KEYS + ScratchKey).start()
         storeA.setState(ThemeChoiceKey, ThemeChoice.DARK)
-        storeA.setState(LastFolderKey, 7L)
         storeA.setState(WideNavFormKey, WideNavForm.RAIL)
         storeA.setState(ScratchKey, 5)
         awaitUntil {
             val text = textOf(path)
-            "theme_choice" in text && "DARK" in text && "last_folder_id" in text && "7" in text &&
+            "theme_choice" in text && "DARK" in text &&
                 "wide_nav_form" in text && "RAIL" in text
         }
         // One store per file: the first process ends before the next one opens it.
@@ -77,7 +74,6 @@ class AppStateStoreTest {
         AppStateSync(storeB, path, second, PERSISTED_APP_STATE_KEYS + ScratchKey).start()
         awaitUntil {
             storeB.getState(ThemeChoiceKey).value == ThemeChoice.DARK &&
-                storeB.getState(LastFolderKey).value == 7L &&
                 storeB.getState(WideNavFormKey).value == WideNavForm.RAIL
         }
         assertEquals(0, storeB.getState(ScratchKey).value)
@@ -91,10 +87,10 @@ class AppStateStoreTest {
         val storeA = StateStore()
         AppStateSync(storeA, path, first).start()
         storeA.setState(ThemeChoiceKey, ThemeChoice.DARK)
-        storeA.setState(LastFolderKey, 9L)
+        storeA.setState(WideNavFormKey, WideNavForm.RAIL)
         awaitUntil {
             val text = textOf(path)
-            "DARK" in text && "9" in text
+            "DARK" in text && "RAIL" in text
         }
         first.coroutineContext.job.cancelAndJoin()
 
@@ -105,7 +101,7 @@ class AppStateStoreTest {
         AppStateSync(storeB, path, dead).start()
 
         assertEquals(ThemeChoice.DARK, storeB.getState(ThemeChoiceKey).value)
-        assertEquals(9L, storeB.getState(LastFolderKey).value)
+        assertEquals(WideNavForm.RAIL, storeB.getState(WideNavFormKey).value)
     }
 
     @Test
@@ -118,7 +114,6 @@ class AppStateStoreTest {
         awaitUntil { "theme_choice" in textOf(path) }
 
         assertEquals(ThemeChoice.SYSTEM, store.getState(ThemeChoiceKey).value)
-        assertEquals(HOME_FOLDER_ID, store.getState(LastFolderKey).value)
         assertEquals(WideNavForm.BOTTOM_BAR, store.getState(WideNavFormKey).value)
         scope.coroutineContext.job.cancelAndJoin()
     }
