@@ -66,8 +66,8 @@ sealed interface FolderSheetMode {
     /** Choosing where a new bookmark is saved; [nowLabel] names the folder chosen so far. */
     data class Choose(val nowLabel: String) : FolderSheetMode
 
-    /** Naming a new folder. [standalone] is true when the sheet was opened only to create one. */
-    data class Create(val standalone: Boolean) : FolderSheetMode
+    /** Naming a new folder. */
+    data object Create : FolderSheetMode
 }
 
 /** One level of the path the sheet shows. */

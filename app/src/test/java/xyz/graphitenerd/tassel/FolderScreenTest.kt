@@ -196,7 +196,6 @@ class FolderScreenTest {
             id = 7,
             bookmarkFolders = mapOf(101L to 1L, 102L to 1L),
             folderParents = emptyMap(),
-            targetId = 2,
             targetLabel = "Work"
         )
         show(homeState, lastMove = move)

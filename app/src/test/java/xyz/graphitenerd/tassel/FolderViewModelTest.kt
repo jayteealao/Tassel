@@ -114,7 +114,8 @@ class FolderViewModelTest {
         viewModel.refreshScreen(2)
         viewModel.openCreateSheet()
 
-        assertEquals(FolderSheetMode.Create(standalone = true), sheet.mode)
+        assertEquals(FolderSheetMode.Create, sheet.mode)
+        assertNull(sheet.returnMode)
         assertEquals("New folder", FolderSheetCopy.title(sheet.mode))
         assertEquals("Create in: Home / Work", FolderSheetCopy.subtitle(sheet.mode, sheet.path))
         assertEquals(FolderSheetCopy.CREATE_FOLDER, FolderSheetCopy.confirmLabel(sheet))

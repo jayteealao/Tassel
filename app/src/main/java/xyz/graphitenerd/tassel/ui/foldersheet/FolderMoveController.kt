@@ -18,13 +18,12 @@ import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 /**
  * One move that can be undone: where each moved bookmark ([bookmarkFolders]) and each moved folder
- * ([folderParents]) was before it went to [targetId]. [id] tells two moves apart.
+ * ([folderParents]) was before it went to the folder [targetLabel]. [id] tells two moves apart.
  */
 data class MoveRecord(
     val id: Long,
     val bookmarkFolders: Map<Long, Long>,
     val folderParents: Map<Long, Long>,
-    val targetId: Long,
     val targetLabel: String
 ) {
     val bookmarkCount: Int get() = bookmarkFolders.size
@@ -100,7 +99,6 @@ class FolderMoveController(
                         id = nextId++,
                         bookmarkFolders = moved.bookmarkFolders,
                         folderParents = moved.folderParents,
-                        targetId = target.id,
                         targetLabel = target.label
                     )
                 }

@@ -119,7 +119,7 @@ class FolderSheetController(
         _state.update { current ->
             val back = current.mode.takeIf { it !is FolderSheetMode.Create }
             current.copy(
-                mode = FolderSheetMode.Create(standalone = back == null),
+                mode = FolderSheetMode.Create,
                 returnMode = back,
                 create = CreateForm(),
                 error = null

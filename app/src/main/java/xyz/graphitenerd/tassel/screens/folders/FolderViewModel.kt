@@ -361,7 +361,7 @@ class FolderViewModel @AssistedInject constructor(
 
     /** Opens the folder sheet to make a folder inside the folder on screen. */
     fun openCreateSheet() {
-        folderSheet.open(FolderSheetMode.Create(standalone = true), currentFolderId)
+        folderSheet.open(FolderSheetMode.Create, currentFolderId)
     }
 
     /** Counts an open of [bookmark] and marks it read, so it leaves Read later. */

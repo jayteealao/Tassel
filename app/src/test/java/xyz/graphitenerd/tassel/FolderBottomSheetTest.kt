@@ -117,7 +117,7 @@ class FolderBottomSheetTest {
         show(
             FolderSheetUiState(
                 visible = true,
-                mode = FolderSheetMode.Create(standalone = true),
+                mode = FolderSheetMode.Create,
                 folderId = 4,
                 path = listOf(home, programming),
                 create = CreateForm(
