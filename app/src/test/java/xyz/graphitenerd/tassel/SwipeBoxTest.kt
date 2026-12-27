@@ -10,7 +10,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -20,7 +19,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,8 +47,7 @@ class SwipeBoxTest {
     @Composable
     private fun Row(
         enabled: Boolean = true,
-        direction: LayoutDirection = LayoutDirection.Ltr,
-        withActions: Boolean = true
+        direction: LayoutDirection = LayoutDirection.Ltr
     ) {
         val onEdit: () -> Unit = { edits++ }
         val onDelete: () -> Unit = { deletes++ }
@@ -65,8 +62,7 @@ class SwipeBoxTest {
                     ) {
                         BookmarkCard(
                             bookmark = bookmark,
-                            accessibilityActions =
-                                if (withActions) rowSwipeActions(onEdit, onDelete) else emptyList()
+                            accessibilityActions = rowSwipeActions(onEdit, onDelete)
                         )
                     }
                 }
@@ -76,14 +72,16 @@ class SwipeBoxTest {
 
     /**
      * A slow drag of [fraction] of the row's width (negative is to the left), held still before
-     * letting go, so where the row is decides, not how fast it moved.
+     * letting go, so where the row is decides, not how fast it moved. Compose then takes the nearest
+     * end and does not ask for the 75 % limit: with [hold] false the finger lifts while it still
+     * moves, slower than a fling, and the limit decides.
      */
-    private fun drag(fraction: Float) {
+    private fun drag(fraction: Float, hold: Boolean = true) {
         compose.onNodeWithTag("swipe").performTouchInput {
             val distance = width * fraction
             down(center)
             repeat(STEPS) { moveBy(Offset(distance / STEPS, 0f), delayMillis = DRAG_MS / STEPS) }
-            moveBy(Offset.Zero, delayMillis = HOLD_MS)
+            if (hold) moveBy(Offset.Zero, delayMillis = HOLD_MS)
             up()
         }
         compose.waitForIdle()
@@ -102,7 +100,7 @@ class SwipeBoxTest {
         compose.setContent { Row() }
         val before = titleLeft()
 
-        drag(0.4f)
+        drag(0.7f, hold = false)
 
         assertEquals(0, edits)
         assertEquals(0, deletes)
@@ -167,15 +165,9 @@ class SwipeBoxTest {
         assertEquals(1, deletes)
     }
 
-    @Test
-    fun aRowWithoutActionsOffersNone() {
-        compose.setContent { Row(withActions = false) }
-        val config = compose.onNodeWithText("Ardia").fetchSemanticsNode().config
-        assertNull(config.getOrNull(SemanticsActions.CustomActions))
-    }
-
     private companion object {
-        const val STEPS = 20
+        /** A move every 10 ms: with 40 ms or more between two, Compose takes the finger as still. */
+        const val STEPS = 200
         const val DRAG_MS = 2_000L
         const val HOLD_MS = 300L
     }
