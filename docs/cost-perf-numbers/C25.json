@@ -1,0 +1,157 @@
+{
+  "id": "C25",
+  "title": "Keep the tracing library out of the release app",
+  "date": "2026-12-27",
+  "how": {
+    "build": "ANDROID_SERIAL=none ./gradlew :app:assembleRelease -x :app:uploadCrashlyticsMappingFileRelease, on the same PC, one after the other",
+    "size": "bytes of app-release.apk; packed sizes from the zip directory of the APK",
+    "classesAndMethods": "headers and class data of classes.dex; names from the R8 mapping.txt",
+    "manifest": "apkanalyzer manifest print app-release.apk; for the other builds the merged manifest of the build",
+    "libraries": "./gradlew :app:dependencies --configuration releaseRuntimeClasspath"
+  },
+  "builds": {
+    "before": "commit 084898e",
+    "after": "commit fe506df"
+  },
+  "before": {
+    "apkBytes": 9878489,
+    "apkEntries": 776,
+    "dexFiles": 1,
+    "dexBytes": 7887860,
+    "dexBytesPackedInApk": 3864320,
+    "baselineProfileBytes": 16552,
+    "resourcesArscBytes": 503148,
+    "classesInDex": 9173,
+    "methodsDefinedInDex": 42670,
+    "methodReferencesInDex": 47861,
+    "classNamesInR8Mapping": {
+      "all": 10490,
+      "androidx.compose.runtime.tracing": 8,
+      "androidx.tracing": 77,
+      "com.squareup.wire": 14
+    },
+    "manifest": {
+      "permissions": 11,
+      "activities": 9,
+      "services": 9,
+      "receivers": 7,
+      "providers": 2,
+      "startupInitializers": 5
+    }
+  },
+  "after": {
+    "apkBytes": 9812190,
+    "apkEntries": 774,
+    "dexFiles": 1,
+    "dexBytes": 7736636,
+    "dexBytesPackedInApk": 3812532,
+    "baselineProfileBytes": 16345,
+    "resourcesArscBytes": 503148,
+    "classesInDex": 9074,
+    "methodsDefinedInDex": 42344,
+    "methodReferencesInDex": 47523,
+    "classNamesInR8Mapping": {
+      "all": 10381,
+      "androidx.tracing": 4
+    },
+    "manifest": {
+      "permissions": 11,
+      "activities": 9,
+      "services": 9,
+      "receivers": 3,
+      "providers": 2,
+      "startupInitializers": 3
+    }
+  },
+  "saved": {
+    "apkBytes": 66299,
+    "percentOfApk": 0.7,
+    "dexBytes": 151224,
+    "dexBytesPackedInApk": 51788,
+    "classesInDex": 99,
+    "methodsDefinedInDex": 326
+  },
+  "goneFromReleaseManifest": {
+    "startupInitializers": [
+      "androidx.compose.runtime.tracing.ComposeTracingInitializer",
+      "androidx.tracing.profiler.ConnectedProfilerTracingInitializer"
+    ],
+    "receivers": [
+      {
+        "name": "androidx.compose.runtime.tracing.RecompositionTracingReceiver",
+        "openToOtherApps": "yes, with no permission"
+      },
+      {
+        "name": "androidx.compose.runtime.tracing.internal.RecompositionTracingEnabledReceiver",
+        "openToOtherApps": "no, and switched off"
+      },
+      {
+        "name": "androidx.tracing.profiler.ConnectedProfilerTracingReceiver",
+        "openToOtherApps": "only with android.permission.DUMP"
+      },
+      {
+        "name": "androidx.tracing.profiler.ConnectedProfilerTracingEnabledReceiver",
+        "openToOtherApps": "no, and switched off"
+      }
+    ]
+  },
+  "startUp": {
+    "initializersThatStillRun": [
+      "androidx.emoji2.text.EmojiCompatInitializer",
+      "androidx.lifecycle.ProcessLifecycleInitializer",
+      "androidx.profileinstaller.ProfileInstallerInitializer"
+    ],
+    "note": "Two helpers fewer are listed for each start. No time was measured, so no faster start is claimed."
+  },
+  "releaseLibraries": {
+    "gone": [
+      "androidx.compose.runtime:runtime-tracing",
+      "androidx.tracing:tracing-wire",
+      "com.squareup.wire:wire-runtime"
+    ],
+    "stay": "androidx.tracing:tracing, which other libraries need; R8 keeps 4 of its class names in mapping.txt (77 before)",
+    "versionsThatMoved": {
+      "androidx.startup:startup-runtime": "1.2.0 to 1.1.1",
+      "androidx.tracing:tracing": "2.0.5 to 2.0.1",
+      "com.squareup.okio:okio": "3.18.2 to 3.18.1"
+    },
+    "price": "The tracing library had raised these three versions. The builds that keep it still use the higher ones, so the release app now runs slightly older versions than debug and benchmark."
+  },
+  "otherBuilds": {
+    "keepTheLibrary": [
+      "debug",
+      "benchmark",
+      "profileGen"
+    ],
+    "manifests": "The merged manifests of all three are byte for byte the same before and after: 2 tracing initializers and 4 tracing receivers.",
+    "built": [
+      ":app:assembleDebug",
+      ":app:assembleBenchmark",
+      ":app:assembleProfileGen",
+      ":benchmark:assemble"
+    ],
+    "whoReadsCompositionNames": "No test in :benchmark does: they measure start-up time and frame times and record the baseline profile. The names serve a person who records a trace of one of these builds.",
+    "note": "The benchmark build now starts two helpers that release does not, so its start-up numbers include their work."
+  },
+  "simulator": {
+    "tool": "android-simulator 1.31.0, the release APK after the change, network off, no sign-in, two sessions",
+    "steps": [
+      "start",
+      "save by the share card",
+      "save by the form",
+      "Recents with both",
+      "Search finds one",
+      "Settings",
+      "sign-in screen",
+      "make a folder",
+      "open the folder (second session)"
+    ],
+    "logs": "No missing class, method, resource or file. The app tried to reach firebase-settings.crashlytics.com and, for the previews, the two example pages; each try failed because the network was off. No log line shows data that was sent."
+  },
+  "notMeasured": [
+    "start-up time, memory and battery, which need a phone",
+    "a trace recording of the debug, benchmark or profileGen build",
+    "sign-in and sync while running",
+    "the download size of a split APK from a store"
+  ]
+}
