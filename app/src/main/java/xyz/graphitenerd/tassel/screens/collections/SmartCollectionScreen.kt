@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel.screens.collections
 
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,25 +15,20 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.core.net.toUri
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.SmartCollection
-import xyz.graphitenerd.tassel.ui.BookmarkCard
+import xyz.graphitenerd.tassel.ui.BookmarkRow
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.NestedTopBar
 import xyz.graphitenerd.tassel.ui.SelectionTopBar
-import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
@@ -43,7 +37,6 @@ import xyz.graphitenerd.tassel.ui.components.SkeletonRow
 import xyz.graphitenerd.tassel.ui.components.TasselSnackbar
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
-import xyz.graphitenerd.tassel.ui.rowSwipeActions
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
@@ -151,8 +144,6 @@ private fun CollectionList(
     onEditBookmark: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val refresh = bookmarks.loadState.refresh
 
     LazyColumn(
@@ -190,33 +181,16 @@ private fun CollectionList(
                     return@items
                 }
                 val isSelected = state.selectedBookmarks.contains(bookmark.id)
-                val selectionMode = state.isSelectionMode
-                val edit = { onEditBookmark(bookmark.id) }
-                val delete: () -> Unit = { scope.launch { deleteAction(bookmark) } }
-                SwipeBox(
-                    onDelete = delete,
-                    onEdit = edit,
-                    enabled = !selectionMode
-                ) {
-                    BookmarkCard(
-                        bookmark = bookmark,
-                        isSelected = isSelected,
-                        selectionEnabled = selectionMode,
-                        accessibilityActions =
-                            if (selectionMode) emptyList() else rowSwipeActions(edit, delete),
-                        onClick = {
-                            if (state.isSelectionMode) {
-                                onEvent(CollectionEvent.SelectBookmark(bookmark.id, isSelected))
-                            } else {
-                                onBookmarkOpen(bookmark)
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, bookmark.rawUrl.toUri())
-                                )
-                            }
-                        },
-                        onLongPress = { onEvent(CollectionEvent.EnterSelection(bookmark.id)) }
-                    )
-                }
+                BookmarkRow(
+                    bookmark = bookmark,
+                    isSelected = isSelected,
+                    selectionMode = state.isSelectionMode,
+                    onOpen = onBookmarkOpen,
+                    onToggle = { onEvent(CollectionEvent.SelectBookmark(bookmark.id, isSelected)) },
+                    onLongPress = { onEvent(CollectionEvent.EnterSelection(bookmark.id)) },
+                    onEdit = onEditBookmark,
+                    onDelete = deleteAction
+                )
             }
 
             refresh is LoadState.Loading -> item(key = "loading", contentType = "loading") {

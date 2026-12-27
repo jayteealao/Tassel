@@ -25,7 +25,6 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -162,7 +161,7 @@ class RecentsScreenTest {
     @Test
     fun aRowHeldShortOfTheThresholdIsNeitherEditedNorDeleted() {
         val edited = mutableListOf<Long>()
-        val deleted = CopyOnWriteArrayList<List<Long>>()
+        val deleted = mutableListOf<List<Long>>()
         compose.setContent {
             Screen(
                 PagingData.from(listOf(titled, untitled), allLoaded),
@@ -178,9 +177,7 @@ class RecentsScreenTest {
         assertTrue(deleted.isEmpty())
 
         compose.slowSwipe(compose.onNodeWithText("A page"), -0.8f)
-        // The delete runs on a background thread.
-        compose.waitUntil(timeoutMillis = 5_000) { deleted.isNotEmpty() }
-        assertEquals(listOf(listOf(titled.id)), deleted.toList())
+        assertEquals(listOf(listOf(titled.id)), deleted)
         assertTrue(edited.isEmpty())
     }
 

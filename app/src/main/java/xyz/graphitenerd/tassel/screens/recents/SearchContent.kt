@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel.screens.recents
 
-import android.content.Intent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -14,27 +13,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.core.net.toUri
-import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
-import xyz.graphitenerd.tassel.ui.BookmarkCard
+import xyz.graphitenerd.tassel.ui.BookmarkRow
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
-import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
-import xyz.graphitenerd.tassel.ui.rowSwipeActions
 import xyz.graphitenerd.tassel.ui.search.resultCountLine
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
@@ -58,8 +51,6 @@ fun SearchScreenContent(
     onDelete: (Bookmark) -> Unit = {},
     onEditBookmark: (Long) -> Unit = {}
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val gutter = Modifier.padding(horizontal = DesignTokens.Space.gutter)
     val focus = remember { FocusRequester() }
     // The pill of Recents opened this screen; its own pill takes the focus and the keyboard, once.
@@ -118,41 +109,24 @@ fun SearchScreenContent(
                 ) { result ->
                     val bookmark = result.bookmark
                     val isSelected = selection.selectedBookmarks.contains(bookmark.id)
-                    val selectionMode = selection.isSelectionMode
-                    val edit = { onEditBookmark(bookmark.id) }
-                    val delete: () -> Unit = { scope.launch { onDelete(bookmark) } }
-                    SwipeBox(
-                        modifier = gutter,
-                        onDelete = delete,
-                        onEdit = edit,
-                        enabled = !selectionMode
-                    ) {
-                        BookmarkCard(
-                            bookmark = bookmark,
-                            isSelected = isSelected,
-                            selectionEnabled = selectionMode,
-                            accessibilityActions =
-                                if (selectionMode) emptyList() else rowSwipeActions(edit, delete),
-                            query = state.resultsQuery,
-                            folderLabel = result.folderLabel,
-                            onClick = {
-                                if (selection.isSelectionMode) {
-                                    onEvent(RecentsEvent.SelectBookmark(bookmark.id, isSelected))
-                                } else {
-                                    onBookmarkOpen(bookmark)
-                                    context.startActivity(
-                                        Intent(Intent.ACTION_VIEW, bookmark.rawUrl.toUri())
-                                    )
-                                }
-                            },
-                            onLongPress = {
-                                if (!selection.isSelectionMode) {
-                                    onEvent(RecentsEvent.ToggleSelectionMode)
-                                    onEvent(RecentsEvent.SelectBookmark(bookmark.id, false))
-                                }
+                    BookmarkRow(
+                        bookmark = bookmark,
+                        isSelected = isSelected,
+                        selectionMode = selection.isSelectionMode,
+                        onOpen = onBookmarkOpen,
+                        onToggle = { onEvent(RecentsEvent.SelectBookmark(bookmark.id, isSelected)) },
+                        onLongPress = {
+                            if (!selection.isSelectionMode) {
+                                onEvent(RecentsEvent.ToggleSelectionMode)
+                                onEvent(RecentsEvent.SelectBookmark(bookmark.id, false))
                             }
-                        )
-                    }
+                        },
+                        onEdit = onEditBookmark,
+                        onDelete = onDelete,
+                        modifier = gutter,
+                        query = state.resultsQuery,
+                        folderLabel = result.folderLabel
+                    )
                 }
             }
 

@@ -173,10 +173,7 @@ class SearchScreenTest {
         compose.onNodeWithText("Rust Language Cheat Sheet").performTouchInput {
             swipe(centerRight, Offset(-width.toFloat(), centerY), durationMillis = 120)
         }
-        compose.waitUntil(timeoutMillis = 5_000) {
-            dispatcher.scheduler.runCurrent()
-            deleted != null
-        }
+        compose.waitForIdle()
 
         assertEquals(rustBookmarks[1], deleted)
     }

@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel.screens.recents
 
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
@@ -21,30 +20,24 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.core.net.toUri
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
-import xyz.graphitenerd.tassel.ui.BookmarkCard
+import xyz.graphitenerd.tassel.ui.BookmarkRow
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.HomeAppBar
 import xyz.graphitenerd.tassel.ui.NestedTopBar
 import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SmartCollectionsSection
-import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.TasselSearchBar
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.components.Hairline
@@ -56,7 +49,6 @@ import xyz.graphitenerd.tassel.ui.components.TasselSnackbar
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
-import xyz.graphitenerd.tassel.ui.rowSwipeActions
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
@@ -242,8 +234,6 @@ private fun RecentBookmarks(
     onAddBookmark: () -> Unit,
     onEditBookmark: (Long) -> Unit
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val refresh = bookmarks.loadState.refresh
     val gutter = Modifier.padding(horizontal = DesignTokens.Space.gutter)
 
@@ -283,39 +273,22 @@ private fun RecentBookmarks(
                     return@items
                 }
                 val isSelected = recentScreenState.selectedBookmarks.contains(bookmark.id)
-                val selectionMode = recentScreenState.isSelectionMode
-                val edit = { onEditBookmark(bookmark.id) }
-                val delete: () -> Unit = { scope.launch(Dispatchers.IO) { deleteAction(bookmark) } }
-                SwipeBox(
-                    modifier = gutter,
-                    onDelete = delete,
-                    onEdit = edit,
-                    enabled = !selectionMode
-                ) {
-                    BookmarkCard(
-                        bookmark = bookmark,
-                        isSelected = isSelected,
-                        selectionEnabled = selectionMode,
-                        accessibilityActions =
-                            if (selectionMode) emptyList() else rowSwipeActions(edit, delete),
-                        onClick = {
-                            if (recentScreenState.isSelectionMode) {
-                                onEvent(RecentsEvent.SelectBookmark(bookmark.id, isSelected))
-                            } else {
-                                onBookmarkOpen(bookmark)
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, bookmark.rawUrl.toUri())
-                                )
-                            }
-                        },
-                        onLongPress = {
-                            if (!recentScreenState.isSelectionMode) {
-                                onEvent(RecentsEvent.ToggleSelectionMode)
-                                onEvent(RecentsEvent.SelectBookmark(bookmark.id, false))
-                            }
+                BookmarkRow(
+                    bookmark = bookmark,
+                    isSelected = isSelected,
+                    selectionMode = recentScreenState.isSelectionMode,
+                    onOpen = onBookmarkOpen,
+                    onToggle = { onEvent(RecentsEvent.SelectBookmark(bookmark.id, isSelected)) },
+                    onLongPress = {
+                        if (!recentScreenState.isSelectionMode) {
+                            onEvent(RecentsEvent.ToggleSelectionMode)
+                            onEvent(RecentsEvent.SelectBookmark(bookmark.id, false))
                         }
-                    )
-                }
+                    },
+                    onEdit = onEditBookmark,
+                    onDelete = deleteAction,
+                    modifier = gutter
+                )
             }
 
             refresh is LoadState.Loading -> item(key = "loading", contentType = "loading") {

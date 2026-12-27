@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel.screens.folders
 
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -24,10 +23,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.navigation.FolderPane
@@ -35,14 +32,13 @@ import xyz.graphitenerd.tassel.navigation.FolderPanesLayout
 import xyz.graphitenerd.tassel.navigation.LocalFolderPane
 import xyz.graphitenerd.tassel.navigation.LocalPaneFooter
 import xyz.graphitenerd.tassel.ui.BarIconButton
-import xyz.graphitenerd.tassel.ui.BookmarkCard
+import xyz.graphitenerd.tassel.ui.BookmarkRow
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.FolderCard
 import xyz.graphitenerd.tassel.ui.HomeAppBar
 import xyz.graphitenerd.tassel.ui.NestedTopBar
 import xyz.graphitenerd.tassel.ui.SelectionTopBar
-import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.components.Breadcrumb
 import xyz.graphitenerd.tassel.ui.components.MoveSnackbars
@@ -56,7 +52,6 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
 import xyz.graphitenerd.tassel.ui.foldersheet.UndoFallback
-import xyz.graphitenerd.tassel.ui.rowSwipeActions
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
@@ -396,7 +391,6 @@ private fun FolderList(
     onEditBookmark: (Long) -> Unit,
     onBookmarkOpen: (Bookmark) -> Unit
 ) {
-    val context = LocalContext.current
     val here = state.here
     val gutter = Modifier.padding(horizontal = DesignTokens.Space.gutter)
     LazyColumn(state = rememberLazyListState(), modifier = Modifier.fillMaxSize()) {
@@ -484,38 +478,20 @@ private fun FolderList(
         }
 
         items(state.bookmarks, key = { "b" + it.id }, contentType = { "bookmark" }) { bookmark ->
-            val isSelected = bookmark.id in selection.bookmarks
-            val selectionMode = selection.isSelectionMode
-            val edit = { onEditBookmark(bookmark.id) }
-            val delete = { onDeleteBookmark(bookmark) }
-            SwipeBox(
-                modifier = gutter,
-                onDelete = delete,
-                onEdit = edit,
-                enabled = !selectionMode
-            ) {
-                BookmarkCard(
-                    bookmark = bookmark,
-                    isSelected = isSelected,
-                    selectionEnabled = selectionMode,
-                    accessibilityActions =
-                        if (selectionMode) emptyList() else rowSwipeActions(edit, delete),
-                    onClick = {
-                        if (selection.isSelectionMode) {
-                            onEvent(FolderEvent.ToggleBookmark(bookmark.id))
-                        } else {
-                            onBookmarkOpen(bookmark)
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW, bookmark.rawUrl.toUri())
-                            )
-                        }
-                    },
-                    onLongPress = {
-                        onEvent(FolderEvent.EnterSelectionMode)
-                        onEvent(FolderEvent.ToggleBookmark(bookmark.id))
-                    }
-                )
-            }
+            BookmarkRow(
+                bookmark = bookmark,
+                isSelected = bookmark.id in selection.bookmarks,
+                selectionMode = selection.isSelectionMode,
+                onOpen = onBookmarkOpen,
+                onToggle = { onEvent(FolderEvent.ToggleBookmark(bookmark.id)) },
+                onLongPress = {
+                    onEvent(FolderEvent.EnterSelectionMode)
+                    onEvent(FolderEvent.ToggleBookmark(bookmark.id))
+                },
+                onEdit = onEditBookmark,
+                onDelete = onDeleteBookmark,
+                modifier = gutter
+            )
         }
     }
 }
