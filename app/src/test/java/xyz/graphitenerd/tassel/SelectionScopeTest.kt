@@ -27,17 +27,13 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.mock
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.collections.SmartCollectionScreen
 import xyz.graphitenerd.tassel.screens.collections.SmartCollectionViewModel
-import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.screens.recents.RecentScreen
-import xyz.graphitenerd.tassel.service.AccountServiceImpl
-import xyz.graphitenerd.tassel.service.StorageServiceImpl
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 /**
@@ -79,16 +75,7 @@ class SelectionScopeTest {
                     ),
                     entryProvider = entryProvider {
                         entry<TasselRoute.Recents> {
-                            val vm = viewModel {
-                                BookmarkViewModel(
-                                    repo,
-                                    repo,
-                                    mock(StorageServiceImpl::class.java),
-                                    mock(AccountServiceImpl::class.java),
-                                    SavedStateHandle(),
-                                    dispatcher
-                                )
-                            }
+                            val vm = viewModel { bookmarkViewModel(repo, dispatcher) }
                             RecentScreen(
                                 bookmarks = recentRows.collectAsLazyPagingItems(),
                                 recentScreenState = vm.recentScreenState.value,

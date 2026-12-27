@@ -11,7 +11,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.mock
 import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
@@ -20,8 +19,6 @@ import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
 import xyz.graphitenerd.tassel.screens.recents.SEARCH_DEBOUNCE_MS
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
 import xyz.graphitenerd.tassel.screens.recents.SearchStatus
-import xyz.graphitenerd.tassel.service.AccountServiceImpl
-import xyz.graphitenerd.tassel.service.StorageServiceImpl
 
 /**
  * Search on Recents follows the typing: it waits for a pause of [SEARCH_DEBOUNCE_MS] on the test
@@ -38,14 +35,8 @@ class SearchViewModelTest {
     private val dispatcher get() = mainDispatcherRule.testDispatcher
     private val repo = FakeRepository(rustBookmarks, rustFolders)
 
-    private fun build(handle: SavedStateHandle = SavedStateHandle()) = BookmarkViewModel(
-        repo,
-        repo,
-        mock(StorageServiceImpl::class.java),
-        mock(AccountServiceImpl::class.java),
-        handle,
-        dispatcher
-    )
+    private fun build(handle: SavedStateHandle = SavedStateHandle()) =
+        bookmarkViewModel(repo, dispatcher, handle)
 
     @Test
     fun results_wait_for_the_pause_then_show_with_no_submit() {

@@ -2,7 +2,6 @@ package xyz.graphitenerd.tassel
 
 import android.os.Build
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -13,7 +12,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.mock
 import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
@@ -21,8 +19,6 @@ import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
 import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
-import xyz.graphitenerd.tassel.service.AccountServiceImpl
-import xyz.graphitenerd.tassel.service.StorageServiceImpl
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
@@ -157,14 +153,7 @@ class FolderMoveUndoTest {
 
     @Test
     fun recents_shows_the_move_then_undo_puts_each_bookmark_back() {
-        val vm = BookmarkViewModel(
-            repository,
-            repository,
-            mock(StorageServiceImpl::class.java),
-            mock(AccountServiceImpl::class.java),
-            SavedStateHandle(),
-            dispatcher
-        )
+        val vm = bookmarkViewModel(repository, dispatcher)
         vm.onEvent(RecentsEvent.SelectIds(listOf(101, 102)))
         awaitRecents(vm) { it.selectedBookmarks == setOf(101L, 102L) }
 

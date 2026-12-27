@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,13 +18,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.mock
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.screens.recents.RecentScreen
-import xyz.graphitenerd.tassel.service.AccountServiceImpl
-import xyz.graphitenerd.tassel.service.StorageServiceImpl
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 /**
@@ -50,14 +45,7 @@ class DeleteUndoOnceTest {
 
     @Test
     fun aSecondDeleteOffersToUndoOnlyItself() {
-        val vm = BookmarkViewModel(
-            repo,
-            repo,
-            mock(StorageServiceImpl::class.java),
-            mock(AccountServiceImpl::class.java),
-            SavedStateHandle(),
-            dispatcher
-        )
+        val vm = bookmarkViewModel(repo, dispatcher)
         compose.setContent {
             TasselTheme(darkTheme = false) {
                 // Wired as the app wires Recents.

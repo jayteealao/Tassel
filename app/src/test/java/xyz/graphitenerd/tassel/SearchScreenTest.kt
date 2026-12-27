@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
-import androidx.lifecycle.SavedStateHandle
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -43,12 +42,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.mock
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import xyz.graphitenerd.tassel.model.Bookmark
-import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.screens.recents.RecentScreen
 import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
 import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
@@ -57,8 +54,6 @@ import xyz.graphitenerd.tassel.screens.recents.SearchResult
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenContent
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
 import xyz.graphitenerd.tassel.screens.recents.SearchStatus
-import xyz.graphitenerd.tassel.service.AccountServiceImpl
-import xyz.graphitenerd.tassel.service.StorageServiceImpl
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 /** Search as a person uses it: typing narrows the list, and the results act like Recents. */
@@ -94,14 +89,7 @@ class SearchScreenTest {
     @Test
     fun typingNarrowsTheResultsAfterThePauseWithNoSubmit() {
         val repo = FakeRepository(rustBookmarks, rustFolders)
-        val vm = BookmarkViewModel(
-            repo,
-            repo,
-            mock(StorageServiceImpl::class.java),
-            mock(AccountServiceImpl::class.java),
-            SavedStateHandle(),
-            dispatcher
-        )
+        val vm = bookmarkViewModel(repo, dispatcher)
         compose.setContent {
             TasselTheme(darkTheme = false) {
                 RecentScreen(
