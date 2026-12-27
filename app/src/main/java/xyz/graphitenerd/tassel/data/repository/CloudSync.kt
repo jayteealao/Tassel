@@ -402,8 +402,8 @@ class CloudSync @Inject constructor(
     private suspend fun sendFolders(account: String): Boolean {
         val refused = mutableSetOf<Long>()
         while (true) {
-            val folder =
-                folders.getWaitingFolders().firstOrNull { it.id !in refused } ?: return true
+            val folder = notHeld({ folders.getWaitingFolders() }) { it.id !in this.folders }
+                .firstOrNull { it.id !in refused } ?: return true
             when (attempt("folder") { sendFolder(folder, account) }) {
                 Outcome.Sent -> Unit
                 Outcome.Refused -> refused += folder.id
@@ -427,7 +427,24 @@ class CloudSync @Inject constructor(
     }
 
     private suspend fun sendBookmarks(account: String): Boolean =
-        sendEach("bookmark", bookmarks.getWaitingBookmarks()) { sendBookmark(it, account) }
+        sendEach(
+            "bookmark",
+            notHeld({ bookmarks.getWaitingBookmarks() }) { it.id !in this.bookmarks }
+        ) { sendBookmark(it, account) }
+
+    /**
+     * What [read] finds, without what an open Undo can still put back. That is asked before and after
+     * the read, as a delete or an Undo can come in between.
+     */
+    private suspend fun <T> notHeld(
+        read: suspend () -> List<T>,
+        mayGo: HeldMoves.(T) -> Boolean
+    ): List<T> {
+        val before = deletions.held()
+        val found = read()
+        val after = deletions.held()
+        return found.filter { before.mayGo(it) && after.mayGo(it) }
+    }
 
     private suspend fun sendDeletes(account: String): Boolean =
         sendEach("delete", deletions.toSend(account).filter(::isDue)) {
@@ -523,6 +540,12 @@ class CloudSync @Inject constructor(
                         linkDownloaded = bookmark.linkDownloaded && sameLink
                     )
                 )
+            } else if (merged.sameChange(bookmark)) {
+                // An Undo took this change back, with its time, before the cloud was known to have it.
+                val takenBack = bookmarks.getBookmarksById(listOf(bookmark.id))
+                    .filter { it.lastChange() < merged.lastChange() }
+                    .map { it.copy(changedAt = merged.lastChange() + 1, synced = false) }
+                bookmarks.addBookmarks(takenBack)
             }
         }
     }

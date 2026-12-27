@@ -14,19 +14,20 @@ import xyz.graphitenerd.tassel.data.repository.FolderMoves
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.data.repository.MovedItems
+import xyz.graphitenerd.tassel.model.BookmarkChange
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 /**
- * One move that can be undone: where each moved bookmark ([bookmarkFolders]) and each moved folder
+ * One move that can be undone: what it did to each bookmark, and where each moved folder
  * ([folderParents]) was before it went to the folder [targetLabel]. [id] tells two moves apart.
  */
 data class MoveRecord(
     val id: Long,
-    val bookmarkFolders: Map<Long, Long>,
+    val bookmarks: List<BookmarkChange>,
     val folderParents: Map<Long, Long>,
     val targetLabel: String
 ) {
-    val bookmarkCount: Int get() = bookmarkFolders.size
+    val bookmarkCount: Int get() = bookmarks.size
     val folderCount: Int get() = folderParents.size
 }
 
@@ -90,7 +91,7 @@ class FolderMoveController(
                 }?.takeUnless { it.isEmpty }?.let { moved ->
                     MoveRecord(
                         id = nextId++,
-                        bookmarkFolders = moved.bookmarkFolders,
+                        bookmarks = moved.bookmarks,
                         folderParents = moved.folderParents,
                         targetLabel = target.label
                     )
@@ -117,7 +118,7 @@ class FolderMoveController(
         scope.launch {
             try {
                 val sentHome = withContext(dispatcher) {
-                    moves.undo(MovedItems(record.bookmarkFolders, record.folderParents))
+                    moves.undo(MovedItems(record.bookmarks, record.folderParents))
                 }
                 if (sentHome > 0) _undoFallback.value = UndoFallback(nextId++, sentHome)
             } catch (e: CancellationException) {

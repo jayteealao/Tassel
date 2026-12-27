@@ -3,6 +3,7 @@ package xyz.graphitenerd.tassel.data.repository
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.BookmarkChange
 import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
@@ -28,8 +29,11 @@ interface IBookmarkRepository {
      */
     suspend fun saveBookmark(bookmark: Bookmark)
 
-    /** Puts the stored link of [before] back as it was, also in the cloud if a change got there. */
-    suspend fun restoreBookmark(before: Bookmark)
+    /**
+     * Takes [changes] back, also in the cloud if one got there, but nothing that was changed later;
+     * see [BookmarkChange.undone].
+     */
+    suspend fun undoChanges(changes: List<BookmarkChange>)
 
     /** Sends all that waits to the signed-in account, in the background; signed out, it stays. */
     fun sendToCloud()
@@ -93,7 +97,10 @@ interface IBookmarkRepository {
      */
     suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long)
 
-    /** Moves the bookmarks [ids] into [folderId] in one statement and returns how many moved. */
+    /**
+     * Moves the bookmarks [ids] into [folderId] in one statement and returns how many moved. One that
+     * is there already does not count, and stays as it is.
+     */
     suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int
 
     // Smart Collections

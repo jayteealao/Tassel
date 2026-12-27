@@ -1,16 +1,17 @@
 package xyz.graphitenerd.tassel.data.repository
 
+import xyz.graphitenerd.tassel.model.BookmarkChange
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 /**
- * Where each moved bookmark ([bookmarkFolders]) and each moved folder ([folderParents]) was before
- * a move, by id, so the move can be undone.
+ * What a move did to each bookmark, and where each moved folder ([folderParents]) was before it, by
+ * id, so the move can be undone.
  */
 data class MovedItems(
-    val bookmarkFolders: Map<Long, Long>,
+    val bookmarks: List<BookmarkChange>,
     val folderParents: Map<Long, Long>
 ) {
-    val isEmpty: Boolean get() = bookmarkFolders.isEmpty() && folderParents.isEmpty()
+    val isEmpty: Boolean get() = bookmarks.isEmpty() && folderParents.isEmpty()
 }
 
 /**
@@ -28,19 +29,19 @@ class FolderMoves(
      */
     suspend fun move(bookmarkIds: List<Long>, folderIds: List<Long>, targetId: Long): MovedItems? {
         if (isInsideMovedFolders(targetId, folderIds)) return null
-        val toMove = bookmarks.getBookmarksById(bookmarkIds).filter { it.folderId != targetId }
+        val toMove = bookmarks.getBookmarksById(bookmarkIds)
+            .filter { (it.folderId ?: HOME_FOLDER_ID) != targetId }
         val foldersToMove = folderIds
             .filter { it != HOME_FOLDER_ID && it != targetId }
             .map { folders.getFolderById(it) }
             .filter { it.parentId != targetId }
-        // Where each item was, read before the write changes it.
-        val moved = MovedItems(
-            bookmarkFolders = toMove.associate { it.id to (it.folderId ?: HOME_FOLDER_ID) },
+        if (toMove.isNotEmpty()) bookmarks.moveBookmarks(toMove.map { it.id }, targetId)
+        val after = bookmarks.getBookmarksById(toMove.map { it.id }).associateBy { it.id }
+        if (foldersToMove.isNotEmpty()) folders.moveFolders(foldersToMove.map { it.id }, targetId)
+        return MovedItems(
+            bookmarks = toMove.mapNotNull { row -> after[row.id]?.let { BookmarkChange(row, it) } },
             folderParents = foldersToMove.associate { it.id to (it.parentId ?: HOME_FOLDER_ID) }
         )
-        if (toMove.isNotEmpty()) bookmarks.moveBookmarks(toMove.map { it.id }, targetId)
-        if (foldersToMove.isNotEmpty()) folders.moveFolders(foldersToMove.map { it.id }, targetId)
-        return moved
     }
 
     /**
@@ -51,23 +52,12 @@ class FolderMoves(
     suspend fun undo(moved: MovedItems): Int {
         val existing = folders.getFolders().mapTo(HashSet()) { it.id }
         existing += HOME_FOLDER_ID
-        var fellBack = 0
-        moved.bookmarkFolders.entries
-            .groupBy({ it.value }, { it.key })
-            .forEach { (previous, ids) ->
-                val to = if (previous in existing) {
-                    previous
-                } else {
-                    fellBack += ids.size
-                    HOME_FOLDER_ID
-                }
-                bookmarks.moveBookmarks(ids, to)
-            }
+        if (moved.bookmarks.isNotEmpty()) bookmarks.undoChanges(moved.bookmarks)
         moved.folderParents.entries
             .filter { it.key in existing }
             .groupBy({ if (it.value in existing) it.value else HOME_FOLDER_ID }, { it.key })
             .forEach { (previous, ids) -> folders.moveFolders(ids, previous) }
-        return fellBack
+        return moved.bookmarks.count { (it.before.folderId ?: HOME_FOLDER_ID) !in existing }
     }
 
     /** True when [targetId] is one of [folderIds] or inside one of them, where a folder cannot move. */

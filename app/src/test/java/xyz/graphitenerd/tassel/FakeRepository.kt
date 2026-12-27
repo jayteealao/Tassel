@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.update
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.BookmarkChange
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.DeletedFolder
 import xyz.graphitenerd.tassel.model.Deletion
@@ -103,8 +104,12 @@ class FakeRepository(
         addBookmark(bookmark.copy(synced = false))
     }
 
-    override suspend fun restoreBookmark(before: Bookmark) {
-        addBookmark(before)
+    override suspend fun undoChanges(changes: List<BookmarkChange>) {
+        val folderIds = storedFolders.map { it.id }.toSet()
+        for (change in changes) {
+            val now = storedBookmarks.firstOrNull { it.id == change.before.id } ?: continue
+            change.undone(now, folderIds)?.let { addBookmark(it) }
+        }
     }
 
     override fun sendToCloud() {
@@ -153,11 +158,13 @@ class FakeRepository(
         val gone = folderIds.map { id ->
             val deleted = DeletedFolder(
                 getFolderById(id),
-                storedBookmarks.filter { it.folderId == id }.map { it.id },
-                getFoldersByParentId(id).map { it.id }
+                storedBookmarks.filter { it.folderId == id }.map {
+                    BookmarkChange(it, it.copy(folderId = getFolderById(id).parentId))
+                },
+                getFoldersByParentId(id)
             )
-            moveBookmarks(deleted.bookmarkIds, deleted.movedTo)
-            moveFolders(deleted.subfolderIds, deleted.movedTo)
+            moveBookmarks(deleted.moved.map { it.before.id }, deleted.movedTo)
+            moveFolders(deleted.subfolders.map { it.id }, deleted.movedTo)
             deleteFolderById(id)
             deleted
         }
@@ -169,11 +176,13 @@ class FakeRepository(
         for (deleted in deletion.folders.asReversed()) {
             val id = deleted.folder.id
             folderState.update { list ->
-                list.map { if (it.id in deleted.subfolderIds) it.copy(parentId = id) else it } +
+                val subfolderIds = deleted.subfolders.map { it.id }
+                list.map { if (it.id in subfolderIds) it.copy(parentId = id) else it } +
                     deleted.folder
             }
             bookmarkState.update { list ->
-                list.map { if (it.id in deleted.bookmarkIds) it.copy(folderId = id) else it }
+                val bookmarkIds = deleted.moved.map { it.before.id }
+                list.map { if (it.id in bookmarkIds) it.copy(folderId = id) else it }
             }
         }
         bookmarkState.update { it + deletion.bookmarks }

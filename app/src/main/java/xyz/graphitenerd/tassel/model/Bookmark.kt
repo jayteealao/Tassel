@@ -61,4 +61,54 @@ data class Bookmark(
 ) {
     /** The time that decides which of two versions is newer. */
     fun lastChange(): Long = changedAt ?: creationDate
+
+    /**
+     * What a person sees and changes. Only a change of this gives the bookmark a new time. A blank
+     * text is the same as none, as in the cloud, and no folder is Home.
+     */
+    fun content(): List<Any?> =
+        listOf(rawUrl, url, title, desc, imageUrl, name, mediaType, favIcon)
+            .map { text -> text?.takeIf { it.isNotBlank() } } +
+            listOf(folderId ?: HOME_FOLDER_ID, isFavorite)
+
+    /** This bookmark with the opens of [other]: the higher count, the later time, a read mark. */
+    fun withOpensOf(other: Bookmark): Bookmark = copy(
+        isRead = isRead || other.isRead,
+        openCount = maxOf(openCount, other.openCount),
+        lastOpened = listOfNotNull(lastOpened, other.lastOpened).maxOrNull()
+    )
+}
+
+/** A change of one bookmark that an Undo can take back: the row before it, and the row after it. */
+data class BookmarkChange(val before: Bookmark, val after: Bookmark) {
+    /**
+     * What the Undo makes of [now], the row that the phone has; null when there is nothing to take
+     * back. Where [folders] no longer has the folder of [before], the bookmark goes to Home.
+     *
+     * When the change never got to the cloud, the row is as before, with its old time and marks: it
+     * is no newer than it was. When it did, the Undo is later than that change by the smallest step,
+     * so it wins over it and over nothing that another phone changed since. A row that got another
+     * change meanwhile keeps that one, and only goes back to its folder.
+     */
+    fun undone(now: Bookmark, folders: Set<Long>): Bookmark? {
+        val folder = before.folderId.takeIf { it == null || it in folders } ?: HOME_FOLDER_ID
+        val untouched = now.changedAt == after.changedAt
+        val back = when {
+            untouched -> before.copy(
+                openWaits = now.openWaits,
+                cloudOf = now.cloudOf,
+                linkDownloaded = now.linkDownloaded
+            ).withOpensOf(now)
+
+            now.folderId == after.folderId -> now
+
+            else -> return null
+        }.copy(folderId = if (before.folderId == null && folder == HOME_FOLDER_ID) null else folder)
+        val asBefore = untouched && back.content() == before.content()
+        return when {
+            back.content() == now.content() -> null
+            asBefore && !now.synced -> back
+            else -> back.copy(changedAt = now.lastChange() + 1, synced = false)
+        }
+    }
 }

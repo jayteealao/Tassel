@@ -17,6 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.BookmarkChange
 import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.screens.folders.FolderEvent
 import xyz.graphitenerd.tassel.screens.folders.FolderListUi
@@ -185,9 +186,13 @@ class FolderScreenTest {
 
     @Test
     fun a_move_shows_a_snackbar_whose_undo_puts_it_back() {
+        val moved = listOf(101L, 102L).map {
+            val before = Bookmark(id = it, rawUrl = "https://site.example/$it", folderId = 1)
+            BookmarkChange(before, before.copy(folderId = 5))
+        }
         val move = MoveRecord(
             id = 7,
-            bookmarkFolders = mapOf(101L to 1L, 102L to 1L),
+            bookmarks = moved,
             folderParents = emptyMap(),
             targetLabel = "Work"
         )

@@ -21,6 +21,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.BookmarkChange
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.ui.bookmarkHost
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
@@ -76,6 +77,9 @@ class ShareViewModel @Inject constructor(
     /** The bookmark as it was stored before this share, when the link was already saved. */
     private var stored: Bookmark? = null
 
+    /** That bookmark as this card changed it last; null while it changed nothing. */
+    private var changed: Bookmark? = null
+
     /**
      * Reads what was shared and saves its link. A second call on the same model (the activity
      * recreated) does nothing; after process death the saved bookmark is shown again.
@@ -127,7 +131,10 @@ class ShareViewModel @Inject constructor(
                 _state.update { it.copy(folderLabel = before.second) }
             }
         ) {
-            writes.withLock { bookmarks.updateBookmarkFolder(id, target.id) }
+            writes.withLock {
+                bookmarks.updateBookmarkFolder(id, target.id)
+                changed = bookmarks.getBookmarkById(id)
+            }
         }
     }
 
@@ -141,13 +148,16 @@ class ShareViewModel @Inject constructor(
         previewJob?.cancel()
         handle[KEY_UNDONE] = true
         val wasNew = handle.get<Boolean>(KEY_NEW) ?: true
-        val before = stored
         val previousFolder = handle.get<Long>(KEY_PREV_FOLDER)
         launchGuarded {
             writes.withLock {
+                val before = stored
+                val after = changed
                 when {
                     wasNew -> bookmarks.takeBackSave(id)
-                    before != null -> bookmarks.restoreBookmark(before)
+                    before != null ->
+                        if (after != null) bookmarks.undoChanges(listOf(BookmarkChange(before, after)))
+
                     previousFolder != null -> bookmarks.updateBookmarkFolder(id, previousFolder)
                 }
             }
@@ -228,7 +238,10 @@ class ShareViewModel @Inject constructor(
                     imageUrl = preview.thumbnail ?: current.imageUrl,
                     name = preview.name ?: current.name,
                     mediaType = preview.mediaType ?: current.mediaType
-                ).also { bookmarks.saveBookmark(it) }
+                ).also {
+                    bookmarks.saveBookmark(it)
+                    changed = bookmarks.getBookmarkById(id)
+                }
             }
             val title = updated.title?.takeIf { it.isNotBlank() }
             _state.update {

@@ -7,6 +7,7 @@ import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.BookmarkChange
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 @Dao
@@ -24,16 +25,22 @@ interface BookmarkDao {
 
     /**
      * Stores [bookmark] as changed by a person at [now], under its link and its id: the row that had
-     * its id with another link goes, and a link that is stored already keeps the id that it has.
+     * its id with another link goes, and a link that is stored already keeps the id that it has. A
+     * save that changes nothing leaves the stored row, and its time, alone.
      */
     @Transaction
     suspend fun saveChange(bookmark: Bookmark, now: Long) {
         val sameLink = getBookmarkByUrl(bookmark.rawUrl)
         val oldLink = getBookmarksById(listOf(bookmark.id)).filter { it.rawUrl != bookmark.rawUrl }
+        if (oldLink.isEmpty() && sameLink?.content() == bookmark.content()) return
         // Later than every version known here, also when the clock of the phone is behind.
         val known = (oldLink + listOfNotNull(sameLink, bookmark)).maxOf { it.lastChange() }
+        // It can have been opened since [bookmark] was read.
+        val opened = (oldLink + listOfNotNull(sameLink)).fold(bookmark) { all, row ->
+            all.withOpensOf(row)
+        }
         addBookmark(
-            bookmark.copy(
+            opened.copy(
                 id = sameLink?.id ?: bookmark.id,
                 changedAt = maxOf(now, known + 1),
                 synced = false,
@@ -43,6 +50,20 @@ interface BookmarkDao {
         )
         deleteBookmarks(oldLink.map { it.rawUrl })
     }
+
+    /** Takes [changes] back; see [BookmarkChange.undone]. With [compare], each is sent, to be compared. */
+    @Transaction
+    suspend fun undoChanges(changes: List<BookmarkChange>, compare: Boolean = false) {
+        val rows = getBookmarksById(changes.map { it.before.id }).associateBy { it.id }
+        val folders = getFolderIds().toSet()
+        addBookmarks(
+            changes.mapNotNull { change -> rows[change.before.id]?.let { change.undone(it, folders) } }
+                .map { if (compare) it.copy(openWaits = true) else it }
+        )
+    }
+
+    @Query("SELECT id FROM bookmark_folder")
+    suspend fun getFolderIds(): List<Long>
 
     /** What has to be sent, without the bookmarks in a folder that the cloud does not have yet. */
     @Query(
@@ -162,16 +183,18 @@ interface BookmarkDao {
 
     /**
      * Moves every listed bookmark in one statement, so a move is all or nothing. A move is a change
-     * made at [now], and waits to be sent.
+     * made at [now], and waits to be sent; a bookmark that is in [folderId] already does not change.
      */
-    @Query("UPDATE bookmark SET folderId = :folderId, $CHANGED WHERE id IN (:ids)")
+    @Query(
+        "UPDATE bookmark SET folderId = :folderId, $CHANGED WHERE id IN (:ids) " +
+            "AND COALESCE(folderId, $HOME_FOLDER_ID) != :folderId"
+    )
     suspend fun moveBookmarks(ids: List<Long>, folderId: Long, now: Long): Int
 
-    /** Moves those of [ids] that are still in [from] to [to]: the undo of a move, itself a change. */
-    @Query("UPDATE bookmark SET folderId = :to, $CHANGED WHERE id IN (:ids) AND folderId = :from")
-    suspend fun moveBack(ids: List<Long>, from: Long, to: Long, now: Long)
-
-    @Query("UPDATE bookmark SET isFavorite = :isFavorite, $CHANGED WHERE rawUrl = :url")
+    @Query(
+        "UPDATE bookmark SET isFavorite = :isFavorite, $CHANGED " +
+            "WHERE rawUrl = :url AND isFavorite != :isFavorite"
+    )
     suspend fun updateFavoriteStatus(url: String, isFavorite: Boolean, now: Long)
 
     /**

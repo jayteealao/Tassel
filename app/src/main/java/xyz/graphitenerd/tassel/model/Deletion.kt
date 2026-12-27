@@ -8,13 +8,13 @@ class Deletion(val bookmarks: List<Bookmark>, val folders: List<DeletedFolder> =
 /**
  * A deleted folder.
  *
- * @property bookmarkIds The bookmarks that were in it, moved up to its parent by the delete
- * @property subfolderIds The folders that were in it, moved up in the same way
+ * @property moved The bookmarks that were in it, moved up to its parent by the delete
+ * @property subfolders The folders that were in it, as they were before they moved up in the same way
  */
 class DeletedFolder(
     val folder: BookmarkFolder,
-    val bookmarkIds: List<Long>,
-    val subfolderIds: List<Long>
+    val moved: List<BookmarkChange>,
+    val subfolders: List<BookmarkFolder>
 ) {
     /** Where the content went. */
     val movedTo: Long get() = folder.parentId ?: HOME_FOLDER_ID

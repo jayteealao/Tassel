@@ -29,19 +29,6 @@ private fun phoneWins(phone: Bookmark, cloud: Bookmark): Boolean = when {
 internal fun Bookmark.unclearAgainst(cloud: Bookmark): Boolean = synced && cloudOf == null &&
     changedAt == null && cloud.changedAt == null && content() != cloud.content()
 
-/** What a person sees and changes; a blank text is the same as none, as in the cloud. */
-private fun Bookmark.content(): List<Any?> =
-    listOf(rawUrl, url, title, desc, imageUrl, name, mediaType, favIcon)
-        .map { text -> text?.takeIf { it.isNotBlank() } } +
-        listOf(folderId ?: HOME_FOLDER_ID, isFavorite)
-
-/** This bookmark with the opens of [other] added: the higher count, the later time, a read mark. */
-internal fun Bookmark.withOpensOf(other: Bookmark): Bookmark = copy(
-    isRead = isRead || other.isRead,
-    openCount = maxOf(openCount, other.openCount),
-    lastOpened = listOfNotNull(lastOpened, other.lastOpened).maxOrNull()
-)
-
 /** Whether the change that [cloud] holds is this one, opens aside. */
 internal fun Bookmark.sameChange(cloud: Bookmark): Boolean = copy(
     folderId = folderId ?: HOME_FOLDER_ID,

@@ -26,16 +26,19 @@ interface FolderDao {
     @Query(FOLDER_SUMMARIES)
     fun observeFolderSummaries(parentId: Long): Flow<List<FolderSummary>>
 
-    /** Moves the folders [ids] into [parentId]; the move waits to be sent. */
-    @Query("UPDATE bookmark_folder SET parentId = :parentId, synced = 0 WHERE id IN (:ids)")
+    /** Moves those of the folders [ids] that are elsewhere into [parentId]; the move waits to be sent. */
+    @Query(
+        "UPDATE bookmark_folder SET parentId = :parentId, synced = 0 " +
+            "WHERE id IN (:ids) AND parentId IS NOT :parentId"
+    )
     suspend fun moveFolders(ids: List<Long>, parentId: Long)
 
-    /** Moves those of [ids] that are still in [from] to [to]. */
+    /** Puts folder [id] back from [from] to [to], where it was with the mark [synced]. */
     @Query(
-        "UPDATE bookmark_folder SET parentId = :to, synced = 0 " +
-            "WHERE id IN (:ids) AND parentId = :from"
+        "UPDATE bookmark_folder SET parentId = :to, synced = :synced " +
+            "WHERE id = :id AND parentId = :from"
     )
-    suspend fun moveBack(ids: List<Long>, from: Long, to: Long)
+    suspend fun moveBack(id: Long, from: Long, to: Long, synced: Boolean)
 
     /** The folders with no bookmark and no subfolder in them. */
     @Query(

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.data.BookmarkDao
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.BookmarkChange
 import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
@@ -73,10 +74,9 @@ class BookmarkRepository @Inject constructor(
     override suspend fun saveBookmark(bookmark: Bookmark) =
         bookmarkDao.saveChange(bookmark, System.currentTimeMillis())
 
-    override suspend fun restoreBookmark(before: Bookmark) {
-        val now = bookmarkDao.getBookmarkByUrl(before.rawUrl)
-        val changeWasSent = now != null && now.synced && now.changedAt != before.changedAt
-        if (changeWasSent) saveBookmark(before) else addBookmark(before)
+    override suspend fun undoChanges(changes: List<BookmarkChange>) {
+        bookmarkDao.undoChanges(changes)
+        sendToCloud()
     }
 
     override fun sendToCloud() = cloud.send()

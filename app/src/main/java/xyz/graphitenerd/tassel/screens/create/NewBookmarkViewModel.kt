@@ -261,19 +261,26 @@ class NewBookmarkViewModel @AssistedInject constructor(
         viewModelScope.launch(coroutineDispatcher) {
             try {
                 if (formState.isEdit) {
-                    // After a process death the stored bookmark is read again.
-                    val stored = bookmarkStateFlow.value
+                    // A sync can have brought a newer version since the form was filled in: only what
+                    // the person changed goes into it. After a process death that is the whole form.
+                    val current = bookmarkRepository.getBookmarksById(listOf(formState.editId))
+                        .firstOrNull()
+                    val shown = bookmarkStateFlow.value ?: current
+                    val stored = current ?: shown
                         ?: bookmarkRepository.getBookmarkById(formState.editId)
-                    val linkChanged = formState.address.trim() != stored.rawUrl
+                    val before = shown ?: stored
+                    val linkChanged = formState.address.trim() != before.rawUrl
                     val moved = linkChanged && url != stored.rawUrl
+                    val titleChanged = currentTitle != before.title?.ifBlank { null }
+                    val folderChanged = currentFolderId != (before.folderId ?: HOME_FOLDER_ID)
                     if (moved && refuseTaken(url)) return@launch
                     // With a new link, the row of the old link goes in the same step.
                     bookmarkRepository.saveBookmark(
                         stored.copy(
                             rawUrl = if (linkChanged) url else stored.rawUrl,
                             url = if (linkChanged) url else stored.url,
-                            title = currentTitle,
-                            folderId = currentFolderId
+                            title = if (titleChanged) currentTitle else stored.title,
+                            folderId = if (folderChanged) currentFolderId else stored.folderId
                         )
                     )
                 } else {
@@ -416,7 +423,10 @@ class NewBookmarkViewModel @AssistedInject constructor(
     private fun moveSaved(taken: SaveError.LinkTaken, target: FolderCrumb) {
         viewModelScope.launch(coroutineDispatcher) {
             val outcome = try {
-                if (bookmarkRepository.moveBookmarks(listOf(taken.saved.id), target.id) == 0) {
+                val ids = listOf(taken.saved.id)
+                // None moves either when it is in that folder already.
+                val moved = bookmarkRepository.moveBookmarks(ids, target.id)
+                if (moved == 0 && bookmarkRepository.getBookmarksById(ids).isEmpty()) {
                     SaveError.Gone
                 } else {
                     SaveError.LinkTaken(taken.saved.copy(folderId = target.id), target.label)
