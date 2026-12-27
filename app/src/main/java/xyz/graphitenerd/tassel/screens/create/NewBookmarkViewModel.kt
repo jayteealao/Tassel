@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.saket.unfurl.UnfurlResult
-import me.saket.unfurl.Unfurler
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
@@ -39,7 +38,7 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.state.transformContainer
-import xyz.graphitenerd.tassel.utils.OpenGraphunfurlExtension
+import xyz.graphitenerd.tassel.utils.PageUnfurler
 import xyz.graphitenerd.tassel.utils.ogExtra
 
 /**
@@ -67,9 +66,7 @@ class NewBookmarkViewModel @AssistedInject constructor(
     private val _uiState = MutableStateFlow(AddBookmarkUiState())
     val uiState = _uiState.asStateFlow()
 
-    private val unfurler = Unfurler(
-        extensions = listOf(OpenGraphunfurlExtension())
-    )
+    private val unfurler = PageUnfurler()
 
     private val events = Channel<FormEvent>(Channel.UNLIMITED)
 

@@ -1,5 +1,8 @@
 package xyz.graphitenerd.tassel
 
+import android.content.Context
+import androidx.room3.Room
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
@@ -7,13 +10,17 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.nio.charset.Charset
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -22,6 +29,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import xyz.graphitenerd.tassel.data.AppDatabase
+import xyz.graphitenerd.tassel.data.repository.FolderRepository
+import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.screens.share.LinkPreview
 import xyz.graphitenerd.tassel.screens.share.UnfurlLinkPreviewer
 
@@ -131,10 +141,67 @@ class LinkPreviewDownloadTest {
     @Test
     fun aPageThatIsNotHtmlOrFailsGivesNoPreview() {
         server.answer("/file.pdf", "application/pdf") { "%PDF".toByteArray() }
+        server.answer("/picture.png", "image/png") { "PNG".toByteArray() }
         server.breakOff("/broken")
 
         assertNull(preview("/file.pdf"))
+        assertNull(preview("/picture.png"))
         assertNull(preview("/broken"))
+        assertEquals(listOf("/file.pdf", "/picture.png", "/broken"), server.requests)
+    }
+
+    @Test
+    fun aLinkThatGaveNoPreviewIsNotAskedForAgainByTheSamePreviewer() {
+        server.answer("/file.pdf", "application/pdf") { "%PDF".toByteArray() }
+        val previewer = UnfurlLinkPreviewer()
+
+        runBlocking(Dispatchers.IO) {
+            repeat(2) { assertNull(previewer.preview(server.url("/file.pdf"))) }
+        }
+
+        assertEquals(listOf("/file.pdf"), server.requests)
+    }
+
+    @Test
+    fun theBodyOfAFileThatIsNotHtmlIsNotRead() {
+        server.answer("/one.pdf", "application/pdf") { "%PDF".toByteArray() }
+        server.answer("/two.pdf", "application/pdf") { "%PDF".toByteArray() }
+        val previewer = UnfurlLinkPreviewer()
+
+        runBlocking(Dispatchers.IO) {
+            assertNull(previewer.preview(server.url("/one.pdf")))
+            assertNull(previewer.preview(server.url("/two.pdf")))
+        }
+
+        // OkHttp uses a connection again only when it has read the body before to its end.
+        assertEquals("connections", 2, server.clientPorts.size)
+    }
+
+    @Test
+    fun theAddFormAsksOnceForAFileAndShowsThePlainRow() {
+        server.answer("/file.pdf", "application/pdf") { "%PDF".toByteArray() }
+        val link = server.url("/file.pdf")
+        val db = Room.inMemoryDatabaseBuilder(
+            ApplicationProvider.getApplicationContext<Context>(),
+            AppDatabase::class.java
+        ).build()
+        try {
+            val scope = CoroutineScope(Dispatchers.IO)
+            val form = NewBookmarkViewModel(
+                signedOutBookmarks(db, scope),
+                FolderRepository(db.folderDao(), signedOutSync(db, scope)),
+                Dispatchers.IO
+            )
+            form.fetchMetadataForUrl(link)
+            val row = runBlocking { withTimeout(30_000) { form.bookmarkStateFlow.filterNotNull().first() } }
+
+            assertEquals(link, row.rawUrl)
+            assertNull(row.title)
+            assertNull(row.favIcon)
+            assertEquals(listOf("/file.pdf"), server.requests)
+        } finally {
+            db.close()
+        }
     }
 
     @Test
@@ -202,6 +269,9 @@ private class PageServer : AutoCloseable {
     val requests = CopyOnWriteArrayList<String>()
     val bytesSent get() = sent.sum()
 
+    /** The ports that requests came from: one for each connection. */
+    val clientPorts = CopyOnWriteArraySet<Int>()
+
     private val sent = CopyOnWriteArrayList<Long>()
     private val threads: ExecutorService = Executors.newCachedThreadPool()
     private val http = HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0).apply {
@@ -248,6 +318,7 @@ private class PageServer : AutoCloseable {
     private fun on(path: String, handle: (HttpExchange) -> Unit) {
         http.createContext(path) { exchange ->
             requests += exchange.requestURI.path
+            clientPorts += exchange.remoteAddress.port
             handle(exchange)
         }
     }

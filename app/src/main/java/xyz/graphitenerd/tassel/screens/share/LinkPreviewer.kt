@@ -1,8 +1,7 @@
 package xyz.graphitenerd.tassel.screens.share
 
 import javax.inject.Inject
-import me.saket.unfurl.Unfurler
-import xyz.graphitenerd.tassel.utils.OpenGraphunfurlExtension
+import xyz.graphitenerd.tassel.utils.PageUnfurler
 import xyz.graphitenerd.tassel.utils.ogExtra
 
 /** What a web page says about itself: the fields a saved bookmark takes from its preview. */
@@ -23,7 +22,7 @@ fun interface LinkPreviewer {
 
 /** The preview read from the page's HTML and Open Graph tags. It fails closed, with null. */
 class UnfurlLinkPreviewer @Inject constructor() : LinkPreviewer {
-    private val unfurler = Unfurler(extensions = listOf(OpenGraphunfurlExtension()))
+    private val unfurler = PageUnfurler()
 
     override suspend fun preview(url: String): LinkPreview? {
         val result = unfurler.unfurl(url) ?: return null
