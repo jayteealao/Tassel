@@ -1,0 +1,84 @@
+{
+  "id": "C27",
+  "title": "Drop the translations of the libraries",
+  "date": "2026-12-27",
+  "how": {
+    "build": "ANDROID_SERIAL=none ./gradlew :app:assembleRelease -x :app:uploadCrashlyticsMappingFileRelease, on the same PC, one after the other",
+    "size": "bytes of app-release.apk; resources.arsc is stored without packing, so its size is also its size in the APK",
+    "locales": "aapt2 dump configurations: each language, with or without a region, is one; plain English, the default, is not counted",
+    "texts": "aapt2 dump resources of both APKs, compared for each resource",
+    "compare": "names and checksums of all entries of both APKs"
+  },
+  "builds": {
+    "before": "commit d73dd65",
+    "after": "commit 43e158c"
+  },
+  "before": {
+    "apkBytes": 10253081,
+    "apkEntries": 776,
+    "resourcesArscBytes": 877740,
+    "locales": 86,
+    "resources": 3854
+  },
+  "after": {
+    "apkBytes": 9878489,
+    "apkEntries": 776,
+    "resourcesArscBytes": 503148,
+    "locales": 0,
+    "resources": 3854
+  },
+  "saved": {
+    "apkBytes": 374592,
+    "percentOfApk": 3.7
+  },
+  "setting": "androidResources.localeFilters. In Android Gradle Plugin 9.5.3 the older resConfigs is deprecated and names localeFilters in its place.",
+  "englishRegions": "The filter also drops the British, Australian, Canadian and Indian variants of English and a test language (en-XC). People there see the default English.",
+  "otherEntries": "No file went and none is new. No resource went, and each one keeps its default text. Besides resources.arsc, classes.dex and the baseline profile differ: classes.dex has the same size, another R8 map id, and 10 changed lines of its dump where two short names of R8 trade places. The cause of that trade was not looked for. In resources.arsc the only value that changed is the Crashlytics mapping file id.",
+  "textsThatLoseTranslations": 54,
+  "price": {
+    "how": "Both release APKs in android-simulator with the phone set to German: menu, Settings, Folders with the sheet for a new folder. All labels compared.",
+    "seenInTheApp": [
+      { "where": "scrim behind the open menu", "text": "Close navigation menu", "was": "Navigationsmenü schließen" },
+      { "where": "scrim behind the folder sheet", "text": "Close sheet", "was": "Tabelle schließen" },
+      { "where": "handle of the folder sheet", "text": "Drag handle", "was": "Ziehpunkt" },
+      { "where": "choices in Settings", "text": "Selected", "was": "Ausgewählt" },
+      { "where": "choices in Settings", "text": "Not selected", "was": "Nicht ausgewählt" }
+    ],
+    "seenNote": "All five are for a screen reader; none is drawn on the screen. All other labels on these screens were English before too, because they are the app's own.",
+    "likelyButNotSeen": [
+      "Screen reader: Bottom Sheet, and the actions Expand, Collapse and Dismiss bottom sheet (folder sheet)",
+      "Screen reader: Alert (the message with Undo at the bottom)",
+      "Drawn on the screen: Autofill, in the menu of a text field after a long press"
+    ],
+    "likelyNote": "These come from the names of the texts in the libraries and the widgets that the app uses, not from a run.",
+    "googlePlayServicesTexts": "17 of the 54 texts are messages of the Play services library about missing or old Play services. No code of the app asks for them; whether a library shows one by itself was not checked.",
+    "datePicker": "The app has no date picker.",
+    "signIn": "The texts of the app's sign-in screen are its own. The list of Google accounts was not opened; it is expected to come from Google Play services on the phone, outside the APK."
+  },
+  "simulator": {
+    "tool": "android-simulator 1.31.0, the release APKs, network off, no sign-in",
+    "after": [
+      "start",
+      "save by the share card",
+      "save by the form",
+      "Recents with both",
+      "Search finds one",
+      "make a folder and open it",
+      "Settings",
+      "sign-in screen",
+      "in German: menu, Settings, Folders, folder sheet"
+    ],
+    "before": [
+      "in German: menu, Settings, Folders, folder sheet"
+    ],
+    "logs": "No missing class, resource or file in any of the three runs. The app tried to reach firebase-settings.crashlytics.com and, for the previews, the two example pages; each try failed because the network was off. No log line shows data that was sent."
+  },
+  "notMeasured": [
+    "start-up time and memory",
+    "sign-in and sync while running",
+    "anything on a phone, or with a real screen reader",
+    "languages other than German while running",
+    "the download size of a split APK from a store, which may already leave out other languages",
+    "debug, benchmark and profileGen APKs, which have the same setting"
+  ]
+}
