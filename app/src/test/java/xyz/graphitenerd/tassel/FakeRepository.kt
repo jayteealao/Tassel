@@ -168,19 +168,9 @@ class FakeRepository(
 
             SmartCollection.Favorites -> newest.filter { it.isFavorite }
 
-            SmartCollection.MostVisited -> list.filter { it.openCount > 0 }
-                .sortedWith(
-                    compareByDescending<Bookmark> { it.openCount }
-                        .thenByDescending { it.lastOpened ?: 0 }
-                ).take(50)
-
             SmartCollection.Videos -> newest.filter {
                 it.mediaType.orEmpty().contains("video", ignoreCase = true)
             }
-
-            SmartCollection.RecentlyViewed -> list.filter {
-                (it.lastOpened ?: 0) > now() - TimeUnit.DAYS.toMillis(1)
-            }.sortedByDescending { it.lastOpened }
         }
     }
 

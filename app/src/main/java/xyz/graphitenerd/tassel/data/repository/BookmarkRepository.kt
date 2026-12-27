@@ -166,17 +166,8 @@ class BookmarkRepository @Inject constructor(
                 { bookmarkDao.getFavoriteBookmarks() }
             }
 
-            is SmartCollection.MostVisited -> {
-                { bookmarkDao.getMostVisitedBookmarks() }
-            }
-
             is SmartCollection.Videos -> {
                 { bookmarkDao.getVideoBookmarks() }
-            }
-
-            is SmartCollection.RecentlyViewed -> {
-                val oneDayAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1);
-                { bookmarkDao.getRecentlyViewedBookmarks(oneDayAgo) }
             }
         }
 
@@ -197,18 +188,11 @@ class BookmarkRepository @Inject constructor(
 
             is SmartCollection.Favorites -> bookmarkDao.countFavoriteBookmarks()
 
-            is SmartCollection.MostVisited -> bookmarkDao.countMostVisitedBookmarks()
-
             is SmartCollection.Videos -> bookmarkDao.countVideoBookmarks()
-
-            is SmartCollection.RecentlyViewed -> {
-                val oneDayAgo = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1)
-                bookmarkDao.countRecentlyViewedBookmarks(oneDayAgo)
-            }
         }
 
     override fun getSmartCollectionsWithCounts(): Flow<List<SmartCollectionWithCount>> {
-        val collections = SmartCollection.getFeatured()
+        val collections = SmartCollection.getAll()
         val countFlows = collections.map { collection ->
             getSmartCollectionCount(collection)
         }

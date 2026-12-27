@@ -91,25 +91,11 @@ interface BookmarkDao {
     @Query("SELECT COUNT(*) FROM bookmark WHERE isFavorite = 1")
     fun countFavoriteBookmarks(): Flow<Int>
 
-    @Query(
-        "SELECT * FROM bookmark WHERE openCount > 0 ORDER BY openCount DESC, last_opened DESC LIMIT :limit"
-    )
-    fun getMostVisitedBookmarks(limit: Int = 50): PagingSource<Int, Bookmark>
-
-    @Query("SELECT COUNT(*) FROM bookmark WHERE openCount > 0")
-    fun countMostVisitedBookmarks(): Flow<Int>
-
     @Query("SELECT * FROM bookmark WHERE mediaType LIKE '%video%' ORDER BY creation_date DESC")
     fun getVideoBookmarks(): PagingSource<Int, Bookmark>
 
     @Query("SELECT COUNT(*) FROM bookmark WHERE mediaType LIKE '%video%'")
     fun countVideoBookmarks(): Flow<Int>
-
-    @Query("SELECT * FROM bookmark WHERE last_opened > :timestamp ORDER BY last_opened DESC")
-    fun getRecentlyViewedBookmarks(timestamp: Long): PagingSource<Int, Bookmark>
-
-    @Query("SELECT COUNT(*) FROM bookmark WHERE last_opened > :timestamp")
-    fun countRecentlyViewedBookmarks(timestamp: Long): Flow<Int>
 
     /**
      * Moves every listed bookmark in one statement, so a move is all or nothing. The moved rows
