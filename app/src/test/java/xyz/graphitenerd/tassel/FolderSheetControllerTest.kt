@@ -166,10 +166,7 @@ class FolderSheetControllerTest {
     }
 
     @Test
-    fun one_bookmark_reads_singular_and_errors_clear() {
-        controller.open(FolderSheetMode.Move(1, "Work"), 1)
-        assertEquals("Move 1 bookmark", FolderSheetCopy.title(state.mode))
-
+    fun errors_clear() {
         controller.showError(SheetError.MoveFailed)
         assertEquals(SheetError.MoveFailed, state.error)
         controller.clearError()

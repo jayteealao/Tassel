@@ -130,10 +130,12 @@ class RecentsScreenTest {
 
     @Test
     fun theControlsAreNamedAndImagesAreNotDescribed() {
-        compose.setContent { Screen(PagingData.from(listOf(titled, untitled), loaded)) }
+        val withIcon = titled.copy(favIcon = "https://icon.invalid/favicon.ico")
+        compose.setContent { Screen(PagingData.from(listOf(withIcon, untitled), loaded)) }
         compose.onNodeWithContentDescription("Open menu").assertHasClickAction()
         compose.onNodeWithContentDescription("Add bookmark").assertHasClickAction()
         compose.onNodeWithContentDescription("Search bookmarks").assertHasClickAction()
+        awaitText("A page")
         listOf("thumbnail", "favicon", "image").forEach { word ->
             compose.onAllNodes(
                 hasContentDescription(word, substring = true, ignoreCase = true),

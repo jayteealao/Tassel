@@ -6,11 +6,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -169,14 +171,12 @@ class FolderBottomSheetTest {
     fun rows_and_chevrons_keep_48dp_targets_at_double_font_size() {
         show(browse(FolderSheetMode.Move(3, "Home")), fontScale = 2f)
 
-        compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
-            .fetchSemanticsNodes()
-            .forEach { node ->
-                val height = with(compose.density) { node.touchBoundsInRoot.height.toDp() }
-                val width = with(compose.density) { node.touchBoundsInRoot.width.toDp() }
-                assertTrue("row height $height", height >= 48.dp)
-                assertTrue("row width $width", width >= 48.dp)
-            }
+        val radios = compose.onAllNodes(
+            SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+        )
+        // The three rows, and the crumb of the folder on show.
+        assertEquals(4, radios.fetchSemanticsNodes().size)
+        repeat(4) { radios[it].assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp) }
         val chevrons = compose.onAllNodesWithContentDescription("Open", substring = true)
         val chevronNodes = chevrons.fetchSemanticsNodes()
         assertEquals(1, chevronNodes.size)

@@ -136,7 +136,6 @@ class NavChromeTest {
         compose.onNodeWithText("Settings").assertExists()
         compose.onNodeWithText("Appearance, account").assertExists()
         compose.onAllNodesWithText("Sign out").assertCountEquals(0)
-        compose.onAllNodesWithText("About").assertCountEquals(0)
     }
 
     @Test

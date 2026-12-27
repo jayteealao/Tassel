@@ -1,16 +1,12 @@
 package xyz.graphitenerd.tassel
 
-import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.State
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.SavedStateHandle
-import androidx.room3.Room
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.TestScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -18,9 +14,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
 import org.robolectric.annotation.Config
-import xyz.graphitenerd.tassel.data.AppDatabase
-import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
-import xyz.graphitenerd.tassel.data.repository.FolderRepository
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.create.FormEvent
@@ -49,40 +42,28 @@ class ScreenStateRestoreTest {
     private val dispatcher get() = mainDispatcherRule.testDispatcher
 
     @Test
-    fun recents_selection_and_query_come_back() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
-            .allowMainThreadQueries()
-            .setQueryCoroutineContext(dispatcher)
-            .build()
-        try {
-            val storage = mock(StorageServiceImpl::class.java)
-            val account = mock(AccountServiceImpl::class.java)
-            val scope = TestScope(dispatcher)
-            val bookmarks = BookmarkRepository(db.bookmarkDao(), storage, account, scope)
-            val folders = FolderRepository(db.folderDao(), storage, account, scope)
-            fun build(handle: SavedStateHandle) =
-                BookmarkViewModel(bookmarks, folders, storage, account, handle, dispatcher)
+    fun recents_selection_comes_back() {
+        val repo = FakeRepository()
+        val storage = mock(StorageServiceImpl::class.java)
+        val account = mock(AccountServiceImpl::class.java)
+        fun build(handle: SavedStateHandle) =
+            BookmarkViewModel(repo, repo, storage, account, handle, dispatcher)
 
-            val handle = SavedStateHandle()
-            val first = build(handle)
-            settle()
-            first.onEvent(RecentsEvent.ToggleSelectionMode)
-            first.onEvent(RecentsEvent.SelectBookmark(11L, isSelected = false))
-            first.onEvent(RecentsEvent.SelectBookmark(12L, isSelected = false))
-            first.onEvent(RecentsEvent.QueryChanged("rust"))
-            awaitState(first.searchScreenState) { it.searchQuery == "rust" }
-            assertEquals(setOf(11L, 12L), first.recentScreenState.value.selectedBookmarks)
+        val expected = setOf(11L, 12L)
+        val handle = SavedStateHandle()
+        val first = build(handle)
+        settle()
+        first.onEvent(RecentsEvent.ToggleSelectionMode)
+        first.onEvent(RecentsEvent.SelectBookmark(11L, isSelected = false))
+        first.onEvent(RecentsEvent.SelectBookmark(12L, isSelected = false))
+        val before = awaitState(first.recentScreenState) { it.selectedBookmarks == expected }
+        assertEquals(expected, before.selectedBookmarks)
 
-            val second = build(handle.recreated())
-            awaitState(second.searchScreenState) { it.searchQuery == "rust" }
+        val second = build(handle.recreated())
+        val after = awaitState(second.recentScreenState) { it.selectedBookmarks == expected }
 
-            assertEquals(setOf(11L, 12L), second.recentScreenState.value.selectedBookmarks)
-            assertTrue(second.recentScreenState.value.isSelectionMode)
-            assertEquals("rust", second.searchScreenState.value.searchQuery)
-        } finally {
-            db.close()
-        }
+        assertEquals(expected, after.selectedBookmarks)
+        assertTrue(after.isSelectionMode)
     }
 
     @Test

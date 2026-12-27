@@ -126,7 +126,6 @@ class SmartCollectionScreenTest {
         showThisWeek()
         awaitText("12 saved in the last 7 days")
         compose.onNodeWithText("This week").assertExists()
-        compose.onNodeWithText("12 saved in the last 7 days").assertExists()
     }
 
     @Test

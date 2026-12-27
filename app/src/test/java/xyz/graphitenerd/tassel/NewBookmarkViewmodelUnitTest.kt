@@ -168,9 +168,14 @@ class NewBookmarkViewModelTest {
 
     @Test
     fun startNew_at_home_reads_save_in_home() = runTest {
+        folderRepository.insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
         val vm = viewModel!!
+        // A new form already says Home, so go to Work first: then Home can only come from the read.
+        vm.startNew(20)
+        formWhen { it.folderLabel == "Work" }
 
         vm.startNew(1)
+        formWhen { it.folderLabel != "Work" }
 
         assertEquals(1L, formFolder()?.folderId)
         assertEquals("Save in: Home", FolderSheetCopy.saveInSpoken(vm.saveInLabel()))
@@ -275,10 +280,9 @@ class NewBookmarkViewModelTest {
 
         val loaded = formWhen { it.isEdit && !it.loading }
 
-        assertFalse(loaded!!.loading)
         assertEquals(stored.rawUrl, vm.addressField.text.toString())
         assertEquals(stored.title, vm.titleField.text.toString())
-        assertTrue(loaded.canSave)
+        assertTrue(loaded!!.canSave)
     }
 
     @Test
@@ -298,8 +302,7 @@ class NewBookmarkViewModelTest {
 
         val state = formWhen { it.loading }
 
-        assertTrue(state!!.loading)
-        assertFalse(state.canSave)
+        assertFalse(state!!.canSave)
         assertTrue(vm.opensForEdit)
     }
 

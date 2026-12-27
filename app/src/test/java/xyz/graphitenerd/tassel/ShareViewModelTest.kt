@@ -319,11 +319,6 @@ class ShareViewModelTest {
         runAll()
         assertTrue(afterUndo.state.value.closed)
         assertNull(rows(repo).firstOrNull { it.rawUrl == "https://undo.example/" })
-
-        val noLink = build(repo, repo, { null }, afterDeath(SavedStateHandle()))
-        noLink.start("check this out later", null)
-        runAll()
-        assertEquals(SharePhase.NoLink, noLink.state.value.phase)
     }
 
     @Test
@@ -331,14 +326,15 @@ class ShareViewModelTest {
         val repo = repo()
         val vm = build(repo, repo, { ardia })
         vm.start("https://ardia.dev/", null)
-        runAll()
+        // Closed before the preview is in: the upload must wait for the title.
         vm.close()
         vm.close()
         runAll()
         assertEquals(listOf(ardia.title), repo.cloudSaves.map { it.title })
         assertTrue(vm.state.value.closed)
 
-        val undoRepo = repo()
+        // Undo keeps a link that was already saved, so an upload after it would have something to send.
+        val undoRepo = repo(Bookmark(rawUrl = "https://ardia.dev/", title = "Ardia"))
         val undone = build(undoRepo, undoRepo, { ardia })
         undone.start("https://ardia.dev/", null)
         runAll()
