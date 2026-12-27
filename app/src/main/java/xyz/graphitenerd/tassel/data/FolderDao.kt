@@ -85,21 +85,26 @@ interface FolderDao {
 
     /**
      * Gives folder [old] a new id, with its subfolders and bookmarks, because another folder has its id
-     * in the cloud. This is no change of the bookmarks, so they keep the time of their last one.
+     * in the cloud. This is no change of the bookmarks, so they keep the time of their last one. They
+     * wait to be sent; with [keepUnproven], one that only an earlier version marked as sent keeps
+     * that mark, so that it still does not count as newer than its cloud copy.
      */
     @Transaction
-    suspend fun renumber(old: Long): Long {
+    suspend fun renumber(old: Long, keepUnproven: Boolean): Long {
         val folder = getFolderById(old)
         val id = newFolderId()
         insertNewFolder(folder.copy(id = id, synced = false, cloudOf = null))
         moveFolders(getFolderChildren(old).map { it.id }, id)
-        refileBookmarks(old, id)
+        refileBookmarks(old, id, keepUnproven)
         deleteFolder(folder)
         return id
     }
 
-    @Query("UPDATE bookmark SET folderId = :to, synced = 0 WHERE folderId = :from")
-    suspend fun refileBookmarks(from: Long, to: Long)
+    @Query(
+        "UPDATE bookmark SET folderId = :to, open_waits = 1, synced = (:keepUnproven " +
+            "AND synced AND cloud_of IS NULL AND changed_at IS NULL) WHERE folderId = :from"
+    )
+    suspend fun refileBookmarks(from: Long, to: Long, keepUnproven: Boolean)
 
     @Delete
     suspend fun deleteFolder(folder: BookmarkFolder)

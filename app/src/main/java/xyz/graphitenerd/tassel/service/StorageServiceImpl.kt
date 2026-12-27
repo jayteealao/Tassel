@@ -1,13 +1,17 @@
 package xyz.graphitenerd.tassel.service
 
 import com.google.firebase.firestore.CollectionReference
-import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.Source
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.tasks.await
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
@@ -34,12 +38,12 @@ class StorageServiceImpl @Inject constructor(
         .documents.mapNotNull { folderFromCloud(it.id, it.data) }
 
     override suspend fun updateBookmark(id: Long, change: (Bookmark?) -> Bookmark?) =
-        update(collection(BOOKMARKS).document(id.toString())) { stored ->
+        update(BOOKMARKS, id) { stored ->
             change(bookmarkFromCloud(stored.id, stored.data))?.let(::bookmarkToCloud)
         }
 
     override suspend fun updateFolder(id: Long, change: (BookmarkFolder?) -> BookmarkFolder?) =
-        update(collection(FOLDERS).document(id.toString())) { stored ->
+        update(FOLDERS, id) { stored ->
             change(folderFromCloud(stored.id, stored.data))?.let(::folderToCloud)
         }
 
@@ -47,32 +51,69 @@ class StorageServiceImpl @Inject constructor(
         .whereEqualTo("rawUrl", rawUrl).get(Source.SERVER).await()
         .documents.mapNotNull { it.id.toLongOrNull() }
 
-    override suspend fun deleteBookmark(id: Long, wanted: (Bookmark) -> Boolean): Bookmark? =
-        delete(collection(BOOKMARKS).document(id.toString()), ::bookmarkFromCloud, wanted)
+    override suspend fun deleteBookmark(id: Long, wanted: (Bookmark) -> Boolean) =
+        delete(BOOKMARKS, id, ::bookmarkFromCloud, wanted)
 
-    override suspend fun deleteFolder(id: Long, wanted: (BookmarkFolder) -> Boolean) {
-        delete(collection(FOLDERS).document(id.toString()), ::folderFromCloud, wanted)
+    override suspend fun deleteFolder(id: Long, wanted: (BookmarkFolder) -> Boolean) =
+        delete(FOLDERS, id, ::folderFromCloud, wanted)
+
+    // Firestore runs a transaction up to five times, seconds apart, and does not know that its caller
+    // was cancelled. So each run looks for itself, and what a cut-off upload can still do is noted.
+
+    /** The uploads that run, by document. */
+    private val running = ConcurrentHashMap<String, Int>()
+
+    /** The documents of which a commit got no answer. */
+    private val unanswered: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    private fun uploadOf(document: String): UploadEnd = when {
+        running.containsKey(document) -> UploadEnd.Running
+        document in unanswered -> UploadEnd.Unknown
+        else -> UploadEnd.Known
     }
 
     /** Reads and deletes in one step. A document that holds nothing readable goes as well. */
     private suspend fun <T : Any> delete(
-        document: DocumentReference,
+        name: String,
+        id: Long,
         read: (String, Map<String, Any?>?) -> T?,
         wanted: (T) -> Boolean
-    ): T? = firestore.runTransaction { transaction ->
-        val stored = transaction.get(document)
-        val kept = read(stored.id, stored.data)?.takeUnless(wanted)
-        if (stored.data != null && kept == null) transaction.delete(document)
-        kept
-    }.await()
+    ): CloudDelete<T> {
+        val document = collection(name).document(id.toString())
+        val caller = currentCoroutineContext().job
+        // Before the delete: an upload that ends meanwhile can have arrived after it.
+        val upload = uploadOf("$name/$id")
+        return firestore.runTransaction { transaction ->
+            val stored = transaction.get(document)
+            val kept = read(stored.id, stored.data)?.takeUnless(wanted)
+            caller.ensureActive()
+            if (stored.data != null && kept == null) transaction.delete(document)
+            CloudDelete(kept, found = stored.data != null, upload)
+        }.await()
+    }
 
     private suspend fun update(
-        document: DocumentReference,
+        name: String,
+        id: Long,
         change: (DocumentSnapshot) -> Map<String, Any?>?
     ) {
+        val document = collection(name).document(id.toString())
+        val key = "$name/$id"
+        val caller = currentCoroutineContext().job
+        val commits = AtomicInteger()
+        running.merge(key, 1, Int::plus)
         firestore.runTransaction { transaction ->
-            change(transaction.get(document))?.let { transaction.set(document, it) }
+            val changed = change(transaction.get(document))
+            caller.ensureActive()
+            if (changed != null) {
+                commits.incrementAndGet()
+                transaction.set(document, changed)
+            }
             null
+        }.addOnCompleteListener(Runnable::run) { task ->
+            val answered = if (task.isSuccessful) 1 else 0
+            if (commits.get() > answered) unanswered += key
+            running.computeIfPresent(key) { _, count -> (count - 1).takeIf { it > 0 } }
         }.await()
     }
 

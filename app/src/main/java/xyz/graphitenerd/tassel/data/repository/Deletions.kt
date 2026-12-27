@@ -14,6 +14,7 @@ import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.DeletedFolder
 import xyz.graphitenerd.tassel.model.Deletion
+import xyz.graphitenerd.tassel.model.FIRST_RANDOM_FOLDER_ID
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.service.AccountService
 
@@ -45,16 +46,21 @@ class Deletions @Inject constructor(
 
     /**
      * Deletes the bookmarks [bookmarkIds] and the folders [folderIds], all or nothing. What is in a
-     * folder moves up to its parent. The Undo stays open until [close].
+     * folder moves up to its parent. The Undo stays open until [close]. With [onlyTheseIds] the
+     * cloud keeps every other document of the same links.
      */
-    suspend fun delete(bookmarkIds: List<Long>, folderIds: List<Long>): Deletion {
+    suspend fun delete(
+        bookmarkIds: List<Long>,
+        folderIds: List<Long>,
+        onlyTheseIds: Boolean = false
+    ): Deletion {
         var deletion: Deletion? = null
         try {
             return db.withWriteTransaction {
                 val now = System.currentTimeMillis()
                 // Whose bookmarks they are, also when the session has ended since.
                 val account = content.find()?.account ?: accounts.getUserId().ifEmpty { null }
-                val marks = deleteBookmarks(bookmarkIds, account, now)
+                val marks = deleteBookmarks(bookmarkIds, account, now, onlyTheseIds)
                 val gone = if (folderIds.isEmpty()) {
                     emptyList()
                 } else {
@@ -76,12 +82,13 @@ class Deletions @Inject constructor(
     private suspend fun deleteBookmarks(
         ids: List<Long>,
         account: String?,
-        now: Long
+        now: Long,
+        onlyTheseIds: Boolean
     ): List<Bookmark> {
         if (ids.isEmpty()) return emptyList()
         val rows = bookmarks.getBookmarksById(ids)
         val links = rows.map { it.rawUrl }
-        waiting.addBookmarks(links, account, now)
+        waiting.addBookmarks(links, account, now, onlyTheseIds)
         bookmarks.deleteBookmarks(links)
         return rows
     }
@@ -95,16 +102,21 @@ class Deletions @Inject constructor(
         )
         bookmarks.moveBookmarks(deleted.bookmarkIds, deleted.movedTo, now)
         folders.moveFolders(deleted.subfolderIds, deleted.movedTo)
-        waiting.add(
-            WaitingDelete(
-                kind = WaitingDelete.FOLDER,
-                id = id,
-                account = account,
-                rawUrl = null,
-                name = folder.name,
-                deletedAt = now
+        // Without an account, a number of the old kind says nothing about the cloud of the next one:
+        // the folder that has it there is another phone's, also under the same name.
+        val nobodys = account == null && folder.cloudOf == null && id < FIRST_RANDOM_FOLDER_ID
+        if (!nobodys) {
+            waiting.add(
+                WaitingDelete(
+                    kind = WaitingDelete.FOLDER,
+                    id = id,
+                    account = account,
+                    rawUrl = null,
+                    name = folder.name,
+                    deletedAt = now
+                )
             )
-        )
+        }
         folders.deleteFolder(folder)
         return deleted
     }
@@ -148,7 +160,7 @@ class Deletions @Inject constructor(
         waiting.remove(WaitingDelete.BOOKMARK, back.map { it.id })
         bookmarks.addBookmarks(
             back.map {
-                val row = if (asItWas) it else it.copy(synced = false, cloudOf = null)
+                val row = if (asItWas) it else it.copy(synced = false, cloudOf = null, linkDownloaded = false)
                 if (row.folderId == null || row.folderId in folderIds) {
                     row
                 } else {

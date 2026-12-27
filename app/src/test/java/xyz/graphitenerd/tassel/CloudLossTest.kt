@@ -1,0 +1,591 @@
+package xyz.graphitenerd.tassel
+
+import android.content.Context
+import androidx.lifecycle.SavedStateHandle
+import androidx.room3.testing.MigrationTestHelper
+import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.execSQL
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.firebase.firestore.FirebaseFirestoreException.Code
+import java.util.concurrent.CountDownLatch
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import xyz.graphitenerd.tassel.data.AppDatabase
+import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.model.Unsent
+import xyz.graphitenerd.tassel.screens.SignOutUiState.Done
+import xyz.graphitenerd.tassel.screens.SignOutUiState.Question
+import xyz.graphitenerd.tassel.screens.login.LoginPhase
+import xyz.graphitenerd.tassel.screens.share.SharePhase
+import xyz.graphitenerd.tassel.screens.share.ShareViewModel
+
+/**
+ * Orders of events in which the sync could lose a bookmark or bring a deleted one back: a second
+ * phone that this one has not heard of, an update, an upload that was cut off, and refusals.
+ */
+@RunWith(AndroidJUnit4::class)
+class CloudLossTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val cloud = FakeCloud()
+    private val phones = mutableListOf<Phone>()
+
+    @get:Rule
+    val helper = MigrationTestHelper(
+        InstrumentationRegistry.getInstrumentation(),
+        context.getDatabasePath(FILE),
+        AndroidSQLiteDriver(),
+        AppDatabase::class
+    )
+
+    @Before
+    fun clean() {
+        context.deleteDatabase(FILE)
+    }
+
+    @After
+    fun close() {
+        cloud.slow?.countDown()
+        phones.forEach { it.close() }
+        context.deleteDatabase(FILE)
+    }
+
+    private fun phone(signedIn: Boolean = true, file: String? = null) =
+        Phone(cloud, signedIn, file).also { phones += it }
+
+    private fun link(id: Long) = "https://site.example/$id"
+
+    private fun mark(id: Long, title: String = "Title $id", folderId: Long = 1) = Bookmark(
+        id = id,
+        rawUrl = link(id),
+        title = title,
+        folderId = folderId,
+        creationDate = 1_000 + id
+    )
+
+    /** A bookmark that an earlier version of the app marked as sent. */
+    private fun oldMark(id: Long, title: String = "Title $id", folderId: Long = 1) =
+        mark(id, title, folderId).copy(synced = true)
+
+    private fun Phone.put(vararg rows: Bookmark) = runBlocking {
+        rows.forEach { bookmarks.addBookmark(it) }
+    }
+
+    private fun Phone.putFolder(id: Long, name: String) = runBlocking {
+        db.folderDao().insertFolder(BookmarkFolder(id = id, name = name, parentId = 1))
+    }
+
+    private fun putMark(id: Long, vararg fields: Pair<String, Any?>) = cloud.putBookmark(
+        id,
+        "id" to id,
+        "rawUrl" to link(id),
+        "title" to "Title $id",
+        "folderId" to 1L,
+        "creationDate" to 1_000 + id,
+        *fields
+    )
+
+    private fun names(vararg ids: Long) = ids.map { "$it" }.toSet()
+
+    private fun Phone.ids() = all().map { it.id }.toSet()
+
+    private fun Phone.signInAgain() {
+        accounts.signOut()
+        assertEquals(LoginPhase.Done, signIn())
+    }
+
+    // A link that another phone saved, and this one has not seen
+
+    /** The document of the other phone, which this one does not know. */
+    private fun putTheirs() =
+        putMark(THEIRS, "rawUrl" to LINK, "title" to "Theirs", "changedAt" to 2_000L)
+
+    private fun assertTheirsIsLeft() {
+        assertEquals(names(THEIRS), cloud.bookmarks.keys)
+        assertEquals("Theirs", cloud.bookmarks.getValue("$THEIRS")["title"])
+    }
+
+    private fun Phone.share(): ShareViewModel {
+        val card = ShareViewModel(
+            bookmarks,
+            folders,
+            { null },
+            Dispatchers.IO,
+            CoroutineScope(Dispatchers.IO),
+            SavedStateHandle()
+        )
+        card.start(LINK, null)
+        awaitThat { card.state.value.phase == SharePhase.Saved }
+        return card
+    }
+
+    private fun Phone.undo(card: ShareViewModel) {
+        card.undo()
+        awaitThat { all().isEmpty() && waitingDeletes().isNotEmpty() }
+    }
+
+    @Test
+    fun undo_of_a_share_before_the_upload_leaves_the_copy_of_another_phone() {
+        val phone = phone()
+        putTheirs()
+        cloud.offline = true
+        phone.undo(phone.share())
+
+        phone.connect()
+
+        assertTheirsIsLeft()
+    }
+
+    @Test
+    fun undo_of_a_share_after_the_upload_leaves_the_copy_of_another_phone() {
+        val phone = phone()
+        putTheirs()
+        val card = phone.share()
+        phone.connect()
+        assertEquals(2, cloud.bookmarks.size)
+
+        card.undo()
+        phone.awaitThat { phone.all().isEmpty() }
+
+        phone.awaitThat { cloud.bookmarks.size == 1 }
+        phone.settle()
+        assertTheirsIsLeft()
+    }
+
+    @Test
+    fun undo_of_a_share_after_a_download_leaves_the_copy_of_another_phone() {
+        val phone = phone()
+        putTheirs()
+        val card = phone.share()
+        phone.connect()
+        phone.signInAgain()
+        assertEquals(1, phone.all().size)
+
+        card.undo()
+        phone.awaitThat { phone.all().isEmpty() }
+
+        phone.awaitThat { cloud.bookmarks.size == 1 }
+        phone.settle()
+        assertTheirsIsLeft()
+    }
+
+    @Test
+    fun a_delete_before_the_upload_leaves_the_copy_of_another_phone() {
+        val phone = phone()
+        putTheirs()
+        cloud.offline = true
+        phone.save(mark(1).copy(rawUrl = LINK))
+        phone.deleteForGood(1)
+        phone.settle()
+
+        phone.connect()
+
+        assertTheirsIsLeft()
+    }
+
+    @Test
+    fun a_delete_after_the_own_upload_leaves_the_copy_of_another_phone() {
+        val phone = phone()
+        putTheirs()
+        phone.save(mark(1).copy(rawUrl = LINK))
+        phone.settle()
+        assertEquals(names(1, THEIRS), cloud.bookmarks.keys)
+
+        phone.deleteForGood(1)
+        phone.settle()
+
+        assertTheirsIsLeft()
+    }
+
+    @Test
+    fun a_delete_of_an_edited_link_leaves_the_copy_that_another_phone_has_of_the_new_one() {
+        putMark(1)
+        val phone = phone(signedIn = false)
+        phone.signIn()
+        putTheirs()
+        phone.edit(1) { it.copy(rawUrl = LINK) }
+        phone.settle()
+
+        phone.deleteForGood(1)
+        phone.settle()
+
+        assertTheirsIsLeft()
+    }
+
+    // An update from an earlier version
+
+    /** A version 4 database: 1 with an edit that never got to the cloud, and 2 as the cloud has it. */
+    private fun oldDatabase() {
+        val old = runBlocking { helper.createDatabase(4) }
+        old.execSQL("INSERT INTO bookmark_folder VALUES (1, 'home', NULL)")
+        for ((id, title) in listOf(1L to "Edited", 2L to "Title 2")) {
+            old.execSQL(
+                "INSERT INTO bookmark (id, rawUrl, title, folderId, creation_date, synced, " +
+                    "isRead, openCount, last_opened) " +
+                    "VALUES ($id, '${link(id)}', '$title', 1, ${1_000 + id}, 1, 1, 3, 5000)"
+            )
+        }
+        old.close()
+        putMark(1, "openCount" to 1L, "lastOpened" to 9_000L)
+        putMark(2)
+    }
+
+    @Test
+    fun the_first_start_after_an_update_sends_the_opens_and_leaves_both_contents() {
+        oldDatabase()
+        val phone = phone(file = FILE)
+
+        phone.connect()
+
+        assertEquals("Edited", phone.bookmark(1).title)
+        val sent = cloud.bookmarks.getValue("1")
+        assertEquals("Title 1", sent["title"])
+        assertEquals(
+            listOf<Any?>(true, 3L, 9_000L),
+            listOf("read", "openCount", "lastOpened").map { sent[it] }
+        )
+        assertEquals(9_000L, phone.bookmark(1).lastOpened)
+        assertFalse(phone.bookmark(1).openWaits)
+        // Later starts and opens change nothing about that.
+        phone.connect()
+        phone.open(phone.bookmark(1))
+        phone.settle()
+        assertEquals("Edited", phone.bookmark(1).title)
+        assertEquals("Title 1", cloud.bookmarks.getValue("1")["title"])
+        assertEquals(4L, cloud.bookmarks.getValue("1")["openCount"])
+    }
+
+    @Test
+    fun after_an_update_a_sign_out_says_what_could_be_lost_and_replaces_nothing() {
+        oldDatabase()
+        val phone = phone(file = FILE)
+        phone.connect()
+
+        assertEquals(
+            Question(Unsent(setOf(1), unprovenBookmarks = setOf(1))),
+            phone.signOut()
+        )
+        phone.answer(lose = false)
+
+        assertEquals("Edited", phone.bookmark(1).title)
+        assertEquals("Title 1", cloud.bookmarks.getValue("1")["title"])
+        assertEquals("uid-1", phone.bookmark(2).cloudOf)
+        // An edit made now is the newest, on both sides.
+        phone.edit(1) { it.copy(title = "Edited again") }
+        phone.settle()
+        assertEquals("Edited again", cloud.bookmarks.getValue("1")["title"])
+        assertEquals(Done, phone.signOut())
+    }
+
+    @Test
+    fun a_link_changed_in_an_earlier_version_does_not_come_back_or_take_the_row_away() {
+        putMark(1)
+        val phone = phone()
+        phone.put(oldMark(1).copy(rawUrl = LINK, openWaits = true, openCount = 1, isRead = true))
+
+        phone.connect()
+        assertEquals(listOf(LINK), phone.all().map { it.rawUrl })
+        assertTrue(phone.signOut() is Question)
+        phone.answer(lose = false)
+
+        assertEquals(listOf(LINK), phone.all().map { it.rawUrl })
+        assertEquals(link(1), cloud.bookmarks.getValue("1")["rawUrl"])
+    }
+
+    @Test
+    fun a_link_with_another_content_in_the_cloud_under_another_id_is_not_replaced_by_a_sign_out() {
+        putMark(5, "rawUrl" to link(1), "title" to "Cloud")
+        val phone = phone()
+        phone.put(oldMark(1, title = "Phone"))
+
+        assertEquals(Done, phone.signOut())
+
+        assertEquals(
+            setOf("Cloud", "Phone"),
+            cloud.bookmarks.values.map { it["title"] }.toSet()
+        )
+    }
+
+    @Test
+    fun a_folder_that_gets_a_new_number_takes_its_bookmarks_along_and_replaces_no_content() {
+        // Two phones of an earlier version each had a folder 2, and the later one is in the cloud.
+        cloud.putFolder(2, "Recipes", 1)
+        putMark(1, "folderId" to 2L)
+        putMark(2, "folderId" to 2L, "title" to "Edited on the other phone")
+        val phone = phone()
+        phone.putFolder(2, "Work")
+        phone.put(oldMark(1, folderId = 2), oldMark(2, folderId = 2), oldMark(3, folderId = 2))
+
+        phone.connect()
+
+        val work = phone.folderNamed("Work").id
+        assertTrue(work != 2L)
+        assertEquals(List(3) { work }, listOf(1L, 2L, 3L).map { phone.bookmark(it).folderId })
+        assertEquals(work, cloud.bookmarks.getValue("1")["folderId"])
+        assertEquals(work, cloud.bookmarks.getValue("3")["folderId"])
+        assertEquals("Edited on the other phone", cloud.bookmarks.getValue("2")["title"])
+        assertEquals("Title 2", phone.bookmark(2).title)
+    }
+
+    // An upload that was cut off
+
+    /** Signs out while the upload of what [save] makes is on its way, up to the question. */
+    private fun Phone.cutOff(id: Long, save: () -> Unit, delete: () -> Unit) {
+        cloud.refused = names(99)
+        save(mark(99))
+        settle()
+        retry = cloud.failsOnce("$id")
+        save()
+        awaitThat { "$id" in cloud.begun }
+        delete()
+        account.signOut()
+        awaitThat { account.signOutState.value is Question }
+    }
+
+    private lateinit var retry: CountDownLatch
+
+    @Test
+    fun an_upload_that_failed_and_was_cut_off_does_not_put_a_deleted_bookmark_back() {
+        val phone = phone()
+        phone.cutOff(1, { phone.save(mark(1)) }, { phone.deleteForGood(1) })
+
+        retry.countDown()
+        phone.awaitThat { !cloud.busy }
+
+        assertTrue(cloud.bookmarks.isEmpty())
+        phone.answer(lose = false)
+        phone.connect()
+        assertTrue(cloud.bookmarks.isEmpty())
+    }
+
+    @Test
+    fun a_folder_upload_that_failed_and_was_cut_off_does_not_put_a_deleted_folder_back() {
+        val phone = phone()
+        val save = {
+            phone.putFolder(77, "Work")
+            phone.bookmarks.sendToCloud()
+        }
+        phone.cutOff(77, save) {
+            phone.deleteForGood(folderIds = listOf(77))
+        }
+
+        retry.countDown()
+        phone.awaitThat { !cloud.busy }
+
+        assertTrue(cloud.folders.isEmpty())
+        phone.answer(lose = false)
+    }
+
+    @Test
+    fun a_commit_on_its_way_at_the_sign_out_is_deleted_after_the_next_sign_in() {
+        val phone = phone()
+        phone.confirmsAtOnce()
+        val slow = CountDownLatch(1).also { cloud.slow = it }
+        phone.save(mark(1))
+        phone.awaitThat { "1" in cloud.begun }
+        phone.deleteForGood(1)
+        phone.account.signOut()
+        phone.awaitThat { phone.account.signOutState.value == Done }
+
+        slow.countDown()
+        phone.settle()
+        assertEquals("it was on its way", names(1), cloud.bookmarks.keys)
+        phone.signIn()
+        phone.connect()
+
+        assertTrue(phone.all().isEmpty())
+        assertTrue(cloud.bookmarks.isEmpty())
+        phone.connect()
+        assertEquals(emptyList<Long>(), phone.waitingDeletes())
+    }
+
+    @Test
+    fun a_folder_commit_on_its_way_at_the_sign_out_is_deleted_after_the_next_sign_in() {
+        val phone = phone()
+        phone.confirmsAtOnce()
+        val slow = CountDownLatch(1).also { cloud.slow = it }
+        val work = phone.folder("Work")
+        phone.awaitThat { "$work" in cloud.begun }
+        phone.deleteForGood(folderIds = listOf(work))
+        phone.account.signOut()
+        phone.awaitThat { phone.account.signOutState.value == Done }
+
+        slow.countDown()
+        phone.settle()
+        assertEquals("it was on its way", names(work), cloud.folders.keys)
+        phone.signIn()
+        phone.connect()
+
+        assertEquals(listOf(1L), phone.allFolders().map { it.id })
+        assertTrue(cloud.folders.isEmpty())
+    }
+
+    @Test
+    fun a_commit_that_arrives_after_the_app_was_closed_and_the_delete_was_sent_is_deleted_too() {
+        val before = phone(file = FILE)
+        val slow = CountDownLatch(1).also { cloud.slow = it }
+        before.save(mark(1))
+        before.awaitThat { "1" in cloud.begun }
+        before.deleteForGood(1)
+        before.awaitThat { before.waitingDeletes().isNotEmpty() }
+        before.close()
+        val after = phone(file = FILE)
+        after.confirmsAtOnce()
+        after.bookmarks.sendToCloud()
+        after.awaitThat { after.sendingIsDone() }
+
+        slow.countDown()
+        after.settle()
+        assertEquals("it was on its way", names(1), cloud.bookmarks.keys)
+        after.connect()
+
+        assertTrue(cloud.bookmarks.isEmpty())
+    }
+
+    @Test
+    fun a_delete_that_found_nothing_is_confirmed_later_and_is_no_question_at_a_sign_out() {
+        val phone = phone()
+        cloud.offline = true
+        phone.save(mark(1))
+        phone.deleteForGood(1)
+        phone.settle()
+        phone.connect()
+        assertEquals("sent, not confirmed yet", listOf(1L), phone.waitingDeletes())
+
+        assertEquals(Done, phone.signOut())
+        phone.signIn()
+        assertEquals("too soon to confirm it", listOf(1L), phone.waitingDeletes())
+        phone.confirmsAtOnce()
+        phone.connect()
+
+        assertEquals(emptyList<Long>(), phone.waitingDeletes())
+    }
+
+    // Refusals
+
+    @Test
+    fun a_refused_read_of_a_document_loses_nothing_and_it_is_sent_later() {
+        val phone = phone()
+        listOf(1L, 2L, 3L).forEach { phone.save(mark(it)) }
+        phone.settle()
+        cloud.refusedReads = names(1, 2)
+        phone.edit(1) { it.copy(title = "Edited") }
+        phone.edit(3) { it.copy(title = "Edited") }
+        phone.deleteForGood(2)
+        phone.settle()
+
+        assertEquals(setOf(1L, 3L), phone.ids())
+        assertEquals(names(1, 2, 3), cloud.bookmarks.keys)
+        assertEquals("Edited", cloud.bookmarks.getValue("3")["title"])
+        assertEquals(
+            Question(Unsent(setOf(1), deletes = true)),
+            phone.signOut()
+        )
+        phone.answer(lose = false)
+        assertEquals("Edited", phone.bookmark(1).title)
+        cloud.refusedReads = emptySet()
+        phone.connect()
+
+        assertEquals(names(1, 3), cloud.bookmarks.keys)
+        assertEquals("Edited", cloud.bookmarks.getValue("1")["title"])
+    }
+
+    @Test
+    fun a_refused_list_loses_nothing_at_a_sign_in_or_a_sign_out() {
+        val phone = phone()
+        phone.save(mark(1))
+        phone.settle()
+        phone.put(oldMark(2))
+        cloud.unreadableCode = Code.PERMISSION_DENIED
+        for (collection in listOf("Folders", "Bookmarks")) {
+            cloud.unreadable = collection
+            assertEquals(
+                Question(Unsent(setOf(2), unprovenBookmarks = setOf(2))),
+                phone.signOut()
+            )
+            phone.answer(lose = false)
+            phone.accounts.signOut()
+            assertEquals(LoginPhase.Failed, phone.signIn())
+            assertEquals(setOf(1L, 2L), phone.ids())
+            phone.accounts.signedIn.value = true
+        }
+        assertEquals(names(1), cloud.bookmarks.keys)
+        cloud.unreadable = null
+        phone.accounts.signOut()
+
+        assertEquals(LoginPhase.Done, phone.signIn())
+        assertEquals(setOf(1L, 2L), phone.ids())
+        assertEquals(names(1, 2), cloud.bookmarks.keys)
+    }
+
+    @Test
+    fun a_refused_link_query_keeps_the_delete_stored_and_the_other_bookmarks() {
+        putMark(1)
+        putMark(2)
+        val phone = phone(signedIn = false)
+        phone.signIn()
+        cloud.refusesLinkQueries = true
+        phone.deleteForGood(1)
+        phone.settle()
+
+        assertEquals(names(1, 2), cloud.bookmarks.keys)
+        assertEquals(listOf(1L), phone.waitingDeletes())
+        phone.signInAgain()
+        assertEquals("it does not come back here", setOf(2L), phone.ids())
+        cloud.refusesLinkQueries = false
+        phone.connect()
+
+        assertEquals(names(2), cloud.bookmarks.keys)
+        assertEquals(emptyList<Long>(), phone.waitingDeletes())
+    }
+
+    // Folders of earlier versions
+
+    @Test
+    fun a_folder_with_an_old_number_deleted_without_an_account_leaves_the_one_of_another_phone() {
+        cloud.putFolder(2, "Work", 1)
+        putMark(1, "folderId" to 2L)
+        val phone = phone(signedIn = false)
+        phone.putFolder(2, "Work")
+        phone.deleteForGood(folderIds = listOf(2))
+        phone.settle()
+
+        phone.signIn()
+
+        assertEquals(names(2), cloud.folders.keys)
+        assertEquals("Work", phone.allFolders().single { it.id == 2L }.name)
+        assertEquals(2L, phone.bookmark(1).folderId)
+    }
+
+    @Test
+    fun a_new_folder_deleted_without_an_account_is_not_in_the_cloud_later() {
+        val phone = phone(signedIn = false)
+        val work = phone.folder("Work")
+        phone.deleteForGood(folderIds = listOf(work))
+        phone.settle()
+        assertEquals(listOf(work), phone.waitingDeletes())
+
+        phone.signIn()
+
+        assertTrue(cloud.folders.isEmpty())
+        assertNull(phone.allFolders().firstOrNull { it.id == work })
+    }
+
+    private companion object {
+        const val FILE = "cloud-loss-test.db"
+        const val LINK = "https://shared.example/"
+        const val THEIRS = 50L
+    }
+}

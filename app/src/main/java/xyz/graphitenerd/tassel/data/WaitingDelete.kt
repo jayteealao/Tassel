@@ -15,10 +15,13 @@ import androidx.room3.Query
  * @property id The id of what was deleted, which is also the name of its cloud document
  * @property account The account whose cloud it is meant for; null when the phone knew none, and then
  * the next account that signs in
- * @property rawUrl The link of a deleted bookmark, as the cloud can hold one link in two documents;
- * null without an [account], as that cloud can have the link from somewhere else
+ * @property rawUrl The link of a deleted bookmark whose link this phone knows from a download: all
+ * its documents go, as the cloud can hold one link in two. Null for any other, and then only the
+ * document [id] goes, as another phone can have saved the link and nobody here has seen that
  * @property name The name of a deleted folder, as another folder can have its id in the cloud
  * @property deletedAt When it was deleted: a change made later wins over the delete
+ * @property sentAt When it was sent, for one that has to be sent once more because an upload that was
+ * cut off could still arrive after it; null for one that the cloud has not had
  */
 @Entity(tableName = "waiting_delete", primaryKeys = ["kind", "id"])
 data class WaitingDelete(
@@ -27,7 +30,8 @@ data class WaitingDelete(
     val account: String?,
     val rawUrl: String?,
     val name: String?,
-    @ColumnInfo(name = "deleted_at") val deletedAt: Long
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long,
+    @ColumnInfo(name = "sent_at") val sentAt: Long? = null
 ) {
     companion object {
         const val BOOKMARK = "bookmark"
@@ -44,20 +48,40 @@ interface WaitingDeleteDao {
     /**
      * Notes the delete of the bookmarks of [account] stored under [links], made at [now]. It
      * is later than their last change, also when the clock of the phone is behind.
+     *
+     * Here alone is decided what a delete means in the cloud. It means the link, in every document,
+     * when a download showed this phone that the cloud has the link. When this phone only sent the
+     * bookmark itself, or never did, and always with [onlyTheseIds], it means that one document: the
+     * copy that another phone saved stays, and comes to this phone at its next sign-in.
      */
     @Query(
         """
         INSERT OR REPLACE INTO waiting_delete (kind, id, account, rawUrl, name, deleted_at)
         SELECT '${WaitingDelete.BOOKMARK}', id, :account,
-            CASE WHEN :account IS NULL THEN NULL ELSE rawUrl END, NULL,
+            CASE WHEN link_downloaded AND cloud_of = :account AND NOT :onlyTheseIds THEN rawUrl END,
+            NULL,
             MAX(:now, COALESCE(changed_at, creation_date))
         FROM bookmark WHERE rawUrl IN (:links)
     """
     )
-    suspend fun addBookmarks(links: List<String>, account: String?, now: Long)
+    suspend fun addBookmarks(
+        links: List<String>,
+        account: String?,
+        now: Long,
+        onlyTheseIds: Boolean
+    )
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun add(delete: WaitingDelete)
+
+    /**
+     * The cloud has had this delete, and it is sent once more later. Only the document [id] is meant
+     * then: that is the one that an upload of this phone could bring back.
+     */
+    @Query(
+        "UPDATE waiting_delete SET sent_at = :now, rawUrl = NULL WHERE kind = :kind AND id = :id"
+    )
+    suspend fun markSent(kind: String, id: Long, now: Long)
 
     @Delete
     suspend fun remove(delete: WaitingDelete)

@@ -51,7 +51,8 @@ class CloudBookmarkMappingTest {
         )
 
         assertEquals(
-            CustomClassMapper.convertToPlainJavaTypes(bookmark) as Map<*, *> - "openWaits" - "cloudOf",
+            CustomClassMapper.convertToPlainJavaTypes(bookmark) as Map<*, *> -
+                setOf("openWaits", "cloudOf", "linkDownloaded"),
             bookmarkToCloud(bookmark)
         )
         assertEquals(bookmark, bookmarkFromCloud("-11", bookmarkToCloud(bookmark)))

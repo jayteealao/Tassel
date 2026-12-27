@@ -51,7 +51,13 @@ data class Bookmark(
     var openWaits: Boolean = false,
     /** The account whose cloud is known to have held it; null when none is. */
     @ColumnInfo(name = "cloud_of")
-    var cloudOf: String? = null
+    var cloudOf: String? = null,
+    /**
+     * True once a download found this link in the cloud of [cloudOf]. The upload of this phone alone
+     * leaves it false: another phone can have saved the same link, and nobody here has seen that.
+     */
+    @ColumnInfo(name = "link_downloaded", defaultValue = "0")
+    var linkDownloaded: Boolean = false
 ) {
     /** The time that decides which of two versions is newer. */
     fun lastChange(): Long = changedAt ?: creationDate

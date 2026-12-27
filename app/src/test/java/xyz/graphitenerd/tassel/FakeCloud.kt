@@ -15,6 +15,7 @@ import com.google.firebase.firestore.Transaction
 import com.google.firebase.firestore.util.CustomClassMapper
 import java.util.Collections
 import java.util.IdentityHashMap
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -28,7 +29,8 @@ import org.mockito.Mockito.withSettings
  * An in-memory stand-in for the cloud store, under StorageServiceImpl: the app's own reading and
  * writing of documents runs, and nothing reaches Firebase. Several phones can share it. It holds the
  * account "uid-1", and [OTHER_ACCOUNT] apart from it.
- * It can be offline, slow, refuse a document, fail to read a collection and drop half way.
+ * It can be offline, slow, refuse a read or a write, fail to read a collection and drop half way, and
+ * like Firestore it can run a transaction whose commit failed again, some time later.
  */
 class FakeCloud {
     private val lock = Any()
@@ -67,6 +69,15 @@ class FakeCloud {
     /** The collection whose documents cannot be read. */
     @Volatile var unreadable: String? = null
 
+    /** Why [unreadable] cannot be read. */
+    @Volatile var unreadableCode = Code.INTERNAL
+
+    /** The documents that the cloud refuses to read one by one, as each upload and delete does. */
+    @Volatile var refusedReads: Set<String> = emptySet()
+
+    /** Whether the cloud refuses to look for the documents of a link. */
+    @Volatile var refusesLinkQueries = false
+
     /** The documents that the cloud refuses to write. */
     @Volatile var refused: Set<String> = emptySet()
 
@@ -75,6 +86,14 @@ class FakeCloud {
 
     /** While set, a write that has begun waits for it before it arrives. */
     @Volatile var slow: CountDownLatch? = null
+
+    private val failing = ConcurrentHashMap<String, CountDownLatch>()
+
+    /**
+     * The next commit that writes document [name] fails. Firestore tells nobody and waits, here for the
+     * returned latch, before it runs that transaction again.
+     */
+    fun failsOnce(name: String) = CountDownLatch(1).also { failing[name] = it }
 
     /** The writes that have begun, the names of their documents, in order. */
     val begun: MutableList<String> = Collections.synchronizedList(mutableListOf())
@@ -182,6 +201,7 @@ class FakeCloud {
             `when`(query.get(Source.SERVER)).thenAnswer {
                 later {
                     check(signedIn)
+                    if (refusesLinkQueries) throw failure(Code.PERMISSION_DENIED)
                     read(name, field, down = false) { it == value }
                 }
             }
@@ -197,7 +217,7 @@ class FakeCloud {
         wanted: (Any?) -> Boolean = { true }
     ): QuerySnapshot {
         if (offline) throw failure(Code.UNAVAILABLE)
-        if (unreadable == name) throw failure(Code.INTERNAL)
+        if (unreadable == name) throw failure(unreadableCode)
         val order = compareBy<Map.Entry<String, Map<String, Any?>>> {
             it.value[field] as? Long
                 ?: Long.MIN_VALUE
@@ -240,6 +260,7 @@ class FakeCloud {
             val transaction = stub<Transaction>()
             `when`(transaction.get(any())).thenAnswer { call ->
                 val key = key(call.getArgument(0))
+                if (key.second in refusedReads) throw failure(Code.PERMISSION_DENIED)
                 val fields = synchronized(lock) { stored.getValue(key.first)[key.second] }
                 read[key] = fields
                 snapshot(key.second, fields)
@@ -255,6 +276,11 @@ class FakeCloud {
             val result = function.apply(transaction)
             if (writes.isEmpty()) return result
             begun += writes.keys.map { it.second }
+            val again = writes.keys.firstNotNullOfOrNull { failing.remove(it.second) }
+            if (again != null) {
+                again.await()
+                continue
+            }
             slow?.await()
             synchronized(lock) {
                 if (read.all { (key, fields) ->

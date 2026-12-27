@@ -37,7 +37,8 @@ interface BookmarkDao {
                 id = sameLink?.id ?: bookmark.id,
                 changedAt = maxOf(now, known + 1),
                 synced = false,
-                cloudOf = (sameLink ?: oldLink.firstOrNull())?.cloudOf
+                cloudOf = (sameLink ?: oldLink.firstOrNull())?.cloudOf,
+                linkDownloaded = sameLink?.linkDownloaded ?: false
             )
         )
         deleteBookmarks(oldLink.map { it.rawUrl })
@@ -86,7 +87,9 @@ interface BookmarkDao {
     suspend fun deleteBookmarksById(ids: List<Long>)
 
     /** The cloud does not have the bookmarks [ids]: they wait to be sent. */
-    @Query("UPDATE bookmark SET synced = 0, cloud_of = NULL WHERE id IN (:ids)")
+    @Query(
+        "UPDATE bookmark SET synced = 0, cloud_of = NULL, link_downloaded = 0 WHERE id IN (:ids)"
+    )
     suspend fun markWaiting(ids: List<Long>)
 
     @Query("SELECT id FROM bookmark")

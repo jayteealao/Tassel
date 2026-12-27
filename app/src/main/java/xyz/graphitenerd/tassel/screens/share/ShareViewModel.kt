@@ -146,7 +146,7 @@ class ShareViewModel @Inject constructor(
         launchGuarded {
             writes.withLock {
                 when {
-                    wasNew -> bookmarks.deleteStands(bookmarks.delete(listOf(id)))
+                    wasNew -> bookmarks.takeBackSave(id)
                     before != null -> bookmarks.restoreBookmark(before)
                     previousFolder != null -> bookmarks.updateBookmarkFolder(id, previousFolder)
                 }

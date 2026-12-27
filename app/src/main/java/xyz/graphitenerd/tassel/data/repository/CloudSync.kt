@@ -4,9 +4,11 @@ import android.util.Log
 import androidx.room3.withWriteTransaction
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.FirebaseFirestoreException.Code
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -28,7 +30,9 @@ import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.model.Unsent
 import xyz.graphitenerd.tassel.service.AccountService
+import xyz.graphitenerd.tassel.service.CloudDelete
 import xyz.graphitenerd.tassel.service.StorageService
+import xyz.graphitenerd.tassel.service.UploadEnd
 
 /**
  * Keeps the phone and the cloud copy of the signed-in person the same. What still has to be sent is
@@ -53,6 +57,12 @@ class CloudSync @Inject constructor(
     /** How long a sign-out sends before it asks what to do with the rest. */
     internal var sendLimit = 20_000L
 
+    /** How long after a delete was sent a cut-off upload can still arrive; see [sendDelete]. */
+    internal var confirmAfter = 60_000L
+
+    /** The folders that got a new number since the app started, with the number before. */
+    private val renumbered = ConcurrentHashMap<Long, Long>()
+
     /** Whether a [send] waits for its turn; it will send what a later one would. */
     private val sendWaits = AtomicBoolean()
 
@@ -74,7 +84,9 @@ class CloudSync @Inject constructor(
             oneAtATime.withLock {
                 val found = content.find() ?: PhoneContent()
                 when {
-                    found.sessionUnfinished -> accounts.signOut()
+                    found.sessionUnfinished -> {
+                        accounts.signOut()
+                    }
 
                     accounts.hasUser() && found.account != accounts.getUserId() ->
                         content.put(PhoneContent(accounts.getUserId()))
@@ -140,7 +152,7 @@ class CloudSync @Inject constructor(
                 val account = accounts.getUserId()
                 deletions.closeAll()
                 if (accounts.hasUser()) withTimeoutOrNull(sendLimit) { sendAll(account) }
-                emptyPhone(Unsent(), mayLose) { deletions.toSend(account).isNotEmpty() }
+                emptyPhone(Unsent(), mayLose) { deletions.toSend(account).any { it.sentAt == null } }
                     .also { if (it) accounts.signOut() }
             }
         } finally {
@@ -160,8 +172,9 @@ class CloudSync @Inject constructor(
     )
 
     /**
-     * Takes all bookmarks and folders but Home off the phone; the deletes that wait stay. When more
-     * would be lost than [accepted], [mayLose] is asked first, and a no leaves everything.
+     * Takes all bookmarks and folders but Home off the phone; the deletes that
+     * wait stay. When more would be lost than [accepted], [mayLose] is asked first, and a no leaves
+     * everything.
      */
     private suspend fun emptyPhone(
         accepted: Unsent,
@@ -184,7 +197,9 @@ class CloudSync @Inject constructor(
                     unsent
                 }
             }
-            if (more == null) return true
+            if (more == null) {
+                return true
+            }
             if (!mayLose(more)) return false
             mayGo = more
         }
@@ -208,10 +223,15 @@ class CloudSync @Inject constructor(
         return true
     }
 
+    /**
+     * Stores what the cloud of [account] has. With [keepUnclear], a bookmark of which nobody knows
+     * whether the phone or the cloud has the newer content stays as it is on both sides.
+     */
     private suspend fun store(
         account: String,
         cloudFolders: List<BookmarkFolder>,
-        cloudBookmarks: List<Bookmark>
+        cloudBookmarks: List<Bookmark>,
+        keepUnclear: Boolean = false
     ) {
         deletions.cloudLoads()
         // What this cloud had, has not changed here, and is missing now was deleted on another
@@ -221,8 +241,8 @@ class CloudSync @Inject constructor(
         val deletedThere: (BookmarkFolder) -> Boolean =
             { mayGo && it.id !in inCloud && it.unchangedSince(account) }
         // Folders first: a bookmark refers to its folder.
-        storeFolders(cloudFolders, account, deletedThere)
-        storeBookmarks(cloudBookmarks, account, mayGo)
+        storeFolders(cloudFolders, account, keepUnclear, deletedThere)
+        storeBookmarks(cloudBookmarks, account, mayGo, keepUnclear)
         dropFolders(deletedThere)
         // Again, for a delete made during the download.
         deletions.cloudLoads()
@@ -231,6 +251,7 @@ class CloudSync @Inject constructor(
     private suspend fun storeFolders(
         loaded: List<BookmarkFolder>,
         account: String,
+        keepUnclear: Boolean,
         deletedThere: (BookmarkFolder) -> Boolean
     ) = db.withWriteTransaction {
         val deletes = waitingDeletes.getWaiting(account)
@@ -248,7 +269,7 @@ class CloudSync @Inject constructor(
             if (other == null) {
                 checked += folder.id
             } else {
-                checked += folders.renumber(folder.id)
+                checked += renumber(folder.id, keepUnclear)
                 here = folders.getFolders()
             }
         }
@@ -270,10 +291,19 @@ class CloudSync @Inject constructor(
             folders.markWaiting(left.map { it.id })
         }
 
-    private suspend fun storeBookmarks(cloud: List<Bookmark>, account: String, mayGo: Boolean) {
+    private suspend fun renumber(old: Long, keepUnproven: Boolean): Long =
+        folders.renumber(old, keepUnproven).also { renumbered[it] = old }
+
+    private suspend fun storeBookmarks(
+        cloud: List<Bookmark>,
+        account: String,
+        mayGo: Boolean,
+        keepUnclear: Boolean
+    ) {
         val byId = cloud.associateBy { it.id }
         // The newest last, so that of a link with two documents the newest change stays.
-        cloud.sortedBy { it.lastChange() }.chunked(BATCH).forEach { storeBatch(it, byId, account) }
+        cloud.sortedBy { it.lastChange() }.chunked(BATCH)
+            .forEach { storeBatch(it, byId, account, keepUnclear) }
         db.withWriteTransaction {
             if (mayGo) {
                 bookmarks.getUnchangedSince(account).filterNot { it in byId }.chunked(BATCH)
@@ -289,7 +319,8 @@ class CloudSync @Inject constructor(
     private suspend fun storeBatch(
         batch: List<Bookmark>,
         cloud: Map<Long, Bookmark>,
-        account: String
+        account: String,
+        keepUnclear: Boolean
     ) = db.withWriteTransaction {
         val deletes = waitingDeletes.getWaiting(account)
         val folderIds = folders.getFolders().mapTo(HashSet()) { it.id }
@@ -306,21 +337,24 @@ class CloudSync @Inject constructor(
             // Deleted here: it does not come back.
             if (document.id !in byId && deletes.any { it.beats(document) }) continue
             var merged = document.placed()
+            val rows = listOfNotNull(byId[document.id], byLink[document.rawUrl])
+            if (keepUnclear && rows.any { merge(it, merged) == null }) continue
             byId.remove(document.id)?.let { row ->
                 byLink.remove(row.rawUrl)
-                merged = newest(row, merged)
+                merged = merge(row, merged) ?: newest(row, merged)
             }
             // The same link under another id: one stays, under an id that the cloud has.
             byLink.remove(merged.rawUrl)?.let { row ->
                 byId.remove(row.id)
-                val either = newest(row, merged)
+                val either = merge(row, merged) ?: newest(row, merged)
                 merged = if (row.id in cloud) either else either.copy(id = document.id)
             }
             val sent = cloud.getValue(merged.id).placed()
             merged = merged.copy(
                 synced = merged.sameChange(sent),
                 openWaits = !merged.sameOpens(sent),
-                cloudOf = account
+                cloudOf = account,
+                linkDownloaded = merged.linkDownloaded || merged.rawUrl == document.rawUrl
             )
             byLink[merged.rawUrl] = merged
             byId[merged.id] = merged
@@ -329,13 +363,26 @@ class CloudSync @Inject constructor(
         bookmarks.addBookmarks(byLink.values - before.toSet())
     }
 
+    /**
+     * What stays of a bookmark that the phone has as [phone] and the cloud as [cloud], or null when
+     * nobody knows which of the two is newer. A folder that only got a new number is no difference:
+     * the bookmark goes along with it.
+     */
+    private fun merge(phone: Bookmark, cloud: Bookmark): Bookmark? {
+        val before = phone.folderId?.let { renumbered[it] } ?: phone.folderId
+        if (phone.copy(folderId = before).unclearAgainst(cloud)) return null
+        val merged = newest(phone, cloud)
+        val goesAlong = phone.unclearAgainst(cloud)
+        return if (goesAlong) merged.copy(folderId = phone.folderId) else merged
+    }
+
     // To the cloud
 
     /** Sends what waits, and what an earlier version marked as sent but the cloud may not have. */
     private suspend fun sendAll(account: String) {
         if (bookmarks.getUnprovenIds().isNotEmpty()) {
             attempt("check of older bookmarks") {
-                store(account, storage.loadFolders(), storage.loadBookmarks())
+                store(account, storage.loadFolders(), storage.loadBookmarks(), keepUnclear = true)
             }
         }
         sendTo(account)
@@ -368,7 +415,7 @@ class CloudSync @Inject constructor(
             folder.takeUnless { clash || there }
         }
         if (clash) {
-            folders.renumber(folder.id)
+            renumber(folder.id, keepUnproven = true)
         } else {
             folders.markSent(folder.id, folder.parentId, account)
         }
@@ -378,9 +425,14 @@ class CloudSync @Inject constructor(
         sendEach("bookmark", bookmarks.getWaitingBookmarks()) { sendBookmark(it, account) }
 
     private suspend fun sendDeletes(account: String): Boolean =
-        sendEach("delete", deletions.toSend(account)) {
-            if (it.kind == WaitingDelete.FOLDER) sendFolderDelete(it) else sendDelete(it, account)
-            waitingDeletes.remove(it)
+        sendEach("delete", deletions.toSend(account).filter(::isDue)) {
+            val isFolder = it.kind == WaitingDelete.FOLDER
+            val certain = if (isFolder) sendFolderDelete(it) else sendDelete(it, account)
+            if (certain) {
+                waitingDeletes.remove(it)
+            } else {
+                waitingDeletes.markSent(it.kind, it.id, System.currentTimeMillis())
+            }
         }
 
     /** Sends [items], some side by side; false when there is no connection. */
@@ -395,27 +447,57 @@ class CloudSync @Inject constructor(
         Outcome.NoConnection !in outcomes
     }
 
-    /** A bookmark that is here again is no longer deleted: it stays in the cloud too. */
-    private suspend fun sendDelete(delete: WaitingDelete, account: String) {
-        val ids = delete.rawUrl?.let { storage.findBookmarks(it) }.orEmpty() + delete.id
-        val here = bookmarks.getBookmarksById(ids).map { it.id }
-        val changedSince = (ids.toSet() - here.toSet()).mapNotNull { id ->
-            storage.deleteBookmark(id) { delete.beats(it) }
-        }
-        if (changedSince.isNotEmpty()) {
-            storeBatch(changedSince, changedSince.associateBy { it.id }, account)
-        }
+    /** Whether [delete] has not been sent, or so long ago that it can be confirmed. */
+    private fun isDue(delete: WaitingDelete): Boolean {
+        val sentAt = delete.sentAt ?: return true
+        // A clock that was set back does not hold it for long.
+        return abs(System.currentTimeMillis() - sentAt) >= confirmAfter
     }
 
-    private suspend fun sendFolderDelete(delete: WaitingDelete) {
-        if (folders.getFolders().any { it.id == delete.id }) return
-        storage.deleteFolder(delete.id) { delete.beats(it) }
+    /**
+     * Sends [delete]. A bookmark that is here again is no longer deleted: it stays in the cloud too.
+     * Returns whether that settles it. It does not when an upload that was cut off, now or before the
+     * app was closed, can still arrive after the delete: then a later sending confirms it.
+     */
+    private suspend fun sendDelete(delete: WaitingDelete, account: String): Boolean {
+        val ids = delete.rawUrl?.let { storage.findBookmarks(it) }.orEmpty() + delete.id
+        val here = bookmarks.getBookmarksById(ids).map { it.id }
+        val ends = (ids.toSet() - here.toSet()).associateWith { id ->
+            storage.deleteBookmark(id) { delete.beats(it) }
+        }
+        val changedSince = ends.values.mapNotNull { it.kept }
+        if (changedSince.isNotEmpty()) {
+            val changed = changedSince.associateBy { it.id }
+            storeBatch(changedSince, changed, account, keepUnclear = true)
+        }
+        // An upload of this phone goes to its own id. Nothing there can mean that it is on its way.
+        val own = ends[delete.id] ?: return true
+        return settles(delete, own, certain = own.found && own.upload == UploadEnd.Known)
     }
+
+    /**
+     * The same for a folder. That there was none in the cloud does not make it wait: a folder has no
+     * time of a change, so a late second delete could take one that another phone needed again.
+     */
+    private suspend fun sendFolderDelete(delete: WaitingDelete): Boolean {
+        if (folders.getFolders().any { it.id == delete.id }) return true
+        val own = storage.deleteFolder(delete.id) { delete.beats(it) }
+        return settles(delete, own, certain = own.upload == UploadEnd.Known)
+    }
+
+    private fun settles(delete: WaitingDelete, own: CloudDelete<*>, certain: Boolean): Boolean =
+        own.kept != null || certain ||
+            (delete.sentAt != null && own.upload != UploadEnd.Running)
 
     private suspend fun sendBookmark(bookmark: Bookmark, account: String) {
         var merged = bookmark
+        // Set when only the opens are sent: nobody knows which content is newer, so each side keeps
+        // its own. The row stays without a mark of the cloud, so a sign-out names it.
+        var unclear = false
         storage.updateBookmark(bookmark.id) { cloud ->
-            merged = if (cloud == null) bookmark else newest(bookmark, cloud)
+            val either = if (cloud == null) bookmark else merge(bookmark, cloud)
+            unclear = either == null
+            merged = either ?: cloud?.withOpensOf(bookmark) ?: bookmark
             // Deleted on another phone and only opened here: an open does not bring it back. It goes
             // from this phone too when a whole download confirms that.
             val deletedThere = cloud == null && bookmark.synced && bookmark.cloudOf == account
@@ -424,8 +506,18 @@ class CloudSync @Inject constructor(
         }
         db.withWriteTransaction {
             // Changed or deleted while it was on its way: what the phone has now stays, and waits.
-            if (bookmarks.getBookmarkByUrl(bookmark.rawUrl) == bookmark) {
-                storeSent(bookmark, merged.copy(cloudOf = account))
+            val unchanged = bookmarks.getBookmarkByUrl(bookmark.rawUrl) == bookmark
+            if (unchanged && unclear) {
+                bookmarks.addBookmark(bookmark.withOpensOf(merged).copy(openWaits = false))
+            } else if (unchanged) {
+                val sameLink = merged.rawUrl == bookmark.rawUrl
+                storeSent(
+                    bookmark,
+                    merged.copy(
+                        cloudOf = account,
+                        linkDownloaded = bookmark.linkDownloaded && sameLink
+                    )
+                )
             }
         }
     }

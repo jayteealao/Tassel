@@ -89,7 +89,8 @@ class Phone(
                 db.folderDao().insertFolder(BookmarkFolder(id = 1, name = "home", parentId = null))
             }
         }
-        settle()
+        // Not until the cloud is quiet: an app that was closed can still have something on its way.
+        awaitThat { sendingIsDone() }
         sync.start(
             flow {
                 for (told in connections) {
@@ -153,6 +154,14 @@ class Phone(
     fun sendsAtMost(millis: Long) {
         sync.sendLimit = millis
     }
+
+    /** The next sending confirms a delete, however soon it comes. */
+    fun confirmsAtOnce() {
+        sync.confirmAfter = 0
+    }
+
+    /** Whether this phone sends nothing, although something can still be on its way in the cloud. */
+    fun sendingIsDone() = scope.coroutineContext.job.children.all { it in permanent }
 
     /** The deletes that still have to reach the cloud, of any account. */
     fun waitingDeletes(): List<Long> = runBlocking {
@@ -231,6 +240,11 @@ class Phone(
         recents.deleteBookmark(listOf(id))
         notice = shown()
         recents.deleteSnackbarDone(notice!!)
+    }
+
+    /** Deletes without a screen, and with no Undo left. It does not wait for the cloud. */
+    fun deleteForGood(vararg ids: Long, folderIds: List<Long> = emptyList()) = runBlocking {
+        bookmarks.deleteStands(bookmarks.delete(ids.toList(), folderIds))
     }
 
     fun undo() = run(recents) { recents.undoDelete(notice!!.deletion!!) }

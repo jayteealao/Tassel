@@ -179,6 +179,8 @@ class FakeRepository(
         bookmarkState.update { it + deletion.bookmarks }
     }
 
+    override suspend fun takeBackSave(id: Long) = deleteStands(delete(listOf(id), emptyList()))
+
     override fun deleteStands(deletion: Deletion) {
         stands += deletion
     }
