@@ -5,15 +5,10 @@
         <item name="android:windowBackground">@color/ground</item>
     </style>
 
-    <style name="Theme.Tassel.NoActionBar">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-    </style>
-
     <!-- The share card's window: see-through and the full size of the screen, so its scrim covers
          the app behind and the card sits in the gutter at its foot. A floating window would be
          sized like a dialog, narrower than the screen. -->
-    <style name="Theme.Tassel.Transparent.NoActionBar" parent="Theme.Tassel.NoActionBar">
+    <style name="Theme.Tassel.Transparent.NoActionBar" parent="Theme.Tassel">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowContentOverlay">@null</item>
