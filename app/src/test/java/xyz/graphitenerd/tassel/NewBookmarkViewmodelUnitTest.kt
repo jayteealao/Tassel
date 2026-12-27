@@ -34,11 +34,10 @@ import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.navigation.TasselRoute
-import xyz.graphitenerd.tassel.screens.create.BOOKMARK_GONE
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.create.LINK_ERROR
-import xyz.graphitenerd.tassel.screens.create.LINK_TAKEN
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
+import xyz.graphitenerd.tassel.screens.create.SaveError
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 
@@ -330,7 +329,7 @@ class NewBookmarkViewModelTest {
         formWhen { it.address == "ardia.dev" }
         save(vm)
 
-        assertEquals(LINK_TAKEN, vm.uiState.value.saveError)
+        assertEquals(SaveError.LinkTaken(other, "Home"), vm.uiState.value.saveError)
         assertFalse(vm.uiState.value.bookmarkSaved)
         assertEquals(stored, repository.getBookmarkById(EDITED_ID))
         assertEquals(other, repository.getBookmarkById(42))
@@ -342,7 +341,7 @@ class NewBookmarkViewModelTest {
 
         awaitReady({ vm.uiState.value }) { it.saveError != null }
 
-        assertEquals(BOOKMARK_GONE, vm.uiState.value.saveError)
+        assertEquals(SaveError.Gone, vm.uiState.value.saveError)
         assertFalse(form()!!.canSave)
     }
 

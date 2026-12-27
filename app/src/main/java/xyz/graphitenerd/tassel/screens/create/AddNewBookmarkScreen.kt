@@ -1,6 +1,8 @@
 package xyz.graphitenerd.tassel.screens.create
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,15 +28,18 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.screens.share.ShareCopy
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.FormTopBar
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /** How long the Link field must stay unchanged before its page is fetched for the Preview. */
@@ -93,7 +98,8 @@ fun AddBookmarkScreen(addNewVM: NewBookmarkViewModel, onBack: () -> Unit = {}) {
         onFolderClick = addNewVM::openChooseSheet,
         onSave = { addNewVM.saveBookmarkForm(onSuccess = onBack) },
         onClose = onBack,
-        isEdit = isEdit
+        isEdit = isEdit,
+        onMoveSaved = addNewVM::openMoveSavedSheet
     )
 }
 
@@ -114,7 +120,7 @@ internal fun previewOf(form: BookmarkFormState, fetched: Bookmark?, fetching: Bo
 
 /**
  * The form of Add and Edit bookmark as plain state and callbacks: the form top bar, a notice when
- * saving failed, "Paste link" on an empty Add with [clipboardLink], the Link and Title fields, the
+ * it was not saved, "Paste link" on an empty Add with [clipboardLink], the Link and Title fields, the
  * "Save in" field, the Preview on Add, and the Save button at the foot.
  */
 @Composable
@@ -130,7 +136,8 @@ fun BookmarkFormContent(
     onSave: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    isEdit: Boolean = form.isEdit
+    isEdit: Boolean = form.isEdit,
+    onMoveSaved: () -> Unit = {}
 ) {
     val colors = tasselColors()
     val gutter = Modifier.padding(horizontal = DesignTokens.Space.gutter)
@@ -165,15 +172,11 @@ fun BookmarkFormContent(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            if (ui.saveError != null) {
-                Notice(
-                    title = if (isEdit) "Changes not saved" else "Bookmark not saved",
-                    body = "Tassel couldn’t write to this phone’s storage. Try again.",
-                    tone = NoticeTone.Error,
-                    actionLabel = "Try again",
-                    onAction = onSave,
-                    modifier = Modifier.padding(top = DesignTokens.Space.space4)
-                )
+            // That a link is taken is said about that link only: with another one it goes.
+            val link = (form.linkCheck as? LinkCheck.Valid)?.url
+            val error = ui.saveError
+            if (error != null && (error !is SaveError.LinkTaken || error.saved.rawUrl == link)) {
+                NotSavedNotice(error, isEdit, onTryAgain = onSave, onMoveSaved = onMoveSaved)
             }
             Column(
                 modifier = Modifier
@@ -226,3 +229,68 @@ fun BookmarkFormContent(
         }
     }
 }
+
+/**
+ * Why the form was not saved. A new bookmark whose link is saved already is no error: the notice
+ * says where that bookmark is and, like the share sheet, offers to change its folder.
+ */
+@Composable
+private fun NotSavedNotice(
+    error: SaveError,
+    isEdit: Boolean,
+    onTryAgain: () -> Unit,
+    onMoveSaved: () -> Unit
+) {
+    val modifier = Modifier.padding(top = DesignTokens.Space.space4)
+    if (error is SaveError.LinkTaken && !isEdit) {
+        Notice(
+            title = "Already saved in ${error.folderLabel}",
+            body = "Nothing new was saved.",
+            actionLabel = ShareCopy.CHANGE_FOLDER,
+            onAction = onMoveSaved,
+            modifier = modifier
+        )
+        return
+    }
+    val canTryAgain = error == SaveError.NotStored
+    Notice(
+        title = if (isEdit) "Changes not saved" else "Bookmark not saved",
+        body = when (error) {
+            SaveError.NotStored -> "Tassel couldn’t write to this phone’s storage. Try again."
+
+            SaveError.Gone -> "This bookmark is no longer saved. Go back to your bookmarks."
+
+            is SaveError.LinkTaken ->
+                "This link is already saved as another bookmark, in ${error.folderLabel}."
+        },
+        tone = NoticeTone.Error,
+        actionLabel = if (canTryAgain) "Try again" else null,
+        onAction = if (canTryAgain) onTryAgain else null,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun NotSavedPreview(error: SaveError, isEdit: Boolean, dark: Boolean = false) =
+    TasselTheme(darkTheme = dark) {
+        Box(Modifier.background(tasselColors().ground)) { NotSavedNotice(error, isEdit, {}, {}) }
+    }
+
+private val takenForPreview =
+    SaveError.LinkTaken(Bookmark(rawUrl = "https://ardia.dev/"), "Reading for the long winter")
+
+@Preview
+@Composable
+private fun AlreadySavedPreview() = NotSavedPreview(takenForPreview, isEdit = false)
+
+@Preview
+@Composable
+private fun AlreadySavedDarkPreview() = NotSavedPreview(takenForPreview, isEdit = false, dark = true)
+
+@Preview(fontScale = 2f)
+@Composable
+private fun AlreadySavedLargeTextPreview() = NotSavedPreview(takenForPreview, isEdit = false)
+
+@Preview
+@Composable
+private fun LinkTakenByAnotherPreview() = NotSavedPreview(takenForPreview, isEdit = true)

@@ -44,6 +44,7 @@ import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.create.LINK_ERROR
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.screens.create.PreviewUi
+import xyz.graphitenerd.tassel.screens.create.SaveError
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 /** Add and Edit bookmark as the approved screens draw them, over fixed state. */
@@ -190,11 +191,12 @@ class BookmarkFormScreenTest {
         compose.setContent {
             Form(
                 form = BookmarkFormState(address = "https://ardia.dev/", editId = 5),
-                ui = AddBookmarkUiState(saveError = "Couldn’t save bookmark. Try again.")
+                ui = AddBookmarkUiState(saveError = SaveError.NotStored)
             )
         }
 
         compose.onNodeWithText("Changes not saved").assertExists()
+        compose.onNodeWithText("Tassel couldn’t write to this phone’s storage. Try again.").assertExists()
         compose.onNodeWithText("Try again").performClick()
 
         assertEquals(1, saves)

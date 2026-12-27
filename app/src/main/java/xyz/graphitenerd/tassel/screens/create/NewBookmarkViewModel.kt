@@ -34,6 +34,7 @@ import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.navigation.TasselRoute
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
@@ -96,6 +97,9 @@ class NewBookmarkViewModel @AssistedInject constructor(
 
     /** The folder sheet that picks where the bookmark is saved, and can make a folder for it. */
     val folderSheet = FolderSheetController(folderRepository, viewModelScope, coroutineDispatcher)
+
+    /** The saved bookmark that the open folder sheet moves; null while it picks the form's folder. */
+    private var movingSaved: SaveError.LinkTaken? = null
 
     /**
      * The form as saved with the screen. Its address and title are the fields' text as last copied,
@@ -240,8 +244,9 @@ class NewBookmarkViewModel @AssistedInject constructor(
 
     /**
      * Saves the form, then calls [onSuccess]. Nothing is saved while the link is blank or not a
-     * web link, or while the bookmark to edit still loads. An edit keeps the stored page details
-     * and saves the title, the folder and, when it changed, the link.
+     * web link, while the bookmark to edit still loads, or when another bookmark has the link: that
+     * one stays as it is, and the form says so. An edit keeps the stored page details and saves the
+     * title, the folder and, when it changed, the link.
      */
     fun saveBookmarkForm(onSuccess: () -> Unit = {}) {
         val formState = form.value
@@ -261,12 +266,7 @@ class NewBookmarkViewModel @AssistedInject constructor(
                         ?: bookmarkRepository.getBookmarkById(formState.editId)
                     val linkChanged = formState.address.trim() != stored.rawUrl
                     val moved = linkChanged && url != stored.rawUrl
-                    // A bookmark is stored under its link: a link that another bookmark already
-                    // has would overwrite that bookmark, so it is refused.
-                    if (moved && bookmarkRepository.getBookmarkByUrl(url) != null) {
-                        _uiState.value = _uiState.value.copy(isSaving = false, saveError = LINK_TAKEN)
-                        return@launch
-                    }
+                    if (moved && refuseTaken(url)) return@launch
                     // With a new link, the row of the old link goes in the same step.
                     bookmarkRepository.saveBookmark(
                         stored.copy(
@@ -277,6 +277,7 @@ class NewBookmarkViewModel @AssistedInject constructor(
                         )
                     )
                 } else {
+                    if (refuseTaken(url)) return@launch
                     val preview = _bookmarkStateFlow.value
                     val bookmark = if (preview != null && preview.rawUrl == url) {
                         preview.copy(
@@ -300,6 +301,8 @@ class NewBookmarkViewModel @AssistedInject constructor(
                             folderId = currentFolderId
                         )
                     }
+                    // The page can take seconds: a sync or a share may have saved the link since.
+                    if (refuseTaken(url)) return@launch
                     bookmarkRepository.saveBookmark(bookmark)
                 }
                 bookmarkRepository.sendToCloud()
@@ -311,10 +314,24 @@ class NewBookmarkViewModel @AssistedInject constructor(
                 Log.e("tassel", "Error saving bookmark", e)
                 _uiState.value = _uiState.value.copy(
                     isSaving = false,
-                    saveError = "Couldn’t save bookmark. Try again."
+                    saveError = SaveError.NotStored
                 )
             }
         }
+    }
+
+    /**
+     * True when a bookmark has the link [url] already. A bookmark is stored under its link, so a
+     * save would write over that one: the form says where it is instead.
+     */
+    private suspend fun refuseTaken(url: String): Boolean {
+        val saved = bookmarkRepository.getBookmarkByUrl(url) ?: return false
+        val folder = folderOrHome(saved.folderId ?: HOME_FOLDER_ID)
+        _uiState.value = _uiState.value.copy(
+            isSaving = false,
+            saveError = SaveError.LinkTaken(saved, folder.label)
+        )
+        return true
     }
 
     fun clearSavedState() {
@@ -330,7 +347,7 @@ class NewBookmarkViewModel @AssistedInject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(saveError = BOOKMARK_GONE)
+                _uiState.value = _uiState.value.copy(saveError = SaveError.Gone)
                 return@launch
             }
             val folder = folderOrHome(loaded.folderId ?: HOME_FOLDER_ID)
@@ -366,19 +383,51 @@ class NewBookmarkViewModel @AssistedInject constructor(
 
     /** Opens the folder sheet to choose where the bookmark is saved. */
     fun openChooseSheet() {
+        movingSaved = null
         folderSheet.open(
             FolderSheetMode.Choose(nowLabel = form.value.folderLabel),
             form.value.folderId
         )
     }
 
-    /** Saves the bookmark in the folder the sheet confirms and closes the sheet. */
-    fun confirmChoose() {
-        val target = folderSheet.confirmTarget() ?: return
-        onEvent(FormEvent.FolderChosen(target.id, target.label))
-        folderSheet.dismiss()
+    /** Opens the folder sheet to move the bookmark that has the link already, as a share can. */
+    fun openMoveSavedSheet() {
+        val taken = _uiState.value.saveError as? SaveError.LinkTaken ?: return
+        movingSaved = taken
+        folderSheet.open(
+            FolderSheetMode.Choose(nowLabel = taken.folderLabel),
+            taken.saved.folderId ?: HOME_FOLDER_ID
+        )
     }
 
+    /** Takes the folder the sheet confirms, for the form or the saved bookmark, and closes the sheet. */
+    fun confirmChoose() {
+        val target = folderSheet.confirmTarget() ?: return
+        folderSheet.dismiss()
+        val taken = movingSaved
+        if (taken == null) {
+            onEvent(FormEvent.FolderChosen(target.id, target.label))
+        } else {
+            moveSaved(taken, target)
+        }
+    }
+
+    /** Moves the bookmark of [taken] to [target]; when that fails, the message keeps its old folder. */
+    private fun moveSaved(taken: SaveError.LinkTaken, target: FolderCrumb) {
+        viewModelScope.launch(coroutineDispatcher) {
+            try {
+                if (bookmarkRepository.moveBookmarks(listOf(taken.saved.id), target.id) == 0) return@launch
+                _uiState.value = _uiState.value.copy(
+                    saveError = SaveError.LinkTaken(taken.saved.copy(folderId = target.id), target.label)
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The kind alone: the message can hold a link.
+                Log.w("Tassel", "A move of a saved link failed: ${e.javaClass.simpleName}")
+            }
+        }
+    }
 }
 
 private fun UnfurlResult.toBookmarkMapper(rawUrl: String): Bookmark = Bookmark(
@@ -391,9 +440,3 @@ private fun UnfurlResult.toBookmarkMapper(rawUrl: String): Bookmark = Bookmark(
 )
 
 private const val CLIPBOARD_LINK_KEY = "clipboardLink"
-
-/** The save error of an edit whose new link is already saved as another bookmark. */
-internal const val LINK_TAKEN = "That link is already saved as another bookmark."
-
-/** The error of an edit whose bookmark no longer exists. */
-internal const val BOOKMARK_GONE = "This bookmark is no longer saved. Go back to your bookmarks."

@@ -3,7 +3,10 @@ package xyz.graphitenerd.tassel
 import android.os.Build
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -16,6 +19,7 @@ import xyz.graphitenerd.tassel.screens.create.AddBookmarkUiState
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormContent
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.create.PreviewUi
+import xyz.graphitenerd.tassel.screens.create.SaveError
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 /** Add and Edit bookmark as the approved screens draw them, in both themes, against the goldens. */
@@ -41,13 +45,14 @@ class BookmarkFormScreenshotTest {
     private fun Form(
         form: BookmarkFormState,
         preview: PreviewUi = PreviewUi.Empty,
-        clipboardLink: String? = null
+        clipboardLink: String? = null,
+        saveError: SaveError? = null
     ) {
         BookmarkFormContent(
             form = form,
             addressField = remember { TextFieldState(form.address) },
             titleField = remember { TextFieldState(form.title) },
-            ui = AddBookmarkUiState(),
+            ui = AddBookmarkUiState(saveError = saveError),
             preview = preview,
             clipboardLink = clipboardLink,
             onPaste = {},
@@ -94,6 +99,38 @@ class BookmarkFormScreenshotTest {
         captureRoboImage("src/test/screenshots/add_bookmark_error_light.png") {
             TasselTheme(darkTheme = false) {
                 Form(BookmarkFormState(address = "ardia dev"), PreviewUi.Invalid)
+            }
+        }
+    }
+
+    private val taken = SaveError.LinkTaken(ardia, "Reading for the long winter")
+
+    @Test
+    fun addBookmarkSavedLight() {
+        captureRoboImage("src/test/screenshots/add_bookmark_saved_light.png") {
+            TasselTheme(darkTheme = false) {
+                Form(filled, PreviewUi.Row(ardia), saveError = taken)
+            }
+        }
+    }
+
+    @Test
+    fun addBookmarkSavedWorstDark() {
+        captureRoboImage("src/test/screenshots/add_bookmark_saved_worst_dark.png") {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                TasselTheme(darkTheme = true) {
+                    Form(filled, PreviewUi.Row(ardia), saveError = taken)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun editBookmarkTakenLight() {
+        captureRoboImage("src/test/screenshots/edit_bookmark_taken_light.png") {
+            TasselTheme(darkTheme = false) {
+                Form(rust, saveError = SaveError.LinkTaken(Bookmark(rawUrl = rust.address), "Rust"))
             }
         }
     }
