@@ -45,6 +45,7 @@ import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.components.Breadcrumb
+import xyz.graphitenerd.tassel.ui.components.MoveSnackbars
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.components.SectionLabel
@@ -216,21 +217,7 @@ fun FolderScreenContent(
         if (result == SnackbarResult.ActionPerformed) onUndoDelete() else onDeleteSnackbarDone()
     }
 
-    // Keyed on the move's id, so one move shows one snackbar.
-    LaunchedEffect(lastMove?.id) {
-        val move = lastMove ?: return@LaunchedEffect
-        val result = snackbarHostState.showSnackbar(
-            message = FolderSheetCopy.moved(move),
-            actionLabel = FolderSheetCopy.UNDO,
-            duration = SnackbarDuration.Long
-        )
-        if (result == SnackbarResult.ActionPerformed) onUndoMove(move) else onMoveSnackbarDone()
-    }
-
-    LaunchedEffect(undoFallback?.id) {
-        val fallback = undoFallback ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(FolderSheetCopy.undoFellBack(fallback.count))
-    }
+    MoveSnackbars(snackbarHostState, lastMove, undoFallback, onUndoMove, onMoveSnackbarDone)
 
     FolderBottomSheet(
         state = folderSheetState,

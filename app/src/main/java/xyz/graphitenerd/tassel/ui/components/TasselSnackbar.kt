@@ -10,14 +10,21 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SnackbarData
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
+import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
+import xyz.graphitenerd.tassel.ui.foldersheet.UndoFallback
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.focusOutline
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
@@ -71,5 +78,32 @@ fun TasselSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
                 )
             }
         }
+    }
+}
+
+/**
+ * Says in [host] that [lastMove] went through, with Undo, and that an undo had to send bookmarks to
+ * Home ([undoFallback]). Each is keyed on its id, so one move shows one snackbar.
+ */
+@Composable
+fun MoveSnackbars(
+    host: SnackbarHostState,
+    lastMove: MoveRecord?,
+    undoFallback: UndoFallback?,
+    onUndoMove: (MoveRecord) -> Unit,
+    onMoveSnackbarDone: () -> Unit
+) {
+    LaunchedEffect(lastMove?.id) {
+        if (lastMove == null) return@LaunchedEffect
+        val result = host.showSnackbar(
+            message = FolderSheetCopy.moved(lastMove),
+            actionLabel = FolderSheetCopy.UNDO,
+            duration = SnackbarDuration.Long
+        )
+        if (result == SnackbarResult.ActionPerformed) onUndoMove(lastMove) else onMoveSnackbarDone()
+    }
+    LaunchedEffect(undoFallback?.id) {
+        if (undoFallback == null) return@LaunchedEffect
+        host.showSnackbar(FolderSheetCopy.undoFellBack(undoFallback.count))
     }
 }

@@ -48,11 +48,11 @@ import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.TasselSearchBar
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.components.Hairline
+import xyz.graphitenerd.tassel.ui.components.MoveSnackbars
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
 import xyz.graphitenerd.tassel.ui.components.TasselSnackbar
-import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
@@ -160,27 +160,13 @@ fun RecentScreen(
             onDeleteSnackbarDone(deleted)
         }
 
-        val lastMove = recentScreenState.lastMove
-        // Keyed on the move's id, so one move shows one snackbar.
-        LaunchedEffect(lastMove?.id) {
-            if (lastMove == null) return@LaunchedEffect
-            val result = snackbarHostState.showSnackbar(
-                message = FolderSheetCopy.moved(lastMove),
-                actionLabel = FolderSheetCopy.UNDO,
-                duration = SnackbarDuration.Long
-            )
-            if (result == SnackbarResult.ActionPerformed) {
-                onUndoMove(lastMove)
-            } else {
-                onMoveSnackbarDone()
-            }
-        }
-
-        val undoFallback = recentScreenState.undoFallback
-        LaunchedEffect(undoFallback?.id) {
-            if (undoFallback == null) return@LaunchedEffect
-            snackbarHostState.showSnackbar(FolderSheetCopy.undoFellBack(undoFallback.count))
-        }
+        MoveSnackbars(
+            host = snackbarHostState,
+            lastMove = recentScreenState.lastMove,
+            undoFallback = recentScreenState.undoFallback,
+            onUndoMove = onUndoMove,
+            onMoveSnackbarDone = onMoveSnackbarDone
+        )
 
         RecentScreenContent(
             modifier = Modifier.padding(padding),
