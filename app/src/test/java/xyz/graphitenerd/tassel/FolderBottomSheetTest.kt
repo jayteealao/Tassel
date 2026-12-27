@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
@@ -29,13 +30,16 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.FolderSheetContent
 import xyz.graphitenerd.tassel.ui.foldersheet.CreateForm
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderRowUi
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetEvents
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
+import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
 
 @RunWith(AndroidJUnit4::class)
 @Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
@@ -147,6 +151,22 @@ class FolderBottomSheetTest {
 
         compose.onNodeWithText("Programming").assertIsSelected()
         compose.onNodeWithText("Move to Programming").assertIsEnabled()
+    }
+
+    @Test
+    fun after_a_failed_move_try_again_calls_the_move_again() {
+        val failed = browse(FolderSheetMode.Move(3, "Home"), pickedId = 7)
+            .copy(error = SheetError.MoveFailed)
+        var moves = 0
+        // The sheet as Recents, Folders and the collections call it, with the move as its confirm.
+        compose.setContent {
+            FolderBottomSheet(state = failed, events = FolderSheetEvents(), onConfirm = { moves++ })
+        }
+
+        compose.onNodeWithText("Couldn’t move 3 bookmarks").assertIsDisplayed()
+        compose.onNodeWithText("Try again").assertIsDisplayed().performClick()
+
+        compose.runOnIdle { assertEquals(1, moves) }
     }
 
     @Test
