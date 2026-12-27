@@ -1,16 +1,20 @@
 package xyz.graphitenerd.tassel
 
 import android.content.Context
+import android.database.SQLException
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.execSQL
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -412,23 +416,59 @@ class SavedAgainTest {
 
     // A save at the same moment as a download
 
-    /** A phone whose look number [look] for the link is followed by a whole download, if one can run. */
-    private fun phoneWithDownloadDuringSave(look: Int): Phone {
-        val driver = CountingDriver()
-        val phone = phone(file = FILE, driver = driver)
+    /** Whether the save held the database, so that no download could write, when it had looked. */
+    private var saveHeldTheDatabase: Boolean? = null
+
+    /**
+     * Right after its look number [look] with [search], [phone] gets a whole download. It runs to its
+     * end there, unless the save holds the database: then it begins there and has to wait.
+     */
+    private fun CountingDriver.downloadAfterLook(look: Int, search: String, phone: Phone) {
         val download = {
-            runBlocking {
-                withTimeoutOrNull(1_000) {
-                    phone.bookmarks.loadFromCloud({ true }) {
-                        phone.accounts.signInWithGoogleIdToken("t")
-                    }
+            saveHeldTheDatabase = isDatabaseHeld()
+            val job = CoroutineScope(Dispatchers.IO).launch {
+                phone.bookmarks.loadFromCloud({ true }) {
+                    phone.accounts.signInWithGoogleIdToken("t")
                 }
             }
-            Unit
+            download = job
+            if (saveHeldTheDatabase == false) runBlocking { job.join() }
         }
-        val search = "SELECT * FROM bookmark WHERE rawUrl"
-        driver.afterRead = search to if (look == 1) download else ({ driver.afterRead = search to download })
-        return phone
+        afterRead = search to if (look == 1) download else ({ afterRead = search to download })
+    }
+
+    private var download: Job? = null
+
+    /** A second connection cannot begin to write while a transaction that writes is open. */
+    private fun isDatabaseHeld(): Boolean {
+        val second = AndroidSQLiteDriver().open(context.getDatabasePath(FILE).path)
+        return try {
+            second.execSQL("PRAGMA busy_timeout = 0")
+            second.execSQL("BEGIN IMMEDIATE")
+            second.execSQL("ROLLBACK")
+            false
+        } catch (e: SQLException) {
+            assertTrue("$e", "locked" in e.message.orEmpty() || "busy" in e.message.orEmpty())
+            true
+        } finally {
+            second.close()
+        }
+    }
+
+    private fun phoneWithDownloadDuringSave(look: Int): Phone {
+        val driver = CountingDriver()
+        return phone(file = FILE, driver = driver).also {
+            driver.downloadAfterLook(look, "SELECT * FROM bookmark WHERE rawUrl", it)
+        }
+    }
+
+    /** The look and the save were one step, and the download came after it. */
+    private fun Phone.assertTheirsAfterTheDownload() {
+        awaitThat { download?.isCompleted == true }
+        settle()
+        assertEquals(true, saveHeldTheDatabase)
+        assertTheirs()
+        assertEquals(THEIRS, all().single().id)
     }
 
     @Test
@@ -436,10 +476,8 @@ class SavedAgainTest {
         val phone = phoneWithDownloadDuringSave(look = 1)
 
         phone.share().close()
-        phone.settle()
 
-        phone.assertTheirs()
-        assertEquals(THEIRS, phone.all().single().id)
+        phone.assertTheirsAfterTheDownload()
     }
 
     /** The form looks before it fetches the page, and once more when it saves. */
@@ -449,8 +487,29 @@ class SavedAgainTest {
 
         phone.saveInForm("Typed")
 
-        phone.assertTheirs()
-        assertEquals(THEIRS, phone.all().single().id)
+        phone.assertTheirsAfterTheDownload()
+    }
+
+    /** The download has a newer version of the bookmark; the edit is later, so its title stays. */
+    @Test
+    fun no_download_comes_between_the_look_and_the_save_of_an_edit() {
+        val driver = CountingDriver()
+        val phone = phone(file = FILE, driver = driver)
+        phone.signIn()
+        phone.accounts.signOut()
+        val other = phone()
+        other.signIn()
+        other.edit(THEIRS) { it.copy(desc = "Newer text") }
+        other.settle()
+
+        phone.editInForm({ it.titleField.setTextAndPlaceCursorAtEnd("Mine") }) {
+            driver.downloadAfterLook(1, "SELECT * FROM bookmark WHERE id IN", phone)
+        }
+
+        phone.awaitThat { download?.isCompleted == true }
+        phone.settle()
+        assertEquals(true, saveHeldTheDatabase)
+        assertEquals("Mine", phone.byLink(LINK).title)
     }
 
     @Test

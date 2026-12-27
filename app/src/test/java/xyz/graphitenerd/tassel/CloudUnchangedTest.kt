@@ -7,7 +7,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -351,13 +353,16 @@ class CloudUnchangedTest {
         assertEquals(work, cloud.bookmarks.getValue("1")["folderId"])
     }
 
+    /** Where the share card does its work, as it goes on when the card is closed. */
+    private val cardWork = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     private fun share(): ShareViewModel {
         val card = ShareViewModel(
             phone.bookmarks,
             phone.folders,
             { null },
             Dispatchers.IO,
-            CoroutineScope(Dispatchers.IO),
+            cardWork,
             SavedStateHandle()
         )
         card.start(LINK, null)
@@ -396,8 +401,8 @@ class CloudUnchangedTest {
         phone.signIn()
 
         card.undo()
-        phone.awaitThat { card.state.value.closed }
-        Thread.sleep(200)
+        phone.awaitThat { cardWork.coroutineContext.job.children.none() }
+        phone.settle()
 
         assertEquals("Theirs", phone.bookmark(1).title)
         assertTheirsStays()
