@@ -19,7 +19,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,9 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.graphitenerd.tassel.model.Bookmark
@@ -50,6 +47,7 @@ import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.components.Breadcrumb
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
+import xyz.graphitenerd.tassel.ui.components.SectionLabel
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
 import xyz.graphitenerd.tassel.ui.components.TasselSnackbar
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
@@ -436,7 +434,10 @@ private fun FolderList(
                 Column(gutter.semantics { contentDescription = FolderSheetCopy.LOADING }) {
                     if (folders) repeat(LOADING_ROWS) { SkeletonRow() }
                     if (bookmarks) {
-                        SectionLabel(FolderSheetCopy.bookmarksIn(here.label))
+                        SectionLabel(
+                            FolderSheetCopy.bookmarksIn(here.label),
+                            Modifier.fillMaxWidth()
+                        )
                         repeat(LOADING_ROWS) { SkeletonRow() }
                     }
                 }
@@ -490,7 +491,7 @@ private fun FolderList(
             item(key = "bookmarks-label", contentType = "label") {
                 SectionLabel(
                     FolderSheetCopy.bookmarksIn(here.label, state.bookmarks.size),
-                    gutter
+                    gutter.fillMaxWidth()
                 )
             }
         }
@@ -530,21 +531,6 @@ private fun FolderList(
             }
         }
     }
-}
-
-/** "Bookmarks in Home · 564" above a folder's bookmarks. */
-@Composable
-private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        color = tasselColors().text,
-        fontSize = DesignTokens.Type.textMd,
-        fontWeight = FontWeight.Bold,
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics { heading() }
-            .padding(top = DesignTokens.Space.space5, bottom = DesignTokens.Space.space2)
-    )
 }
 
 private const val ADD_BOOKMARK = "Add bookmark"

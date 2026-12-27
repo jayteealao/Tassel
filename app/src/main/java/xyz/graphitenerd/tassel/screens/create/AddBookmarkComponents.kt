@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -52,6 +51,7 @@ import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.components.ButtonTone
 import xyz.graphitenerd.tassel.ui.components.Hairline
+import xyz.graphitenerd.tassel.ui.components.SectionLabel
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
 import xyz.graphitenerd.tassel.ui.components.TasselButton
 import xyz.graphitenerd.tassel.ui.components.TasselListItem
@@ -291,17 +291,8 @@ sealed interface PreviewUi {
 /** The Preview of a new bookmark: the "Preview" label, then the real row, or what stands for it. */
 @Composable
 fun PreviewSection(state: PreviewUi, modifier: Modifier = Modifier) {
-    val colors = tasselColors()
     Column(modifier.fillMaxWidth()) {
-        Text(
-            text = "Preview",
-            color = colors.text,
-            fontSize = DesignTokens.Type.textMd,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .padding(top = DesignTokens.Space.space5, bottom = DesignTokens.Space.space2)
-                .semantics { heading() }
-        )
+        SectionLabel("Preview")
         when (state) {
             is PreviewUi.Row -> BookmarkCard(bookmark = state.bookmark)
 

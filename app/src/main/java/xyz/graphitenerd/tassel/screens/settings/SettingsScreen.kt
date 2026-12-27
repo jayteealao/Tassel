@@ -17,15 +17,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoice
 import xyz.graphitenerd.tassel.data.appstate.WideNavForm
 import xyz.graphitenerd.tassel.screens.AccountViewModel
 import xyz.graphitenerd.tassel.ui.NestedTopBar
+import xyz.graphitenerd.tassel.ui.components.SectionLabel
 import xyz.graphitenerd.tassel.ui.components.TasselListItem
 import xyz.graphitenerd.tassel.ui.components.TasselSegmented
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
@@ -81,26 +79,27 @@ fun SettingsContent(
     onWideNavFormChosen: (WideNavForm) -> Unit = {}
 ) {
     val colors = tasselColors()
+    val gutter = Modifier.padding(horizontal = DesignTokens.Space.gutter)
     Column(modifier.fillMaxSize().background(colors.ground)) {
         NestedTopBar(title = "Settings", onBack = onBack)
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            SectionLabel("Appearance")
+            SectionLabel("Appearance", gutter)
             TasselSegmented(
                 options = ThemeChoice.entries,
                 selected = state.themeChoice,
                 label = ::themeLabel,
                 onSelect = onThemeChosen,
                 contentDescription = "Appearance",
-                modifier = Modifier.padding(horizontal = DesignTokens.Space.gutter)
+                modifier = gutter
             )
-            SectionLabel(WIDE_NAV_LABEL)
+            SectionLabel(WIDE_NAV_LABEL, gutter)
             TasselSegmented(
                 options = WideNavForm.entries,
                 selected = state.wideNavForm,
                 label = ::wideNavLabel,
                 onSelect = onWideNavFormChosen,
                 contentDescription = WIDE_NAV_LABEL,
-                modifier = Modifier.padding(horizontal = DesignTokens.Space.gutter)
+                modifier = gutter
             )
             Text(
                 text = WIDE_NAV_HELP,
@@ -112,7 +111,7 @@ fun SettingsContent(
                     top = DesignTokens.Space.space2
                 )
             )
-            SectionLabel("Account")
+            SectionLabel("Account", gutter)
             when (state.account) {
                 is SettingsAccount.SignedIn -> {
                     TasselListItem(
@@ -135,7 +134,7 @@ fun SettingsContent(
                     onClick = onSignIn
                 )
             }
-            SectionLabel("About")
+            SectionLabel("About", gutter)
             TasselListItem(
                 headline = "Tassel",
                 supporting = "Version ${state.version}",
@@ -143,24 +142,6 @@ fun SettingsContent(
             )
         }
     }
-}
-
-@Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text = text,
-        color = tasselColors().text,
-        fontSize = DesignTokens.Type.textMd,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier
-            .padding(
-                start = DesignTokens.Space.gutter,
-                end = DesignTokens.Space.gutter,
-                top = DesignTokens.Space.space5,
-                bottom = DesignTokens.Space.space2
-            )
-            .semantics { heading() }
-    )
 }
 
 private const val WIDE_NAV_LABEL = "Navigation on wide windows"
