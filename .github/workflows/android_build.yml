@@ -46,7 +46,7 @@ jobs:
         run: chmod +x ./gradlew
         
       - name: Build Project
-        run: ./gradlew assembleDebug --stacktrace --scan
+        run: ./gradlew assembleDebug --stacktrace
 
       # One run of the tests does both. `test` covers the unit tests of every module. Without
       # verifyRoborazziDebug the screenshot tests pass without taking a picture; with it
