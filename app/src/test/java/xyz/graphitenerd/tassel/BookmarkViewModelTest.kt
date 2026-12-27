@@ -17,6 +17,7 @@ import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
 import org.mockito.kotlin.atLeastOnce
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.BookmarkDao
 import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
@@ -54,6 +55,9 @@ open class BookmarkViewModelTest {
         ).allowMainThreadQueries()
             .build()
         bookmarkDao = db.bookmarkDao()
+        // A cold start with somebody signed in.
+        whenever(accountService.hasUser()).thenReturn(true)
+        whenever(accountService.getUserId()).thenReturn("uid")
         repository = BookmarkRepository(
             bookmarkDao = bookmarkDao,
             storageService = storageService,
@@ -96,7 +100,7 @@ open class BookmarkViewModelTest {
     }
 
     @Test
-    fun `test that repository makes call to isUserSet`() = testScope.runTest {
-        verify(storageService, atLeastOnce()).isUserSet()
+    fun `a cold start while signed in points the cloud store at that person`() = testScope.runTest {
+        verify(storageService, atLeastOnce()).setUserId("uid")
     }
 }

@@ -23,6 +23,10 @@ private const val TOKEN = "e30.eyJzdWIiOiI0MiJ9.sig"
 @Config(sdk = [Build.VERSION_CODES.S])
 class GoogleIdTokenSourceTest {
 
+    /** The library reads the token's middle part as JSON and needs its "sub" claim. */
+    private fun validData(): Bundle =
+        GoogleIdTokenCredential("id", TOKEN, null, null, null, null, null).data
+
     @Test
     fun theCredentialErrorsMapToCancelNoAccountAndFailure() {
         assertEquals(
@@ -35,11 +39,9 @@ class GoogleIdTokenSourceTest {
 
     @Test
     fun aGoogleIdTokenCredentialGivesItsToken() {
-        // The library reads the token's middle part as JSON and needs its "sub" claim.
-        val google = GoogleIdTokenCredential("id", TOKEN, null, null, null, null, null)
         val credential = CustomCredential(
             GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL,
-            google.data
+            validData()
         )
 
         assertEquals(GoogleIdTokenResult.Token(TOKEN), toTokenResult(credential))
@@ -49,7 +51,7 @@ class GoogleIdTokenSourceTest {
     fun anyOtherCredentialFails() {
         assertEquals(
             GoogleIdTokenResult.Failed,
-            toTokenResult(CustomCredential("other.type", Bundle()))
+            toTokenResult(CustomCredential("other.type", validData()))
         )
         assertEquals(
             GoogleIdTokenResult.Failed,

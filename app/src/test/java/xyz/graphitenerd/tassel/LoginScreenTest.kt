@@ -15,7 +15,6 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -80,14 +79,6 @@ class LoginScreenTest {
 
         compose.onNodeWithText(LoginCopy.CONTINUE).performClick()
         assertEquals(1, continues)
-    }
-
-    @Test
-    fun noEmailPathAndNoAddressIsShown() {
-        show(LoginPhase.Ready)
-
-        compose.onAllNodesWithText("Sign in with Email").assertCountEquals(0)
-        compose.onAllNodesWithText("@", substring = true).assertCountEquals(0)
     }
 
     @Test

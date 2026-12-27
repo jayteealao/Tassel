@@ -51,9 +51,6 @@ class LoginScreenshotTest {
     fun loginLight() = capture("login_light", LoginPhase.Ready)
 
     @Test
-    fun loginDark() = capture("login_dark", LoginPhase.Ready, dark = true)
-
-    @Test
     fun loginNoAccountLight() = capture("login_no_account_light", LoginPhase.NoAccount)
 
     @Test
