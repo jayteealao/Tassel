@@ -20,23 +20,17 @@ class BaselineProfileGenerator {
     @Test
     fun generate() {
         seedBookmarks()
-        baselineProfileRule.collect(
-            packageName = TARGET_PACKAGE,
-            includeInStartupProfile = true,
-        ) {
+        baselineProfileRule.collect(packageName = TARGET_PACKAGE) {
             pressHome()
             startActivityAndWait()
             device.waitForIdle()
 
-            val x = device.displayWidth / 2
-            val bottom = device.displayHeight * 3 / 4
-            val top = device.displayHeight / 3
-            repeat(PROFILE_FLINGS) {
-                device.swipe(x, bottom, x, top, SWIPE_STEPS)
-                device.waitForIdle()
-            }
+            flingList(PROFILE_FLINGS)
 
-            device.findObject(By.text("Folders"))?.click()
+            val folders = checkNotNull(device.findObject(By.text("Folders"))) {
+                "No Folders tab on the screen, so the profile would miss the Folders screen"
+            }
+            folders.click()
             device.waitForIdle()
         }
     }

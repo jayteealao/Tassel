@@ -2,6 +2,7 @@ package com.github.jayteealao.benchmark
 
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.FrameTimingMetric
+import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -41,13 +42,18 @@ class RecentsScrollBenchmark {
             device.waitForIdle()
         },
     ) {
-        val x = device.displayWidth / 2
-        val bottom = device.displayHeight * 3 / 4
-        val top = device.displayHeight / 3
-        repeat(FLINGS) {
-            device.swipe(x, bottom, x, top, SWIPE_STEPS)
-            device.waitForIdle()
-        }
+        flingList(FLINGS)
+    }
+}
+
+/** Flings [times] through the list in the middle of the window. */
+internal fun MacrobenchmarkScope.flingList(times: Int) {
+    val x = device.displayWidth / 2
+    val bottom = device.displayHeight * 3 / 4
+    val top = device.displayHeight / 3
+    repeat(times) {
+        device.swipe(x, bottom, x, top, SWIPE_STEPS)
+        device.waitForIdle()
     }
 }
 
@@ -94,4 +100,4 @@ private val SEED_URLS = listOf(
 )
 
 // Few steps make a fast swipe, which the list turns into a fling.
-internal const val SWIPE_STEPS = 5
+private const val SWIPE_STEPS = 5
