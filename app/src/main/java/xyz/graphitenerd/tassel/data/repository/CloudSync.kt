@@ -31,6 +31,7 @@ import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.model.Unsent
 import xyz.graphitenerd.tassel.service.AccountService
 import xyz.graphitenerd.tassel.service.CloudDelete
+import xyz.graphitenerd.tassel.service.PictureCache
 import xyz.graphitenerd.tassel.service.StorageService
 import xyz.graphitenerd.tassel.service.UploadEnd
 
@@ -45,6 +46,7 @@ class CloudSync @Inject constructor(
     private val storage: StorageService,
     private val accounts: AccountService,
     private val deletions: Deletions,
+    private val pictures: PictureCache,
     private val scope: CoroutineScope
 ) {
     private val bookmarks = db.bookmarkDao()
@@ -85,6 +87,8 @@ class CloudSync @Inject constructor(
                 val found = content.find() ?: PhoneContent()
                 when {
                     found.sessionUnfinished -> {
+                        // The app can have been closed after the phone was emptied, before this.
+                        if (found.account == null) pictures.clear()
                         accounts.signOut()
                     }
 
@@ -172,7 +176,7 @@ class CloudSync @Inject constructor(
     )
 
     /**
-     * Takes all bookmarks and folders but Home off the phone; the deletes that
+     * Takes all bookmarks, their pictures and the folders but Home off the phone; the deletes that
      * wait stay. When more would be lost than [accepted], [mayLose] is asked first, and a no leaves
      * everything.
      */
@@ -198,6 +202,7 @@ class CloudSync @Inject constructor(
                 }
             }
             if (more == null) {
+                pictures.clear()
                 return true
             }
             if (!mayLose(more)) return false

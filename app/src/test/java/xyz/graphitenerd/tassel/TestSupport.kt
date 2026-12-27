@@ -34,7 +34,7 @@ val allLoaded = loadStates(LoadState.NotLoading(endOfPaginationReached = true))
 
 /** The sync of a phone that is signed out: it sends nothing. */
 fun signedOutSync(db: AppDatabase, scope: CoroutineScope) = FakeAccountService().let {
-    CloudSync(db, mock(StorageService::class.java), it, Deletions(db, it), scope)
+    CloudSync(db, mock(StorageService::class.java), it, Deletions(db, it), {}, scope)
 }
 
 /** The bookmarks of a phone that is signed out. */

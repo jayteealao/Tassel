@@ -35,6 +35,7 @@ import xyz.graphitenerd.tassel.screens.folders.FolderEvent
 import xyz.graphitenerd.tassel.screens.folders.FolderViewModel
 import xyz.graphitenerd.tassel.screens.login.LoginPhase
 import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
+import xyz.graphitenerd.tassel.service.CoilPictureCache
 import xyz.graphitenerd.tassel.service.GoogleIdTokenResult
 import xyz.graphitenerd.tassel.service.StorageServiceImpl
 import xyz.graphitenerd.tassel.ui.DeleteNotice
@@ -73,6 +74,7 @@ class Phone(
             ),
             accounts,
             deletions,
+            CoilPictureCache(context),
             scope
         )
 
