@@ -1,10 +1,7 @@
 package xyz.graphitenerd.tassel
 
 import android.os.Build
-import androidx.compose.runtime.State
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -26,13 +23,13 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
 
 @RunWith(AndroidJUnit4::class)
-@OptIn(ExperimentalCoroutinesApi::class)
 @Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class FolderViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val dispatcher get() = mainDispatcherRule.testDispatcher
     private lateinit var repository: FakeRepository
     private lateinit var viewModel: FolderViewModel
     private val sheet get() = viewModel.folderSheet.state.value
@@ -40,7 +37,7 @@ class FolderViewModelTest {
     @Before
     fun setUp() {
         repository = FakeRepository(sheetTreeBookmarks(), sheetTreeFolders)
-        viewModel = FolderViewModel(repository, repository, mainDispatcherRule.testDispatcher)
+        viewModel = FolderViewModel(repository, repository, dispatcher)
     }
 
     @Test
@@ -253,16 +250,16 @@ class FolderViewModelTest {
             sheetTreeBookmarks() + Bookmark(id = 106, rawUrl = "https://f.example", folderId = 7),
             sheetTreeFolders + BookmarkFolder(id = 7, name = "Work", parentId = 4)
         )
-        viewModel = FolderViewModel(repository, repository, mainDispatcherRule.testDispatcher)
+        viewModel = FolderViewModel(repository, repository, dispatcher)
         selectFolder(7)
         viewModel.deleteSelectedItems()
-        settle()
+        dispatcher.settle()
         assertTrue(repository.foldersNow().none { it.id == 7L })
         // The restored folder is the one that was not there after the delete; its id may be reused.
         val afterDelete = repository.foldersNow().map { it.id }.toSet()
 
         viewModel.undoDelete()
-        settle()
+        dispatcher.settle()
 
         val restored = repository.foldersNow().single { it.id !in afterDelete }
         assertEquals("Work", restored.name)
@@ -281,14 +278,14 @@ class FolderViewModelTest {
         // Work (2) holds bookmarks 104 and 105 and the subfolder Reading (3).
         selectFolder(2)
         viewModel.deleteSelectedItems()
-        settle()
+        dispatcher.settle()
         assertTrue(repository.foldersNow().none { it.id == 2L })
         assertEquals(1L, repository.foldersNow().single { it.id == 3L }.parentId)
         assertEquals(listOf(1L, 1L), listOf(104L, 105L).map { repository.folderOf(it) })
         val afterDelete = repository.foldersNow().map { it.id }.toSet()
 
         viewModel.undoDelete()
-        settle()
+        dispatcher.settle()
 
         val restored = repository.foldersNow().single { it.id !in afterDelete }
         assertEquals("Work", restored.name)
@@ -303,12 +300,12 @@ class FolderViewModelTest {
 
         selectFolder(3)
         viewModel.deleteSelectedItems()
-        settle()
+        dispatcher.settle()
         assertTrue(repository.foldersNow().none { it.name == "Reading" })
         val afterDelete = repository.foldersNow().map { it.id }.toSet()
 
         viewModel.undoDelete()
-        settle()
+        dispatcher.settle()
 
         val restored = repository.foldersNow().single { it.id !in afterDelete }
         assertEquals("Reading", restored.name)
@@ -319,28 +316,9 @@ class FolderViewModelTest {
 
     /** Selects folder [id] the way the Folders screen does, and waits for the selection. */
     private fun selectFolder(id: Long) {
-        settle()
+        dispatcher.settle()
         viewModel.onEvent(FolderEvent.Select(listOf(id), emptyList()))
-        val selection = awaitState(viewModel.selection) { it.folders == setOf(id) }
+        val selection = dispatcher.awaitState(viewModel.selection) { it.folders == setOf(id) }
         assertEquals(setOf(id), selection.folders)
-    }
-
-    private fun settle() {
-        repeat(3) {
-            Snapshot.sendApplyNotifications()
-            mainDispatcherRule.testDispatcher.scheduler.advanceUntilIdle()
-        }
-    }
-
-    /** The value of [state] once [ready] holds; fails when that takes more than five seconds. */
-    private fun <T> awaitState(state: State<T>, ready: (T) -> Boolean): T {
-        val deadline = System.nanoTime() + 5_000_000_000L
-        settle()
-        while (!ready(state.value)) {
-            check(System.nanoTime() < deadline) { "The state did not get ready in 5 s: ${state.value}" }
-            Thread.sleep(5)
-            settle()
-        }
-        return state.value
     }
 }

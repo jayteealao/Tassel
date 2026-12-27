@@ -113,25 +113,25 @@ class SelectionScopeTest {
     fun aCollectionSelectionStaysInItsEntry() {
         val backStack = NavBackStack<NavKey>(TasselRoute.Recents)
         show(backStack)
-        awaitText("Recents")
+        compose.awaitText("Recents")
 
         compose.runOnIdle { backStack.add(readLater) }
-        awaitText("Read later")
-        awaitText("Serious Eats")
+        compose.awaitText("Read later")
+        compose.awaitText("Serious Eats")
         compose.onNodeWithText("Serious Eats").performTouchInput { longClick() }
-        awaitText("1 selected")
+        compose.awaitText("1 selected")
 
         // Pop the collection without ending its selection.
         compose.runOnIdle { backStack.removeLastOrNull() }
-        awaitGone("1 selected")
-        awaitText("Recents")
+        compose.awaitGone("1 selected")
+        compose.awaitText("Recents")
         compose.onAllNodesWithText("selected", substring = true).assertCountEquals(0)
         compose.onAllNodes(isSelected()).assertCountEquals(0)
 
         // Opening the collection again makes a new entry, with no selection.
         compose.runOnIdle { backStack.add(readLater) }
-        awaitText("Read later")
-        awaitText("Serious Eats")
+        compose.awaitText("Read later")
+        compose.awaitText("Serious Eats")
         compose.onAllNodesWithText("selected", substring = true).assertCountEquals(0)
         compose.onAllNodes(isSelected()).assertCountEquals(0)
     }
@@ -140,27 +140,15 @@ class SelectionScopeTest {
     fun aRecentsSelectionDoesNotShowInACollection() {
         val backStack = NavBackStack<NavKey>(TasselRoute.Recents)
         show(backStack)
-        awaitText(recentsRow)
+        compose.awaitText(recentsRow)
         compose.onNodeWithText(recentsRow).performTouchInput { longClick() }
-        awaitText("1 selected")
+        compose.awaitText("1 selected")
 
         compose.runOnIdle { backStack.add(readLater) }
-        awaitText("Read later")
-        awaitText("Serious Eats")
+        compose.awaitText("Read later")
+        compose.awaitText("Serious Eats")
 
         compose.onAllNodesWithText("selected", substring = true).assertCountEquals(0)
         compose.onAllNodes(isSelected()).assertCountEquals(0)
-    }
-
-    private fun awaitText(text: String) {
-        compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
-        }
-    }
-
-    private fun awaitGone(text: String) {
-        compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty()
-        }
     }
 }

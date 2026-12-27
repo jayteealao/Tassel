@@ -1,9 +1,7 @@
 package xyz.graphitenerd.tassel
 
 import android.os.Build
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,8 +14,6 @@ import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
-import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
-import xyz.graphitenerd.tassel.screens.recents.RecentScreenState
 import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
@@ -42,7 +38,6 @@ private fun undoBookmarks() = listOf(
  * its bookmarks to Home and says so. The sheet confirms only a folder that is picked, so the moves
  * here go to Archive, a folder of Home with no subfolders.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class FolderMoveUndoTest {
@@ -155,13 +150,15 @@ class FolderMoveUndoTest {
     fun recents_shows_the_move_then_undo_puts_each_bookmark_back() {
         val vm = bookmarkViewModel(repository, dispatcher)
         vm.onEvent(RecentsEvent.SelectIds(listOf(101, 102)))
-        awaitRecents(vm) { it.selectedBookmarks == setOf(101L, 102L) }
+        dispatcher.awaitState(vm.recentScreenState) { it.selectedBookmarks == setOf(101L, 102L) }
 
         vm.openMoveSheet(listOf(101, 102))
         vm.folderSheet.pick(9)
         vm.confirmMove(listOf(101, 102))
 
-        val moved = awaitRecents(vm) { it.lastMove != null && it.selectedBookmarks.isEmpty() }
+        val moved = dispatcher.awaitState(vm.recentScreenState) {
+            it.lastMove != null && it.selectedBookmarks.isEmpty()
+        }
         assertEquals("Moved 2 bookmarks to Archive", FolderSheetCopy.moved(moved.lastMove!!))
         assertFalse(moved.isSelectionMode)
         assertEquals(listOf(9L, 9L), listOf(101L, 102L).map { repository.folderOf(it) })
@@ -170,22 +167,6 @@ class FolderMoveUndoTest {
 
         assertEquals(5L, repository.folderOf(101))
         assertEquals(7L, repository.folderOf(102))
-        assertNull(awaitRecents(vm) { it.lastMove == null }.lastMove)
-    }
-
-    /** The Recents state once [ready] holds; the screen state follows on a frame clock of its own. */
-    private fun awaitRecents(
-        vm: BookmarkViewModel,
-        ready: (RecentScreenState) -> Boolean
-    ): RecentScreenState {
-        val deadline = System.nanoTime() + 5_000_000_000L
-        while (true) {
-            Snapshot.sendApplyNotifications()
-            dispatcher.scheduler.runCurrent()
-            val state = vm.recentScreenState.value
-            if (ready(state)) return state
-            check(System.nanoTime() < deadline) { "Recents did not get ready in 5 s: $state" }
-            Thread.sleep(5)
-        }
+        assertNull(dispatcher.awaitState(vm.recentScreenState) { it.lastMove == null }.lastMove)
     }
 }

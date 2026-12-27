@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -14,7 +13,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -70,22 +68,8 @@ class SwipeBoxTest {
         }
     }
 
-    /**
-     * A slow drag of [fraction] of the row's width (negative is to the left), held still before
-     * letting go, so where the row is decides, not how fast it moved. Compose then takes the nearest
-     * end and does not ask for the 75 % limit: with [hold] false the finger lifts while it still
-     * moves, slower than a fling, and the limit decides.
-     */
-    private fun drag(fraction: Float, hold: Boolean = true) {
-        compose.onNodeWithTag("swipe").performTouchInput {
-            val distance = width * fraction
-            down(center)
-            repeat(STEPS) { moveBy(Offset(distance / STEPS, 0f), delayMillis = DRAG_MS / STEPS) }
-            if (hold) moveBy(Offset.Zero, delayMillis = HOLD_MS)
-            up()
-        }
-        compose.waitForIdle()
-    }
+    private fun drag(fraction: Float, hold: Boolean = true) =
+        compose.slowSwipe(compose.onNodeWithTag("swipe"), fraction, hold)
 
     private fun titleLeft() = compose.onNodeWithText("Ardia").getUnclippedBoundsInRoot().left
 
@@ -163,12 +147,5 @@ class SwipeBoxTest {
         assertEquals(1, edits)
         compose.runOnIdle { actions.first { it.label == "Delete" }.action() }
         assertEquals(1, deletes)
-    }
-
-    private companion object {
-        /** A move every 10 ms: with 40 ms or more between two, Compose takes the finger as still. */
-        const val STEPS = 200
-        const val DRAG_MS = 2_000L
-        const val HOLD_MS = 300L
     }
 }

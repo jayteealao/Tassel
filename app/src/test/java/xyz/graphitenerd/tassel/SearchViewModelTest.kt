@@ -41,7 +41,7 @@ class SearchViewModelTest {
     @Test
     fun results_wait_for_the_pause_then_show_with_no_submit() {
         val vm = build()
-        settle()
+        dispatcher.settle()
 
         vm.onEvent(RecentsEvent.QueryChanged("rust"))
         awaitNow(vm) { it.searchQuery == "rust" && it.status == SearchStatus.Searching }
@@ -67,7 +67,7 @@ class SearchViewModelTest {
     @Test
     fun typing_quickly_runs_one_search() {
         val vm = build()
-        settle()
+        dispatcher.settle()
 
         listOf("r", "ru", "rus", "rust").forEach { typed ->
             vm.onEvent(RecentsEvent.QueryChanged(typed))
@@ -85,7 +85,7 @@ class SearchViewModelTest {
     @Test
     fun clearing_the_query_shows_every_bookmark() {
         val vm = build()
-        settle()
+        dispatcher.settle()
         vm.onEvent(RecentsEvent.QueryChanged("rust"))
         awaitSettled(vm) { it.resultsQuery == "rust" && it.status == SearchStatus.Loaded }
 
@@ -101,7 +101,7 @@ class SearchViewModelTest {
     @Test
     fun a_query_with_no_match_loads_no_results() {
         val vm = build()
-        settle()
+        dispatcher.settle()
 
         vm.onEvent(RecentsEvent.QueryChanged("zzzz"))
         awaitSettled(vm) { it.resultsQuery == "zzzz" }
@@ -113,7 +113,7 @@ class SearchViewModelTest {
     @Test
     fun a_deleted_result_leaves_the_results_with_no_new_search() {
         val vm = build()
-        settle()
+        dispatcher.settle()
         vm.onEvent(RecentsEvent.QueryChanged("rust"))
         awaitSettled(vm) { it.resultsQuery == "rust" && it.status == SearchStatus.Loaded }
         val searches = repo.searchCount
@@ -127,7 +127,7 @@ class SearchViewModelTest {
     @Test
     fun a_failed_search_can_be_tried_again() {
         val vm = build()
-        settle()
+        dispatcher.settle()
         repo.failSearch = true
 
         vm.onEvent(RecentsEvent.QueryChanged("rust"))
@@ -145,7 +145,7 @@ class SearchViewModelTest {
     fun a_restored_query_searches_again_by_itself() {
         val handle = SavedStateHandle()
         val first = build(handle)
-        settle()
+        dispatcher.settle()
         first.onEvent(RecentsEvent.QueryChanged("rust"))
         awaitSettled(first) { it.resultsQuery == "rust" && it.status == SearchStatus.Loaded }
 
@@ -184,7 +184,7 @@ class SearchViewModelTest {
     private fun awaitSettled(
         vm: BookmarkViewModel,
         ready: (SearchScreenState) -> Boolean
-    ): SearchScreenState = await(vm, ready, ::settle)
+    ): SearchScreenState = await(vm, ready, dispatcher::settle)
 
     private fun await(
         vm: BookmarkViewModel,
@@ -208,14 +208,6 @@ class SearchViewModelTest {
         repeat(20) {
             Thread.sleep(5)
             pump()
-        }
-    }
-
-    /** Runs everything, the debounce included. */
-    private fun settle() {
-        repeat(3) {
-            Snapshot.sendApplyNotifications()
-            dispatcher.scheduler.advanceUntilIdle()
         }
     }
 }

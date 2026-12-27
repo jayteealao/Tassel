@@ -93,12 +93,6 @@ class FolderScreenTest {
         compose.waitForIdle()
     }
 
-    private fun awaitText(text: String) {
-        compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
-        }
-    }
-
     @Test
     fun home_shows_its_title_the_menu_and_no_way_up() {
         show(homeState)
@@ -200,7 +194,7 @@ class FolderScreenTest {
         )
         show(homeState, lastMove = move)
 
-        awaitText("Moved 2 bookmarks to Work")
+        compose.awaitText("Moved 2 bookmarks to Work")
         compose.onNodeWithText("Undo").performClick()
         compose.waitUntil(timeoutMillis = 5_000) { calls.isNotEmpty() }
 
@@ -211,14 +205,14 @@ class FolderScreenTest {
     fun an_undo_that_fell_back_to_home_says_so() {
         show(homeState, undoFallback = UndoFallback(id = 3, count = 2))
 
-        awaitText("2 bookmarks went to Home: their folder is gone.")
+        compose.awaitText("2 bookmarks went to Home: their folder is gone.")
     }
 
     @Test
     fun deleting_a_bookmark_names_it_and_can_be_undone() {
         show(homeState, deletedBookmark = marks[0])
 
-        awaitText("Deleted “Rust book”")
+        compose.awaitText("Deleted “Rust book”")
         compose.onNodeWithText("Undo").performClick()
         compose.waitUntil(timeoutMillis = 5_000) { calls.isNotEmpty() }
 

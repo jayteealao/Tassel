@@ -2,11 +2,8 @@ package xyz.graphitenerd.tassel
 
 import android.os.Build
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.runtime.State
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -31,7 +28,6 @@ import xyz.graphitenerd.tassel.service.StorageServiceImpl
  * on the handle restored from the saved bundle holds the same state. Across a configuration change
  * the same ViewModel instance is kept, so its state stays by construction.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class ScreenStateRestoreTest {
@@ -52,15 +48,19 @@ class ScreenStateRestoreTest {
         val expected = setOf(11L, 12L)
         val handle = SavedStateHandle()
         val first = build(handle)
-        settle()
+        dispatcher.settle()
         first.onEvent(RecentsEvent.ToggleSelectionMode)
         first.onEvent(RecentsEvent.SelectBookmark(11L, isSelected = false))
         first.onEvent(RecentsEvent.SelectBookmark(12L, isSelected = false))
-        val before = awaitState(first.recentScreenState) { it.selectedBookmarks == expected }
+        val before = dispatcher.awaitState(first.recentScreenState) {
+            it.selectedBookmarks == expected
+        }
         assertEquals(expected, before.selectedBookmarks)
 
         val second = build(handle.recreated())
-        val after = awaitState(second.recentScreenState) { it.selectedBookmarks == expected }
+        val after = dispatcher.awaitState(second.recentScreenState) {
+            it.selectedBookmarks == expected
+        }
 
         assertEquals(expected, after.selectedBookmarks)
         assertTrue(after.isSelectionMode)
@@ -71,17 +71,17 @@ class ScreenStateRestoreTest {
         val repo = FakeRepository()
         val handle = SavedStateHandle()
         val first = FolderViewModel(repo, repo, dispatcher, handle, 1L)
-        settle()
+        dispatcher.settle()
         first.onEvent(FolderEvent.EnterSelectionMode)
         first.onEvent(FolderEvent.ToggleFolder(20L))
         first.onEvent(FolderEvent.ToggleBookmark(7L))
         val expected =
             FolderSelection(folders = setOf(20L), bookmarks = setOf(7L), isSelectionMode = true)
-        assertEquals(expected, awaitState(first.selection) { it == expected })
+        assertEquals(expected, dispatcher.awaitState(first.selection) { it == expected })
 
         val second = FolderViewModel(repo, repo, dispatcher, handle.recreated(), 1L)
 
-        assertEquals(expected, awaitState(second.selection) { it == expected })
+        assertEquals(expected, dispatcher.awaitState(second.selection) { it == expected })
     }
 
     @Test
@@ -90,7 +90,7 @@ class ScreenStateRestoreTest {
         val route = TasselRoute.AddBookmark(1L)
         val handle = SavedStateHandle()
         val first = NewBookmarkViewModel(repo, repo, dispatcher, handle, route)
-        settle()
+        dispatcher.settle()
         // Typed into the fields, as a person does.
         first.addressField.setTextAndPlaceCursorAtEnd("https://example.com/rust")
         first.titleField.setTextAndPlaceCursorAtEnd("Rust notes")
@@ -101,33 +101,15 @@ class ScreenStateRestoreTest {
             folderId = 20L,
             folderLabel = "Work"
         )
-        assertEquals(expected, awaitState(first.form) { it == expected })
+        assertEquals(expected, dispatcher.awaitState(first.form) { it == expected })
 
         val second = NewBookmarkViewModel(repo, repo, dispatcher, handle.recreated(), route)
-        awaitState(second.form) { it == expected }
+        dispatcher.awaitState(second.form) { it == expected }
         // Starting the route again would move the form back to Home.
-        settle()
+        dispatcher.settle()
 
         assertEquals(expected, second.form.value)
         assertEquals("https://example.com/rust", second.addressField.text.toString())
         assertEquals("Rust notes", second.titleField.text.toString())
-    }
-
-    private fun settle() {
-        repeat(3) {
-            Snapshot.sendApplyNotifications()
-            dispatcher.scheduler.advanceUntilIdle()
-        }
-    }
-
-    /** The value of [state] once [ready] holds, or its last value after five seconds. */
-    private fun <T> awaitState(state: State<T>, ready: (T) -> Boolean): T {
-        val deadline = System.nanoTime() + 5_000_000_000L
-        settle()
-        while (!ready(state.value) && System.nanoTime() < deadline) {
-            Thread.sleep(5)
-            settle()
-        }
-        return state.value
     }
 }

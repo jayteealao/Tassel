@@ -89,7 +89,7 @@ class SmartCollectionScreenTest {
                 )
             }
         }
-        awaitText("Saved page 1")
+        compose.awaitText("Saved page 1")
     }
 
     /** The collection over fixed [data] and [state]. */
@@ -115,7 +115,7 @@ class SmartCollectionScreenTest {
     @Test
     fun theTitleAndTheCountShow() {
         showThisWeek()
-        awaitText("12 saved in the last 7 days")
+        compose.awaitText("12 saved in the last 7 days")
         compose.onNodeWithText("This week").assertExists()
     }
 
@@ -124,7 +124,7 @@ class SmartCollectionScreenTest {
         showThisWeek()
 
         compose.onNodeWithText("Saved page 2").performTouchInput { longClick() }
-        awaitText("1 selected")
+        compose.awaitText("1 selected")
 
         compose.onNodeWithContentDescription("Clear selection").assertExists()
         compose.onNodeWithContentDescription("Move to folder").assertExists()
@@ -137,10 +137,10 @@ class SmartCollectionScreenTest {
     fun clearSelectionEndsTheSelection() {
         showThisWeek()
         compose.onNodeWithText("Saved page 2").performTouchInput { longClick() }
-        awaitText("1 selected")
+        compose.awaitText("1 selected")
 
         compose.onNodeWithContentDescription("Clear selection").performClick()
-        awaitGone("1 selected")
+        compose.awaitGone("1 selected")
 
         compose.onNodeWithText("This week").assertExists()
         compose.onAllNodes(isSelected()).assertCountEquals(0)
@@ -150,10 +150,10 @@ class SmartCollectionScreenTest {
     fun backInSelectionEndsTheSelection() {
         showThisWeek()
         compose.onNodeWithText("Saved page 2").performTouchInput { longClick() }
-        awaitText("1 selected")
+        compose.awaitText("1 selected")
 
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        awaitGone("1 selected")
+        compose.awaitGone("1 selected")
 
         compose.onNodeWithText("This week").assertExists()
         compose.onAllNodes(isSelected()).assertCountEquals(0)
@@ -178,7 +178,7 @@ class SmartCollectionScreenTest {
                 count = 0
             )
         }
-        awaitText("Nothing saved this week")
+        compose.awaitText("Nothing saved this week")
         compose.onNodeWithText("Links you save in the next 7 days collect here.").assertExists()
         compose.onNodeWithText("Add bookmark").assertExists()
         // The empty state says it once; no "0 saved in the last 7 days" line above it.
@@ -193,20 +193,8 @@ class SmartCollectionScreenTest {
                 SmartCollectionUiState()
             )
         }
-        awaitText("Couldn’t load this collection")
+        compose.awaitText("Couldn’t load this collection")
         compose.onNodeWithText("Try again").assertExists()
         compose.onAllNodesWithText("Nothing saved this week").assertCountEquals(0)
-    }
-
-    private fun awaitText(text: String) {
-        compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
-        }
-    }
-
-    private fun awaitGone(text: String) {
-        compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty()
-        }
     }
 }

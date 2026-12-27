@@ -60,12 +60,12 @@ class DeleteUndoOnceTest {
         }
 
         vm.deleteBookmark(listOf(first.id))
-        awaitText("Deleted “${first.title}”")
+        compose.awaitText("Deleted “${first.title}”")
         compose.onNodeWithText("Undo").performClick()
         compose.waitForIdle()
 
         vm.deleteBookmark(listOf(second.id))
-        awaitText("Deleted “${second.title}”")
+        compose.awaitText("Deleted “${second.title}”")
         compose.onAllNodesWithText("Deleted 2 bookmarks").assertCountEquals(0)
         compose.onNodeWithText("Undo").performClick()
         compose.waitForIdle()
@@ -73,11 +73,5 @@ class DeleteUndoOnceTest {
         val stored = runBlocking { repo.getAllBookmarks().first() }
         assertEquals(1, stored.count { it.id == first.id })
         assertEquals(1, stored.count { it.id == second.id })
-    }
-
-    private fun awaitText(text: String) {
-        compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
-        }
     }
 }

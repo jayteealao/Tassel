@@ -1,8 +1,16 @@
 package xyz.graphitenerd.tassel
 
+import androidx.compose.runtime.State
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestDispatcher
 import org.mockito.Mockito.mock
 import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
@@ -32,3 +40,66 @@ fun bookmarkViewModel(
     savedState,
     dispatcher
 )
+
+/**
+ * Waits for the screen to show [text]. Paging hands its first page to the list through the main
+ * dispatcher, which can lag a frame behind the composition when other tests ran before.
+ */
+fun ComposeTestRule.awaitText(text: String) {
+    waitUntil(timeoutMillis = 5_000) {
+        onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+    }
+}
+
+/** Waits until the screen no longer shows [text]. */
+fun ComposeTestRule.awaitGone(text: String) {
+    waitUntil(timeoutMillis = 5_000) {
+        onAllNodesWithText(text).fetchSemanticsNodes().isEmpty()
+    }
+}
+
+/**
+ * A slow drag of [row] by [fraction] of its width (negative is to the left), held still before
+ * letting go, so where the row is decides, not how fast it moved. Compose then takes the nearest
+ * end and does not ask for the 75 % limit: with [hold] false the finger lifts while it still
+ * moves, slower than a fling, and the limit decides.
+ */
+fun ComposeTestRule.slowSwipe(
+    row: SemanticsNodeInteraction,
+    fraction: Float,
+    hold: Boolean = true
+) {
+    row.performTouchInput {
+        val distance = width * fraction
+        down(center)
+        // A move every 10 ms: with 40 ms or more between two, Compose takes the finger as still.
+        repeat(200) { moveBy(Offset(distance / 200, 0f), delayMillis = 10) }
+        if (hold) moveBy(Offset.Zero, delayMillis = 300)
+        up()
+    }
+    waitForIdle()
+}
+
+/** Applies the pending state writes and runs everything on the test clock, delays included. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun TestDispatcher.settle() {
+    repeat(3) {
+        Snapshot.sendApplyNotifications()
+        scheduler.advanceUntilIdle()
+    }
+}
+
+/**
+ * The value of [state] once [ready] holds; fails when that takes more than five seconds. The
+ * screen states follow on a frame clock of their own, so real time has to pass as well.
+ */
+fun <T> TestDispatcher.awaitState(state: State<T>, ready: (T) -> Boolean): T {
+    val deadline = System.nanoTime() + 5_000_000_000L
+    settle()
+    while (!ready(state.value)) {
+        check(System.nanoTime() < deadline) { "The state did not get ready in 5 s: ${state.value}" }
+        Thread.sleep(5)
+        settle()
+    }
+    return state.value
+}

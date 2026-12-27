@@ -4,11 +4,9 @@ import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -90,7 +88,7 @@ class RecentsScreenTest {
     fun anEmptyListExplainsAndOffersToAddABookmark() {
         var added = 0
         compose.setContent { Screen(PagingData.from(emptyList(), allLoaded), onAdd = { added++ }) }
-        awaitText("No bookmarks yet")
+        compose.awaitText("No bookmarks yet")
         compose.onNodeWithText("No bookmarks yet").assertExists()
         compose.onAllNodesWithContentDescription("Loading").assertCountEquals(0)
         compose.onNodeWithText("Add a bookmark").performClick()
@@ -102,7 +100,7 @@ class RecentsScreenTest {
         compose.setContent {
             Screen(PagingData.empty(loadStates(LoadState.Error(IllegalStateException("disk")))))
         }
-        awaitText("Couldn’t load your bookmarks")
+        compose.awaitText("Couldn’t load your bookmarks")
         compose.onNodeWithText("Couldn’t load your bookmarks").assertExists()
         compose.onAllNodesWithText("No bookmarks yet").assertCountEquals(0)
     }
@@ -110,7 +108,7 @@ class RecentsScreenTest {
     @Test
     fun rowsShowTheirTitlesAndAnUntitledRowShowsItsHostAndPath() {
         compose.setContent { Screen(PagingData.from(listOf(titled, untitled), allLoaded)) }
-        awaitText("A page")
+        compose.awaitText("A page")
         compose.onNodeWithText("A page").assertExists()
         // The host and path stand in for the missing title; the host line under it stays the host.
         compose.onAllNodesWithText("kotlinlang.org/docs/home.html", useUnmergedTree = true)
@@ -126,7 +124,7 @@ class RecentsScreenTest {
         compose.onNodeWithContentDescription("Open menu").assertHasClickAction()
         compose.onNodeWithContentDescription("Add bookmark").assertHasClickAction()
         compose.onNodeWithContentDescription("Search bookmarks").assertHasClickAction()
-        awaitText("A page")
+        compose.awaitText("A page")
         listOf("thumbnail", "favicon", "image").forEach { word ->
             compose.onAllNodes(
                 hasContentDescription(word, substring = true, ignoreCase = true),
@@ -143,7 +141,7 @@ class RecentsScreenTest {
                 Screen(PagingData.from(listOf(titled, untitled), allLoaded))
             }
         }
-        awaitText("A page")
+        compose.awaitText("A page")
         listOf("Open menu", "Add bookmark", "Search bookmarks").forEach {
             compose.onNodeWithContentDescription(it).assertTarget(it)
         }
@@ -172,9 +170,9 @@ class RecentsScreenTest {
         compose.setContent {
             Screen(PagingData.from(listOf(titled, untitled), allLoaded), onEdit = { edited += it })
         }
-        awaitText("A page")
+        compose.awaitText("A page")
 
-        compose.onNodeWithText("A page").slowSwipe(0.85f)
+        compose.slowSwipe(compose.onNodeWithText("A page"), 0.85f)
 
         assertEquals(listOf(titled.id), edited)
     }
@@ -199,7 +197,7 @@ class RecentsScreenTest {
                 )
             }
         }
-        awaitText("1 selected")
+        compose.awaitText("1 selected")
 
         compose.onNodeWithContentDescription("Delete").performClick()
 
@@ -217,35 +215,13 @@ class RecentsScreenTest {
                 onEdit = { edited += it }
             )
         }
-        awaitText("A page")
+        compose.awaitText("A page")
 
-        compose.onNodeWithText("A page").slowSwipe(0.85f)
+        compose.slowSwipe(compose.onNodeWithText("A page"), 0.85f)
 
         assertTrue(edited.isEmpty())
         val config = compose.onNodeWithText("A page").fetchSemanticsNode().config
         assertNull(config.getOrNull(SemanticsActions.CustomActions))
-    }
-
-    /** A slow drag of [fraction] of the row's width, held still before letting go. */
-    private fun SemanticsNodeInteraction.slowSwipe(fraction: Float) {
-        performTouchInput {
-            val distance = width * fraction
-            down(center)
-            repeat(20) { moveBy(Offset(distance / 20, 0f), delayMillis = 100) }
-            moveBy(Offset.Zero, delayMillis = 300)
-            up()
-        }
-        compose.waitForIdle()
-    }
-
-    /**
-     * Waits for the list to show [text]. Paging hands its first page to the list through the main
-     * dispatcher, which can lag a frame behind the composition when other tests ran before.
-     */
-    private fun awaitText(text: String) {
-        compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
-        }
     }
 
     private fun SemanticsNodeInteraction.assertTarget(name: String) {
