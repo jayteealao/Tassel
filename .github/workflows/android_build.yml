@@ -45,14 +45,24 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
         
-      - name: Build Project
-        run: ./gradlew assembleDebug --stacktrace
-
+      # One Gradle call, so the project is configured once and the APK is packaged while the tests run.
+      # --continue lets the other parts finish when one fails.
       # One run of the tests does both. `test` covers the unit tests of every module. Without
       # verifyRoborazziDebug the screenshot tests pass without taking a picture; with it
       # they compare each screen with its committed golden.
-      - name: Unit tests and screenshot goldens
-        run: ./gradlew test :app:verifyRoborazziDebug --stacktrace
+      - name: Debug APK, unit tests and screenshot goldens
+        id: gradle
+        shell: bash # with pipefail, so that tee does not hide a failure
+        run: ./gradlew assembleDebug test :app:verifyRoborazziDebug --continue --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+
+      - name: Name the failed tasks and tests
+        if: failure() && steps.gradle.outcome == 'failure'
+        run: |
+          sed -nE \
+            -e 's/%/%25/g' \
+            -e 's/^> Task (:[^ ]+) FAILED$/::error::Gradle task \1 failed/p' \
+            -e 's/^([A-Za-z0-9_.$]+ > .+) FAILED$/::error::Test failed: \1/p' \
+            "$RUNNER_TEMP/gradle.log"
 
       - name: Upload screenshot differences
         if: failure()
