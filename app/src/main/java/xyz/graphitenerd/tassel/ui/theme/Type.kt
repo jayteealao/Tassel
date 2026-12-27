@@ -9,8 +9,8 @@ import androidx.compose.ui.unit.sp
 
 // The fixed Operate scale of DESIGN.md: Roboto at 12 / 14 / 16 / 19 / 23 sp, in sp so that it
 // follows the font scale. Titles lead at 1.25, body and labels at 1.45.
-private const val TITLE_LEADING = 1.25f
-private const val BODY_LEADING = 1.45f
+internal const val TITLE_LEADING = 1.25f
+internal const val BODY_LEADING = 1.45f
 
 private fun style(size: TextUnit, weight: FontWeight, leading: Float) = TextStyle(
     fontFamily = FontFamily.Default,

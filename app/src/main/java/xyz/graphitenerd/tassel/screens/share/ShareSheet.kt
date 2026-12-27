@@ -21,6 +21,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,9 +52,10 @@ import kotlinx.coroutines.delay
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.components.ButtonTone
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
-import xyz.graphitenerd.tassel.ui.components.StatusIcons
 import xyz.graphitenerd.tassel.ui.components.TasselButton
+import xyz.graphitenerd.tassel.ui.theme.BODY_LEADING
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
+import xyz.graphitenerd.tassel.ui.theme.TITLE_LEADING
 import xyz.graphitenerd.tassel.ui.theme.hardShadow
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
@@ -247,7 +252,7 @@ private fun ShareCard(
                         text = ShareCopy.CHANGE_FOLDER,
                         onClick = onChangeFolder,
                         tone = ButtonTone.Outlined,
-                        icon = StatusIcons.Folder
+                        icon = Icons.Filled.Folder
                     )
                     TasselButton(text = ShareCopy.UNDO, onClick = onUndo, tone = ButtonTone.Text)
                 }
@@ -293,7 +298,7 @@ private fun StatusLine(text: String, failed: Boolean) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = if (failed) StatusIcons.Failed else StatusIcons.Done,
+            imageVector = if (failed) Icons.Filled.ErrorOutline else Icons.Filled.Check,
             contentDescription = null,
             tint = color,
             modifier = Modifier.size(DesignTokens.Size.sizeIcon)
@@ -346,10 +351,6 @@ private fun Actions(content: @Composable () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space2)
     ) { content() }
 }
-
-/** Leading of titles and of body text, from the type scale of the design. */
-private const val TITLE_LEADING = 1.25f
-private const val BODY_LEADING = 1.45f
 
 private const val TITLE_MAX_LINES = 3
 private const val LINK_MAX_LINES = 2

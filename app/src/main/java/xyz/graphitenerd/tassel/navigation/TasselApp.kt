@@ -74,11 +74,7 @@ fun TasselApp(
             ) {
                 NavDrawerContent(
                     signedIn = signedIn,
-                    onSettingsClick = {
-                        if (backStack.lastOrNull() != TasselRoute.Settings) {
-                            backStack.add(TasselRoute.Settings)
-                        }
-                    },
+                    onSettingsClick = backStack::showSettings,
                     onSignOutClick = {
                         onSignOut()
                         backStack.add(TasselRoute.Login)
