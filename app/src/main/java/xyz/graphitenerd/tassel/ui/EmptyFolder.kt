@@ -75,7 +75,7 @@ fun EmptyBookmarkFolder(
             fontSize = DesignTokens.Type.textMd,
             textAlign = TextAlign.Center
         )
-        if (onSecondaryAction != null && secondaryActionLabel != null) {
+        if (onAddBookmark != null || onSecondaryAction != null) {
             // Two actions wrap onto two lines when large text leaves no room for both.
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(
@@ -92,20 +92,15 @@ fun EmptyBookmarkFolder(
                         icon = actionIcon
                     )
                 }
-                TasselButton(
-                    text = secondaryActionLabel,
-                    onClick = onSecondaryAction,
-                    tone = ButtonTone.Outlined,
-                    icon = secondaryActionIcon
-                )
+                if (onSecondaryAction != null && secondaryActionLabel != null) {
+                    TasselButton(
+                        text = secondaryActionLabel,
+                        onClick = onSecondaryAction,
+                        tone = ButtonTone.Outlined,
+                        icon = secondaryActionIcon
+                    )
+                }
             }
-        } else if (onAddBookmark != null) {
-            TasselButton(
-                text = actionLabel,
-                onClick = onAddBookmark,
-                tone = ButtonTone.Outlined,
-                icon = actionIcon
-            )
         }
     }
 }
