@@ -5,6 +5,9 @@ import androidx.appstate.statestore.StateStoreKey
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -12,10 +15,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -99,6 +104,57 @@ class AppStateStoreTest {
 
         assertEquals(ThemeChoice.DARK, storeB.getState(ThemeChoiceKey).value)
         assertEquals(WideNavForm.RAIL, storeB.getState(WideNavFormKey).value)
+    }
+
+    @Test
+    fun a_setting_changed_before_the_file_is_read_again_stays_changed() = runBlocking {
+        val path = File(tmp.root, "early.json").path
+        File(path).writeText(
+            """{"theme_choice":"\"LIGHT\"","wide_nav_form":"\"RAIL\"","of_a_later_version":"1"}"""
+        )
+        val first = CoroutineScope(SupervisorJob() + disk)
+        // Nothing of the library runs until the person has chosen.
+        val chosen = CountDownLatch(1)
+        first.launch { chosen.await() }
+        val storeA = StateStore()
+        AppStateSync(storeA, path, first).start()
+        assertEquals(ThemeChoice.LIGHT, storeA.getState(ThemeChoiceKey).value)
+
+        storeA.setState(ThemeChoiceKey, ThemeChoice.DARK)
+        chosen.countDown()
+
+        awaitUntil { "DARK" in textOf(path) }
+        assertEquals(ThemeChoice.DARK, storeA.getState(ThemeChoiceKey).value)
+        // The rest of the file stays as it was.
+        assertTrue("RAIL" in textOf(path) && "of_a_later_version" in textOf(path))
+        first.coroutineContext.job.cancelAndJoin()
+
+        val second = CoroutineScope(SupervisorJob() + disk)
+        val storeB = StateStore()
+        AppStateSync(storeB, path, second).start()
+        assertEquals(ThemeChoice.DARK, storeB.getState(ThemeChoiceKey).value)
+        assertEquals(WideNavForm.RAIL, storeB.getState(WideNavFormKey).value)
+        second.coroutineContext.job.cancelAndJoin()
+    }
+
+    @Test
+    fun a_damaged_file_stops_neither_the_app_nor_a_choice() = runBlocking {
+        val path = File(tmp.root, "damaged.json").path
+        File(path).writeText("{not json")
+        val failures = CopyOnWriteArrayList<Throwable>()
+        val scope = CoroutineScope(
+            SupervisorJob() + disk + CoroutineExceptionHandler { _, e -> failures += e }
+        )
+        val store = StateStore()
+        AppStateSync(store, path, scope).start()
+        val sync = scope.coroutineContext.job.children.first()
+        store.setState(ThemeChoiceKey, ThemeChoice.DARK)
+
+        // The sync gives up by itself, with nothing thrown into the scope of the app.
+        awaitUntil { sync.isCompleted }
+        assertEquals(emptyList<Throwable>(), failures)
+        assertEquals(ThemeChoice.DARK, store.getState(ThemeChoiceKey).value)
+        scope.coroutineContext.job.cancelAndJoin()
     }
 
     @Test
