@@ -157,9 +157,9 @@ It could not settle these, so they stay until you decide:
 
 | Place | The question |
 |---|---|
-| `pr_check.yml`, the whole workflow | It builds the app a second time, but only it posts the result on the pull request. Do you still want that comment? |
+| `pr_check.yml`, the whole workflow | It builds the app a second time, but only it posts the result on the pull request. Do you still want that comment? **Your answer:** stop it on pull requests. It now runs only when someone starts it by hand. |
 | `toggleFavoriteStatus`, `BookmarkViewModel.kt:268-270` | Will there be a star button? See bug 23. |
-| Upload of all folders, `FolderRepository.kt:47-54`, `StorageServiceImpl.kt:134-144` | The repair of bug 2 may need it |
+| Upload of all folders, `FolderRepository.kt:47-54`, `StorageServiceImpl.kt:134-144` | The repair of bug 2 may need it. **Your answer:** keep it, and repair cloud sync with it. |
 | Largest width of the bar buttons, `ToggleViewButton.kt:93, 269-270` | It was planned but has no effect. Repair or remove? |
 | Info style of the notice, `Notice.kt:30` | The approved design has an "Offline" notice that is not built |
 
