@@ -94,14 +94,17 @@ interface BookmarkDao {
 
     /**
      * Fills in what the page of bookmark [id] says, and returns the bookmark. Nobody changed anything,
-     * so it is no newer than it was, but it has to be sent.
+     * so it is no newer than it was, but it has to be sent. One with an unproven mark keeps that, or
+     * its content would replace a cloud copy that can be newer: only a cloud without it takes it.
      */
     @Transaction
     suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark {
         val row = getBookmarkById(id)
         val filled = fill(row)
         if (filled.content() == row.content()) return row
-        return filled.copy(synced = false).also { addBookmark(it) }
+        val unproven = row.hasUnprovenMark()
+        return filled.copy(synced = unproven, openWaits = row.openWaits || unproven)
+            .also { addBookmark(it) }
     }
 
     /** Takes [changes] back; see [BookmarkChange.undone]. With [compare], each is sent, to be compared. */

@@ -417,6 +417,30 @@ class CloudLossTest {
         assertEquals("Title 2", phone.bookmark(2).title)
     }
 
+    @Test
+    fun a_preview_that_fills_in_a_bookmark_of_an_earlier_version_replaces_nothing_in_the_cloud() {
+        cloud.putFolder(5, "Rust", 1)
+        putMark(1, "title" to "Cloud", "folderId" to 5L, "favorite" to true)
+        val phone = phone()
+        phone.putFolder(5, "Rust")
+        phone.put(oldMark(1).copy(title = null), oldMark(2).copy(title = null))
+
+        runBlocking {
+            for (id in listOf(1L, 2L)) {
+                phone.bookmarks.fillIn(id) { it.copy(title = "From the page") }
+            }
+        }
+        phone.connect()
+
+        val sent = cloud.bookmarks.getValue("1")
+        assertEquals(listOf("Cloud", 5L, true), listOf("title", "folderId", "favorite").map { sent[it] })
+        assertEquals("From the page", phone.bookmark(1).title)
+        assertEquals("the cloud had none", "From the page", cloud.bookmarks["2"]?.get("title"))
+        assertTrue(phone.signOut() is Question)
+        phone.answer(lose = false)
+        assertEquals("Cloud", cloud.bookmarks.getValue("1")["title"])
+    }
+
     // An upload that was cut off
 
     /** Signs out while the upload of what [save] makes is on its way, up to the question. */
