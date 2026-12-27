@@ -75,12 +75,12 @@ open class OpenGraphunfurlExtension(): UnfurlerExtension {
         }
     }
 
-    private fun metaTag(document: JsoupDocument, attr: String, isUrl: Boolean = false): String? {
+    private fun metaTag(document: JsoupDocument, attr: String): String? {
         return listOf(
             document.select("meta[name=$attr]"),
             document.select("meta[property=$attr]"),
         ).firstNotNullOfOrNull {
-            it.attr(if (isUrl) "abs:content" else "content").nullIfBlank()
+            it.attr("content").nullIfBlank()
         }
     }
 

@@ -6,10 +6,6 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import okhttp3.ConnectionSpec
-import okhttp3.Dispatcher
-import okhttp3.OkHttpClient
-import java.util.concurrent.Executors
 import javax.inject.Singleton
 
 
@@ -27,14 +23,4 @@ object NetworkModule {
         instance.firestoreSettings = settings
         return instance
     }
-
-    @Singleton
-    @Provides
-    fun providesOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
-        //add interceptor to rewrite urls
-        .followRedirects(true)
-        .followSslRedirects(true)
-        .dispatcher(Dispatcher(Executors.newFixedThreadPool(1)))
-        .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.COMPATIBLE_TLS))
-        .build()
 }

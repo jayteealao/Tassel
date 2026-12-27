@@ -28,7 +28,6 @@ open class StorageServiceImpl @Inject constructor(
     private var userId: String? = null
 
     override fun setUserId(userId: String) {
-//        Log.d("","userid set")
         this@StorageServiceImpl.userId = userId
         setBookmarksRef(userId)
         setFoldersRef(userId)
@@ -44,7 +43,6 @@ open class StorageServiceImpl @Inject constructor(
 
     private lateinit var foldersRef: CollectionReference
     private fun setFoldersRef(userId: String) {
-//        Log.d("","foldersref created")
         foldersRef = firestore
             .collection(APPDATA_COLLECTION)
             .document(userId)
@@ -116,7 +114,6 @@ open class StorageServiceImpl @Inject constructor(
             val bookmarks = querySnapshot.toBookmarks()
             onResult(bookmarks)
         }?.addOnFailureListener {
-//            Log.d("sync", "error: ${it.message}")
         }
     }
 
@@ -156,76 +153,8 @@ open class StorageServiceImpl @Inject constructor(
         }
     }
 
-//    override fun getTask(
-//        taskId: String,
-//        onError: (Throwable) -> Unit,
-//        onSuccess: (Bookmark) -> Unit
-//    ) {
-//        Firebase.firestore
-//            .collection(TASK_COLLECTION)
-//            .document(taskId)
-//            .get()
-//            .addOnFailureListener { error -> onError(error) }
-//            .addOnSuccessListener { result ->
-//                val task = result.toObject<Bookmark>()?.copy(id = result.id.toLong())
-//                onSuccess(task ?: Bookmark(rawUrl = "error")) //TODO: fix
-//            }
-//    }
-
-//    override fun saveTask(task: Task, onResult: (Throwable?) -> Unit) {
-//        Firebase.firestore
-//            .collection(TASK_COLLECTION)
-//            .add(task)
-//            .addOnCompleteListener { onResult(it.exception) }
-//    }
-//
-//    override fun updateTask(task: Task, onResult: (Throwable?) -> Unit) {
-//        Firebase.firestore
-//            .collection(TASK_COLLECTION)
-//            .document(task.id)
-//            .set(task)
-//            .addOnCompleteListener { onResult(it.exception) }
-//    }
-//
-//    override fun deleteTask(taskId: String, onResult: (Throwable?) -> Unit) {
-//        Firebase.firestore
-//            .collection(TASK_COLLECTION)
-//            .document(taskId)
-//            .delete()
-//            .addOnCompleteListener { onResult(it.exception) }
-//    }
-//
-//    override fun deleteAllForUser(userId: String, onResult: (Throwable?) -> Unit) {
-//        Firebase.firestore
-//            .collection(TASK_COLLECTION)
-//            .whereEqualTo(USER_ID, userId)
-//            .get()
-//            .addOnFailureListener { error -> onResult(error) }
-//            .addOnSuccessListener { result ->
-//                for (document in result) document.reference.delete()
-//                onResult(null)
-//            }
-//    }
-//
-//    override fun updateUserId(
-//        oldUserId: String,
-//        newUserId: String,
-//        onResult: (Throwable?) -> Unit
-//    ) {
-//        Firebase.firestore
-//            .collection(TASK_COLLECTION)
-//            .whereEqualTo(USER_ID, oldUserId)
-//            .get()
-//            .addOnFailureListener { error -> onResult(error) }
-//            .addOnSuccessListener { result ->
-//                for (document in result) document.reference.update(USER_ID, newUserId)
-//                onResult(null)
-//            }
-//    }
-
     companion object {
         private const val APPDATA_COLLECTION = "UserData"
-        private const val USER_ID = "userId"
     }
 }
 
