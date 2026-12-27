@@ -549,8 +549,8 @@
       "source": ".ai/run/test-purge-slop-perf/suite/baseline/run-10.json => \"total\": 326"
     },
     {
-      "claim": "Six tests wait for the owner: four touch sign-in, two guard the deletion of bookmarks",
-      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.waitsForPerson).map(t=>t.test).join())\" => test that repository makes call to isUserSet,anyOtherCredentialFails,noEmailPathAndNoAddressIsShown,loginDark,aDeletedBookmarkIsNamedInTheSnackbarAndCanBeUndone,theThresholdIsThreeQuartersOfTheWidth"
+      "claim": "Six tests waited for the owner: four touch sign-in, two guard the deletion of bookmarks. The owner approved all six on 2026-12-27",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.waitsForPerson).map(t=>t.renamedFrom||t.test).join())\" => test that repository makes call to isUserSet,anyOtherCredentialFails,noEmailPathAndNoAddressIsShown,loginDark,aDeletedBookmarkIsNamedInTheSnackbarAndCanBeUndone,theThresholdIsThreeQuartersOfTheWidth; decision D-021 of the run (key six-tests): Do all six"
     },
     {
       "claim": "scrollRecents holds 156 s of fixed waiting, which the second reader found needed",
@@ -613,16 +613,16 @@
       "source": "node -e \"const a=require('./docs/slop-audit-2026-12-25.json');console.log(a.filter(r=>/BookmarkViewModelTest/.test(r.what)).map(r=>r.id).join())\" => S059,S067,S068"
     },
     {
-      "claim": "29 of the 33 deletes and 24 of the 26 trims are done; four deletes and two trims wait for the person",
-      "source": "node -e \"const l=require('./docs/test-verdicts-2026-12-25.json');for(const v of ['delete','trim'])console.log(v,l.filter(t=>t.verdict===v&&t.done).length,l.filter(t=>t.verdict===v&&t.waitsForPerson).length)\" => delete 29 4, trim 24 2; commits ed1a543, ca1d735, 5b90555, d4a55a8, a10adcc, 18cdf67"
+      "claim": "All 33 deletes and all 26 trims are done, the six that waited for the person included",
+      "source": "node -e \"const l=require('./docs/test-verdicts-2026-12-25.json');for(const v of ['delete','trim'])console.log(v,l.filter(t=>t.verdict===v&&t.done).length,l.filter(t=>t.verdict===v&&t.waitsForPerson).length)\" => delete 33 4, trim 26 2; commits ed1a543, ca1d735, 5b90555, d4a55a8, a10adcc, 18cdf67, 570e05f, aeb2ca9"
     },
     {
-      "claim": "299 tests are left of the 328",
-      "source": "node .ai/run/test-purge-slop-perf/harness/check-verdicts.mjs => 328 verdicts, 299 tests in the source; verdict-breaks: 4"
+      "claim": "295 tests are left of the 328",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.verdict!=='delete').length)\" => 295; node .ai/run/test-purge-slop-perf/harness/check-verdicts.mjs => verdict-breaks: 0"
     },
     {
-      "claim": "Six tests have a new name; five of them were trimmed",
-      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.renamedFrom).map(t=>t.verdict).join())\" => trim,trim,good,trim,trim,trim"
+      "claim": "Seven tests have a new name; six of them were trimmed",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.renamedFrom).map(t=>t.verdict).join())\" => trim,trim,trim,good,trim,trim,trim"
     },
     {
       "claim": "A wait of FolderViewModelTest or FolderMoveUndoTest that never comes true now fails",
@@ -637,12 +637,28 @@
       "source": ".ai/run/logs/proofs-20261227T011254Z-9b57.log, proofs2-20261227T013504Z-4db1.log and loop20-20261227T013924Z-e29e.log and after-suite-20261227T015712Z-03f8.log => the RED lines of batches A to G; .ai/run/test-purge-slop-perf/orchestrate/result-41.json lists each break"
     },
     {
-      "claim": "A row that is held still before the finger lifts is edited or deleted from about 55% of its width",
-      "source": "app/src/main/java/xyz/graphitenerd/tassel/ui/SwipeBox.kt:54; androidx.compose.foundation 1.13.0 AnchoredDraggable.kt:1492-1497 (computeTarget: with no velocity, closestAnchor); .ai/run/test-purge-slop-perf/orchestrate/result-41.json => probe: 0.55 no edit, 0.6 edit"
+      "claim": "Before 570e05f, a row that was held still before the finger lifted was edited or deleted from about 55% of its width",
+      "source": "2c24303:app/src/main/java/xyz/graphitenerd/tassel/ui/SwipeBox.kt:54; androidx.compose.foundation 1.13.0 AnchoredDraggable.kt:1492-1497 (computeTarget: with no velocity, closestAnchor); .ai/run/test-purge-slop-perf/orchestrate/result-41.json => probe: 0.55 no edit, 0.6 edit"
     },
     {
       "claim": "One run of the unit suite took 154.9 s before the work and 38.2 s after it, under different loads",
       "source": ".ai/run/logs/before-suite-warm-20261227T002906Z-ac03.log (profile-2026-12-27-00-29-09.html => 2m34.88s) and .ai/run/logs/after-suite-20261227T015712Z-03f8.log => 298 tests, 38.177s"
+    },
+    {
+      "claim": "The new swipe tests go red for a limit of 65% and for one of 85%",
+      "source": ".ai/run/logs/swipe-seq-20261227T063132Z-b9a7.log => under \"== 0.65\" 4 tests FAILED, among them aRowHeldAt70PercentSnapsBackInBothDirections; under \"== 0.85\" 6 tests FAILED, among them aRowAt80PercentActsHeldOrMovingInBothDirections"
+    },
+    {
+      "claim": "A row that was slowly taken back could act from less than 55% of its width; since 570e05f the 75% count for each slow release",
+      "source": ".ai/run/logs/swipe-seq-20261227T063132Z-b9a7.log => under \"== old\" aRowThatIsSlowlyTakenBackDoesNothing FAILED, under \"== new\" BUILD SUCCESSFUL; androidx.compose.foundation 1.13.0 AnchoredDraggable.kt:1500-1513 (the distance counts from the end that the finger moves away from)"
+    },
+    {
+      "claim": "A release faster than 125 dp a second is a fling and acts from a shorter distance, as before",
+      "source": "androidx.compose.foundation 1.13.0 AnchoredDraggable.kt:1498-1499 and :1716 (AnchoredDraggableMinFlingVelocity); SwipeBoxTest.aQuickFlingActsFromAShorterDistance, green before and after the mend"
+    },
+    {
+      "claim": "The two sign-in tests that waited go red when the app code that they guard is broken; the first needs all three places broken",
+      "source": ".ai/run/logs/break-then-full-20261227T063549Z-eb83.log => BookmarkViewModelTest and GoogleIdTokenSourceTest.anyOtherCredentialFails FAILED; setUserId in BookmarkRepository.kt:65, FolderRepository.kt:26 and BookmarkViewModel.kt:245, all under app/src/main/java/xyz/graphitenerd/tassel"
     }
   ]
 }

@@ -14,9 +14,9 @@ Four of the trims also caught a real mistake, so 24 tests have proof of a catch.
 
 Each test, with its reason, is in [test-verdicts-2026-12-25.json](test-verdicts-2026-12-25.json). This page shows every good, trim and delete, and the keeps that need a word.
 
-## What the owner needs to decide
+## What the owner decided
 
-Six tests wait for your word. Four of them touch sign-in:
+Six tests waited for your word. **You approved all six on 2026-12-27, and they are done.** Four of them touch sign-in:
 
 - Delete `LoginScreenTest.noEmailPathAndNoAddressIsShown`, which checks that the old email sign-in is gone.
 - Delete `LoginScreenshotTest.loginDark`, a dark picture of the sign-in screen that two other pictures cover.
@@ -30,7 +30,7 @@ Two guard the deletion of your bookmarks:
 
 None of them changes the app.
 
-**About the swipe test, before you decide:** it is now the only check of the exact limit. The work of 2026-12-27 also showed that the app does not always keep that limit: see "What the work showed about the app" below.
+**About the swipe test:** it was the only check of the exact limit. It went only after new tests took its place: they go red for a limit of 65% and for one of 85%.
 
 **The rule.** A test waits when its delete or trim takes away or changes a check of sign-in, or a check of the deletion of your data or its Undo. **A trim that keeps every check and only mends a wait or a setup does not wait.** I looked through all 33 deletes and 26 trims with it:
 
@@ -38,19 +38,19 @@ None of them changes the app.
 - `ShareViewModelTest.a_restored_process_shows_the_same_bookmark_and_writes_nothing` loses only a check of a first start. Its check of Undo stays.
 - A move deletes nothing, so a test of the Undo of a move does not wait.
 - `ShareSheetScreenshotTest.failedDark` shows an Undo button, but it guards only how the card looks. ShareSheetTest checks the button, and it stays.
-- One exception: the mend of `GoogleIdTokenSourceTest.anyOtherCredentialFails` changes only a setup, but it stays with you, because it decides what a sign-in check can see.
+- One exception: the mend of `GoogleIdTokenSourceTest.anyOtherCredentialFails` changes only a setup, but it waited for you too, because it decides what a sign-in check can see.
 
 ## What was done on 2026-12-27
 
 This page keeps the verdicts as they were decided. The line numbers in it, and in its claims, are those of commit `ce267d8`, before the work.
 
-- **29 of the 33 deletes are done.** The other four wait for you.
-- **24 of the 26 trims are done.** The other two wait for you.
+- **All 33 deletes are done**, the four that waited for you included.
+- **All 26 trims are done**, the two that waited for you included.
 - **The five long waits are gone.** A wait of FolderViewModelTest or FolderMoveUndoTest that never comes true now fails.
 - **AppStateStoreTest is mended.** It read the settings file while the library replaced it. Windows refuses to replace a file that is open, and the sync stops for good at a write that fails. The log of a failing run shows the refused move. The test now reads on the thread that writes.
-- **299 tests are left** of the 328: 298 in the unit suite and one for a device. The suite took 38.2 s in one run after the work, against 154.9 s in one run before it. Other work on the PC made times vary a lot (the ten runs of the baseline had a median of 72.8 s), so this is not the measure of the gain; that needs the ten runs.
+- **295 tests are left** of the 328: 294 in the unit suite and one for a device. New tests are not counted here. Before the last six, the suite took 38.2 s in one run after the work, against 154.9 s in one run before it. Other work on the PC made times vary a lot (the ten runs of the baseline had a median of 72.8 s), so this is not the measure of the gain; that needs the ten runs.
 
-Six tests have a new name. Five were trimmed. The sixth, `loadingABookmarkPutsItsLinkInTheForm`, is a good test: the form reset that its second half called is gone from the app, so that half went, and the check that caught the mistake stays.
+Seven tests have a new name. Six were trimmed. The seventh, `loadingABookmarkPutsItsLinkInTheForm`, is a good test: the form reset that its second half called is gone from the app, so that half went, and the check that caught the mistake stays.
 
 | Old name | New name |
 |---|---|
@@ -60,10 +60,11 @@ Six tests have a new name. Five were trimmed. The sixth, `loadingABookmarkPutsIt
 | `NewBookmarkViewModelTest.testResettingFormStateafterLoading` | `loadingABookmarkPutsItsLinkInTheForm` |
 | `ShareSheetTest.loading_shows_the_placeholder_and_the_full_link_and_no_made_up_bookmark` | `loading_shows_the_placeholder_and_the_full_link` |
 | `ShareSheetTest.the_longest_title_and_link_are_shown_whole` | `the_longest_title_and_link_are_read_whole` |
+| `BookmarkViewModelTest.test that repository makes call to isUserSet` | `a cold start while signed in points the cloud store at that person` |
 
-**Do the tests still catch mistakes?** I broke the app on purpose, watched the tests and put the app back. All five mended waits, 18 other trimmed tests and the tests that cover 18 of the deletes went red. Only `ShareSheetTest.the_loading_card_is_still` was not tried among the trims. No deleted test had to come back.
+**Do the tests still catch mistakes?** I broke the app on purpose, watched the tests and put the app back. All five mended waits, 18 other trimmed tests and the tests that cover 18 of the deletes went red. Only `ShareSheetTest.the_loading_card_is_still` was not tried among the trims. No deleted test had to come back. The two sign-in tests that waited for you also go red: one when no part of the app points the cloud store at the person at a cold start, the other when the app no longer checks the type of a credential. Three places point the cloud store at the person, so the first test sees it only when all three stop.
 
-**What the work showed about the app.** A row that is held still before the finger lifts is edited or deleted from about 55% of its width, not 75%. In that case Compose takes the nearest end and does not ask for the app's limit. The old short swipe test held the row still too, so it could not see this. Its new form lifts while the finger still moves, where the limit does count. The app is not changed.
+**What the work showed about the app, now mended.** A row that was held still before the finger lifted was edited or deleted from about 55% of its width, not 75%. In that case Compose takes the nearest end and does not ask for the app's limit. The old short swipe test held the row still too, so it could not see this. A row that was slowly taken back could act from even less. Since `570e05f` the 75% count for each slow release. A fling, which is any release faster than 125 dp a second, still acts from a shorter distance, as before.
 
 ## Time: deleting against trimming
 
@@ -145,18 +146,18 @@ I opened each test and asked which change to the app would turn it red, and whic
 | `FolderSheetControllerTest.a_folder_that_no_longer_exists_falls_back_to_home` | It takes the same path through resolvePath as the covering test, only at the first folder. It does not reach the last fallback, because a sheet that opens already has Home as its path. | A folder that no longer exists shows an error, or stays the folder on show. | `FolderSheetControllerTest.deleting_the_shown_folder_and_its_parent_falls_back_to_home` |
 | `FolderStackTest.entries_below_the_folders_are_never_touched` | It takes the same path through the code, with one more screen below. | Going up also removes a screen below the folders. | `FolderStackTest.up_from_a_folder_pops_one_entry_like_back` |
 | `FolderViewModelTest.the_list_state_follows_a_new_subfolder` | The covering test does the same steps and makes the same check, plus one more. | The list of subfolders no longer follows the database. | `FolderViewModelTest.the_folder_list_shows_a_new_subfolder_without_a_refresh` |
-| `LoginScreenTest.noEmailPathAndNoAddressIsShown` **(waits for you)** | It checks that the removed email sign-in is gone. The screen gets no address that it could show. | A button with the exact words "Sign in with Email", or a text with "@", shows. | `LoginScreenTest.readyOffersOneButtonAndSaysWhatIsSynced` |
-| `LoginScreenshotTest.loginDark` **(waits for you)** | Each part of the picture is in another picture, and no colour of the screen depends on this state. Delete login_dark.png too. | A dark colour of the sign-in screen, or the layout or words of its first state, changes. | `LoginScreenshotTest.loginErrorDark`, `LoginScreenshotTest.loginLight` |
+| `LoginScreenTest.noEmailPathAndNoAddressIsShown` **(you approved it)** | It checks that the removed email sign-in is gone. The screen gets no address that it could show. | A button with the exact words "Sign in with Email", or a text with "@", shows. | `LoginScreenTest.readyOffersOneButtonAndSaysWhatIsSynced` |
+| `LoginScreenshotTest.loginDark` **(you approved it)** | Each part of the picture is in another picture, and no colour of the screen depends on this state. Delete login_dark.png too. | A dark colour of the sign-in screen, or the layout or words of its first state, changes. | `LoginScreenshotTest.loginErrorDark`, `LoginScreenshotTest.loginLight` |
 | `NavChromeTest.aSwipeFromTheEdgeOpensTheDrawer` | The drawer is built inside the test, so the swipe tests the Material library. | The drawer loses its "Tassel" title. | `RecentsScreenshotTest.navDrawerLight` |
 | `NewBookmarkViewModelTest.testLoadingBookmarksForEditing` | Three stronger tests load a bookmark the same way. It failed five times on 2026-11-30, and none is a proven catch. Four failures came before 776349e, the commit that brought in the bug that c5d72bb fixed: one was a set-up error, and three read an empty link because the test did not wait for the bookmark. The fifth, after that commit, read folder Home; it may be an early sign of the bug, but that is not proven. | The edit form loads a wrong link, title or folder. | `NewBookmarkViewModelTest.loadingABookmarkPutsItsLinkInTheForm`, `NewBookmarkViewModelTest.theEditRouteLoadsTheBookmarkIntoTheFields`, `NewBookmarkViewModelTest.editing_a_bookmark_saves_it_in_its_own_folder` |
 | `NewBookmarkViewModelTest.empty_and_duplicate_names_are_refused` | The same two rules and messages are tested where they live. | A blank or a repeated folder name is accepted. | `FolderSheetControllerTest.a_blank_name_is_refused_and_nothing_is_created`, `FolderSheetControllerTest.a_name_a_sibling_already_has_is_refused_ignoring_case_and_spaces` |
 | `NewBookmarkViewModelTest.addition_isCorrect` | The template test: 2 + 2 is 4. | None. | Nothing to catch |
-| `RecentsScreenTest.aDeletedBookmarkIsNamedInTheSnackbarAndCanBeUndone` **(waits for you)** | The covering test does the same with the real screen model. | The message names the wrong bookmark, or Undo does nothing. | `DeleteUndoOnceTest.aSecondDeleteOffersToUndoOnlyItself` |
+| `RecentsScreenTest.aDeletedBookmarkIsNamedInTheSnackbarAndCanBeUndone` **(you approved it)** | The covering test does the same with the real screen model. | The message names the wrong bookmark, or Undo does nothing. | `DeleteUndoOnceTest.aSecondDeleteOffersToUndoOnlyItself` |
 | `SearchTextTest.a_term_is_found_in_any_case` | The covering test needs the same rule. | Search marks become case-sensitive. | `SearchTextTest.each_term_of_the_query_is_found` |
 | `SearchTextTest.a_match_is_black_and_underlined` | The covering test makes the same three checks on the real row. | A match loses its bold or underline. | `SearchScreenTest.matchedWordsAreBlackAndUnderlinedAndEachRowNamesItsFolder` |
 | `ShareSheetScreenshotTest.failedDark` | Each part of the picture is in another picture, and no colour of the card depends on the preview. Delete share_sheet_failed_dark.png too. | A dark colour of the saved card, or the layout or words of the card with no preview, changes. | `ShareSheetScreenshotTest.savedDark`, `ShareSheetScreenshotTest.failedLight` |
 | `SharedLinkTest.a_link_alone_is_itself` | The covering test shares the same link and checks the saved result. | A plain shared link is changed. | `ShareViewModelTest.a_shared_link_is_saved_once_before_the_preview_and_survives_leaving` |
-| `SwipeBoxTest.theThresholdIsThreeQuartersOfTheWidth` **(waits for you)** | It repeats a constant. Delete it only together with the change to aShortSwipeSnapsBackAndDoesNothing in the trim list. | The swipe limit is not exactly 75%. After the trim, the short swipe test sees a limit below about 65%. No other test of the class sees a limit that is too high. | `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing`, `SwipeBoxTest.aSwipeRightPastTheThresholdEdits` |
+| `SwipeBoxTest.theThresholdIsThreeQuartersOfTheWidth` **(you approved it)** | It repeats a constant. Delete it only together with the change to aShortSwipeSnapsBackAndDoesNothing in the trim list. | The swipe limit is not exactly 75%. After the trim, the short swipe test sees a limit below about 65%. No other test of the class sees a limit that is too high. | `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing`, `SwipeBoxTest.aSwipeRightPastTheThresholdEdits` |
 | `SwipeBoxTest.aRowWithoutActionsOffersNone` | The covering test makes the same check on the real screen. | A row with no actions still offers an empty list to a screen reader. | `RecentsScreenTest.inSelectionModeARowNeitherSwipesNorOffersItsActions` |
 | `ThemeChoiceTest.noFileGivesSystem` | The covering test also starts with no file. | The theme no longer starts as "follow the system". | `AppStateStoreTest.an_empty_file_gives_every_default`, `ThemeChoiceTest.aDamagedFileGivesSystemWithoutThrowing` |
 | `TransformRestoreTest.saveable_state_comes_back_on_a_handle_restored_from_its_bundle` | A flaky test (it failed CI run 49046885836) of one small function that real screens also use. Keep the helper recreated() in a file of its own: other tests call it. | Saved screen state no longer comes back. | `ScreenStateRestoreTest.a_folder_selection_comes_back`, `ScreenStateRestoreTest.the_typed_form_comes_back_and_the_route_is_not_applied_again` |
@@ -188,9 +189,9 @@ A trimmed test that gets a new name needs the same new name in the JSON file, or
 
 | Test | Why | What to change |
 |---|---|---|
-| `BookmarkViewModelTest.test that repository makes call to isUserSet` **(waits for you)** | It says nobody is signed in and only checks that a question was asked. No other test covers the real rule: a cold start while signed in must point the cloud store at that person. So it is mended, not deleted. | In createDb, before line 63, let the accountService mock answer hasUser() with true and getUserId() with "uid". On line 114 verify setUserId("uid") in place of isUserSet(). Rename the test to say so. |
+| `BookmarkViewModelTest.test that repository makes call to isUserSet` **(you approved it)** | It says nobody is signed in and only checks that a question was asked. No other test covers the real rule: a cold start while signed in must point the cloud store at that person. So it is mended, not deleted. | In createDb, before line 63, let the accountService mock answer hasUser() with true and getUserId() with "uid". On line 114 verify setUserId("uid") in place of isUserSet(). Rename the test to say so. |
 | `FolderBottomSheetTest.rows_and_chevrons_keep_48dp_targets_at_double_font_size` | The arrow half is a real check. The row half uses touchBoundsInRoot, which is padded up to 48 dp and cannot see a small row. | Lines 193-200: check each radio button with assertHeightIsAtLeast(48.dp) and assertWidthIsAtLeast(48.dp). Keep lines 201-209. |
-| `GoogleIdTokenSourceTest.anyOtherCredentialFails` **(waits for you)** | The half with a damaged credential of the right type is needed. The half with a foreign type cannot fail: its data is empty, so it gives Failed even without the type check. | Line 52: give the credential "other.type" the valid data that aGoogleIdTokenCredentialGivesItsToken builds, in place of the empty Bundle. |
+| `GoogleIdTokenSourceTest.anyOtherCredentialFails` **(you approved it)** | The half with a damaged credential of the right type is needed. The half with a foreign type cannot fail: its data is empty, so it gives Failed even without the type check. | Line 52: give the credential "other.type" the valid data that aGoogleIdTokenCredentialGivesItsToken builds, in place of the empty Bundle. |
 | `NewBookmarkViewModelTest.startNew_at_home_reads_save_in_home` | Not a firm check today. It is meant to see that the form says "Home" and not the stored name "HOME", and no other test firmly checks that. But the form already starts at folder 1 with the label "Home", and the test does not wait for the database, so it can pass before the folder is read. Its sibling startNew_in_a_folder_saves_there failed on 2026-11-30 because it read the form too early (20 expected, 1 found). | The wait that the sibling got is not enough here, because the form starts at folder 1. Insert the folder Work (id 20) and call startNew(20) first, and wait with formWhen { it.folderLabel == "Work" }. Then call startNew(1) and wait with formWhen { it.folderLabel != "Work" } before lines 198-199. |
 | `RecentsScreenTest.theControlsAreNamedAndImagesAreNotDescribed` | The half that checks the names of the menu, Add and Search buttons is needed. The image half cannot fail for a described favicon: neither test bookmark has one, so no image is drawn. | Give one test bookmark of this test a favIcon, and call awaitText("A page") before the image check on lines 137-142. |
 | `ShareSheetTest.every_button_keeps_a_48dp_target_at_double_font_size` (caught a mistake) | It caught a real mistake, so it stays. But touchBoundsInRoot is padded up to 48 dp for any clickable item, so its size check cannot see a small button. | Lines 206-207: read the real size with getUnclippedBoundsInRoot(), as BookmarkFormScreenTest.kt lines 221-225 do, in place of touchBoundsInRoot. |
