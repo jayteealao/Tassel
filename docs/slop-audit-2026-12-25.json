@@ -1200,7 +1200,7 @@
   "waits-for-person": true,
   "risk": "medium",
   "area": "app code",
-  "what": "Sets the signed-in user; same steps in FolderRepository. One change with S068: both use one new helper, and every call stays. First mend BookmarkViewModelTest.kt:113 as the test list says: signed in, it checks setUserId(\"uid\"). After that the helper need not ask isUserSet() when nobody is signed in; the old check needed that. The helper takes back about 5 lines, so S067 and S068 save 3 together.",
+  "what": "Sets the signed-in user; same steps in FolderRepository. One change with S068: both use one new helper, and every call stays. First mend BookmarkViewModelTest.kt:113 as the test list says: signed in, it checks setUserId(\"uid\"). No test guards the shared helper, because three constructors (BookmarkRepository, FolderRepository, BookmarkViewModel) make the same call, so whoever builds it writes one first. The helper takes back about 5 lines, so S067 and S068 save 3 together.",
   "raw": [
    "F061"
   ],
@@ -1217,7 +1217,7 @@
   "waits-for-person": true,
   "risk": "medium",
   "area": "app code",
-  "what": "Sets the signed-in user; same steps in BookmarkRepository. One change with S067: both use one new helper, and every call stays. First mend BookmarkViewModelTest.kt:113 as the test list says: signed in, it checks setUserId(\"uid\"). After that the helper need not ask isUserSet() when nobody is signed in; the old check needed that. The helper takes back about 5 lines, so S067 and S068 save 3 together.",
+  "what": "Sets the signed-in user; same steps in BookmarkRepository. One change with S067: both use one new helper, and every call stays. First mend BookmarkViewModelTest.kt:113 as the test list says: signed in, it checks setUserId(\"uid\"). No test guards the shared helper, because three constructors (BookmarkRepository, FolderRepository, BookmarkViewModel) make the same call, so whoever builds it writes one first. The helper takes back about 5 lines, so S067 and S068 save 3 together.",
   "raw": [
    "F062"
   ],

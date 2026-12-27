@@ -105,8 +105,16 @@
    "source": "app/src/main/java/xyz/graphitenerd/tassel/utils/OpenGraphunfurlExtension.kt:54 => .header(\"Range\", \"bytes=0-32_768\")"
   },
   {
-   "claim": "C18 (Download each page once for its preview): verdict survives, but without the 32 KB limit. Strongest case against: Sites that ignore the request for \"only the first part\" still send the whole page. With the 32 KB limit of the library, a page that names its type late would lose it, and the Videos collection needs that type. Why it survived: Each preview really downloads the page twice. In the 8 pages tried, all tags stood in the first 25 KB of each page that answered with HTML.",
+   "claim": "C18 (Download each page once for its preview): verdict survives, with the change as proposed. Strongest case against: Sites that ignore the request for \"only the first part\" still send the whole page. With the 32 KB limit of the library, a page that names its type late would lose it, and the Videos collection needs that type. Why it survived: Each preview really downloads the page twice. In the 8 pages tried, all tags stood in the first 25 KB of each page that answered with HTML.",
    "source": "node -e \"const i=require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C18').skeptic;console.log(i.verdict,'|',i.strongestCase,'|',i.evidence,'|',i.gain,'|',i.risk,'|',i.betterChange)\" => survives | Servers that ignore a valid Range header still send the whole page, so for them the change halves the data instead of cutting it to 32 KB. The app's own request reads the site name and type from the full page today, so a page with og:type after the first 32 KB would lose it. That matters because the Videos collection filters on mediaType (BookmarkDao.kt:111). The library's LRU cache (100 entries) already avoids repeat fetches of the same link within one Unfurler."
+  },
+  {
+   "claim": "C18: the separate agent let the change stand as proposed, with the 32 KB limit",
+   "source": "node -e \"console.log(require('./.ai/run/test-purge-slop-perf/costs/raw.json').ideas.find(i=>i.id==='C18').skeptic.betterChange)\" => Do it as proposed: override extractMetadata, call super, and return a new UnfurlResult with the OGExtra added. [...] If late tags turn out to matter, raise htmlByteLimit in the constructor (for example to 64 KB)."
+  },
+  {
+   "claim": "C18: the author of this list dropped the 32 KB limit afterwards, after a review",
+   "source": "The review: .ai/run/test-purge-slop-perf/orchestrate/result-37.json:18 => C18 and S095 are the same change but give opposite byte limits. The author: .ai/run/test-purge-slop-perf/orchestrate/result-38.json:3 => DOC-1: C18 and S095 are one change: one download of the whole page, htmlByteLimit 2147483647, not 32 KB. (commit ce267d8)"
   },
   {
    "claim": "C20: evidence at NewBookmarkViewModel.kt:302",

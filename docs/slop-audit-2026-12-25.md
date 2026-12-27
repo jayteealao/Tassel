@@ -68,7 +68,7 @@ Ten places count 0 lines, because they need a change and not a removal, or becau
 | Functions without a caller, from the view model down to the database and the test fake | First delete the test `bookmark count follows added bookmarks`, as the test list says. Then S059, S062, S063, S069, S102, S180, S261, S262, S263 |
 | The unused upload of all bookmarks (waits) | S060, S064, S065, S070, S077, S080, part of S181 |
 | WorkManager | S022, S026, S046, S094 |
-| Setting the signed-in user (waits) | First mend `test that repository makes call to isUserSet`, as the test list says. Then S067 and S068 as one change |
+| Setting the signed-in user (waits) | First mend `test that repository makes call to isUserSet`, as the test list says. No test guards the shared helper, because three constructors make the same call, so whoever builds it writes one first. Then S067 and S068 as one change |
 | The two hidden collections | S061, S066, S092, S182 |
 | The retry of the folder sheet | S170 first or with them; S168 and S169 as one change; S171 after S170 |
 | The form that adds a bookmark (waits) | S104, S111 and S112 as one change; S105, then S106 |

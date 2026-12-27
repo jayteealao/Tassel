@@ -871,6 +871,18 @@
   {
    "claim": "S067 and S068: the test list mends the test of the signed-in user",
    "source": "node -e \"const v=require('./docs/test-verdicts-2026-12-25.json');console.log(v.find(t=>t.test==='test that repository makes call to isUserSet').change)\" => In createDb, before line 63, let the accountService mock answer hasUser() with true"
+  },
+  {
+   "claim": "S067 and S068: three constructors make the same call, so no test guards the shared helper",
+   "source": "rg -n --no-heading \"accountService.hasUser\\(\\) and !storageService.isUserSet\" app/src/main/java => FolderRepository.kt:26, BookmarkRepository.kt:73 (both in init), BookmarkViewModel.kt:249 (initializeUserStorage, called from init at line 193)"
+  },
+  {
+   "claim": "S067 and S068: the test that the list mends builds all three on the same mocks",
+   "source": "app/src/test/java/xyz/graphitenerd/tassel/BookmarkViewModelTest.kt:63-81 => repository = BookmarkRepository(, folderRepository = FolderRepository(, viewModel = BookmarkViewModel(, each with storageService = storageService"
+  },
+  {
+   "claim": "S067 and S068: no other test checks the call of the constructors",
+   "source": "rg -n \"setUserId|isUserSet\" app/src/test app/src/androidTest => AccountViewModelTest.kt:72 and 115 (sign-in in AccountViewModel), BookmarkViewModelTest.kt:113 and 114 (the test that the list mends), ShareFolderMoveSyncTest.kt:52 (a mock answer, not a check)"
   }
  ]
 }
