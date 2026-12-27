@@ -224,7 +224,7 @@ internal fun BookmarkThumbnail(
     )
 }
 
-/** The minimum height of a row and of its skeleton; a row grows with the text at large font sizes. */
+/** The minimum height of a row and of its skeleton; a row grows with the text at large fonts. */
 internal val ROW_MIN_HEIGHT = 72.dp
 
 @Preview(showBackground = true)

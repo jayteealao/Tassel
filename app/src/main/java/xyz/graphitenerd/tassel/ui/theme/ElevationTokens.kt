@@ -32,7 +32,7 @@ object ElevationTokens {
 @Composable
 fun Modifier.hardShadow(radius: Dp, pressed: Boolean = false): Modifier {
     val color = tasselColors().shadow
-    val fall = if (pressed) ElevationTokens.shadowPressedOffset else ElevationTokens.shadowRaisedOffset
+    val fall = with(ElevationTokens) { if (pressed) shadowPressedOffset else shadowRaisedOffset }
     return drawBehind {
         val offset = fall.toPx()
         drawRoundRect(color, Offset(offset, offset), size, CornerRadius(radius.toPx()))

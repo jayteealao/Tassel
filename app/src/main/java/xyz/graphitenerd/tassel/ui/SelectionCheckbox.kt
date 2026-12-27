@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
-/** The round tick at the start of a row; it fades and grows in while the list is in selection mode. */
+/** The round tick at the start of a row; it fades and grows in while rows are being selected. */
 @Composable
 fun SelectionCheckbox(visible: Boolean, isSelected: Boolean) {
     AnimatedVisibility(
