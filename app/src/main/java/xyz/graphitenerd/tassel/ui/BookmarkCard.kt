@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -30,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
@@ -47,7 +45,6 @@ import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import java.net.URI
-import xyz.graphitenerd.tassel.R
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.ui.search.highlightMatches
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
@@ -63,7 +60,6 @@ import xyz.graphitenerd.tassel.ui.theme.tasselColors
  * [folderLabel] names the folder after the host ("· in Rust / Articles"). A list whose rows swipe
  * passes the same actions as [accessibilityActions], so TalkBack offers them on the row.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun BookmarkCard(
     modifier: Modifier = Modifier,
@@ -176,7 +172,6 @@ private fun SiteTile(host: String, favIcon: String?) {
             BookmarkThumbnail(
                 url = favIcon,
                 contentDescription = null,
-                showPlaceholder = false,
                 modifier = Modifier
                     .size(DesignTokens.Size.sizeFavicon),
                 onSuccess = { iconLoaded = true }
@@ -227,26 +222,22 @@ private fun siteLetter(host: String): String =
 
 /**
  * A bookmark's image. The request carries no fixed size, so Coil decodes it at the size of the
- * box it is drawn in, not larger. A decorative image passes a null [contentDescription]; with
- * [showPlaceholder] false nothing draws until the image loads, so what is under it shows.
+ * box it is drawn in, not larger. A decorative image passes a null [contentDescription]. Nothing
+ * draws until the image loads, so what is under it shows.
  */
 @Composable
 internal fun BookmarkThumbnail(
     url: String?,
     contentDescription: String?,
     modifier: Modifier,
-    showPlaceholder: Boolean = true,
     imageLoader: ImageLoader = SingletonImageLoader.get(LocalPlatformContext.current),
     onSuccess: () -> Unit = {}
 ) {
-    val placeholder = if (showPlaceholder) painterResource(R.drawable.placeholder) else null
     AsyncImage(
         model = url,
         contentDescription = contentDescription,
         imageLoader = imageLoader,
         modifier = modifier,
-        placeholder = placeholder,
-        fallback = placeholder,
         onSuccess = { onSuccess() },
         contentScale = ContentScale.Fit
     )

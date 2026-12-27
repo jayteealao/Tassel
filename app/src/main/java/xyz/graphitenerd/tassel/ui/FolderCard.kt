@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,12 +28,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,7 +53,6 @@ import xyz.graphitenerd.tassel.ui.theme.tasselColors
  * On a wide window the folder list marks the folder shown beside it: an [isOpen] row takes the soft
  * ground and is announced as selected, outside selection mode.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FolderCard(
     row: FolderRowUi,
@@ -133,9 +129,7 @@ fun FolderCard(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
                     tint = colors.text,
-                    modifier = Modifier
-                        .testTag(FOLDER_CHEVRON_TAG)
-                        .size(DesignTokens.Size.sizeIcon)
+                    modifier = Modifier.size(DesignTokens.Size.sizeIcon)
                 )
             }
         }
@@ -147,9 +141,6 @@ fun FolderCard(
         )
     }
 }
-
-/** The test tag of the chevron a folder row shows when the folder holds folders. */
-const val FOLDER_CHEVRON_TAG = "folder-chevron"
 
 /**
  * A folder row of the folder sheet: a radio row that picks the folder, and a separate chevron that
