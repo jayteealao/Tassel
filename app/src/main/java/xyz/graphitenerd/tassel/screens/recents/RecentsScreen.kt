@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -262,7 +263,13 @@ private fun RecentBookmarks(
 
     LazyColumn(Modifier.fillMaxSize()) {
         item(key = "search", contentType = "search") {
-            SearchBlock(SearchScreenState(), onEvent, smartCollections, onCollectionClick)
+            SearchBlock(
+                SearchScreenState(),
+                onEvent,
+                smartCollections,
+                onCollectionClick,
+                onOpen = { onEvent(RecentsEvent.ShowSearchResults(true)) }
+            )
         }
 
         if (refresh is LoadState.Error) {
@@ -341,13 +348,19 @@ private fun RecentBookmarks(
     }
 }
 
-/** The search pill and the collection chips, over one ink rule inside the gutter. */
+/**
+ * The search pill and the collection chips, over one ink rule inside the gutter. [TasselSearchBar]
+ * says what [onClear], [focusRequester] and [onOpen] make of the pill.
+ */
 @Composable
-private fun SearchBlock(
+internal fun SearchBlock(
     searchScreenState: SearchScreenState,
     onEvent: (RecentsEvent) -> Unit,
     smartCollections: List<SmartCollectionWithCount>,
-    onCollectionClick: (SmartCollection) -> Unit
+    onCollectionClick: (SmartCollection) -> Unit,
+    onClear: (() -> Unit)? = null,
+    focusRequester: FocusRequester? = null,
+    onOpen: (() -> Unit)? = null
 ) {
     val gutter = PaddingValues(horizontal = DesignTokens.Space.gutter)
     Column(
@@ -360,7 +373,9 @@ private fun SearchBlock(
             searchScreenState = searchScreenState,
             onEvent = onEvent,
             modifier = Modifier.padding(gutter),
-            onOpen = { onEvent(RecentsEvent.ShowSearchResults(true)) }
+            onClear = onClear,
+            focusRequester = focusRequester,
+            onOpen = onOpen
         )
         // The chips scroll under the gutter to the screen's edge.
         SmartCollectionsSection(

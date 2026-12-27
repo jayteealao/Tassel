@@ -1,11 +1,8 @@
 package xyz.graphitenerd.tassel.screens.recents
 
 import android.content.Intent
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,10 +30,7 @@ import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
-import xyz.graphitenerd.tassel.ui.SmartCollectionsSection
 import xyz.graphitenerd.tassel.ui.SwipeBox
-import xyz.graphitenerd.tassel.ui.TasselSearchBar
-import xyz.graphitenerd.tassel.ui.components.Hairline
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
@@ -77,17 +71,18 @@ fun SearchScreenContent(
 
     LazyColumn(modifier.fillMaxSize()) {
         item(key = "search", contentType = "search") {
-            SearchHeader(
-                state = state,
+            SearchBlock(
+                searchScreenState = state,
                 onEvent = onEvent,
-                focusRequester = focus,
                 // The chips show over results and over the full list, not over a message.
                 smartCollections = if (showResults || state.searchQuery.isBlank()) {
                     smartCollections
                 } else {
                     emptyList()
                 },
-                onCollectionClick = onCollectionClick
+                onCollectionClick = onCollectionClick,
+                onClear = { onEvent(RecentsEvent.ClearQuery) },
+                focusRequester = focus
             )
             // Asked from inside the item, so the pill exists when it is asked: a lazy item is
             // composed after the screen's own effects can run. The flag stops a pill that scrolls
@@ -114,19 +109,7 @@ fun SearchScreenContent(
 
             showResults -> {
                 item(key = "count", contentType = "count") {
-                    Text(
-                        text = resultCountLine(state.results.size, state.searchQuery),
-                        color = tasselColors().textSecondary,
-                        fontSize = DesignTokens.Type.textSm,
-                        modifier = Modifier
-                            .padding(
-                                start = DesignTokens.Space.gutter,
-                                end = DesignTokens.Space.gutter,
-                                top = DesignTokens.Space.space3,
-                                bottom = DesignTokens.Space.space1
-                            )
-                            .semantics { liveRegion = LiveRegionMode.Polite }
-                    )
+                    ResultLine(resultCountLine(state.results.size, state.searchQuery))
                 }
                 items(
                     items = state.results,
@@ -191,19 +174,7 @@ fun SearchScreenContent(
 
             else -> item(key = "searching", contentType = "loading") {
                 Column {
-                    Text(
-                        text = "Searching…",
-                        color = tasselColors().textSecondary,
-                        fontSize = DesignTokens.Type.textSm,
-                        modifier = Modifier
-                            .padding(
-                                start = DesignTokens.Space.gutter,
-                                end = DesignTokens.Space.gutter,
-                                top = DesignTokens.Space.space3,
-                                bottom = DesignTokens.Space.space1
-                            )
-                            .semantics { liveRegion = LiveRegionMode.Polite }
-                    )
+                    ResultLine("Searching…")
                     Column(gutter.semantics { contentDescription = "Loading" }) {
                         repeat(SEARCH_LOADING_ROWS) { SkeletonRow() }
                     }
@@ -213,36 +184,22 @@ fun SearchScreenContent(
     }
 }
 
-/** The pill with ×, the collection chips when given, and one ink rule inside the gutter. */
+/** What the search found or is doing, in one line that is read aloud as it changes. */
 @Composable
-private fun SearchHeader(
-    state: SearchScreenState,
-    onEvent: (RecentsEvent) -> Unit,
-    focusRequester: FocusRequester,
-    smartCollections: List<SmartCollectionWithCount>,
-    onCollectionClick: (SmartCollection) -> Unit
-) {
-    val gutter = PaddingValues(horizontal = DesignTokens.Space.gutter)
-    Column(
+private fun ResultLine(text: String) {
+    Text(
+        text = text,
+        color = tasselColors().textSecondary,
+        fontSize = DesignTokens.Type.textSm,
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = DesignTokens.Space.space5),
-        verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space4)
-    ) {
-        TasselSearchBar(
-            searchScreenState = state,
-            onEvent = onEvent,
-            modifier = Modifier.padding(gutter),
-            onClear = { onEvent(RecentsEvent.ClearQuery) },
-            focusRequester = focusRequester
-        )
-        SmartCollectionsSection(
-            collections = smartCollections,
-            onCollectionClick = onCollectionClick,
-            contentPadding = gutter
-        )
-        Hairline(Modifier.padding(gutter))
-    }
+            .padding(
+                start = DesignTokens.Space.gutter,
+                end = DesignTokens.Space.gutter,
+                top = DesignTokens.Space.space3,
+                bottom = DesignTokens.Space.space1
+            )
+            .semantics { liveRegion = LiveRegionMode.Polite }
+    )
 }
 
 /** How many skeleton rows show while a search with nothing to show yet waits or runs. */
