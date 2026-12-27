@@ -1,0 +1,87 @@
+{
+  "id": "C46",
+  "title": "Let the edit form race test stop early when it fails",
+  "date": "2026-12-27",
+  "how": {
+    "machine": "a Windows PC, in the JVM (Robolectric), the same for before and after",
+    "place": "a scratch copy of the repo (a git worktree, removed afterwards); nothing was broken in the repo itself",
+    "run": "ANDROID_SERIAL=none ./gradlew :app:testDebugUnitTest --rerun --tests '*NewBookmarkFormRaceTest'",
+    "seconds": "the time of the test in the JUnit report, start of Robolectric included; not the time of the Gradle call",
+    "goodRuns": "the test as committed, five runs of each version in turns, old first, after one run to warm up",
+    "brokenRuns": "NewBookmarkViewModel changed in the scratch copy so that chosen forms never get their loaded bookmark; the test had one extra line, which printed the number of each form and the time since the start of the test method"
+  },
+  "builds": {
+    "before": "commit 20a43c3",
+    "after": "commit fe5f848; the timed copy differed from it only in the wording of one comment"
+  },
+  "everyFormBroken": {
+    "before": {
+      "formsOpenedWhenCutOff": 30,
+      "cutOffAfterSeconds": 300,
+      "lastFormStartedAtSeconds": 290.4,
+      "secondsPerForm": 10.01,
+      "wholeRunSecondsWorkedOut": 3004,
+      "wholeRunMinutesWorkedOut": 50,
+      "note": "Not a full run: Gradle stopped the test task after 5 minutes. The whole run is worked out: 290.351 s for 29 forms, times 300 forms. The start of Robolectric, about 3 s, is not in it."
+    },
+    "after": {
+      "formsOpened": 3,
+      "allSeconds": [
+        33.4,
+        33.4
+      ],
+      "message": "forms that never showed their folder, of 3 opened (at most 300): [run 0: ..., run 1: ..., run 2: ...]"
+    }
+  },
+  "stillCaught": [
+    {
+      "broken": "only the last of the 300 forms",
+      "before": {
+        "result": "fails, 1 miss",
+        "seconds": 16.3
+      },
+      "after": {
+        "result": "fails, 1 miss, 300 opened",
+        "seconds": 16.6
+      }
+    },
+    {
+      "broken": "the forms 1, 50 and 100",
+      "before": "not run",
+      "after": {
+        "result": "fails, 3 misses, 100 opened",
+        "seconds": 35.2
+      }
+    }
+  ],
+  "goodRun": {
+    "before": {
+      "medianSeconds": 5.9,
+      "allSeconds": [
+        9.5,
+        6.9,
+        5.7,
+        5.5,
+        5.9
+      ]
+    },
+    "after": {
+      "medianSeconds": 6.3,
+      "allSeconds": [
+        6.4,
+        6.3,
+        6.2,
+        6.6,
+        5.6
+      ]
+    }
+  },
+  "notes": [
+    "A good run opens all 300 forms before and after. The medians differ by 0.3 s, less than the runs of one version differ among themselves, so no difference is shown.",
+    "The price: with more than three misses the message no longer lists them all. The number of opened forms still tells a rare miss from a total break."
+  ],
+  "notMeasured": [
+    "a full run of the old version with every form broken",
+    "the time in CI"
+  ]
+}
