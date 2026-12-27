@@ -30,6 +30,8 @@ Two guard the deletion of your bookmarks:
 
 None of them changes the app.
 
+**About the swipe test, before you decide:** it is now the only check of the exact limit. The work of 2026-12-27 also showed that the app does not always keep that limit: see "What the work showed about the app" below.
+
 **The rule.** A test waits when its delete or trim takes away or changes a check of sign-in, or a check of the deletion of your data or its Undo. **A trim that keeps every check and only mends a wait or a setup does not wait.** I looked through all 33 deletes and 26 trims with it:
 
 - These trims touch a deletion or its Undo, but keep every check, so they can go ahead: the three tests of FolderViewModelTest that delete a folder, `ShareViewModelTest.close_sends_the_final_bookmark_once_and_undo_sends_nothing` and `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing`.
@@ -37,6 +39,30 @@ None of them changes the app.
 - A move deletes nothing, so a test of the Undo of a move does not wait.
 - `ShareSheetScreenshotTest.failedDark` shows an Undo button, but it guards only how the card looks. ShareSheetTest checks the button, and it stays.
 - One exception: the mend of `GoogleIdTokenSourceTest.anyOtherCredentialFails` changes only a setup, but it stays with you, because it decides what a sign-in check can see.
+
+## What was done on 2026-12-27
+
+This page keeps the verdicts as they were decided. The line numbers in it, and in its claims, are those of commit `ce267d8`, before the work.
+
+- **29 of the 33 deletes are done.** The other four wait for you.
+- **24 of the 26 trims are done.** The other two wait for you.
+- **The five long waits are gone.** A wait of FolderViewModelTest or FolderMoveUndoTest that never comes true now fails.
+- **AppStateStoreTest is mended.** It read the settings file while the library replaced it. Windows refuses to replace a file that is open, and the sync stops for good at a write that fails. The log of a failing run shows the refused move. The test now reads on the thread that writes.
+- **299 tests are left** of the 328: 298 in the unit suite and one for a device. The suite took 38.2 s in one run after the work, against 154.9 s in one run before it. The PC was much busier during the first run, so this is not the measure of the gain; that needs the ten runs.
+
+Five trimmed tests have a new name:
+
+| Old name | New name |
+|---|---|
+| `FolderSheetControllerTest.one_bookmark_reads_singular_and_errors_clear` | `errors_clear` |
+| `FolderViewModelTest.moving_from_recents_moves_every_selected_bookmark` | `the_move_sheet_names_the_place_the_bookmarks_come_from` |
+| `ScreenStateRestoreTest.recents_selection_and_query_come_back` | `recents_selection_comes_back` |
+| `ShareSheetTest.loading_shows_the_placeholder_and_the_full_link_and_no_made_up_bookmark` | `loading_shows_the_placeholder_and_the_full_link` |
+| `ShareSheetTest.the_longest_title_and_link_are_shown_whole` | `the_longest_title_and_link_are_read_whole` |
+
+**Do the tests still catch mistakes?** I broke the app on purpose, watched the tests and put the app back. All five mended waits, 18 other trimmed tests and the tests that cover 18 of the deletes went red. Only `ShareSheetTest.the_loading_card_is_still` was not tried among the trims. No deleted test had to come back.
+
+**What the work showed about the app.** A row that is held still before the finger lifts is edited or deleted from about 55% of its width, not 75%. In that case Compose takes the nearest end and does not ask for the app's limit. The old short swipe test held the row still too, so it could not see this. Its new form lifts while the finger still moves, where the limit does count. The app is not changed.
 
 ## Time: deleting against trimming
 
@@ -51,11 +77,11 @@ None of them changes the app.
 - Of the 1.6 s, 0.9 s is one test that also pays for starting its class. Part of that may move to another test.
 - CI runs the whole suite twice today, so there the saving counts twice until that is changed.
 - These times leave out the pictures. The 47 screenshot tests take and compare no picture in a plain run. Four of the deletes are screenshot tests, so they save more in the CI step that draws the pictures; that was not timed.
-- These are sums of saved times. Nothing was changed and timed again.
+- These are sums of saved times, from before the work.
 
-**The cause of the longest waits.** Three tests in FolderViewModelTest and one in FolderMoveUndoTest wait until a selection equals a list. The app holds the selection as a set, and a set never equals a list. So each test waits its full 5 seconds and then goes on. The saved times are 5.01 to 5.04 s each.
+**The cause of the longest waits, now mended.** Three tests in FolderViewModelTest and one in FolderMoveUndoTest waited until a selection equals a list. The app holds the selection as a set, and a set never equals a list. So each test waited its full 5 seconds and then went on. The saved times are 5.01 to 5.04 s each.
 
-I looked for other fixed waits in the unit tests and found only one more: SearchViewModelTest sleeps 0.1 s five times. Leave it: that wait keeps the tests steady, and nobody has shown a safe shorter one. AppStateStoreTest costs 10 s, but only when it fails.
+I looked for other fixed waits in the unit tests and found only one more: SearchViewModelTest sleeps 0.1 s five times. Leave it: that wait keeps the tests steady, and nobody has shown a safe shorter one. AppStateStoreTest cost 10 s, but only when it failed.
 
 ## Good: 20 tests
 
@@ -98,7 +124,7 @@ FolderViewModelTest also showed a real crash on 2026-11-30, fixed in `775a5aa`. 
 
 ## Delete: 33 tests
 
-I opened each test and asked which change to the app would turn it red, and which test that stays catches that change. This is from reading the code; I did not break the app to try it. No test in the last column is on the delete list.
+I opened each test and asked which change to the app would turn it red, and which test that stays catches that change. The verdicts are from reading the code; 18 of the deletes were tried later by breaking the app. No test in the last column is on the delete list.
 
 | Test | Why it can go | What would turn it red | What still catches it |
 |---|---|---|---|
@@ -129,7 +155,7 @@ I opened each test and asked which change to the app would turn it red, and whic
 | `SearchTextTest.a_match_is_black_and_underlined` | The covering test makes the same three checks on the real row. | A match loses its bold or underline. | `SearchScreenTest.matchedWordsAreBlackAndUnderlinedAndEachRowNamesItsFolder` |
 | `ShareSheetScreenshotTest.failedDark` | Each part of the picture is in another picture, and no colour of the card depends on the preview. Delete share_sheet_failed_dark.png too. | A dark colour of the saved card, or the layout or words of the card with no preview, changes. | `ShareSheetScreenshotTest.savedDark`, `ShareSheetScreenshotTest.failedLight` |
 | `SharedLinkTest.a_link_alone_is_itself` | The covering test shares the same link and checks the saved result. | A plain shared link is changed. | `ShareViewModelTest.a_shared_link_is_saved_once_before_the_preview_and_survives_leaving` |
-| `SwipeBoxTest.theThresholdIsThreeQuartersOfTheWidth` **(waits for you)** | It repeats a constant. Delete it only together with the change to aShortSwipeSnapsBackAndDoesNothing in the trim list. | The swipe limit is not exactly 75%. After the trim, the covering tests see a limit below about 70% or above about 85%. | `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing`, `SwipeBoxTest.aSwipeRightPastTheThresholdEdits` |
+| `SwipeBoxTest.theThresholdIsThreeQuartersOfTheWidth` **(waits for you)** | It repeats a constant. Delete it only together with the change to aShortSwipeSnapsBackAndDoesNothing in the trim list. | The swipe limit is not exactly 75%. After the trim, the short swipe test sees a limit below about 65%. No other test of the class sees a limit that is too high. | `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing`, `SwipeBoxTest.aSwipeRightPastTheThresholdEdits` |
 | `SwipeBoxTest.aRowWithoutActionsOffersNone` | The covering test makes the same check on the real screen. | A row with no actions still offers an empty list to a screen reader. | `RecentsScreenTest.inSelectionModeARowNeitherSwipesNorOffersItsActions` |
 | `ThemeChoiceTest.noFileGivesSystem` | The covering test also starts with no file. | The theme no longer starts as "follow the system". | `AppStateStoreTest.an_empty_file_gives_every_default`, `ThemeChoiceTest.aDamagedFileGivesSystemWithoutThrowing` |
 | `TransformRestoreTest.saveable_state_comes_back_on_a_handle_restored_from_its_bundle` | A flaky test (it failed CI run 49046885836) of one small function that real screens also use. Keep the helper recreated() in a file of its own: other tests call it. | Saved screen state no longer comes back. | `ScreenStateRestoreTest.a_folder_selection_comes_back`, `ScreenStateRestoreTest.the_typed_form_comes_back_and_the_route_is_not_applied_again` |
@@ -170,7 +196,7 @@ A trimmed test that gets a new name needs the same new name in the JSON file, or
 | `ShareSheetTest.the_longest_title_and_link_are_shown_whole` (caught a mistake) | It claims that long text is never cut, but the app cuts it on purpose since cf5d76b. The useful half checks that a screen reader still gets the whole title and link. | Delete the helper assertWhole (lines 228-237). In its place assert that a node with the full title and a node with the full link exist. Rename the test to the_longest_title_and_link_are_read_whole and drop the unused imports. |
 | `ShareSheetTest.the_loading_card_is_still` (caught a mistake) | Its comment is wrong: Compose stops endless animations in tests, so a normal shimmer would pass. Line 319 repeats loading_shows_the_placeholder. | Cut line 319. Rewrite the comment on line 316: only a hand-written endless loop would keep this test busy. |
 | `ShareViewModelTest.close_sends_the_final_bookmark_once_and_undo_sends_nothing` | The first half is needed: it is the only test that closing twice sends the bookmark to the cloud once. The Undo half cannot fail: Undo deletes the new bookmark, so an upload after it finds nothing to send. | Line 341: start undoRepo with a stored bookmark that has this link and a title, so that Undo keeps it and a wrong upload shows. Cut line 334, so that close() comes before the preview is in and must wait for it. |
-| `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing` | Needed, but a drag of 0.4 lets the 75% limit fall to 0.5 unnoticed. This change must come before theThresholdIsThreeQuartersOfTheWidth goes. | Line 105: change drag(0.4f) to drag(0.7f), then run the class. |
+| `SwipeBoxTest.aShortSwipeSnapsBackAndDoesNothing` | Needed, but a drag of 0.4 lets the 75% limit fall to 0.5 unnoticed. This change must come before theThresholdIsThreeQuartersOfTheWidth goes. | Line 105: change drag(0.4f) to drag(0.7f), then run the class. (Done, and the finger now lifts while it still moves: held still, a drag of 0.7 edited the row.) |
 
 **Cut a spare line or half (11)**
 
@@ -194,8 +220,8 @@ The first reader judged most of these needed. Later the texts of all 328 entries
 
 | Test | Why it stays |
 |---|---|
-| `AppStateStoreTest.stored_settings_come_back_and_unkept_state_does_not` | Flaky: it failed in 3 of the 10 saved runs. It may show a real race in the app (a setting changed right after start-up is lost), or its own file polling may block the save on Windows. Neither is proven, so it stays until that is settled. |
-| `AppStateStoreTest.the_file_the_library_writes_is_read_back_at_once_before_any_library_restore` | The only test that the app can read the settings file in the form in which it is really written. Same open question about a race as stored_settings_come_back_and_unkept_state_does_not. |
+| `AppStateStoreTest.stored_settings_come_back_and_unkept_state_does_not` | It was flaky: it failed in 3 of the 10 saved runs. The cause was its own reading of the file, which blocked the save on Windows. That is mended, and it is the only test that settings come back in a new process. |
+| `AppStateStoreTest.the_file_the_library_writes_is_read_back_at_once_before_any_library_restore` | The only test that the app can read the settings file in the form in which it is really written. It read the file during writes too, and is mended in the same way. |
 | `ExampleInstrumentedTest.useAppContext` | A template test with a worthless check, but it starts the real app class, which no PC test does. The second reader was unsure. It can go when a real start-up test replaces it. |
 | `NavigationTest.each_folder_entry_has_its_own_view_model_and_popping_clears_it` | The only check that a folder opens as itself and not as Home (line 125). |
 | `SelectionScopeTest.aCollectionSelectionStaysInItsEntry` | The part that looked spare is the only check that a collection opened again starts with nothing selected. |
