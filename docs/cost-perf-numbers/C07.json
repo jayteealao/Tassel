@@ -1,0 +1,47 @@
+{
+  "id": "C07",
+  "title": "Convert downloaded bookmarks off the main thread",
+  "date": "2026-12-27",
+  "how": {
+    "machine": "a PC, in the JVM (Robolectric, SQLite 3.32.2), not a phone",
+    "data": "500 and 5,000 made-up bookmarks",
+    "run": "one temporary probe in :app:testDebugUnitTest, the same for before and after",
+    "thread": "the thread on which the app asked the answer of the cloud for its documents, which it converts at once"
+  },
+  "builds": {
+    "before": "commit 286ce5b",
+    "after": "commit c70451f"
+  },
+  "downloads": [
+    {
+      "bookmarks": 500,
+      "before": {
+        "thread": "main thread",
+        "onMainThread": true
+      },
+      "after": {
+        "thread": "a background thread of the app's scope",
+        "onMainThread": false
+      }
+    },
+    {
+      "bookmarks": 5000,
+      "before": {
+        "thread": "main thread",
+        "onMainThread": true
+      },
+      "after": {
+        "thread": "a background thread of the app's scope",
+        "onMainThread": false
+      }
+    }
+  ],
+  "notes": [
+    "The same holds for the folders, which are converted in the same way.",
+    "The after numbers were taken just before the last tidying of that commit, which changed no query and no batch."
+  ],
+  "keptBy": "CloudSyncTest.downloaded_bookmarks_are_converted_off_the_main_thread",
+  "notMeasured": [
+    "dropped frames on a phone"
+  ]
+}

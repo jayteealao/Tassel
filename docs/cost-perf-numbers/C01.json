@@ -1,0 +1,138 @@
+{
+  "id": "C01",
+  "title": "Indexes for the date and the id",
+  "date": "2026-12-27",
+  "how": {
+    "machine": "a PC, in the JVM (Robolectric, SQLite 3.32.2), not a phone",
+    "data": "500 and 5,000 made-up bookmarks",
+    "run": "one temporary probe in :app:testDebugUnitTest, the same for before and after",
+    "plan": "EXPLAIN QUERY PLAN on a database file that the app's own code wrote",
+    "rowsRead": "worked out from the plan and the made-up dates: every row for a scan without an index, and the rows of the answer with one",
+    "medianUs": "median of 50 runs that read one text column of each row, in microseconds; other programs were busy on the PC, so compare the plans and the rows and not small time differences"
+  },
+  "builds": {
+    "before": "commit 286ce5b",
+    "after": "commit c70451f"
+  },
+  "queries": [
+    {
+      "query": "first page of Recents",
+      "bookmarks": 500,
+      "before": {
+        "plan": "SCAN TABLE bookmark, USE TEMP B-TREE FOR ORDER BY",
+        "rowsRead": 500,
+        "medianUs": 297
+      },
+      "after": {
+        "plan": "SCAN TABLE bookmark USING INDEX index_Bookmark_creation_date",
+        "rowsRead": 60,
+        "medianUs": 391
+      }
+    },
+    {
+      "query": "one bookmark by its id",
+      "bookmarks": 500,
+      "before": {
+        "plan": "SCAN TABLE bookmark",
+        "rowsRead": 500,
+        "medianUs": 125
+      },
+      "after": {
+        "plan": "SEARCH TABLE bookmark USING INDEX index_Bookmark_id (id=?)",
+        "rowsRead": 1,
+        "medianUs": 380
+      }
+    },
+    {
+      "query": "count of This week",
+      "bookmarks": 500,
+      "before": {
+        "plan": "SCAN TABLE bookmark",
+        "rowsRead": 500,
+        "medianUs": 104
+      },
+      "after": {
+        "plan": "SEARCH TABLE bookmark USING COVERING INDEX index_Bookmark_creation_date (creation_date>?)",
+        "rowsRead": 29,
+        "medianUs": 294
+      }
+    },
+    {
+      "query": "one folder, newest first",
+      "bookmarks": 500,
+      "before": {
+        "plan": "SEARCH TABLE bookmark USING INDEX index_Bookmark_folderId (folderId=?), USE TEMP B-TREE FOR ORDER BY",
+        "rowsRead": 500,
+        "medianUs": 1414
+      },
+      "after": {
+        "plan": "SEARCH TABLE bookmark USING INDEX index_Bookmark_folderId (folderId=?), USE TEMP B-TREE FOR ORDER BY",
+        "rowsRead": 500,
+        "medianUs": 1381
+      }
+    },
+    {
+      "query": "first page of Recents",
+      "bookmarks": 5000,
+      "before": {
+        "plan": "SCAN TABLE bookmark, USE TEMP B-TREE FOR ORDER BY",
+        "rowsRead": 5000,
+        "medianUs": 408
+      },
+      "after": {
+        "plan": "SCAN TABLE bookmark USING INDEX index_Bookmark_creation_date",
+        "rowsRead": 60,
+        "medianUs": 135
+      }
+    },
+    {
+      "query": "one bookmark by its id",
+      "bookmarks": 5000,
+      "before": {
+        "plan": "SCAN TABLE bookmark",
+        "rowsRead": 5000,
+        "medianUs": 226
+      },
+      "after": {
+        "plan": "SEARCH TABLE bookmark USING INDEX index_Bookmark_id (id=?)",
+        "rowsRead": 1,
+        "medianUs": 104
+      }
+    },
+    {
+      "query": "count of This week",
+      "bookmarks": 5000,
+      "before": {
+        "plan": "SCAN TABLE bookmark",
+        "rowsRead": 5000,
+        "medianUs": 285
+      },
+      "after": {
+        "plan": "SEARCH TABLE bookmark USING COVERING INDEX index_Bookmark_creation_date (creation_date>?)",
+        "rowsRead": 29,
+        "medianUs": 131
+      }
+    },
+    {
+      "query": "one folder, newest first",
+      "bookmarks": 5000,
+      "before": {
+        "plan": "SEARCH TABLE bookmark USING INDEX index_Bookmark_folderId (folderId=?), USE TEMP B-TREE FOR ORDER BY",
+        "rowsRead": 5000,
+        "medianUs": 5418
+      },
+      "after": {
+        "plan": "SEARCH TABLE bookmark USING INDEX index_Bookmark_folderId (folderId=?), USE TEMP B-TREE FOR ORDER BY",
+        "rowsRead": 5000,
+        "medianUs": 3440
+      }
+    }
+  ],
+  "notes": [
+    "The id index is not unique, so a stored id clash can never stop the app from opening. The migration gives the earlier of two rows with one id a new id.",
+    "The list of one folder keeps its folder index and still sorts, as planned.",
+    "At 500 bookmarks some times are higher after than before: that is the noise of the PC, as the first run after the change gave 189, 67 and 72 us for the first three queries.",
+    "The after numbers were taken just before the last tidying of that commit, which changed no query and no batch."
+  ],
+  "keptBy": "MigrationTest opens a database of each earlier version at version 5 and checks the indexes"
+}

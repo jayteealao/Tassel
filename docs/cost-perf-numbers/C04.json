@@ -1,0 +1,81 @@
+{
+  "id": "C04",
+  "title": "Store a download in batches",
+  "date": "2026-12-27",
+  "how": {
+    "machine": "a PC, in the JVM (Robolectric, SQLite 3.32.2), not a phone",
+    "data": "500 and 5,000 made-up bookmarks",
+    "run": "one temporary probe in :app:testDebugUnitTest, the same for before and after",
+    "cloud": "an in-memory stand-in for Firestore; no real project was called",
+    "download": "a sign-in on an empty phone, three times; the numbers are medians",
+    "transactions": "BEGIN statements that reached SQLite during the sign-in",
+    "reads": "SELECT statements, those of the database library included",
+    "writes": "INSERT, UPDATE and DELETE statements; one for each new row, before and after",
+    "ms": "the whole sign-in with the stand-in, waits of the test included"
+  },
+  "builds": {
+    "before": "commit 286ce5b",
+    "after": "commit c70451f"
+  },
+  "downloads": [
+    {
+      "bookmarks": 500,
+      "before": {
+        "transactions": 678,
+        "reads": 1681,
+        "writes": 500,
+        "medianMs": 446,
+        "allMs": [
+          606,
+          446,
+          427
+        ]
+      },
+      "after": {
+        "transactions": 12,
+        "reads": 15,
+        "writes": 500,
+        "medianMs": 201,
+        "allMs": [
+          279,
+          144,
+          201
+        ]
+      }
+    },
+    {
+      "bookmarks": 5000,
+      "before": {
+        "transactions": 5355,
+        "reads": 15358,
+        "writes": 5000,
+        "medianMs": 817,
+        "allMs": [
+          1139,
+          817,
+          643
+        ]
+      },
+      "after": {
+        "transactions": 84,
+        "reads": 69,
+        "writes": 5000,
+        "medianMs": 418,
+        "allMs": [
+          704,
+          418,
+          303
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "250 bookmarks make one batch. Each batch reads the rows that it may replace in its own transaction, so a change made during the download is not written over.",
+    "The before counts differ a little from run to run, because the database library joins some of its own work.",
+    "The after numbers were taken just before the last tidying of that commit, which changed no query and no batch."
+  ],
+  "keptBy": "CloudSyncTest.a_download_is_stored_in_batches: fewer than 30 transactions for 600 bookmarks",
+  "notMeasured": [
+    "time on a phone or with a real network"
+  ]
+}
