@@ -248,11 +248,6 @@ class FolderViewModel @AssistedInject constructor(
         }
     }
 
-    /**
-     * Clear all selections and exit selection mode.
-     */
-    fun clearAllSelections() = onEvent(FolderEvent.ClearSelection)
-
     fun onEvent(event: FolderEvent) {
         selectionEvents.trySend(event)
     }
@@ -300,7 +295,7 @@ class FolderViewModel @AssistedInject constructor(
                     }
                     folderRepository.deleteFolderById(folderId)
                     deletedFoldersList.add(
-                        DeletedFolderWithBookmarks(folder, bookmarks, folder.parentId, subfolders)
+                        DeletedFolderWithBookmarks(folder, bookmarks, subfolders)
                     )
                 } catch (e: CancellationException) {
                     throw e
@@ -318,7 +313,7 @@ class FolderViewModel @AssistedInject constructor(
             _deletedFolders.value = deletedFoldersList
             _deletedBookmarks.value = deletedBookmarksList
 
-            clearAllSelections()
+            onEvent(FolderEvent.ClearSelection)
         }
     }
 
@@ -329,7 +324,7 @@ class FolderViewModel @AssistedInject constructor(
                 // with: another folder may share its name, so it is never looked up by name.
                 val restored = folderRepository.createFolder(
                     deleted.folder.name,
-                    deleted.originalParentId ?: HOME_FOLDER_ID
+                    deleted.folder.parentId ?: HOME_FOLDER_ID
                 )
                 val ids = deleted.bookmarks.map { it.id }
                 if (ids.isNotEmpty()) bookmarkRepository.moveBookmarks(ids, restored.id)
@@ -355,7 +350,7 @@ class FolderViewModel @AssistedInject constructor(
      */
     fun moveSelectedItems() {
         confirmMove(selection.value.bookmarks.toList(), selection.value.folders.toList()) {
-            clearAllSelections()
+            onEvent(FolderEvent.ClearSelection)
         }
     }
 
