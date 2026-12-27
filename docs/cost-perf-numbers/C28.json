@@ -1,0 +1,76 @@
+{
+  "id": "C28",
+  "title": "Leave .proto files out of the app",
+  "date": "2026-12-27",
+  "how": {
+    "build": "ANDROID_SERIAL=none ./gradlew :app:assembleRelease -x :app:uploadCrashlyticsMappingFileRelease, on the same PC, one after the other",
+    "size": "bytes of app-release.apk",
+    "protoFiles": "zip entries of the APK whose name ends in .proto; their packed and unpacked sizes from the zip directory",
+    "compare": "names and checksums of all entries of both APKs"
+  },
+  "builds": {
+    "before": "commit 074e5a9",
+    "after": "commit d2cdfe3"
+  },
+  "before": {
+    "apkBytes": 10491432,
+    "apkEntries": 868,
+    "protoFiles": 92,
+    "protoBytesPacked": 225915,
+    "protoBytesUnpacked": 689136,
+    "dexBytesPackedInApk": 3864320
+  },
+  "after": {
+    "apkBytes": 10253081,
+    "apkEntries": 776,
+    "protoFiles": 0,
+    "protoBytesPacked": 0,
+    "protoBytesUnpacked": 0,
+    "dexBytesPackedInApk": 3864320
+  },
+  "saved": {
+    "apkBytes": 238351,
+    "percentOfApk": 2.3,
+    "note": "More than the packed files: the zip also keeps the name and place of each file."
+  },
+  "otherEntries": "The only files that went are the 92 .proto files, and none is new. Of the rest only resources.arsc differs, and in it only the Crashlytics mapping file id, which was another one in the second build.",
+  "doesAnythingLoadOne": {
+    "how": "dexdump of classes.dex of the release APK from before the change: every text constant, and every call of getResource, getResources, getResourceAsStream and ServiceLoader; names from the R8 mapping.txt",
+    "textThatNamesAProtoFile": 0,
+    "callersThatLoadResources": [
+      "Firebase Auth: /firebase-auth.properties",
+      "Crashlytics: META-INF/version-control-info.textproto, which does not end in .proto and stays in the APK",
+      "gRPC, which Firestore uses: a ServiceLoader, which reads META-INF/services",
+      "Okio ResourceFileSystem, two places: the path comes from its caller; the fixed texts there are the empty path and META-INF/MANIFEST.MF"
+    ],
+    "note": "No caller in Firestore's own code, protobuf-lite or Firebase Performance loads a resource."
+  },
+  "simulator": {
+    "tool": "android-simulator 1.31.0, the release APKs, no sign-in",
+    "after": [
+      "start",
+      "save by the share card",
+      "save by the form",
+      "Recents with both",
+      "Search finds one",
+      "make a folder and open it",
+      "Settings",
+      "sign-in screen"
+    ],
+    "before": [
+      "start",
+      "save by the share card",
+      "save by the form",
+      "Search",
+      "Settings",
+      "sign-in screen"
+    ],
+    "logs": "No missing class, resource or file of the app, and no .proto file, in either. The errors that are there come from the simulator: no Google Play services and no access to the hosts of Firebase. The run after the change had one more kind, a refused upload of Firebase logs; that run was longer."
+  },
+  "notMeasured": [
+    "sign-in and sync with Firestore while running; for them there is only the search of the code",
+    "anything on a phone",
+    "the download size of a split APK from a store",
+    "debug, benchmark and profileGen APKs, which have the same setting"
+  ]
+}
