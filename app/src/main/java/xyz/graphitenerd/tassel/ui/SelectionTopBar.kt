@@ -6,19 +6,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.SelectAll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -26,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import xyz.graphitenerd.tassel.ui.components.Hairline
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
-import xyz.graphitenerd.tassel.ui.theme.focusOutline
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
@@ -52,7 +47,7 @@ fun SelectionTopBar(
                 .padding(horizontal = DesignTokens.Space.space1),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SelectionAction(Icons.Filled.Close, "Clear selection", onCloseSelection)
+            BarIconButton(Icons.Filled.Close, "Clear selection", onCloseSelection)
             Text(
                 text = "$selectedCount selected",
                 color = colors.text,
@@ -66,29 +61,11 @@ fun SelectionTopBar(
                     .semantics { liveRegion = LiveRegionMode.Polite }
             )
             if (onSelectAll != null) {
-                SelectionAction(Icons.Outlined.SelectAll, "Select all", onSelectAll)
+                BarIconButton(Icons.Outlined.SelectAll, "Select all", onSelectAll)
             }
-            SelectionAction(Icons.Outlined.FolderOpen, "Move to folder", onMoveToFolder)
-            SelectionAction(Icons.Outlined.Delete, "Delete", onDelete)
+            BarIconButton(Icons.Outlined.FolderOpen, "Move to folder", onMoveToFolder)
+            BarIconButton(Icons.Outlined.Delete, "Delete", onDelete)
         }
         Hairline(Modifier.padding(horizontal = DesignTokens.Space.gutter))
-    }
-}
-
-/** A 48 dp action of the selection bar; [label] is its spoken name. */
-@Composable
-private fun SelectionAction(icon: ImageVector, label: String, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .size(DesignTokens.Size.sizeTarget)
-            .focusOutline()
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = tasselColors().text,
-            modifier = Modifier.size(DesignTokens.Size.sizeIcon)
-        )
     }
 }
