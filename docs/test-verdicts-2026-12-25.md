@@ -48,7 +48,7 @@ This page keeps the verdicts as they were decided. The line numbers in it, and i
 - **24 of the 26 trims are done.** The other two wait for you.
 - **The five long waits are gone.** A wait of FolderViewModelTest or FolderMoveUndoTest that never comes true now fails.
 - **AppStateStoreTest is mended.** It read the settings file while the library replaced it. Windows refuses to replace a file that is open, and the sync stops for good at a write that fails. The log of a failing run shows the refused move. The test now reads on the thread that writes.
-- **299 tests are left** of the 328: 298 in the unit suite and one for a device. The suite took 38.2 s in one run after the work, against 154.9 s in one run before it. The PC was much busier during the first run, so this is not the measure of the gain; that needs the ten runs.
+- **299 tests are left** of the 328: 298 in the unit suite and one for a device. The suite took 38.2 s in one run after the work, against 154.9 s in one run before it. Other work on the PC made times vary a lot (the ten runs of the baseline had a median of 72.8 s), so this is not the measure of the gain; that needs the ten runs.
 
 Five trimmed tests have a new name:
 
