@@ -23,7 +23,6 @@ activity = "1.13.0"
 coreKtx = "1.19.1"
 material = "1.14.0"
 paging = "3.5.3"
-work = "2.12.0"
 coil = "3.6.3"
 serializationJson = "1.11.0"
 profileinstaller = "1.4.1"
@@ -69,8 +68,6 @@ androidx-hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifec
 appstate-statestore = { module = "androidx.appstate.statestore:statestore", version.ref = "appstate" }
 appstate-statestore-datastore = { module = "androidx.appstate.statestore:statestore-datastore", version.ref = "appstate" }
 appstate-transform = { module = "androidx.appstate.transform:transform", version.ref = "appstate" }
-androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "androidxHilt" }
-androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "androidxHilt" }
 
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-svg = { module = "io.coil-kt.coil3:coil-svg", version.ref = "coil" }
@@ -100,8 +97,6 @@ kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-cor
 androidx-paging-runtime-ktx = { module = "androidx.paging:paging-runtime-ktx", version.ref = "paging" }
 androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serializationJson" }
-androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
-androidx-work-multiprocess = { module = "androidx.work:work-multiprocess", version.ref = "work" }
 unfurl = { module = "me.saket.unfurl:unfurl", version.ref = "unfurl" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 coroutines-okhttp = { module = "ru.gildor.coroutines:kotlin-coroutines-okhttp", version.ref = "coroutinesOkhttp" }

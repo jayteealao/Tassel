@@ -183,8 +183,6 @@ dependencies {
 //    hilt
     implementation libs.hilt.android
     ksp libs.hilt.compiler
-    ksp libs.androidx.hilt.compiler
-    implementation libs.androidx.hilt.work
 
 //    room
     ksp libs.room3.compiler
@@ -213,9 +211,6 @@ dependencies {
 
 
     implementation libs.kotlinx.serialization.json
-
-    implementation libs.androidx.work.runtime.ktx
-    implementation libs.androidx.work.multiprocess
 
     implementation libs.unfurl
     implementation libs.jsoup
