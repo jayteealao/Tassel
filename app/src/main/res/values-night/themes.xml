@@ -1,7 +1,0 @@
-<resources>
-    <!-- The night window theme differs only in the ground colour, which values-night/colors.xml
-         gives. -->
-    <style name="Theme.Tassel" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:windowBackground">@color/ground</item>
-    </style>
-</resources>
