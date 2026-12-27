@@ -56,8 +56,8 @@ interface BookmarkDao {
 
     /**
      * Stores [bookmark] unless another bookmark has its link: that one stays, and is returned as it
-     * was. The look and the write are one step, so a download cannot bring the link in between. With [isNew]
-     * it is a save of a new link, see [saveAgain], otherwise a change of the bookmark, see
+     * was. The look and the write are one step, so a download cannot bring the link in between. With
+     * [isNew] it is a save of a new link, see [saveAgain], otherwise a change of the bookmark, see
      * [saveChange].
      */
     @Transaction
