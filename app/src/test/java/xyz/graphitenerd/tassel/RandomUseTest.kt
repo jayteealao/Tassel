@@ -77,7 +77,7 @@ class RandomUseTest {
             repeat(random.nextInt(8, 25)) {
                 val i = random.nextInt(2)
                 cloud.offline = offline[i]
-                Thread.sleep(2) // a later change has a later time
+                awaitLaterTime()
                 step(i)
                 phones[i].settle()
                 if (pages.nextBoolean()) pageAnswers(i)

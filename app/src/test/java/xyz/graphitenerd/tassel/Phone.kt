@@ -12,7 +12,6 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -58,8 +57,8 @@ class Phone(
                 context.getDatabasePath(file).path
             )
         }
-        ).setDriver(driver).build()
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        ).setDriver(driver).setQueryCoroutineContext(cloud.work).build()
+    private val scope = CoroutineScope(SupervisorJob() + cloud.work)
     val accounts = FakeAccountService(signedIn)
     private val tokens = FakeTokenSource()
     private val deletions = Deletions(db, accounts)
@@ -185,7 +184,7 @@ class Phone(
 
     /** Saves [bookmark] as the form does. */
     fun save(bookmark: Bookmark) {
-        Thread.sleep(2) // a later change has a later time
+        awaitLaterTime()
         runBlocking { bookmarks.saveBookmark(bookmark) }
         bookmarks.sendToCloud()
     }
@@ -217,9 +216,9 @@ class Phone(
     // Deletes, as the screens make them
 
     val recents by lazy {
-        BookmarkViewModel(bookmarks, folders, SavedStateHandle(), Dispatchers.IO)
+        BookmarkViewModel(bookmarks, folders, SavedStateHandle(), cloud.work)
     }
-    val folderScreen by lazy { FolderViewModel(bookmarks, folders, Dispatchers.IO) }
+    val folderScreen by lazy { FolderViewModel(bookmarks, folders, cloud.work) }
     private var notice: DeleteNotice? = null
 
     /** Deletes the bookmarks [ids] in Recents, whose message with Undo shows from now on. */
@@ -282,30 +281,34 @@ class Phone(
         val jobs = screen.viewModelScope.coroutineContext.job
         val before = jobs.children.toSet()
         action()
-        while (jobs.children.any { it !in before } ||
-            scope.coroutineContext.job.children.any { it !in permanent }
-        ) {
-            shadowOf(Looper.getMainLooper()).idle()
-            Thread.yield()
-        }
+        awaitThat { jobs.children.all { it in before } && sendingIsDone() }
     }
 
     /** Waits until this phone has nothing left to do. */
     fun settle() = awaitThat {
-        !cloud.busy && scope.coroutineContext.job.children.all { it in permanent }
+        !cloud.busy && sendingIsDone()
     }
 
+    /**
+     * Waits until [ready] holds and no more work is under way that could change it. A test can hold
+     * work back, such as a slow write; then [ready] has to hold three times in a row.
+     */
     fun awaitThat(ready: () -> Boolean) {
         val deadline = System.nanoTime() + 20_000_000_000L
         var held = 0
         while (held < 3) {
-            // Nothing else tells the screen states of a change when no screen is there.
-            Snapshot.sendApplyNotifications()
-            shadowOf(Looper.getMainLooper()).idle()
+            val done = cloud.work.isDoneAfter {
+                // Nothing else tells the screen states of a change when no screen is there.
+                Snapshot.sendApplyNotifications()
+                shadowOf(Looper.getMainLooper()).idle()
+            }
             held = if (ready()) held + 1 else 0
+            if (done && held > 0) break
             check(System.nanoTime() < deadline) { "not ready in 20 s" }
-            Thread.sleep(3)
+            // With nothing under way, only the time can bring what is missing.
+            if (done) Thread.sleep(3) else cloud.work.awaitEnd(3)
         }
+        cloud.work.awaitLaterTime()
     }
 
     /** The app is closed: what runs stops, and only the database file stays. */

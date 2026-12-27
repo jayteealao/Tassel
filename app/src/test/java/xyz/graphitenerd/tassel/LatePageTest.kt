@@ -4,7 +4,6 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -48,7 +47,7 @@ class LatePageTest {
         val form = bookmarkForm(
             noted,
             folders,
-            Dispatchers.IO,
+            cloud.work,
             route = TasselRoute.AddBookmark(1),
             previewer = { page.await() }
         )

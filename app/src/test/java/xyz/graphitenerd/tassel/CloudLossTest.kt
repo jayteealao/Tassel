@@ -11,7 +11,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.google.firebase.firestore.FirebaseFirestoreException.Code
 import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
@@ -122,14 +121,14 @@ class CloudLossTest {
     }
 
     /** Where the share cards do their work, as it goes on when a card is closed. */
-    private val cardWork = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val cardWork = CoroutineScope(SupervisorJob() + cloud.work)
 
     private fun Phone.share(): ShareViewModel {
         val card = ShareViewModel(
             bookmarks,
             folders,
             PageDetails(bookmarks) { null },
-            Dispatchers.IO,
+            cloud.work,
             cardWork,
             SavedStateHandle()
         )
@@ -315,10 +314,10 @@ class CloudLossTest {
             val card = other.share()
             other.connect()
             val phone = phone(signedIn = false)
-            Thread.sleep(2) // a later save has a later time
+            awaitLaterTime()
             phone.put(newSave(2))
             // This one saves the link once more, later than the other phone.
-            Thread.sleep(2)
+            awaitLaterTime()
             runBlocking { other.bookmarks.saveIfFree(Bookmark(rawUrl = LINK), isNew = true) }
             other.connect()
             assertEquals(LoginPhase.Done, phone.signIn())
@@ -763,7 +762,7 @@ class CloudLossTest {
         cloud.offline = true
         phone.edit(1) { it.copy(title = "Edited") }
         phone.settle()
-        Thread.sleep(2)
+        awaitLaterTime()
         cloud.offline = false
         other.deleteForGood(folderIds = listOf(3))
         other.settle()

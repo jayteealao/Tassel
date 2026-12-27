@@ -34,6 +34,10 @@ import org.mockito.Mockito.withSettings
  */
 class FakeCloud {
     private val lock = Any()
+
+    /** What runs in the background, here and on the phones of this cloud. */
+    val work = BackgroundWork()
+
     private val stored = mapOf(
         "Bookmarks" to LinkedHashMap<String, Map<String, Any?>>(),
         "Folders" to LinkedHashMap(),
@@ -313,16 +317,18 @@ class FakeCloud {
     /** Whether a read or a write of the app is on its way. */
     val busy: Boolean get() = running.get() > 0
 
-    private fun <T> later(work: () -> T): Task<T> {
+    private fun <T> later(act: () -> T): Task<T> {
         val source = TaskCompletionSource<T>()
         running.incrementAndGet()
+        work.begin()
         background.execute {
             try {
-                source.setResult(work())
+                source.setResult(act())
             } catch (e: Exception) {
                 source.setException(e)
             } finally {
                 running.decrementAndGet()
+                work.end()
             }
         }
         return source.task

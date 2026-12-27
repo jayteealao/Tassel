@@ -10,7 +10,6 @@ import androidx.sqlite.execSQL
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -72,7 +71,7 @@ class SavedAgainTest {
             .also { phones += it }
 
     /** Where the share cards do their work, as it goes on when a card is closed. */
-    private val cardWork = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val cardWork = CoroutineScope(SupervisorJob() + cloud.work)
 
     private fun Phone.card() = ShareViewModel(
         bookmarks,
@@ -80,7 +79,7 @@ class SavedAgainTest {
         PageDetails(bookmarks) {
             LinkPreview(it, "From the page", "Page text", null, null, "Site", null)
         },
-        Dispatchers.IO,
+        cloud.work,
         cardWork,
         SavedStateHandle()
     )
@@ -109,7 +108,7 @@ class SavedAgainTest {
         val form = bookmarkForm(
             bookmarks,
             folders,
-            Dispatchers.IO,
+            cloud.work,
             SavedStateHandle(),
             TasselRoute.AddBookmark(1)
         )
@@ -227,7 +226,7 @@ class SavedAgainTest {
         card.close()
         val other = phone()
         other.signIn()
-        Thread.sleep(2) // a later change has a later time
+        awaitLaterTime()
         other.bookmarks.updateFavoriteStatus(LINK, false)
         other.settle()
         other.bookmarks.updateFavoriteStatus(LINK, true)
@@ -304,7 +303,7 @@ class SavedAgainTest {
         val all = listOf(phone(), phone(), phone())
         val first = all.map { phone ->
             phone.share().close()
-            Thread.sleep(2)
+            awaitLaterTime()
             phone.byLink(LINK)
         }.first()
         all[2].folder("Picked")
@@ -335,7 +334,7 @@ class SavedAgainTest {
         other.deleteForGood(THEIRS)
         other.settle()
         cloud.offline = false
-        Thread.sleep(2) // a later save has a later time
+        awaitLaterTime()
     }
 
     @Test
@@ -400,7 +399,7 @@ class SavedAgainTest {
         phone.share().close()
         phone.signIn()
         phone.assertTheirs()
-        Thread.sleep(2)
+        awaitLaterTime()
 
         other.deleteForGood(THEIRS)
         other.settle()
@@ -425,7 +424,7 @@ class SavedAgainTest {
         val form = bookmarkForm(
             bookmarks,
             folders,
-            Dispatchers.IO,
+            cloud.work,
             SavedStateHandle(),
             TasselRoute.EditBookmark(byLink(LINK).id)
         )
@@ -477,7 +476,7 @@ class SavedAgainTest {
     private fun CountingDriver.downloadAfterLook(search: String, phone: Phone) {
         afterRead = search to {
             saveHeldTheDatabase = isDatabaseHeld()
-            val job = CoroutineScope(Dispatchers.IO).launch {
+            val job = CoroutineScope(cloud.work).launch {
                 phone.bookmarks.loadFromCloud({ true }) {
                     phone.accounts.signInWithGoogleIdToken("t")
                 }

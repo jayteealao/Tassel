@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
@@ -174,7 +173,7 @@ class CloudUnchangedTest {
         val form = bookmarkForm(
             phone.bookmarks,
             phone.folders,
-            Dispatchers.IO,
+            cloud.work,
             SavedStateHandle(),
             TasselRoute.EditBookmark(1)
         )
@@ -356,14 +355,14 @@ class CloudUnchangedTest {
     }
 
     /** Where the share card does its work, as it goes on when the card is closed. */
-    private val cardWork = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val cardWork = CoroutineScope(SupervisorJob() + cloud.work)
 
     private fun share(): ShareViewModel {
         val card = ShareViewModel(
             phone.bookmarks,
             phone.folders,
             PageDetails(phone.bookmarks) { null },
-            Dispatchers.IO,
+            cloud.work,
             cardWork,
             SavedStateHandle()
         )

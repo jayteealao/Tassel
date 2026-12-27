@@ -9,7 +9,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -384,7 +383,7 @@ class CloudDeleteTest {
         val model = SmartCollectionViewModel(
             phone.bookmarks,
             phone.folders,
-            Dispatchers.IO,
+            cloud.work,
             SavedStateHandle(),
             SmartCollection.ReadLater.id
         )
@@ -418,8 +417,8 @@ class CloudDeleteTest {
             phone.bookmarks,
             phone.folders,
             PageDetails(phone.bookmarks) { null },
-            Dispatchers.IO,
-            CoroutineScope(Dispatchers.IO),
+            cloud.work,
+            CoroutineScope(cloud.work),
             handle
         )
         card.start("https://shared.example/", null)
