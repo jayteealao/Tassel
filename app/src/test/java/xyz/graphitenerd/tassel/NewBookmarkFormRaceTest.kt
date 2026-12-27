@@ -21,7 +21,6 @@ import xyz.graphitenerd.tassel.data.repository.FolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.navigation.TasselRoute
-import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 
 /**
  * The edit form, run as the app runs it: its transform and its loads on [Dispatchers.IO], opened
@@ -60,7 +59,7 @@ class NewBookmarkFormRaceTest {
         var opened = 0
         while (opened < RUNS && misses.size < MAX_MISSES) {
             val run = opened++
-            val vm = NewBookmarkViewModel(
+            val vm = bookmarkForm(
                 bookmarks,
                 folders,
                 Dispatchers.IO,

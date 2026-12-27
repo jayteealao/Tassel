@@ -11,15 +11,23 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
 import kotlin.math.sign
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.TestDispatcher
 import org.mockito.Mockito.mock
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.CloudSync
 import xyz.graphitenerd.tassel.data.repository.Deletions
+import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
+import xyz.graphitenerd.tassel.data.repository.IFolderRepository
+import xyz.graphitenerd.tassel.navigation.TasselRoute
+import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
+import xyz.graphitenerd.tassel.screens.share.LinkPreviewer
+import xyz.graphitenerd.tassel.screens.share.PageDetails
 import xyz.graphitenerd.tassel.service.StorageService
 
 /** The load states of a list whose first page is [refresh] and that has no more pages. */
@@ -43,6 +51,24 @@ fun signedOutBookmarks(db: AppDatabase, scope: CoroutineScope) = BookmarkReposit
     signedOutSync(db, scope),
     Deletions(db, FakeAccountService()),
     scope
+)
+
+/** The form of Add and Edit. Its pages say what [previewer] gives; without one they give nothing. */
+fun bookmarkForm(
+    bookmarks: IBookmarkRepository,
+    folders: IFolderRepository,
+    dispatcher: CoroutineDispatcher,
+    savedState: SavedStateHandle = SavedStateHandle(),
+    route: TasselRoute? = null,
+    previewer: LinkPreviewer = LinkPreviewer { null }
+) = NewBookmarkViewModel(
+    bookmarks,
+    folders,
+    dispatcher,
+    PageDetails(bookmarks, previewer),
+    CoroutineScope(SupervisorJob() + dispatcher),
+    savedState,
+    route
 )
 
 /** The ViewModel of Recents over [repository], signed out, with no cloud behind it. */

@@ -7,7 +7,7 @@ import dagger.hilt.components.SingletonComponent
 import xyz.graphitenerd.tassel.screens.share.LinkPreviewer
 import xyz.graphitenerd.tassel.screens.share.UnfurlLinkPreviewer
 
-/** Lets the share screen ask for a [LinkPreviewer], so tests can hand it a fake. */
+/** Lets the share card and the form of Add ask for a [LinkPreviewer], so tests can hand it a fake. */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class PreviewModule {

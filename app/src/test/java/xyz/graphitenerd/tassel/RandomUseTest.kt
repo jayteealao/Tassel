@@ -53,6 +53,9 @@ class RandomUseTest {
 
     private inner class Run(private val seed: Int) {
         private val random = Random(seed)
+
+        /** When a page answers; apart from [random], so that a seed keeps its steps. */
+        private val pages = Random(seed + 1_000_000)
         private val cloud = FakeCloud().apply {
             // Always there, as a phone removes nothing when it finds the cloud empty.
             putBookmark(1, "id" to 1L, "rawUrl" to STAYS, "folderId" to 1L, "creationDate" to 1L)
@@ -77,6 +80,7 @@ class RandomUseTest {
                 Thread.sleep(2) // a later change has a later time
                 step(i)
                 phones[i].settle()
+                if (pages.nextBoolean()) pageAnswers(i)
                 unite(i)
                 // A connection that dropped in the middle stays away.
                 offline[i] = cloud.offline
@@ -177,6 +181,15 @@ class RandomUseTest {
                 runBlocking { bookmarks.takeBackSave(new.id) }
                 saved.wanted = false
             })
+        }
+
+        /** What the page of a new bookmark says arrives late; that is no save and no edit of it. */
+        private fun pageAnswers(i: Int) {
+            val row = rows(i).filter { it.desc == null }.randomOrNull(pages) ?: return
+            say(i, "gets the page of ${row.rawUrl}")
+            runBlocking { phones[i].bookmarks.fillIn(row.id) { it.copy(desc = "Page text") } }
+            phones[i].bookmarks.sendToCloud()
+            phones[i].settle()
         }
 
         private fun edit(i: Int, row: Bookmark) {

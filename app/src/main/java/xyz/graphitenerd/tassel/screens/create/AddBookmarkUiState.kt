@@ -5,8 +5,7 @@ import xyz.graphitenerd.tassel.model.Bookmark
 data class AddBookmarkUiState(
     val isFetchingMetadata: Boolean = false,
     val isSaving: Boolean = false,
-    val saveError: SaveError? = null,
-    val bookmarkSaved: Boolean = false
+    val saveError: SaveError? = null
 )
 
 /** Why the form was not saved. */

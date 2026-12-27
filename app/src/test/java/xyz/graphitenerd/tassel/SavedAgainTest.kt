@@ -29,6 +29,7 @@ import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.screens.create.SaveError
 import xyz.graphitenerd.tassel.screens.share.LinkPreview
+import xyz.graphitenerd.tassel.screens.share.PageDetails
 import xyz.graphitenerd.tassel.screens.share.PreviewPhase
 import xyz.graphitenerd.tassel.screens.share.SharePhase
 import xyz.graphitenerd.tassel.screens.share.ShareViewModel
@@ -76,7 +77,9 @@ class SavedAgainTest {
     private fun Phone.card() = ShareViewModel(
         bookmarks,
         folders,
-        { LinkPreview(it, "From the page", "Page text", null, null, "Site", null) },
+        PageDetails(bookmarks) {
+            LinkPreview(it, "From the page", "Page text", null, null, "Site", null)
+        },
         Dispatchers.IO,
         cardWork,
         SavedStateHandle()
@@ -103,7 +106,7 @@ class SavedAgainTest {
 
     /** Saves the link with the form of Add, and waits for its answer. */
     private fun Phone.saveInForm(title: String): NewBookmarkViewModel {
-        val form = NewBookmarkViewModel(
+        val form = bookmarkForm(
             bookmarks,
             folders,
             Dispatchers.IO,
@@ -113,8 +116,9 @@ class SavedAgainTest {
         form.addressField.setTextAndPlaceCursorAtEnd(LINK)
         form.titleField.setTextAndPlaceCursorAtEnd(title)
         awaitThat { form.form.value.canSave }
-        form.saveBookmarkForm()
-        awaitThat { form.uiState.value.let { it.bookmarkSaved || it.saveError != null } }
+        var saved = false
+        form.saveBookmarkForm { saved = true }
+        awaitThat { saved || form.uiState.value.saveError != null }
         form.viewModelScope.cancel()
         settle()
         return form
@@ -418,7 +422,7 @@ class SavedAgainTest {
 
     /** Opens the form of the bookmark that the phone has, and saves it after [meanwhile]. */
     private fun Phone.editInForm(change: (NewBookmarkViewModel) -> Unit, meanwhile: () -> Unit) {
-        val form = NewBookmarkViewModel(
+        val form = bookmarkForm(
             bookmarks,
             folders,
             Dispatchers.IO,
@@ -428,8 +432,9 @@ class SavedAgainTest {
         awaitThat { form.form.value.isEdit && !form.form.value.loading }
         meanwhile()
         change(form)
-        form.saveBookmarkForm()
-        awaitThat { form.uiState.value.bookmarkSaved }
+        var saved = false
+        form.saveBookmarkForm { saved = true }
+        awaitThat { saved }
         form.viewModelScope.cancel()
         settle()
     }
@@ -466,11 +471,11 @@ class SavedAgainTest {
     private var saveHeldTheDatabase: Boolean? = null
 
     /**
-     * Right after its look number [look] with [search], [phone] gets a whole download. It runs to its
-     * end there, unless the save holds the database: then it begins there and has to wait.
+     * Right after its next look with [search], [phone] gets a whole download. It runs to its end
+     * there, unless the save holds the database: then it begins there and has to wait.
      */
-    private fun CountingDriver.downloadAfterLook(look: Int, search: String, phone: Phone) {
-        val download = {
+    private fun CountingDriver.downloadAfterLook(search: String, phone: Phone) {
+        afterRead = search to {
             saveHeldTheDatabase = isDatabaseHeld()
             val job = CoroutineScope(Dispatchers.IO).launch {
                 phone.bookmarks.loadFromCloud({ true }) {
@@ -480,7 +485,6 @@ class SavedAgainTest {
             download = job
             if (saveHeldTheDatabase == false) runBlocking { job.join() }
         }
-        afterRead = search to if (look == 1) download else ({ afterRead = search to download })
     }
 
     private var download: Job? = null
@@ -501,10 +505,10 @@ class SavedAgainTest {
         }
     }
 
-    private fun phoneWithDownloadDuringSave(look: Int): Phone {
+    private fun phoneWithDownloadDuringSave(): Phone {
         val driver = CountingDriver()
         return phone(file = FILE, driver = driver).also {
-            driver.downloadAfterLook(look, "SELECT * FROM bookmark WHERE rawUrl", it)
+            driver.downloadAfterLook("SELECT * FROM bookmark WHERE rawUrl", it)
         }
     }
 
@@ -519,17 +523,16 @@ class SavedAgainTest {
 
     @Test
     fun a_share_during_a_download_of_its_link_does_not_replace_the_bookmark() {
-        val phone = phoneWithDownloadDuringSave(look = 1)
+        val phone = phoneWithDownloadDuringSave()
 
         phone.share().close()
 
         phone.assertTheirsAfterTheDownload()
     }
 
-    /** The form looks before it fetches the page, and once more when it saves. */
     @Test
     fun a_form_saved_during_a_download_of_its_link_does_not_replace_the_bookmark() {
-        val phone = phoneWithDownloadDuringSave(look = 2)
+        val phone = phoneWithDownloadDuringSave()
 
         phone.saveInForm("Typed")
 
@@ -549,7 +552,7 @@ class SavedAgainTest {
         other.settle()
 
         phone.editInForm({ it.titleField.setTextAndPlaceCursorAtEnd("Mine") }) {
-            driver.downloadAfterLook(1, "SELECT * FROM bookmark WHERE id IN", phone)
+            driver.downloadAfterLook("SELECT * FROM bookmark WHERE id IN", phone)
         }
 
         phone.awaitThat { download?.isCompleted == true }

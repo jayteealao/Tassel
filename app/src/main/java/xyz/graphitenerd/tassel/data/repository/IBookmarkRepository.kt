@@ -31,8 +31,9 @@ interface IBookmarkRepository {
 
     /**
      * Stores [bookmark] unless another one has its link: that one stays as it is, and is returned. Both
-     * are one step. With [isNew] it is a new link, as in [saveAgain], otherwise a changed bookmark, as
-     * in [saveBookmark].
+     * are one step. With [isNew] somebody saves the link now, so a delete that another phone made
+     * before does not take the bookmark that has it, either; [sendToCloud] sends that. Otherwise it is
+     * a changed bookmark, as in [saveBookmark].
      */
     suspend fun saveIfFree(bookmark: Bookmark, isNew: Boolean): Bookmark?
 
@@ -42,12 +43,6 @@ interface IBookmarkRepository {
      * Returns the bookmark that has the changed link already; then nothing is stored.
      */
     suspend fun edit(id: Long, shown: Bookmark?, change: (Bookmark) -> Bookmark): Bookmark?
-
-    /**
-     * The bookmark that has the link [rawUrl] already, or null when there is none. Somebody saves that
-     * link now, so a delete that another phone made before does not take it. [sendToCloud] sends that.
-     */
-    suspend fun saveAgain(rawUrl: String): Bookmark?
 
     /**
      * Fills in the page preview of bookmark [id]; that is no change, so it beats no change. Returns

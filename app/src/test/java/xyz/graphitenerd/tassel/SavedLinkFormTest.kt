@@ -47,7 +47,7 @@ class SavedLinkFormTest {
     private var closed = 0
 
     private fun open(route: TasselRoute): NewBookmarkViewModel {
-        val vm = NewBookmarkViewModel(repo, repo, UnconfinedTestDispatcher(), SavedStateHandle(), route)
+        val vm = bookmarkForm(repo, repo, UnconfinedTestDispatcher(), SavedStateHandle(), route)
         compose.setContent {
             TasselTheme(darkTheme = false) { AddBookmarkScreen(vm, onBack = { closed++ }) }
         }

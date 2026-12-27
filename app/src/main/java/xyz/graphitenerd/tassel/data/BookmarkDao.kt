@@ -179,11 +179,15 @@ interface BookmarkDao {
     suspend fun getSentBookmarkIds(): List<Long>
 
     /**
-     * The bookmarks that the cloud of [account] is known to have held and that have not changed
-     * since. One without a link is left out, as a download never holds it.
+     * The bookmarks that the cloud of [account] is known to have held and that nobody has changed
+     * since; see also [Bookmark.neverChanged]. One without a link is left out, as a download never
+     * holds it.
      */
     @Query(
-        "SELECT id FROM bookmark WHERE synced = 1 AND cloud_of = :account AND TRIM(rawUrl) != ''"
+        """
+        SELECT id FROM bookmark WHERE cloud_of = :account AND TRIM(rawUrl) != ''
+        AND (synced = 1 OR (as_saved = 1 AND changed_at IS NULL AND saved_again_at IS NULL))
+    """
     )
     suspend fun getUnchangedSince(account: String): List<Long>
 

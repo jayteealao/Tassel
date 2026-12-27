@@ -32,6 +32,7 @@ import xyz.graphitenerd.tassel.model.Unsent
 import xyz.graphitenerd.tassel.screens.SignOutUiState.Done
 import xyz.graphitenerd.tassel.screens.SignOutUiState.Question
 import xyz.graphitenerd.tassel.screens.login.LoginPhase
+import xyz.graphitenerd.tassel.screens.share.PageDetails
 import xyz.graphitenerd.tassel.screens.share.SharePhase
 import xyz.graphitenerd.tassel.screens.share.ShareViewModel
 
@@ -127,7 +128,7 @@ class CloudLossTest {
         val card = ShareViewModel(
             bookmarks,
             folders,
-            { null },
+            PageDetails(bookmarks) { null },
             Dispatchers.IO,
             cardWork,
             SavedStateHandle()
@@ -318,7 +319,7 @@ class CloudLossTest {
             phone.put(newSave(2))
             // This one saves the link once more, later than the other phone.
             Thread.sleep(2)
-            runBlocking { other.bookmarks.saveAgain(LINK) }
+            runBlocking { other.bookmarks.saveIfFree(Bookmark(rawUrl = LINK), isNew = true) }
             other.connect()
             assertEquals(LoginPhase.Done, phone.signIn())
             assertEquals(2, cloud.bookmarks.size)

@@ -42,7 +42,6 @@ import xyz.graphitenerd.tassel.screens.create.AddBookmarkUiState
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormContent
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.create.LINK_ERROR
-import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.screens.create.PreviewUi
 import xyz.graphitenerd.tassel.screens.create.SaveError
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
@@ -227,7 +226,7 @@ class BookmarkFormScreenTest {
     @Test
     fun typingIntoLinkUpdatesTheForm() {
         val repo = FakeRepository()
-        val vm = NewBookmarkViewModel(
+        val vm = bookmarkForm(
             repo,
             repo,
             UnconfinedTestDispatcher(),

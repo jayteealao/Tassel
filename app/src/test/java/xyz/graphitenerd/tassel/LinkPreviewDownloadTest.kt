@@ -31,7 +31,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
-import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.screens.share.LinkPreview
 import xyz.graphitenerd.tassel.screens.share.UnfurlLinkPreviewer
 
@@ -187,10 +186,11 @@ class LinkPreviewDownloadTest {
         ).build()
         try {
             val scope = CoroutineScope(Dispatchers.IO)
-            val form = NewBookmarkViewModel(
+            val form = bookmarkForm(
                 signedOutBookmarks(db, scope),
                 FolderRepository(db.folderDao(), signedOutSync(db, scope)),
-                Dispatchers.IO
+                Dispatchers.IO,
+                previewer = UnfurlLinkPreviewer()
             )
             form.fetchMetadataForUrl(link)
             val row = runBlocking { withTimeout(30_000) { form.bookmarkStateFlow.filterNotNull().first() } }
@@ -214,6 +214,34 @@ class LinkPreviewDownloadTest {
 
         assertEquals("Crème brûlée", preview?.title)
         assertEquals("Pâtisserie", preview?.name)
+    }
+
+    /** As when a form has another link typed for a moment, or a page is slow once. */
+    @Test
+    fun aPreviewThatWasCutOffIsAskedForAgain() {
+        val release = CountDownLatch(1)
+        val asked = CountDownLatch(1)
+        var answers = 0
+        server.answer("/slow", "text/html") {
+            asked.countDown()
+            if (answers++ == 0) release.await(20, TimeUnit.SECONDS)
+            page(ALL_TAGS).toByteArray()
+        }
+        val previewer = UnfurlLinkPreviewer()
+        try {
+            runBlocking(Dispatchers.IO) {
+                val first = async { previewer.preview(server.url("/slow")) }
+                assertTrue(asked.await(10, TimeUnit.SECONDS))
+                first.cancelAndJoin()
+                release.countDown()
+
+                val second = withTimeout(30_000) { previewer.preview(server.url("/slow")) }
+
+                assertEquals("A made-up article", second?.title)
+            }
+        } finally {
+            release.countDown()
+        }
     }
 
     @Test

@@ -117,8 +117,6 @@ class FakeRepository(
         change: (Bookmark) -> Bookmark
     ): Bookmark? = saveIfFree(change(getBookmarkById(id)), isNew = false)
 
-    override suspend fun saveAgain(rawUrl: String): Bookmark? = getBookmarkByUrl(rawUrl)
-
     override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): BookmarkChange? {
         val row = storedBookmarks.firstOrNull { it.id == id } ?: return null
         return BookmarkChange(row, fill(row).copy(synced = false)).also { addBookmark(it.after) }

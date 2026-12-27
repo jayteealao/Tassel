@@ -112,9 +112,9 @@ internal fun previewOf(form: BookmarkFormState, fetched: Bookmark?, fetching: Bo
         is LinkCheck.Valid -> when {
             fetching -> PreviewUi.Loading
             fetched != null && fetched.rawUrl == link.url ->
-                PreviewUi.Row(fetched.copy(title = form.title.ifBlank { fetched.title }))
+                PreviewUi.Row(fetched.copy(title = form.titleFor(link.url) ?: fetched.title))
             else -> PreviewUi.Row(
-                Bookmark(rawUrl = link.url, url = link.url, title = form.title.ifBlank { null })
+                Bookmark(rawUrl = link.url, url = link.url, title = form.titleFor(link.url))
             )
         }
     }

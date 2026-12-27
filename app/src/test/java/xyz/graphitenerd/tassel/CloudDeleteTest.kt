@@ -24,6 +24,7 @@ import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.screens.collections.SmartCollectionViewModel
 import xyz.graphitenerd.tassel.screens.login.LoginPhase
+import xyz.graphitenerd.tassel.screens.share.PageDetails
 import xyz.graphitenerd.tassel.screens.share.SharePhase
 import xyz.graphitenerd.tassel.screens.share.ShareViewModel
 
@@ -416,7 +417,7 @@ class CloudDeleteTest {
         val card = ShareViewModel(
             phone.bookmarks,
             phone.folders,
-            { null },
+            PageDetails(phone.bookmarks) { null },
             Dispatchers.IO,
             CoroutineScope(Dispatchers.IO),
             handle

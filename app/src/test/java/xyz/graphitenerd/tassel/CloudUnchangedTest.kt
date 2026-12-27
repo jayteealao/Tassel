@@ -23,6 +23,7 @@ import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
+import xyz.graphitenerd.tassel.screens.share.PageDetails
 import xyz.graphitenerd.tassel.screens.share.SharePhase
 import xyz.graphitenerd.tassel.screens.share.ShareViewModel
 
@@ -170,7 +171,7 @@ class CloudUnchangedTest {
     // The edit form
 
     private fun form(change: (NewBookmarkViewModel) -> Unit = {}, meanwhile: () -> Unit = {}) {
-        val form = NewBookmarkViewModel(
+        val form = bookmarkForm(
             phone.bookmarks,
             phone.folders,
             Dispatchers.IO,
@@ -180,8 +181,9 @@ class CloudUnchangedTest {
         phone.awaitThat { form.form.value.isEdit && !form.form.value.loading }
         meanwhile()
         change(form)
-        form.saveBookmarkForm()
-        phone.awaitThat { form.uiState.value.bookmarkSaved }
+        var saved = false
+        form.saveBookmarkForm { saved = true }
+        phone.awaitThat { saved }
         form.viewModelScope.cancel()
         phone.settle()
     }
@@ -344,7 +346,7 @@ class CloudUnchangedTest {
         val moved = runBlocking { moves.move(listOf(1), emptyList(), inner) }!!
         phone.settle()
         runBlocking {
-            phone.bookmarks.saveAgain(LINK)
+            phone.bookmarks.saveIfFree(Bookmark(rawUrl = LINK), isNew = true)
             moves.undo(moved)
         }
         phone.settle()
@@ -360,7 +362,7 @@ class CloudUnchangedTest {
         val card = ShareViewModel(
             phone.bookmarks,
             phone.folders,
-            { null },
+            PageDetails(phone.bookmarks) { null },
             Dispatchers.IO,
             cardWork,
             SavedStateHandle()

@@ -91,6 +91,12 @@ data class Bookmark(
     fun hasUnprovenMark(): Boolean = synced && cloudOf == null && !asSaved && changedAt == null
 
     /**
+     * Whether nobody changed it or saved it again since its first save. When a cloud has held it and
+     * it waits to be sent, that is only for its page preview, which came later.
+     */
+    fun neverChanged(): Boolean = asSaved && changedAt == null && savedAgainAt == null
+
+    /**
      * What a person sees and changes. Only a change of this gives the bookmark a new time. A blank
      * text is the same as none, as in the cloud, and no folder is Home.
      */

@@ -29,6 +29,7 @@ import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.screens.share.LinkPreview
 import xyz.graphitenerd.tassel.screens.share.LinkPreviewer
 import xyz.graphitenerd.tassel.screens.share.PREVIEW_TIMEOUT_MS
+import xyz.graphitenerd.tassel.screens.share.PageDetails
 import xyz.graphitenerd.tassel.screens.share.PreviewPhase
 import xyz.graphitenerd.tassel.screens.share.SharePhase
 import xyz.graphitenerd.tassel.screens.share.ShareViewModel
@@ -79,7 +80,14 @@ class ShareViewModelTest {
             // viewModelFactory { initializer { } } builder of lifecycle would type it if more tests need one.
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                ShareViewModel(bookmarks, folders, previewer, dispatcher, appScope, handle) as T
+                ShareViewModel(
+                    bookmarks,
+                    folders,
+                    PageDetails(bookmarks, previewer),
+                    dispatcher,
+                    appScope,
+                    handle
+                ) as T
         }
         return ViewModelProvider(store, factory)["share${built++}", ShareViewModel::class.java]
     }
@@ -333,7 +341,8 @@ class ShareViewModelTest {
 
     @Test
     fun undo_after_a_restored_process_puts_a_known_link_back_in_its_folder() {
-        val repo = repo(Bookmark(id = 77, rawUrl = "https://kept.example/", title = "Kept", folderId = 1))
+        val kept = Bookmark(id = 77, rawUrl = "https://kept.example/", title = "Kept", folderId = 1)
+        val repo = repo(kept)
         val handle = SavedStateHandle()
         val first = build(repo, repo, { null }, handle)
         first.start("https://kept.example/", null)

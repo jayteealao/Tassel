@@ -573,9 +573,10 @@ class CloudSync @Inject constructor(
             merged = either
                 ?: cloud?.withOpensOf(bookmark)?.withSavesOf(bookmark, cloud)
                 ?: bookmark
-            // Deleted on another phone and only opened here: an open does not bring it back. It goes
-            // from this phone too when a whole download confirms that.
-            val deletedThere = cloud == null && bookmark.synced && bookmark.cloudOf == account
+            // Deleted on another phone and only opened here, or filled in by its page: that does not
+            // bring it back. It goes from this phone too when a whole download confirms that.
+            val deletedThere = cloud == null && bookmark.cloudOf == account &&
+                (bookmark.synced || bookmark.neverChanged())
             val same = cloud != null && merged.sameChange(cloud) && merged.sameOpens(cloud)
             written = !deletedThere && !same
             merged.takeIf { written }

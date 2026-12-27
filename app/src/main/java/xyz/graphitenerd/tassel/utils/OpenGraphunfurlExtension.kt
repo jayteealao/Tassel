@@ -15,16 +15,26 @@ import org.jsoup.nodes.Document as JsoupDocument
 
 /**
  * Fetches the previews of pages, with one request for each link. A link that gives no preview gives
- * null. The answer is kept, that one too, so the same unfurler does not ask for the link again.
+ * null. The answer is kept, that one too, so the same unfurler does not ask for the link again. Only
+ * a fetch that was cancelled or took too long is no answer: the next one asks again.
  */
 class PageUnfurler : Unfurler {
-    private val unfurler = Unfurler(
-        extensions = listOf(OpenGraphunfurlExtension()),
-        httpClient = Unfurler.defaultOkHttpClient().newBuilder().addInterceptor(htmlOnly).build()
-    )
+    private val httpClient =
+        Unfurler.defaultOkHttpClient().newBuilder().addInterceptor(htmlOnly).build()
 
-    override suspend fun unfurl(url: String): UnfurlResult? =
-        unfurler.unfurl(url)?.takeIf { it.extra(NoPreview::class) == null }
+    @Volatile
+    private var unfurler = newUnfurler()
+
+    private fun newUnfurler() =
+        Unfurler(extensions = listOf(OpenGraphunfurlExtension()), httpClient = httpClient)
+
+    override suspend fun unfurl(url: String): UnfurlResult? {
+        val result = unfurler.unfurl(url)
+        // The extension always gives a result, so this one was cut off. The library has noted that as
+        // the answer for the link, and has no way to forget it.
+        if (result == null) unfurler = newUnfurler()
+        return result?.takeIf { it.extra(NoPreview::class) == null }
+    }
 }
 
 /**

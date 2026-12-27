@@ -20,37 +20,47 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.saket.unfurl.UnfurlResult
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.navigation.TasselRoute
+import xyz.graphitenerd.tassel.screens.share.LinkPreview
+import xyz.graphitenerd.tassel.screens.share.PageDetails
+import xyz.graphitenerd.tassel.screens.share.filledFrom
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 import xyz.graphitenerd.tassel.ui.state.transformContainer
-import xyz.graphitenerd.tassel.utils.PageUnfurler
-import xyz.graphitenerd.tassel.utils.ogExtra
 
 /**
  * Add and Edit Bookmark. [formRoute] says which: a new bookmark in a folder, or a stored one to
  * edit. The form is saved with the screen, so typed fields come back after rotation and after the
  * system closes the app; the route is applied only to a form that was not restored.
+ *
+ * A save runs in [appScope], so closing the form at once cannot cancel it. A new bookmark is stored
+ * at once; when its page has not answered yet, what it says is filled in later, see [PageDetails].
  */
 @HiltViewModel(assistedFactory = NewBookmarkViewModel.Factory::class)
 class NewBookmarkViewModel @AssistedInject constructor(
     private val bookmarkRepository: IBookmarkRepository,
     private val folderRepository: IFolderRepository,
     private val coroutineDispatcher: CoroutineDispatcher,
+    private val details: PageDetails,
+    private val appScope: CoroutineScope,
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
     @Assisted private val formRoute: TasselRoute? = null
 ) : ViewModel() {
@@ -66,7 +76,13 @@ class NewBookmarkViewModel @AssistedInject constructor(
     private val _uiState = MutableStateFlow(AddBookmarkUiState())
     val uiState = _uiState.asStateFlow()
 
-    private val unfurler = PageUnfurler()
+    /** The page that is or was fetched for the Preview; null once a save took it over. */
+    private var fetch: PageFetch? = null
+
+    /** Shows the page of [fetch] once it is in. */
+    private var showing: Job? = null
+
+    private class PageFetch(val link: String, val page: Deferred<LinkPreview?>)
 
     private val events = Channel<FormEvent>(Channel.UNLIMITED)
 
@@ -115,6 +131,8 @@ class NewBookmarkViewModel @AssistedInject constructor(
         var editId by rememberSaveable { mutableStateOf(0L) }
         var started by rememberSaveable { mutableStateOf(false) }
         var loading by rememberSaveable { mutableStateOf(false) }
+        var pageTitle by rememberSaveable { mutableStateOf("") }
+        var pageLink by rememberSaveable { mutableStateOf("") }
 
         LaunchedEffect(Unit) {
             if (!started) {
@@ -150,7 +168,16 @@ class NewBookmarkViewModel @AssistedInject constructor(
                     is FormEvent.AddressChanged ->
                         addressField.setTextAndPlaceCursorAtEnd(event.address)
 
-                    is FormEvent.TitleChanged -> titleField.setTextAndPlaceCursorAtEnd(event.title)
+                    is FormEvent.PageRead -> {
+                        val isOfOtherPage = titleField.text.toString() == pageTitle &&
+                            pageLink != event.link
+                        if (isOfOtherPage) titleField.setTextAndPlaceCursorAtEnd("")
+                        if (event.title != null && titleField.text.isBlank()) {
+                            pageTitle = event.title
+                            pageLink = event.link
+                            titleField.setTextAndPlaceCursorAtEnd(event.title)
+                        }
+                    }
 
                     is FormEvent.FolderChosen -> {
                         folderId = event.folderId
@@ -171,7 +198,15 @@ class NewBookmarkViewModel @AssistedInject constructor(
             }
         }
 
-        BookmarkFormState(address, title, folderId, folderLabel, editId, loading)
+        BookmarkFormState(
+            address,
+            title,
+            folderId,
+            folderLabel,
+            editId,
+            loading,
+            if (pageTitle.isEmpty()) null else PageTitle(pageLink, pageTitle)
+        )
     }
 
     /**
@@ -196,48 +231,37 @@ class NewBookmarkViewModel @AssistedInject constructor(
     /**
      * Fetches the page of the typed link for the Preview and, when the title is still blank, its
      * title. Text that is not a web link fetches nothing. A failed fetch keeps the link: the
-     * Preview then shows the plain row.
+     * Preview then shows the plain row. The page of the link before is no longer waited for.
      */
     fun fetchMetadataForUrl(text: String) {
-        val link = checkLink(text) as? LinkCheck.Valid ?: return
-        val url = link.url
+        val link = (checkLink(text) as? LinkCheck.Valid)?.url ?: return
+        if (fetch?.link == link) return
+        fetch?.page?.cancel()
+        showing?.cancel()
 
-        viewModelScope.launch(coroutineDispatcher) {
-            _uiState.value = _uiState.value.copy(isFetchingMetadata = true)
-            val formState = form.value
-            val plainRow = Bookmark(
-                rawUrl = url,
-                url = url,
-                title = formState.title.ifBlank { null },
-                folderId = formState.folderId
-            )
-            try {
-                val unfurlResult = unfurler.unfurl(url)
-                val extra = unfurlResult?.ogExtra()
-
-                if (unfurlResult != null) {
-                    _bookmarkStateFlow.value = unfurlResult.toBookmarkMapper(url).apply {
-                        name = extra?.name
-                        mediaType = extra?.mediaType
-                        folderId = formState.folderId
-                    }
-
-                    val fetchedTitle = unfurlResult.title
-                    if (form.value.title.isBlank() && fetchedTitle != null) {
-                        onEvent(FormEvent.TitleChanged(fetchedTitle))
-                    }
-                } else {
-                    _bookmarkStateFlow.value = plainRow
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e("tassel", "Error fetching metadata", e)
-                _bookmarkStateFlow.value = plainRow
-            }
-            _uiState.value = _uiState.value.copy(isFetchingMetadata = false)
+        val page = appScope.async(coroutineDispatcher) { details.of(link) }
+        fetch = PageFetch(link, page)
+        onEvent(FormEvent.PageRead(link, title = null))
+        _uiState.update { it.copy(isFetchingMetadata = true) }
+        showing = viewModelScope.launch(coroutineDispatcher) {
+            val found = page.await()
+            val row = newBookmark(form.value, link)
+            _bookmarkStateFlow.value = if (found == null) row else row.filledFrom(found)
+            found?.title?.takeIf { it.isNotBlank() }?.let { onEvent(FormEvent.PageRead(link, it)) }
+            _uiState.update { it.copy(isFetchingMetadata = false) }
         }
     }
+
+    override fun onCleared() {
+        fetch?.page?.cancel()
+    }
+
+    private fun newBookmark(form: BookmarkFormState, link: String) = Bookmark(
+        rawUrl = link,
+        url = link,
+        title = form.titleFor(link),
+        folderId = form.folderId
+    )
 
     /**
      * Saves the form, then calls [onSuccess]. Nothing is saved while the link is blank or not a
@@ -247,103 +271,95 @@ class NewBookmarkViewModel @AssistedInject constructor(
      */
     fun saveBookmarkForm(onSuccess: () -> Unit = {}) {
         val formState = form.value
-        val link = formState.linkCheck as? LinkCheck.Valid
+        val link = (formState.linkCheck as? LinkCheck.Valid)?.url
         if (!formState.canSave || link == null) return
-        _uiState.value = _uiState.value.copy(isSaving = true, saveError = null)
+        _uiState.update { it.copy(isSaving = true, saveError = null) }
 
-        val currentFolderId = formState.folderId
-        val currentTitle = formState.title.ifBlank { null }
-        val url = link.url
-
-        viewModelScope.launch(coroutineDispatcher) {
+        // From here on the page is fetched for the bookmark, also when the form is closed.
+        val page = fetch?.takeIf { it.link == link }?.page
+        if (page != null) fetch = null
+        val saving = appScope.async(coroutineDispatcher) {
             try {
-                if (formState.isEdit) {
-                    // A sync can have brought a newer version since the form was filled in: only what
-                    // the person changed goes into it. After a process death that is the whole form.
-                    val shown = bookmarkStateFlow.value
-                    val taken = bookmarkRepository.edit(formState.editId, shown) { stored ->
-                        val before = shown ?: stored
-                        val linkChanged = formState.address.trim() != before.rawUrl
-                        val titleChanged = currentTitle != before.title?.ifBlank { null }
-                        val folderChanged = currentFolderId != (before.folderId ?: HOME_FOLDER_ID)
-                        stored.copy(
-                            rawUrl = if (linkChanged) url else stored.rawUrl,
-                            url = if (linkChanged) url else stored.url,
-                            title = if (titleChanged) currentTitle else stored.title,
-                            folderId = if (folderChanged) currentFolderId else stored.folderId
-                        )
-                    }
-                    if (taken != null) {
-                        refuse(taken)
-                        return@launch
-                    }
-                } else {
-                    // Known already: no need to fetch its page.
-                    bookmarkRepository.saveAgain(url)?.let {
-                        bookmarkRepository.sendToCloud()
-                        refuse(it)
-                        return@launch
-                    }
-                    val preview = _bookmarkStateFlow.value
-                    val bookmark = if (preview != null && preview.rawUrl == url) {
-                        preview.copy(
-                            title = currentTitle ?: preview.title,
-                            folderId = currentFolderId
-                        )
-                    } else {
-                        val unfurlResult = runCatching { unfurler.unfurl(url) }
-                            .onFailure { if (it is CancellationException) throw it }
-                            .getOrNull()
-                        val extra = unfurlResult?.ogExtra()
-                        unfurlResult?.toBookmarkMapper(url)?.apply {
-                            title = currentTitle ?: title
-                            folderId = currentFolderId
-                            name = extra?.name
-                            mediaType = extra?.mediaType
-                        } ?: Bookmark(
-                            rawUrl = url,
-                            url = url,
-                            title = currentTitle,
-                            folderId = currentFolderId
-                        )
-                    }
-                    // The page can take seconds: a sync or a share may have saved the link since.
-                    val new = bookmark.copy(creationDate = System.currentTimeMillis())
-                    bookmarkRepository.saveIfFree(new, isNew = true)?.let {
-                        bookmarkRepository.sendToCloud()
-                        refuse(it)
-                        return@launch
-                    }
-                }
-                bookmarkRepository.sendToCloud()
-                _uiState.value = _uiState.value.copy(isSaving = false, bookmarkSaved = true)
-                withContext(Dispatchers.Main) { onSuccess() }
+                if (formState.isEdit) saveEdit(formState, link) else saveNew(formState, link, page)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e("tassel", "Error saving bookmark", e)
-                _uiState.value = _uiState.value.copy(
-                    isSaving = false,
-                    saveError = SaveError.NotStored
-                )
+                // The kind alone: the message can hold the link.
+                Log.e("Tassel", "A bookmark was not saved: ${e.javaClass.simpleName}")
+                SaveError.NotStored
             }
         }
+        viewModelScope.launch(coroutineDispatcher) {
+            val error = saving.await()
+            _uiState.update { it.copy(isSaving = false, saveError = error) }
+            if (error == null) withContext(Dispatchers.Main) { onSuccess() }
+        }
+    }
+
+    /** Stores a new bookmark of [link] at once, with what [page] says when that is in already. */
+    private suspend fun saveNew(
+        formState: BookmarkFormState,
+        link: String,
+        page: Deferred<LinkPreview?>?
+    ): SaveError? {
+        val isPageIn = page?.isCompleted == true
+        val found = if (isPageIn) page.await() else null
+        val typed = newBookmark(formState, link)
+        val new = if (found == null) typed else typed.filledFrom(found)
+        val taken = bookmarkRepository.saveIfFree(new, isNew = true)
+        // One that was saved before without its page, as that failed then, gets another try.
+        val lacksPage = if (taken == null) !isPageIn else taken.title.isNullOrBlank()
+        if (lacksPage) fillInLater(taken ?: new, page) else bookmarkRepository.sendToCloud()
+        return taken?.let { refusal(it) }
+    }
+
+    /**
+     * Fills in [saved] once its [page] is in, then sends it. When the app is closed before that, the
+     * bookmark keeps its link and is sent at the next start.
+     */
+    private fun fillInLater(saved: Bookmark, page: Deferred<LinkPreview?>?) {
+        appScope.launch(coroutineDispatcher) {
+            try {
+                val found = if (page == null) details.of(saved.rawUrl) else page.await()
+                if (found != null) details.fillIn(saved, found)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("Tassel", "A preview was not stored: ${e.javaClass.simpleName}")
+            }
+            bookmarkRepository.sendToCloud()
+        }
+    }
+
+    private suspend fun saveEdit(formState: BookmarkFormState, link: String): SaveError? {
+        // A sync can have brought a newer version since the form was filled in: only what the person
+        // changed goes into it. After a process death that is the whole form.
+        val shown = bookmarkStateFlow.value
+        val title = formState.title.ifBlank { null }
+        val taken = bookmarkRepository.edit(formState.editId, shown) { stored ->
+            val before = shown ?: stored
+            val linkChanged = formState.address.trim() != before.rawUrl
+            val titleChanged = title != before.title?.ifBlank { null }
+            val folderChanged = formState.folderId != (before.folderId ?: HOME_FOLDER_ID)
+            stored.copy(
+                rawUrl = if (linkChanged) link else stored.rawUrl,
+                url = if (linkChanged) link else stored.url,
+                title = if (titleChanged) title else stored.title,
+                folderId = if (folderChanged) formState.folderId else stored.folderId
+            )
+        }
+        if (taken != null) return refusal(taken)
+        bookmarkRepository.sendToCloud()
+        return null
     }
 
     /**
      * The bookmark [saved] has the link already. A bookmark is stored under its link, so a save would
      * write over that one: the form says where it is instead.
      */
-    private suspend fun refuse(saved: Bookmark) {
+    private suspend fun refusal(saved: Bookmark): SaveError {
         val folder = folderOrHome(saved.folderId ?: HOME_FOLDER_ID)
-        _uiState.value = _uiState.value.copy(
-            isSaving = false,
-            saveError = SaveError.LinkTaken(saved, folder.label)
-        )
-    }
-
-    fun clearSavedState() {
-        _uiState.value = _uiState.value.copy(bookmarkSaved = false)
+        return SaveError.LinkTaken(saved, folder.label)
     }
 
     fun loadBookmark(id: Long) {
@@ -443,14 +459,5 @@ class NewBookmarkViewModel @AssistedInject constructor(
         }
     }
 }
-
-private fun UnfurlResult.toBookmarkMapper(rawUrl: String): Bookmark = Bookmark(
-    rawUrl = rawUrl,
-    url = this.url.toString(),
-    title = this.title,
-    desc = this.description,
-    favIcon = this.favicon.toString(),
-    imageUrl = this.thumbnail.toString()
-)
 
 private const val CLIPBOARD_LINK_KEY = "clipboardLink"

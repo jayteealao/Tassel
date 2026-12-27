@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
@@ -27,9 +26,6 @@ import xyz.graphitenerd.tassel.ui.bookmarkHost
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
-
-/** How long the share card waits for a page's preview before it shows "Preview unavailable". */
-const val PREVIEW_TIMEOUT_MS = 10_000L
 
 private const val KEY_ID = "share_id"
 private const val KEY_NEW = "share_new"
@@ -48,7 +44,7 @@ private const val KEY_UNDONE = "share_undone"
 class ShareViewModel @Inject constructor(
     private val bookmarks: IBookmarkRepository,
     private val folders: IFolderRepository,
-    private val previewer: LinkPreviewer,
+    private val details: PageDetails,
     private val dispatcher: CoroutineDispatcher,
     private val appScope: CoroutineScope,
     private val handle: SavedStateHandle
@@ -218,36 +214,20 @@ class ShareViewModel @Inject constructor(
                     preview = if (title != null) PreviewPhase.Ready else PreviewPhase.Loading
                 )
             }
-            if (title == null) enrich(row.id, link)
+            if (title == null) enrich(row)
         }
     }
 
-    /** Fills the saved bookmark in from the page's preview, or gives the preview up. */
-    private fun enrich(id: Long, link: String) {
+    /** Fills [saved] in from its page's preview, or gives the preview up. */
+    private fun enrich(saved: Bookmark) {
         previewJob = launchGuarded(onFailure = { setPreview(PreviewPhase.Unavailable) }) {
-            val preview = withTimeoutOrNull(PREVIEW_TIMEOUT_MS) { previewer.preview(link) }
-            if (preview == null) {
+            val updated = details.of(saved.rawUrl)?.let { page ->
+                writes.withLock { details.fillIn(saved, page)?.also { note(it) } }
+            }?.after
+            if (updated == null) {
                 setPreview(PreviewPhase.Unavailable)
                 return@launchGuarded
             }
-            val filled = writes.withLock {
-                bookmarks.fillIn(id) { current ->
-                    current.copy(
-                        url = preview.url ?: current.url,
-                        title = current.title?.takeIf { it.isNotBlank() } ?: preview.title,
-                        desc = preview.description ?: current.desc,
-                        favIcon = preview.favicon ?: current.favIcon,
-                        imageUrl = preview.thumbnail ?: current.imageUrl,
-                        name = preview.name ?: current.name,
-                        mediaType = preview.mediaType ?: current.mediaType
-                    )
-                }?.also { note(it) }
-            }
-            if (filled == null) {
-                setPreview(PreviewPhase.Unavailable)
-                return@launchGuarded
-            }
-            val updated = filled.after
             val title = updated.title?.takeIf { it.isNotBlank() }
             _state.update {
                 it.copy(

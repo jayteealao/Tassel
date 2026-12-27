@@ -11,7 +11,6 @@ import org.junit.runner.RunWith
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.create.FormEvent
-import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
 import xyz.graphitenerd.tassel.screens.folders.FolderEvent
 import xyz.graphitenerd.tassel.screens.folders.FolderSelection
 import xyz.graphitenerd.tassel.screens.folders.FolderViewModel
@@ -81,7 +80,7 @@ class ScreenStateRestoreTest {
         val repo = FakeRepository()
         val route = TasselRoute.AddBookmark(1L)
         val handle = SavedStateHandle()
-        val first = NewBookmarkViewModel(repo, repo, dispatcher, handle, route)
+        val first = bookmarkForm(repo, repo, dispatcher, handle, route)
         dispatcher.settle()
         // Typed into the fields, as a person does.
         first.addressField.setTextAndPlaceCursorAtEnd("https://example.com/rust")
@@ -95,7 +94,7 @@ class ScreenStateRestoreTest {
         )
         assertEquals(expected, dispatcher.awaitState(first.form) { it == expected })
 
-        val second = NewBookmarkViewModel(repo, repo, dispatcher, handle.recreated(), route)
+        val second = bookmarkForm(repo, repo, dispatcher, handle.recreated(), route)
         dispatcher.awaitState(second.form) { it == expected }
         // Starting the route again would move the form back to Home.
         dispatcher.settle()

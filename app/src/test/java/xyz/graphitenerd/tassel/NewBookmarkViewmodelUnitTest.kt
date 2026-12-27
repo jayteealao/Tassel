@@ -21,6 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -69,7 +70,7 @@ class NewBookmarkViewModelTest {
             db.bookmarkDao().addBookmarks(bookmarks)
         }
 
-        viewModel = NewBookmarkViewModel(
+        viewModel = bookmarkForm(
             repository,
             folderRepository,
             mainDispatcherRule.testDispatcher
@@ -200,7 +201,7 @@ class NewBookmarkViewModelTest {
             override suspend fun getFolders(): List<BookmarkFolder> = awaitCancellation()
         }
 
-        val vm = NewBookmarkViewModel(fake, stalled, mainDispatcherRule.testDispatcher)
+        val vm = bookmarkForm(fake, stalled, mainDispatcherRule.testDispatcher)
         Snapshot.sendApplyNotifications()
         mainDispatcherRule.testDispatcher.scheduler.advanceUntilIdle()
 
@@ -227,7 +228,7 @@ class NewBookmarkViewModelTest {
     fun editing_a_bookmark_of_a_missing_folder_reads_home() = runTest {
         val stray = Bookmark(id = 7, rawUrl = "https://stray.example", folderId = 999)
         val fake = FakeRepository(listOf(stray))
-        viewModel = NewBookmarkViewModel(fake, fake, mainDispatcherRule.testDispatcher)
+        viewModel = bookmarkForm(fake, fake, mainDispatcherRule.testDispatcher)
 
         viewModel!!.loadBookmark(stray.id)
         formWhen { it.isEdit }
@@ -237,7 +238,7 @@ class NewBookmarkViewModelTest {
     }
 
     /** A form opened on the Edit route of [id], as the navigation opens it. */
-    private fun editForm(id: Long): NewBookmarkViewModel = NewBookmarkViewModel(
+    private fun editForm(id: Long): NewBookmarkViewModel = bookmarkForm(
         repository,
         folderRepository,
         mainDispatcherRule.testDispatcher,
@@ -245,10 +246,12 @@ class NewBookmarkViewModelTest {
         TasselRoute.EditBookmark(id)
     ).also { viewModel = it }
 
-    /** Saves the form and waits until the save finished or failed. */
-    private fun save(vm: NewBookmarkViewModel) {
-        vm.saveBookmarkForm()
-        awaitReady({ vm.uiState.value }) { !it.isSaving }
+    /** Saves the form, waits until the save finished or failed, and returns whether it is saved. */
+    private fun save(vm: NewBookmarkViewModel): Boolean {
+        var saved = false
+        vm.saveBookmarkForm { saved = true }
+        awaitReady({ vm.uiState.value }) { saved || (!it.isSaving && it.saveError != null) }
+        return saved
     }
 
     @Test
@@ -269,7 +272,7 @@ class NewBookmarkViewModelTest {
         val stalled = object : IFolderRepository by fake {
             override suspend fun getFolderById(id: Long): BookmarkFolder = awaitCancellation()
         }
-        val vm = NewBookmarkViewModel(
+        val vm = bookmarkForm(
             fake,
             stalled,
             mainDispatcherRule.testDispatcher,
@@ -292,10 +295,9 @@ class NewBookmarkViewModelTest {
 
         vm.titleField.setTextAndPlaceCursorAtEnd("Rich text in Compose")
         formWhen { it.title == "Rich text in Compose" }
-        save(vm)
+        assertTrue(save(vm))
 
         val saved = repository.getBookmarkById(EDITED_ID)
-        assertTrue(vm.uiState.value.bookmarkSaved)
         assertEquals("Rich text in Compose", saved.title)
         assertEquals(stored.folderId, saved.folderId)
         assertEquals(stored.rawUrl, saved.rawUrl)
@@ -327,10 +329,9 @@ class NewBookmarkViewModelTest {
 
         vm.addressField.setTextAndPlaceCursorAtEnd("ardia.dev")
         formWhen { it.address == "ardia.dev" }
-        save(vm)
+        assertFalse(save(vm))
 
         assertEquals(SaveError.LinkTaken(other, "Home"), vm.uiState.value.saveError)
-        assertFalse(vm.uiState.value.bookmarkSaved)
         assertEquals(stored, repository.getBookmarkById(EDITED_ID))
         assertEquals(other, repository.getBookmarkById(42))
     }
@@ -355,10 +356,11 @@ class NewBookmarkViewModelTest {
 
         assertEquals(LINK_ERROR, state.linkError)
         assertFalse(state.canSave)
-        vm.saveBookmarkForm()
+        val before = repository.getAllBookmarkIds()
+        vm.saveBookmarkForm { fail("nothing was saved") }
         form()
         assertFalse(vm.uiState.value.isSaving)
-        assertFalse(vm.uiState.value.bookmarkSaved)
+        assertEquals(before, repository.getAllBookmarkIds())
     }
 
     @Test
