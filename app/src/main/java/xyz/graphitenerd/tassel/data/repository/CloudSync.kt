@@ -89,7 +89,7 @@ class CloudSync @Inject constructor(
                     found.sessionUnfinished -> {
                         // The app can have been closed after the phone was emptied, before this.
                         if (found.account == null) pictures.clear()
-                        accounts.signOut()
+                        endSession()
                     }
 
                     accounts.hasUser() && found.account != accounts.getUserId() ->
@@ -125,17 +125,24 @@ class CloudSync @Inject constructor(
     ): Boolean = scope.async {
         val done = oneAtATime.withLock {
             content.put(PhoneContent(content.find()?.account, sessionUnfinished = true))
-            signIn()
+            try {
+                signIn()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (!accounts.hasUser()) endSession()
+                throw e
+            }
             try {
                 val account = accounts.getUserId()
                 load(account, mayLose).also {
-                    if (it) content.put(PhoneContent(account)) else accounts.signOut()
+                    if (it) content.put(PhoneContent(account)) else endSession()
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.w(SYNC_TAG, "The cloud copy was not loaded: ${kindOf(e)}")
-                accounts.signOut()
+                endSession()
                 false
             }
         }
@@ -157,7 +164,7 @@ class CloudSync @Inject constructor(
                 deletions.closeAll()
                 if (accounts.hasUser()) withTimeoutOrNull(sendLimit) { sendAll(account) }
                 emptyPhone(Unsent(), mayLose) { deletions.toSend(account).any { it.sentAt == null } }
-                    .also { if (it) accounts.signOut() }
+                    .also { if (it) endSession() }
             }
         } finally {
             signingOut = false
@@ -165,6 +172,12 @@ class CloudSync @Inject constructor(
         if (!done) send()
         done
     }.await()
+
+    /** Ends the session, and notes that the next start has nothing left to end or to clear. */
+    private suspend fun endSession() {
+        accounts.signOut()
+        content.put(PhoneContent(content.find()?.account))
+    }
 
     /** What only this phone has, with [deletes] for the deletes. */
     private suspend fun unsent(deletes: Boolean = false) = Unsent(
