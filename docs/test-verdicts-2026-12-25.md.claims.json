@@ -109,7 +109,7 @@
       "source": "gh run view 49019924277 --log => line 1193: NewBookmarkFormRaceTest > every_edit_form_shows_the_bookmarks_own_folder FAILED; git show --stat c5d72bb => NewBookmarkViewModel.kt | 20; .ai/run/test-purge-slop-perf/orchestrate/result-6.json (field did, part (a) or (a2))"
     },
     {
-      "claim": "NewBookmarkViewModelTest.testResettingFormStateafterLoading: Local agent session, 2026-11-30: right after a bookmark was loaded for editing, the link in the rebuilt form was empty. The test failed there, before it came to the reset. Fixed in the app in 776349e, which reads the link straight from its field.",
+      "claim": "NewBookmarkViewModelTest.loadingABookmarkPutsItsLinkInTheForm: Local agent session, 2026-11-30: right after a bookmark was loaded for editing, the link in the rebuilt form was empty. The test failed there, before it came to the reset. Fixed in the app in 776349e, which reads the link straight from its field.",
       "source": ".ai/run/logs/check-unit-tests-1796064438941.log:306-311 => expected:<[]> but was:<[https://github.com/pChochura/richtext-compose]> at NewBookmarkViewmodelUnitTest.kt:131; git show 776349e~1:app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt => lines 131-134 compare form()?.address (expected) with the stored rawUrl after loadBookmark, and resetForm comes after; git show 776349e -- app/src/main => form is a derivedStateOf that reads addressField.text"
     },
     {
@@ -261,7 +261,7 @@
       "source": "ce267d8:app/src/test/java/xyz/graphitenerd/tassel/NavChromeTest.kt:122; ce267d8:app/src/test/java/xyz/graphitenerd/tassel/RecentsScreenshotTest.kt:144; ce267d8:app/src/test/screenshots/nav_drawer_light.png: the title has about 3,360 dark pixels, more than the 0.1% (2,586) that may differ (app/src/test/java/xyz/graphitenerd/tassel/ScreenshotTolerance.kt:33)"
     },
     {
-      "claim": "Delete NewBookmarkViewModelTest.testLoadingBookmarksForEditing: Three stronger tests load a bookmark the same way. It failed five times on 2026-11-30, and none is a proven catch. Four failures came before 776349e, the commit that brought in the bug that c5d72bb fixed: one was a set-up error, and three read an empty link because the test did not wait for the bookmark. The fifth, after that commit, read folder Home; it may be an early sign of the bug, but that is not proven. Red when: The edit form loads a wrong link, title or folder. Still caught by: NewBookmarkViewModelTest.testResettingFormStateafterLoading, NewBookmarkViewModelTest.theEditRouteLoadsTheBookmarkIntoTheFields, NewBookmarkViewModelTest.editing_a_bookmark_saves_it_in_its_own_folder",
+      "claim": "Delete NewBookmarkViewModelTest.testLoadingBookmarksForEditing: Three stronger tests load a bookmark the same way. It failed five times on 2026-11-30, and none is a proven catch. Four failures came before 776349e, the commit that brought in the bug that c5d72bb fixed: one was a set-up error, and three read an empty link because the test did not wait for the bookmark. The fifth, after that commit, read folder Home; it may be an early sign of the bug, but that is not proven. Red when: The edit form loads a wrong link, title or folder. Still caught by: NewBookmarkViewModelTest.loadingABookmarkPutsItsLinkInTheForm, NewBookmarkViewModelTest.theEditRouteLoadsTheBookmarkIntoTheFields, NewBookmarkViewModelTest.editing_a_bookmark_saves_it_in_its_own_folder",
       "source": "ce267d8:app/src/test/java/xyz/graphitenerd/tassel/NewBookmarkViewmodelUnitTest.kt:109 (the test), :132, :321 and :287 (the cover); .ai/run/logs/dl-check-unit.log:349-350 (2026-11-30 11:09, UncaughtExceptionsBeforeTest); .ai/run/logs/ns-step16.log:162-163 (13:15:00), .ai/run/logs/ns-step16b.log:104-105 (13:15:47) and .ai/run/logs/ns-probe3.log:467-468 (13:18), each expected:<[]> but was:<[https://github.com/pChochura/richtext-compose]>; git show 685ec11 => adds formWhen { it.isEdit } to the test; session file agent-a41d04185465356f6.jsonl line 873 (2026-11-30T19:54:36Z) => expected:<1> but was:<5>; git show -s --format=%ci 776349e => 2026-11-30 18:56:08; git log -S derivedStateOf -- app/src/main/java/xyz/graphitenerd/tassel/screens/create/NewBookmarkViewModel.kt => 776349e added it, c5d72bb removed it"
     },
     {
@@ -621,8 +621,8 @@
       "source": "node .ai/run/test-purge-slop-perf/harness/check-verdicts.mjs => 328 verdicts, 299 tests in the source; verdict-breaks: 4"
     },
     {
-      "claim": "Five trimmed tests have a new name",
-      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.renamedFrom).length)\" => 5"
+      "claim": "Six tests have a new name; five of them were trimmed",
+      "source": "node -e \"console.log(require('./docs/test-verdicts-2026-12-25.json').filter(t=>t.renamedFrom).map(t=>t.verdict).join())\" => trim,trim,good,trim,trim,trim"
     },
     {
       "claim": "A wait of FolderViewModelTest or FolderMoveUndoTest that never comes true now fails",

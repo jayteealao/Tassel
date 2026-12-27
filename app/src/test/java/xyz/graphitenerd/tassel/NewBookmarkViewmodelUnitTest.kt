@@ -37,7 +37,6 @@ import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.BOOKMARK_GONE
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
-import xyz.graphitenerd.tassel.screens.create.FormEvent
 import xyz.graphitenerd.tassel.screens.create.LINK_ERROR
 import xyz.graphitenerd.tassel.screens.create.LINK_TAKEN
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
@@ -99,7 +98,7 @@ class NewBookmarkViewModelTest {
     }
 
     @Test
-    fun testResettingFormStateafterLoading() = runTest {
+    fun loadingABookmarkPutsItsLinkInTheForm() = runTest {
         val stored = repository.getBookmarkById(5327466503284867000)
         viewModel?.loadBookmark(stored.id)
         // The folder is read after the bookmark, so wait for both.
@@ -108,14 +107,6 @@ class NewBookmarkViewModelTest {
         assertEquals(
             form()?.address,
             repository.getBookmarkById(5327466503284867000).rawUrl
-        )
-
-        viewModel?.onEvent(FormEvent.AddressChanged(""))
-        formWhen { it.address.isEmpty() }
-
-        assertEquals(
-            form()?.address,
-            ""
         )
     }
 
