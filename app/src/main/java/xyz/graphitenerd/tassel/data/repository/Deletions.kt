@@ -50,13 +50,14 @@ class Deletions @Inject constructor(
 
     /**
      * Deletes the bookmarks [bookmarkIds] and the folders [folderIds], all or nothing. What is in a
-     * folder moves up to its parent. The Undo stays open until [close]. With [onlyTheseIds] the
-     * cloud keeps every other document of the same links.
+     * folder moves up to its parent. The Undo stays open until [close]. With [savedAt] it takes back
+     * a save that was made then: a bookmark with another creation date that has the id now stays, and
+     * so does every other document of the link in the cloud.
      */
     suspend fun delete(
         bookmarkIds: List<Long>,
         folderIds: List<Long>,
-        onlyTheseIds: Boolean = false
+        savedAt: Long? = null
     ): Deletion {
         var deletion: Deletion? = null
         try {
@@ -64,7 +65,7 @@ class Deletions @Inject constructor(
                 val now = System.currentTimeMillis()
                 // Whose bookmarks they are, also when the session has ended since.
                 val account = content.find()?.account ?: accounts.getUserId().ifEmpty { null }
-                val marks = deleteBookmarks(bookmarkIds, account, now, onlyTheseIds)
+                val marks = deleteBookmarks(bookmarkIds, account, now, savedAt)
                 val gone = if (folderIds.isEmpty()) {
                     emptyList()
                 } else {
@@ -87,17 +88,28 @@ class Deletions @Inject constructor(
         ids: List<Long>,
         account: String?,
         now: Long,
-        onlyTheseIds: Boolean
+        savedAt: Long?
     ): List<Bookmark> {
         if (ids.isEmpty()) return emptyList()
         val rows = bookmarks.getBookmarksById(ids)
+            .filter { savedAt == null || it.creationDate == savedAt }
         val links = rows.map { it.rawUrl }
-        waiting.addBookmarks(links, account, now, onlyTheseIds)
-        if (onlyTheseIds) {
+        waiting.addBookmarks(links, account, now, onlyTheseIds = savedAt != null)
+        if (savedAt != null) {
             // A download put the first bookmark of the link in the place of this save. That one stays,
             // and what this phone sent of the save goes.
             (ids - rows.map { it.id }.toSet()).forEach { id ->
-                waiting.add(WaitingDelete(WaitingDelete.BOOKMARK, id, account, null, null, now))
+                waiting.add(
+                    WaitingDelete(
+                        kind = WaitingDelete.BOOKMARK,
+                        id = id,
+                        account = account,
+                        rawUrl = null,
+                        name = null,
+                        creationDate = savedAt,
+                        deletedAt = now
+                    )
+                )
             }
         }
         bookmarks.deleteBookmarks(links)
@@ -125,6 +137,7 @@ class Deletions @Inject constructor(
                     account = account,
                     rawUrl = null,
                     name = folder.name,
+                    creationDate = null,
                     deletedAt = now
                 )
             )

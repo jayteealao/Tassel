@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 5,
-    "identityHash": "ac765369f01273f57b52299909d67d3f",
+    "identityHash": "488dfd90643f833d7cd5be805e9b0092",
     "entities": [
       {
         "tableName": "Bookmark",
@@ -247,7 +247,7 @@
       },
       {
         "tableName": "waiting_delete",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`kind` TEXT NOT NULL, `id` INTEGER NOT NULL, `account` TEXT, `rawUrl` TEXT, `name` TEXT, `deleted_at` INTEGER NOT NULL, `sent_at` INTEGER, PRIMARY KEY(`kind`, `id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`kind` TEXT NOT NULL, `id` INTEGER NOT NULL, `account` TEXT, `rawUrl` TEXT, `name` TEXT, `creation_date` INTEGER, `deleted_at` INTEGER NOT NULL, `sent_at` INTEGER, PRIMARY KEY(`kind`, `id`))",
         "fields": [
           {
             "fieldPath": "kind",
@@ -275,6 +275,11 @@
             "fieldPath": "name",
             "columnName": "name",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "creationDate",
+            "columnName": "creation_date",
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "deletedAt",
@@ -328,7 +333,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ac765369f01273f57b52299909d67d3f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '488dfd90643f833d7cd5be805e9b0092')"
     ]
   }
 }

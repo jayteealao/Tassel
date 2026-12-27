@@ -62,11 +62,16 @@ internal fun Bookmark.sameChange(cloud: Bookmark): Boolean = copy(
 ) == cloud
 
 /**
- * Whether the delete wins over the copy that the cloud has: that one is what was deleted, or the same
- * link under another id, and nobody changed it since.
+ * Whether the delete wins over the copy that the cloud has: that one is what was deleted, and nobody
+ * changed it since. A delete of a link means every bookmark of it, any other the one bookmark.
  */
-internal fun WaitingDelete.beats(cloud: Bookmark): Boolean = kind == WaitingDelete.BOOKMARK &&
-    (id == cloud.id || rawUrl == cloud.rawUrl) && cloud.lastChange() <= deletedAt
+internal fun WaitingDelete.beats(cloud: Bookmark): Boolean {
+    val isMeant = when (rawUrl) {
+        null -> id == cloud.id && creationDate == cloud.creationDate
+        else -> id == cloud.id || rawUrl == cloud.rawUrl
+    }
+    return kind == WaitingDelete.BOOKMARK && isMeant && cloud.lastChange() <= deletedAt
+}
 
 /** The same for a folder, which has no time of a change; another name is another folder. */
 internal fun WaitingDelete.beats(cloud: BookmarkFolder): Boolean =

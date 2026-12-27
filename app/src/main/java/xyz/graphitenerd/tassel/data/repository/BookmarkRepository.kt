@@ -46,8 +46,8 @@ class BookmarkRepository @Inject constructor(
     override suspend fun delete(bookmarkIds: List<Long>, folderIds: List<Long>): Deletion =
         deletions.delete(bookmarkIds, folderIds)
 
-    override suspend fun takeBackSave(id: Long) =
-        deleteStands(deletions.delete(listOf(id), emptyList(), onlyTheseIds = true))
+    override suspend fun takeBackSave(id: Long, savedAt: Long) =
+        deleteStands(deletions.delete(listOf(id), emptyList(), savedAt))
 
     override fun undoDelete(deletion: Deletion, onFailed: () -> Unit) {
         scope.launch(Dispatchers.IO) {

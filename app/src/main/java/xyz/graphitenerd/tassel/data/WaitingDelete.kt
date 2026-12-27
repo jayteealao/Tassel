@@ -18,6 +18,8 @@ import androidx.room3.Query
  * @property rawUrl The link of a deleted bookmark whose link this phone knows from a download: all
  * its documents go, as the cloud can hold one link in two. Null for any other, and then only the
  * document [id] goes, as another phone can have saved the link and nobody here has seen that
+ * @property creationDate When the deleted bookmark was created. It says whether the document [id] still
+ * holds that one: an older bookmark of the same link, from another phone, can have taken its place
  * @property name The name of a deleted folder, as another folder can have its id in the cloud
  * @property deletedAt When it was deleted: a change made later wins over the delete
  * @property sentAt When it was sent, for one that has to be sent once more because an upload that was
@@ -30,6 +32,7 @@ data class WaitingDelete(
     val account: String?,
     val rawUrl: String?,
     val name: String?,
+    @ColumnInfo(name = "creation_date") val creationDate: Long?,
     @ColumnInfo(name = "deleted_at") val deletedAt: Long,
     @ColumnInfo(name = "sent_at") val sentAt: Long? = null
 ) {
@@ -56,10 +59,11 @@ interface WaitingDeleteDao {
      */
     @Query(
         """
-        INSERT OR REPLACE INTO waiting_delete (kind, id, account, rawUrl, name, deleted_at)
+        INSERT OR REPLACE INTO waiting_delete (kind, id, account, rawUrl, name, creation_date, deleted_at)
         SELECT '${WaitingDelete.BOOKMARK}', id, :account,
             CASE WHEN link_downloaded AND cloud_of = :account AND NOT :onlyTheseIds THEN rawUrl END,
             NULL,
+            creation_date,
             MAX(:now, COALESCE(changed_at, creation_date))
         FROM bookmark WHERE rawUrl IN (:links)
     """

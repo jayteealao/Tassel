@@ -12,6 +12,8 @@ import com.google.firebase.firestore.FirebaseFirestoreException.Code
 import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -25,6 +27,7 @@ import org.junit.runner.RunWith
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.model.FIRST_RANDOM_FOLDER_ID
 import xyz.graphitenerd.tassel.model.Unsent
 import xyz.graphitenerd.tassel.screens.SignOutUiState.Done
 import xyz.graphitenerd.tassel.screens.SignOutUiState.Question
@@ -117,13 +120,16 @@ class CloudLossTest {
         assertEquals("Theirs", cloud.bookmarks.getValue("$THEIRS")["title"])
     }
 
+    /** Where the share cards do their work, as it goes on when a card is closed. */
+    private val cardWork = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     private fun Phone.share(): ShareViewModel {
         val card = ShareViewModel(
             bookmarks,
             folders,
             { null },
             Dispatchers.IO,
-            CoroutineScope(Dispatchers.IO),
+            cardWork,
             SavedStateHandle()
         )
         card.start(LINK, null)
@@ -223,6 +229,77 @@ class CloudLossTest {
         phone.settle()
 
         assertTheirsIsLeft()
+    }
+
+    /**
+     * This phone, signed out, has the link as an old bookmark. The other one shares it, and this one
+     * signs in: its older bookmark takes the document of the share, and the other does not hear of it.
+     * The cloud holds 9 too, as a phone removes nothing when it finds the cloud empty.
+     */
+    private fun olderBookmarkInTheDocumentOf(sharer: Phone): Pair<Phone, ShareViewModel> {
+        putMark(9)
+        val phone = phone(signedIn = false)
+        phone.putFolder(FIRST_RANDOM_FOLDER_ID, "Work")
+        phone.put(mark(1, "Old", FIRST_RANDOM_FOLDER_ID).copy(rawUrl = LINK, isFavorite = true))
+        val card = sharer.share()
+        sharer.connect()
+        assertEquals(LoginPhase.Done, phone.signIn())
+        assertOldIsInTheCloud()
+        return phone to card
+    }
+
+    private fun assertOldIsInTheCloud() =
+        assertEquals("Old", cloud.bookmarks.values.single { it["rawUrl"] == LINK }["title"])
+
+    private fun Phone.assertHasOld() {
+        signInAgain()
+        val row = byLink(LINK)
+        assertEquals("Old" to true, row.title to row.isFavorite)
+        assertEquals("Work", allFolders().single { it.id == row.folderId }.name)
+        assertOldIsInTheCloud()
+    }
+
+    /** Taps Undo on the card, and waits until all that it does is done. */
+    private fun Phone.undoToTheEnd(card: ShareViewModel) {
+        card.undo()
+        awaitThat { cardWork.coroutineContext.job.children.none() }
+        settle()
+    }
+
+    @Test
+    fun a_delete_of_a_share_leaves_the_older_bookmark_that_took_its_document() {
+        val other = phone()
+        val (phone, _) = olderBookmarkInTheDocumentOf(other)
+
+        other.deleteForGood(other.byLink(LINK).id)
+        other.settle()
+
+        phone.assertHasOld()
+        other.assertHasOld()
+    }
+
+    @Test
+    fun undo_of_a_share_leaves_the_older_bookmark_that_took_its_document() {
+        val other = phone()
+        val (phone, card) = olderBookmarkInTheDocumentOf(other)
+
+        other.undoToTheEnd(card)
+
+        phone.assertHasOld()
+        other.assertHasOld()
+    }
+
+    @Test
+    fun undo_of_a_share_leaves_the_older_bookmark_that_a_download_put_in_its_place() {
+        val other = phone()
+        val (phone, card) = olderBookmarkInTheDocumentOf(other)
+        other.signInAgain()
+        assertEquals("Old", other.byLink(LINK).title)
+
+        other.undoToTheEnd(card)
+
+        assertEquals("Old", other.byLink(LINK).title)
+        phone.assertHasOld()
     }
 
     // An update from an earlier version
