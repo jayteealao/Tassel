@@ -1,25 +1,3 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
-
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
-
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
-
 # Keep `Companion` object fields of serializable classes.
 # This avoids serializer lookup through `getDeclaredClasses` as done for named companion objects.
 -if @kotlinx.serialization.Serializable class **
@@ -60,13 +38,7 @@
 #    static <1>$$serializer INSTANCE;
 #}
 
--dontwarn rx.**
-
--dontwarn okio.**
-
 -dontwarn com.squareup.okhttp.**
--keep class com.squareup.okhttp.** { *; }
--keep interface com.squareup.okhttp.** { *; }
 
 -keepattributes Signature,*Annotation*
 
@@ -94,7 +66,3 @@
 }
 -keep,allowobfuscation class xyz.graphitenerd.tassel.navigation.TasselRoute$**$$serializer { *; }
 -keep,allowobfuscation class xyz.graphitenerd.tassel.data.appstate.**$$serializer { *; }
-
-# Diagnostic output of the shrinker.
--printconfiguration build/outputs/r8/full-r8-config.txt
--printusage build/outputs/r8/usage.txt
