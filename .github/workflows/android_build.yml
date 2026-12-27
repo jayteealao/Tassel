@@ -36,25 +36,6 @@ jobs:
           # The cleanup starts Gradle once more and drops everything that this one run did not need.
           cache-cleanup: never
 
-      - name: Restore signingkey.jks
-        run: |
-          echo "${{ secrets.KEYSTORE_FILE }}" | base64 -d > ~/work/Tassel/Tassel/tasselsigningkey.jks
-          pwd ~/
-          ls ~/
-        
-
-      - name: Restore gradle.properties
-        run: |
-          mkdir -p ~/.gradle/
-          echo "KEYSTORE_FILE=./../tasselsigningkey.jks" >> ~/.gradle/gradle.properties
-          echo "KEYSTORE_PASSWORD=${{ secrets.KEYSTORE_PASSWORD }}" >> ~/.gradle/gradle.properties
-          echo "SIGNING_KEY_ALIAS=${{ secrets.SIGNING_KEY_ALIAS }}" >> ~/.gradle/gradle.properties
-          echo "SIGNING_KEY_PASSWORD=${{ secrets.SIGNING_KEY_PASSWORD }}" >> ~/.gradle/gradle.properties
-        shell: bash
-
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
-        
       # One Gradle call, so the project is configured once and the APK is packaged while the tests run.
       # --continue lets the other parts finish when one fails.
       # One run of the tests does both. `test` covers the unit tests of every module. Without
