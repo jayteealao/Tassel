@@ -62,14 +62,39 @@ jobs:
       - name: Check for retired libraries
         run: ./gradlew :app:checkDependencyGate --stacktrace
 
-      # The code base still has style findings from before these checks ran in CI, so they
-      # report without failing the build until the backlog is cleared.
-      - name: Style checks (ktlint, detekt)
-        continue-on-error: true
-        run: ./gradlew ktlintCheck detekt --continue
-
       - name: Upload apk
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+  # The code base still has style findings from before these checks ran in CI, so they
+  # report without failing the workflow until the backlog is cleared. They run beside the
+  # build, so that nobody waits for them.
+  style:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true # also when the setup of this job fails
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set Up JDK
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Gradle cache
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        env:
+          # The published checksum of the 9.6.1 wrapper, as in the build job.
+          ALLOWED_GRADLE_WRAPPER_CHECKSUMS: 497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7
+        with:
+          # The name of a cache entry holds the id of its job. This job saves none, so the action
+          # falls back to the newest entry of another job, which is that of an earlier build.
+          cache-read-only: true
+
+      - name: Style checks (ktlint, detekt)
+        continue-on-error: true # findings do not mark the job as failed
+        run: ./gradlew ktlintCheck detekt --continue
