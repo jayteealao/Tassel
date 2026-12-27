@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import xyz.graphitenerd.tassel.data.AppDatabase
+import xyz.graphitenerd.tassel.data.PhoneContent
 import xyz.graphitenerd.tassel.data.WaitingDelete
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
@@ -45,7 +46,7 @@ class CloudSync @Inject constructor(
     private val bookmarks = db.bookmarkDao()
     private val folders = db.folderDao()
     private val waitingDeletes = db.waitingDeleteDao()
-    private val unfinishedSession = db.unfinishedSessionDao()
+    private val content = db.phoneContentDao()
 
     private val oneAtATime = Mutex()
 
@@ -64,12 +65,21 @@ class CloudSync @Inject constructor(
     private var signingOut = false
 
     /**
-     * Ends a session whose sign-in or sign-out was cut off when the app was closed, then sends what
-     * waits at each of [connections].
+     * Ends a session whose sign-in or sign-out was cut off when the app was closed; otherwise notes
+     * whose bookmarks these are, as an update can find a session that an earlier version began. Then
+     * sends what waits at each of [connections].
      */
     fun start(connections: Flow<Unit>) {
         scope.launch {
-            oneAtATime.withLock { if (unfinishedSession.exists()) accounts.signOut() }
+            oneAtATime.withLock {
+                val found = content.find() ?: PhoneContent()
+                when {
+                    found.sessionUnfinished -> accounts.signOut()
+
+                    accounts.hasUser() && found.account != accounts.getUserId() ->
+                        content.put(PhoneContent(accounts.getUserId()))
+                }
+            }
             connections.collect { send() }
         }
     }
@@ -98,11 +108,12 @@ class CloudSync @Inject constructor(
         signIn: suspend () -> Unit
     ): Boolean = scope.async {
         val done = oneAtATime.withLock {
-            unfinishedSession.note()
+            content.put(PhoneContent(content.find()?.account, sessionUnfinished = true))
             signIn()
             try {
-                load(accounts.getUserId(), mayLose).also {
-                    if (it) unfinishedSession.clear() else accounts.signOut()
+                val account = accounts.getUserId()
+                load(account, mayLose).also {
+                    if (it) content.put(PhoneContent(account)) else accounts.signOut()
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -140,8 +151,13 @@ class CloudSync @Inject constructor(
     }.await()
 
     /** What only this phone has, with [deletes] for the deletes. */
-    private suspend fun unsent(deletes: Boolean = false) =
-        Unsent(bookmarks.getUnsentIds().toSet(), folders.getUnsentIds().toSet(), deletes)
+    private suspend fun unsent(deletes: Boolean = false) = Unsent(
+        bookmarks.getUnsentIds().toSet(),
+        folders.getUnsentIds().toSet(),
+        deletes,
+        bookmarks.getUnprovenIds().toSet(),
+        folders.getUnprovenIds().toSet()
+    )
 
     /**
      * Takes all bookmarks and folders but Home off the phone; the deletes that wait stay. When more
@@ -160,7 +176,7 @@ class CloudSync @Inject constructor(
                 if (unsent in mayGo) {
                     bookmarks.removeAll()
                     folders.removeAll()
-                    unfinishedSession.note()
+                    content.put(PhoneContent(account = null, sessionUnfinished = true))
                     // Also for a delete that was made meanwhile: its Undo would bring it back.
                     deletions.closeAll()
                     null
@@ -178,13 +194,16 @@ class CloudSync @Inject constructor(
 
     /** Brings in the cloud copy of [account]; false when [mayLose] said no. */
     private suspend fun load(account: String, mayLose: suspend (Unsent) -> Boolean): Boolean {
-        val ofOthers = bookmarks.hasOfOthers(account) || folders.hasOfOthers(account)
+        val owner = content.find()?.account
+        val ofOthers = owner != null && owner != account
         val left = if (ofOthers) unsent() else Unsent()
         if (left !in Unsent() && !mayLose(left)) return false
         // All of it before anything is stored, as what is missing decides what goes here.
         val cloudFolders = storage.loadFolders()
         val cloudBookmarks = storage.loadBookmarks()
         if (ofOthers && !emptyPhone(left, mayLose)) return false
+        // Before the first row: a download that breaks off in between leaves rows of this account.
+        content.put(PhoneContent(account, sessionUnfinished = true))
         store(account, cloudFolders, cloudBookmarks)
         return true
     }
@@ -314,7 +333,7 @@ class CloudSync @Inject constructor(
 
     /** Sends what waits, and what an earlier version marked as sent but the cloud may not have. */
     private suspend fun sendAll(account: String) {
-        if (bookmarks.hasUnprovenMarks()) {
+        if (bookmarks.getUnprovenIds().isNotEmpty()) {
             attempt("check of older bookmarks") {
                 store(account, storage.loadFolders(), storage.loadBookmarks())
             }

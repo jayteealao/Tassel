@@ -120,15 +120,23 @@ object SignOutCopy {
     const val WORKING = "Signing out…"
 
     fun title(state: SignOutUiState): String = when (state) {
-        is SignOutUiState.Question -> when (val count = state.unsent.bookmarks.size) {
-            0 -> "Not everything is in your account"
-            1 -> "1 bookmark would be lost"
-            else -> "$count bookmarks would be lost"
-        }
+        is SignOutUiState.Question -> title(state.unsent)
 
         SignOutUiState.Failed -> "Couldn’t sign out"
 
         else -> WORKING
+    }
+
+    /** Says "could" as soon as the cloud may have some of it. */
+    private fun title(unsent: Unsent): String {
+        val lost = if (unsent.unprovenBookmarks.isEmpty()) "would be lost" else "could be lost"
+        val onlyOldFolders = unsent.folders.isNotEmpty() && !unsent.deletes &&
+            unsent.unprovenFolders.containsAll(unsent.folders)
+        return when (val count = unsent.bookmarks.size) {
+            0 -> if (onlyOldFolders) "Folders could be lost" else "Not everything is in your account"
+            1 -> "1 bookmark $lost"
+            else -> "$count bookmarks $lost"
+        }
     }
 
     fun body(state: SignOutUiState): List<String> = when (state) {
@@ -139,13 +147,26 @@ object SignOutCopy {
 
     private fun question(state: SignOutUiState.Question): List<String> = buildList {
         val unsent = state.unsent
-        if (unsent.bookmarks.isNotEmpty()) {
-            val one = unsent.bookmarks.size == 1
-            val what = if (one) "It is new or changed" else "They are new or changed"
-            add("$what on this phone and didn’t reach the cloud.")
+        val old = unsent.unprovenBookmarks.size
+        val new = unsent.bookmarks.size - old
+        if (new > 0) {
+            val which = when {
+                old > 0 -> "$new"
+                new == 1 -> "It"
+                else -> "They"
+            }
+            val verb = if (new == 1) "is" else "are"
+            add("$which $verb new or changed on this phone and didn’t reach the cloud.")
         }
-        if (unsent.folders.isNotEmpty()) {
+        if (old > 0) {
+            val verb = if (old == 1) "is" else "are"
+            add("$old $verb from an older version of the app and may not be in the cloud.")
+        }
+        if (!unsent.unprovenFolders.containsAll(unsent.folders)) {
             add("New or moved folders didn’t reach the cloud and would be lost.")
+        }
+        if (unsent.unprovenFolders.isNotEmpty()) {
+            add("Older folders may not be in the cloud.")
         }
         if (unsent.deletes) {
             add("Some deletes didn’t reach the cloud. They are kept until you sign in again.")
@@ -179,6 +200,13 @@ private fun SignOutQuestionDarkPreview() = TasselTheme(darkTheme = true) {
 @Composable
 private fun OtherAccountLargeTextPreview() = TasselTheme(darkTheme = false) {
     SignOutCard(SignOutUiState.Question(Unsent(setOf(1, 2)), otherAccount = true), {}, {})
+}
+
+@Preview
+@Composable
+private fun OtherAccountAfterUpdatePreview() = TasselTheme(darkTheme = false) {
+    val unsent = Unsent(setOf(1, 2, 3), setOf(4), false, setOf(1, 2), setOf(4))
+    SignOutCard(SignOutUiState.Question(unsent, otherAccount = true), {}, {})
 }
 
 @Preview

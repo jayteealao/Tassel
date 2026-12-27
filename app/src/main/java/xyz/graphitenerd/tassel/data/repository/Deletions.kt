@@ -30,6 +30,7 @@ class Deletions @Inject constructor(
     private val bookmarks = db.bookmarkDao()
     private val folders = db.folderDao()
     private val waiting = db.waitingDeleteDao()
+    private val content = db.phoneContentDao()
 
     /** The deletes whose Undo is open, and whether no cloud copy was loaded since. */
     private val undoOpen = ConcurrentHashMap<Deletion, Boolean>()
@@ -51,7 +52,8 @@ class Deletions @Inject constructor(
         try {
             return db.withWriteTransaction {
                 val now = System.currentTimeMillis()
-                val account = accounts.getUserId().ifEmpty { null }
+                // Whose bookmarks they are, also when the session has ended since.
+                val account = content.find()?.account ?: accounts.getUserId().ifEmpty { null }
                 val marks = deleteBookmarks(bookmarkIds, account, now)
                 val gone = if (folderIds.isEmpty()) {
                     emptyList()
@@ -97,7 +99,7 @@ class Deletions @Inject constructor(
             WaitingDelete(
                 kind = WaitingDelete.FOLDER,
                 id = id,
-                account = folder.cloudOf ?: account,
+                account = account,
                 rawUrl = null,
                 name = folder.name,
                 deletedAt = now

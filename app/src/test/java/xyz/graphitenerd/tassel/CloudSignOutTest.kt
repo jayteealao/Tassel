@@ -122,7 +122,7 @@ class CloudSignOutTest {
         val phone = phoneWith(1)
         runBlocking { phone.bookmarks.addBookmark(mark(2).copy(synced = true)) }
         cloud.offline = true
-        assertEquals(Question(Unsent(setOf(2))), phone.signOut())
+        assertEquals(Question(Unsent(setOf(2), unprovenBookmarks = setOf(2))), phone.signOut())
         phone.answer(lose = false)
         cloud.offline = false
 

@@ -36,9 +36,9 @@ interface IBookmarkRepository {
 
     /**
      * Runs [signIn], then brings in the bookmarks and folders of that account. When the phone still
-     * holds those of another account, they go first; [mayLose] is asked before anything goes that the
-     * other account does not have. Returns false, and signs out again with everything in place, when
-     * the answer is no or when the cloud could not be loaded.
+     * holds those of another account, they go first; [mayLose] is asked before anything goes that is
+     * not known to be in the cloud of the other account. Returns false, and signs out again
+     * with everything in place, when the answer is no or when the cloud could not be loaded.
      */
     suspend fun loadFromCloud(
         mayLose: suspend (Unsent) -> Boolean,

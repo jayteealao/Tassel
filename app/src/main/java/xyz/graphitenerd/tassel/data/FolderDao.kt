@@ -8,6 +8,7 @@ import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.model.FIRST_RANDOM_FOLDER_ID
 import xyz.graphitenerd.tassel.model.FolderSummary
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.model.newFolderId
@@ -60,9 +61,12 @@ interface FolderDao {
     @Query("SELECT id FROM bookmark_folder WHERE synced = 0 AND id != $HOME_FOLDER_ID")
     suspend fun getUnsentIds(): List<Long>
 
-    /** Whether a folder is known to be in the cloud of another account than [account]. */
-    @Query("SELECT EXISTS(SELECT 1 FROM bookmark_folder WHERE cloud_of != :account)")
-    suspend fun hasOfOthers(account: String): Boolean
+    /** Those of [getUnsentIds] made by an earlier version, which sent folders but kept no mark of it. */
+    @Query(
+        "SELECT id FROM bookmark_folder WHERE synced = 0 AND cloud_of IS NULL " +
+            "AND id != $HOME_FOLDER_ID AND id < $FIRST_RANDOM_FOLDER_ID"
+    )
+    suspend fun getUnprovenIds(): List<Long>
 
     /** Leaves only Home. This is no delete, so nothing is noted for the cloud. */
     @Query("DELETE FROM bookmark_folder WHERE id != $HOME_FOLDER_ID")

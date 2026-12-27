@@ -163,6 +163,11 @@ class Phone(
     /** The connection is there again. */
     fun connect() {
         cloud.offline = false
+        started()
+    }
+
+    /** The app has started, and tried to send what waits; without a connection nothing arrives. */
+    fun started() {
         runBlocking { CompletableDeferred<Unit>().also { connections.send(it) }.await() }
         settle()
     }

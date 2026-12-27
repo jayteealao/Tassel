@@ -95,4 +95,32 @@ class SignOutDialogTest {
             SignOutCopy.body(rest)
         )
     }
+
+    @Test
+    fun what_only_an_older_version_marked_is_not_called_lost_for_certain() {
+        fun question(unsent: Unsent) = SignOutUiState.Question(unsent, otherAccount = true)
+        val old = question(Unsent(setOf(1, 2), unprovenBookmarks = setOf(1, 2)))
+        assertEquals("2 bookmarks could be lost", SignOutCopy.title(old))
+        assertEquals(
+            "2 are from an older version of the app and may not be in the cloud.",
+            SignOutCopy.body(old).first()
+        )
+
+        val mixed = question(
+            Unsent(setOf(1, 2, 3), setOf(4, 5), false, setOf(1), unprovenFolders = setOf(4))
+        )
+        assertEquals("3 bookmarks could be lost", SignOutCopy.title(mixed))
+        assertEquals(
+            listOf(
+                "2 are new or changed on this phone and didn’t reach the cloud.",
+                "1 is from an older version of the app and may not be in the cloud.",
+                "New or moved folders didn’t reach the cloud and would be lost.",
+                "Older folders may not be in the cloud."
+            ),
+            SignOutCopy.body(mixed).dropLast(1)
+        )
+
+        val folders = question(Unsent(folders = setOf(4), unprovenFolders = setOf(4)))
+        assertEquals("Folders could be lost", SignOutCopy.title(folders))
+    }
 }

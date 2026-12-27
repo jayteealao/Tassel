@@ -42,14 +42,14 @@ interface WaitingDeleteDao {
     suspend fun getWaiting(account: String): List<WaitingDelete>
 
     /**
-     * Notes the delete of the bookmarks stored under [links], made at [now] while [account] was
-     * signed in. It is later than their last change, also when the clock of the phone is behind.
+     * Notes the delete of the bookmarks of [account] stored under [links], made at [now]. It
+     * is later than their last change, also when the clock of the phone is behind.
      */
     @Query(
         """
         INSERT OR REPLACE INTO waiting_delete (kind, id, account, rawUrl, name, deleted_at)
-        SELECT '${WaitingDelete.BOOKMARK}', id, COALESCE(cloud_of, :account),
-            CASE WHEN COALESCE(cloud_of, :account) IS NULL THEN NULL ELSE rawUrl END, NULL,
+        SELECT '${WaitingDelete.BOOKMARK}', id, :account,
+            CASE WHEN :account IS NULL THEN NULL ELSE rawUrl END, NULL,
             MAX(:now, COALESCE(changed_at, creation_date))
         FROM bookmark WHERE rawUrl IN (:links)
     """

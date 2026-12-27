@@ -74,4 +74,25 @@ class SignOutScreenshotTest {
         SignOutUiState.Question(Unsent(setOf(1, 2), setOf(3)), otherAccount = true),
         fontScale = 2f
     )
+
+    /** After an update that nothing was sent since: the longest words, dark, at the largest text. */
+    @Test
+    fun otherAccountAfterUpdateWorstDark() = capture(
+        "sign_out_after_update_worst_dark",
+        SignOutUiState.Question(
+            Unsent(setOf(1, 2, 3), setOf(4), false, setOf(1, 2), setOf(4)),
+            otherAccount = true
+        ),
+        dark = true,
+        fontScale = 2f
+    )
+
+    @Test
+    fun otherAccountAfterUpdateLight() = capture(
+        "sign_out_after_update_light",
+        SignOutUiState.Question(
+            Unsent(setOf(1, 2), setOf(4), false, setOf(1, 2), setOf(4)),
+            otherAccount = true
+        )
+    )
 }
