@@ -23,8 +23,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0
 
       - name: Set up JDK
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
@@ -40,16 +38,6 @@ jobs:
           ALLOWED_GRADLE_WRAPPER_CHECKSUMS: 497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7
         with:
           cache-disabled: true # a release never contains outputs of an older build
-
-      - name: Fix gradlew perms & line endings
-        run: |
-          sed -i 's/\r$//' gradlew
-          chmod +x gradlew
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
-        with:
-          packages: platform-tools platforms;android-36 build-tools;36.0.0
 
       - name: Check for signing secrets
         id: has_signing
@@ -88,9 +76,6 @@ jobs:
           printf '%s' "$GOOGLE_SERVICES_JSON_B64" \
             | tr -d '\r\n\t ' \
             | base64 -d > app/google-services.json
-          if ! command -v jq >/dev/null 2>&1; then
-            sudo apt-get update -y && sudo apt-get install -y jq
-          fi
           jq type app/google-services.json
           echo "google-services.json decoded and valid."
 
@@ -101,9 +86,6 @@ jobs:
       - name: Find outputs
         id: find_outputs
         run: |
-          VERSION="${{ github.event.inputs.version_name }}"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-
           APK=$(find . -type f -path "*/build/outputs/apk/*elease/*.apk" ! -name "*-unsigned.apk" ! -name "*-unaligned.apk" | head -n1)
           AAB=$(find . -type f -path "*/build/outputs/bundle/*elease/*.aab" | head -n1)
           MAP=$(find . -type f -path "*/build/outputs/mapping/*elease/mapping.txt" | head -n1 || true)
