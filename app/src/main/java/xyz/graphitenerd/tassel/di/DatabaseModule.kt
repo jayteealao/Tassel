@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import dagger.Module
@@ -27,12 +28,19 @@ class DatabaseModule {
     fun provideAppDatabase(
         @ApplicationContext context: Context,
         dispatcher: CoroutineDispatcher
+    ): AppDatabase = appDatabase(context, dispatcher, BundledSQLiteDriver())
+
+    /** The database of the app; tests on a computer give a [driver] that runs there. */
+    internal fun appDatabase(
+        context: Context,
+        dispatcher: CoroutineDispatcher,
+        driver: SQLiteDriver
     ): AppDatabase = Room.databaseBuilder(
         context,
         AppDatabase::class.java,
         "AppDatabase"
     )
-        .setDriver(BundledSQLiteDriver())
+        .setDriver(driver)
         .setQueryCoroutineContext(dispatcher)
         .addCallback(
             object : RoomDatabase.Callback() {

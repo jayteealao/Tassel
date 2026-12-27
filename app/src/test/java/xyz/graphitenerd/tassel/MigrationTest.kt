@@ -9,6 +9,7 @@ import androidx.sqlite.execSQL
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -17,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import xyz.graphitenerd.tassel.data.AppDatabase
+import xyz.graphitenerd.tassel.di.DatabaseModule
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 
@@ -93,6 +95,34 @@ class MigrationTest {
         val back = rows.single { it.title == "Cloud" }
         assertTrue(back.id == 7L && back.synced && back.folderId == 3L)
         assertTrue(rows.single { it.id == 8L }.synced)
+    }
+
+    /**
+     * The app's own builder, with its file name and callback, opens and migrates an old file. Its
+     * bundled driver has no library for a computer, so the driver of the other tests runs here.
+     */
+    @Test
+    fun the_builder_of_the_app_opens_an_old_file_and_keeps_it() = runTest {
+        val appFile = context.getDatabasePath("AppDatabase")
+        context.deleteDatabase(appFile.name)
+        val old = helper.createDatabase(4)
+        FOLDERS.forEach { insert(old, it) }
+        BOOKMARKS.forEach { insert(old, 4, it) }
+        old.close()
+        file.copyTo(appFile)
+
+        val room = DatabaseModule().appDatabase(context, Dispatchers.IO, AndroidSQLiteDriver())
+        try {
+            assertEquals(FOLDERS, room.folderDao().getFolders())
+            val dao = room.bookmarkDao()
+            assertEquals(
+                BOOKMARKS.map { it.copy(openWaits = it.isRead || it.openCount > 0) }.toSet(),
+                dao.getBookmarksById(dao.getAllBookmarkIds()).toSet()
+            )
+        } finally {
+            room.close()
+            context.deleteDatabase(appFile.name)
+        }
     }
 
     private fun keepsEveryRow(version: Int) = runTest {
