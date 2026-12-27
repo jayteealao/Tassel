@@ -230,7 +230,7 @@ class CloudUnchangedTest {
 
         runBlocking {
             phone.bookmarks.moveBookmarks(listOf(1), work)
-            phone.bookmarks.updateBookmarkFolder(1, work)
+            phone.bookmarks.updateBookmarkFolder(1, LINK, work)
             phone.folders.moveFolders(listOf(inner), work)
         }
         phone.bookmarks.updateFavoriteStatus(LINK, false)

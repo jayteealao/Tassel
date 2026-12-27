@@ -74,11 +74,11 @@ class ShareViewModel @Inject constructor(
     /** The folder the bookmark is in now. */
     private var folderId: Long = HOME_FOLDER_ID
 
-    /** The bookmark as it was stored before this share, when the link was already saved. */
-    private var stored: Bookmark? = null
+    /** When the new bookmark of this card was made; null when the link was already saved. */
+    private var ownSince: Long? = null
 
-    /** That bookmark as this card changed it last; null while it changed nothing. */
-    private var changed: Bookmark? = null
+    /** What this card changed of the bookmark that is there now; null before it touched one. */
+    private var change: BookmarkChange? = null
 
     /**
      * Reads what was shared and saves its link. A second call on the same model (the activity
@@ -132,15 +132,28 @@ class ShareViewModel @Inject constructor(
             }
         ) {
             writes.withLock {
-                bookmarks.updateBookmarkFolder(id, target.id)
-                changed = bookmarks.getBookmarkById(id)
+                val step = bookmarks.updateBookmarkFolder(id, _state.value.link, target.id)
+                note(checkNotNull(step) { "The bookmark is gone" })
             }
         }
     }
 
     /**
+     * Adds [step] to what Undo takes back. When something else changed the bookmark since the last
+     * step, or a sign-in put another one in its place, that stays, and only [step] is taken back.
+     */
+    private fun note(step: BookmarkChange) {
+        val first = change?.takeIf {
+            it.after.id == step.before.id && it.after.changedAt == step.before.changedAt &&
+                it.after.content() == step.before.content()
+        }?.before
+        change = BookmarkChange(first ?: step.before, step.after)
+    }
+
+    /**
      * Takes the save back and closes the sheet: a new bookmark is deleted, and a link that was
-     * already saved keeps its bookmark as it was before.
+     * already saved keeps its bookmark as it was before. So does one that a sign-in put in the place
+     * of the new bookmark.
      */
     fun undo() {
         val id = savedId ?: return
@@ -148,18 +161,11 @@ class ShareViewModel @Inject constructor(
         previewJob?.cancel()
         handle[KEY_UNDONE] = true
         val wasNew = handle.get<Boolean>(KEY_NEW) ?: true
-        val previousFolder = handle.get<Long>(KEY_PREV_FOLDER)
         launchGuarded {
             writes.withLock {
-                val before = stored
-                val after = changed
-                when {
-                    wasNew -> bookmarks.takeBackSave(id)
-                    before != null ->
-                        if (after != null) bookmarks.undoChanges(listOf(BookmarkChange(before, after)))
-
-                    previousFolder != null -> bookmarks.updateBookmarkFolder(id, previousFolder)
-                }
+                if (wasNew) bookmarks.takeBackSave(id)
+                change?.takeIf { it.before.creationDate != ownSince && it.before != it.after }
+                    ?.let { bookmarks.undoChanges(listOf(it)) }
             }
         }
         close()
@@ -193,7 +199,8 @@ class ShareViewModel @Inject constructor(
                 val existing = bookmarks.saveIfFree(new, isNew = true)
                 (existing ?: new) to existing
             }
-            stored = existing
+            if (existing == null) ownSince = row.creationDate
+            change = existing?.let { BookmarkChange(it, it) }
             savedId = row.id
             folderId = row.folderId ?: HOME_FOLDER_ID
             handle[KEY_ID] = row.id
@@ -223,7 +230,7 @@ class ShareViewModel @Inject constructor(
                 setPreview(PreviewPhase.Unavailable)
                 return@launchGuarded
             }
-            val updated = writes.withLock {
+            val filled = writes.withLock {
                 bookmarks.fillIn(id) { current ->
                     current.copy(
                         url = preview.url ?: current.url,
@@ -234,8 +241,13 @@ class ShareViewModel @Inject constructor(
                         name = preview.name ?: current.name,
                         mediaType = preview.mediaType ?: current.mediaType
                     )
-                }.also { changed = it }
+                }?.also { note(it) }
             }
+            if (filled == null) {
+                setPreview(PreviewPhase.Unavailable)
+                return@launchGuarded
+            }
+            val updated = filled.after
             val title = updated.title?.takeIf { it.isNotBlank() }
             _state.update {
                 it.copy(
@@ -258,6 +270,10 @@ class ShareViewModel @Inject constructor(
         launchGuarded(onFailure = { _state.update { it.copy(closed = true) } }) {
             val row = bookmarks.getBookmarkById(id)
             folderId = row.folderId ?: HOME_FOLDER_ID
+            // Of the bookmark before the share, only its folder is known now.
+            handle.get<Long>(KEY_PREV_FOLDER)?.let {
+                change = BookmarkChange(row.copy(folderId = it), row)
+            }
             val title = row.title?.takeIf { it.isNotBlank() }
             _state.value = ShareUiState(
                 phase = SharePhase.Saved,

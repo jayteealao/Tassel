@@ -49,8 +49,11 @@ interface IBookmarkRepository {
      */
     suspend fun saveAgain(rawUrl: String): Bookmark?
 
-    /** Fills in the page preview of bookmark [id]; that is no change, so it beats no change. */
-    suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark
+    /**
+     * Fills in the page preview of bookmark [id]; that is no change, so it beats no change. Returns
+     * the bookmark before and after it, or null when the bookmark is gone.
+     */
+    suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): BookmarkChange?
 
     /**
      * Takes [changes] back, also in the cloud if one got there, but nothing that was changed later;
@@ -112,11 +115,17 @@ interface IBookmarkRepository {
     fun deleteStands(deletion: Deletion)
 
     /**
-     * Moves one bookmark to [folderId] on this phone and marks it unsynced. It sends nothing to the
-     * cloud itself: the caller sends the final bookmark when it is done, so a move that is then
-     * undone never reaches the cloud.
+     * Moves one bookmark to [folderId] on this phone and marks it unsynced. When a sign-in put
+     * another bookmark of its [link] in its place, that one moves. It sends nothing to the cloud
+     * itself: the caller sends the final bookmark when it is done, so a move that is then undone
+     * never reaches the cloud. Returns the bookmark before and after the move, or null when there is
+     * none.
      */
-    suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long)
+    suspend fun updateBookmarkFolder(
+        bookmarkId: Long,
+        link: String,
+        folderId: Long
+    ): BookmarkChange?
 
     /**
      * Moves the bookmarks [ids] into [folderId] in one statement and returns how many moved. One that

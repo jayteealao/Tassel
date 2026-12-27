@@ -24,6 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.shadows.ShadowLog
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.BookmarkChange
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.screens.share.LinkPreview
 import xyz.graphitenerd.tassel.screens.share.LinkPreviewer
@@ -160,8 +161,8 @@ class ShareViewModelTest {
             override suspend fun getBookmarkById(id: Long): Bookmark =
                 throw IllegalStateException("the bookmark went away")
 
-            override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark =
-                fill(getBookmarkById(id))
+            override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark) =
+                Bookmark(rawUrl = "").let { BookmarkChange(it, fill(getBookmarkById(id))) }
         }
         val vm = build(gone, base, { ardia })
         vm.start("https://ardia.dev/", null)
@@ -328,6 +329,29 @@ class ShareViewModelTest {
         runAll()
         assertTrue(afterUndo.state.value.closed)
         assertNull(rows(repo).firstOrNull { it.rawUrl == "https://undo.example/" })
+    }
+
+    @Test
+    fun undo_after_a_restored_process_puts_a_known_link_back_in_its_folder() {
+        val repo = repo(Bookmark(id = 77, rawUrl = "https://kept.example/", title = "Kept", folderId = 1))
+        val handle = SavedStateHandle()
+        val first = build(repo, repo, { null }, handle)
+        first.start("https://kept.example/", null)
+        runAll()
+        first.changeFolder()
+        runAll()
+        first.folderSheet.pick(20)
+        first.confirmFolder()
+        runAll()
+        assertEquals(20L, repo.folderOf(77))
+
+        val restored = build(repo, repo, { null }, afterDeath(handle))
+        restored.start("https://kept.example/", null)
+        runAll()
+        restored.undo()
+        runAll()
+
+        assertEquals(1L, repo.folderOf(77))
     }
 
     @Test

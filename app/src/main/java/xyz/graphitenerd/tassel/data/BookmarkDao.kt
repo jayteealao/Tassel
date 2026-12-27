@@ -112,18 +112,33 @@ interface BookmarkDao {
     }
 
     /**
-     * Fills in what the page of bookmark [id] says, and returns the bookmark. Nobody changed anything,
-     * so it is no newer than it was, but it has to be sent. One with an unproven mark keeps that, or
-     * its content would replace a cloud copy that can be newer: only a cloud without it takes it.
+     * Fills in what the page of bookmark [id] says, and returns the row before and after; null when
+     * the bookmark is gone, as it stays gone. Nobody changed anything, so it is no newer than it was,
+     * but it has to be sent. One with an unproven mark keeps that, or its content would replace a
+     * cloud copy that can be newer: only a cloud without it takes it.
      */
     @Transaction
-    suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark {
-        val row = getBookmarkById(id)
+    suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): BookmarkChange? {
+        val row = getBookmarksById(listOf(id)).firstOrNull() ?: return null
         val filled = fill(row)
-        if (filled.content() == row.content()) return row
+        if (filled.content() == row.content()) return BookmarkChange(row, row)
         val unproven = row.hasUnprovenMark()
-        return filled.copy(synced = unproven, openWaits = row.openWaits || unproven)
-            .also { addBookmark(it) }
+        val stored = filled.copy(synced = unproven, openWaits = row.openWaits || unproven)
+        addBookmark(stored)
+        return BookmarkChange(row, stored)
+    }
+
+    /**
+     * Moves bookmark [id] to [folderId], or the one of [link] when a download put that in its place.
+     * Returns the row before and after; null when neither is here.
+     */
+    @Transaction
+    suspend fun moveSaved(id: Long, link: String, folderId: Long, now: Long): BookmarkChange? {
+        val row = getBookmarksById(listOf(id)).firstOrNull()
+            ?: getBookmarkByUrl(link)
+            ?: return null
+        moveBookmarks(listOf(row.id), folderId, now)
+        return BookmarkChange(row, getBookmarkById(row.id))
     }
 
     /** Takes [changes] back; see [BookmarkChange.undone]. With [compare], each is sent, to be compared. */

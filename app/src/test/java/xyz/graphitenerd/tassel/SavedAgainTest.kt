@@ -12,7 +12,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -68,12 +70,15 @@ class SavedAgainTest {
         (if (driver == null) Phone(cloud, signedIn, file) else Phone(cloud, signedIn, file, driver))
             .also { phones += it }
 
+    /** Where the share cards do their work, as it goes on when a card is closed. */
+    private val cardWork = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     private fun Phone.card() = ShareViewModel(
         bookmarks,
         folders,
         { LinkPreview(it, "From the page", "Page text", null, null, "Site", null) },
         Dispatchers.IO,
-        CoroutineScope(Dispatchers.IO),
+        cardWork,
         SavedStateHandle()
     )
 
@@ -166,6 +171,47 @@ class SavedAgainTest {
 
         phone.assertTheirs(phone.folderNamed("Picked").id)
         assertEquals(setOf("$THEIRS"), cloud.bookmarks.keys)
+    }
+
+    /** A card that is still open when a sign-in puts Theirs in the place of its save. */
+    private fun Phone.shareThenSignIn(): ShareViewModel = share().also {
+        signInAgain()
+        assertEquals("Theirs", byLink(LINK).title)
+    }
+
+    @Test
+    fun a_folder_picked_after_the_first_bookmark_took_the_place_of_the_save_moves_that_one() {
+        for (sentFirst in listOf(false, true)) {
+            fill()
+            val phone = phone(signedIn = sentFirst)
+            phone.folder("Picked $sentFirst")
+            val card = phone.shareThenSignIn()
+
+            phone.pick(card, "Picked $sentFirst")
+            card.close()
+            phone.settle()
+
+            assertEquals("Picked $sentFirst", card.state.value.folderLabel)
+            phone.assertTheirs(phone.folderNamed("Picked $sentFirst").id)
+        }
+    }
+
+    @Test
+    fun undo_on_that_card_leaves_the_first_bookmark_in_its_own_folder() {
+        for (picks in listOf(false, true)) {
+            fill()
+            val phone = phone()
+            phone.folder("Picked $picks")
+            val card = phone.shareThenSignIn()
+            if (picks) phone.pick(card, "Picked $picks")
+
+            card.undo()
+            phone.awaitThat { cardWork.coroutineContext.job.children.none() }
+            phone.settle()
+
+            phone.assertTheirs()
+            assertEquals(setOf("$THEIRS"), cloud.bookmarks.keys)
+        }
     }
 
     @Test

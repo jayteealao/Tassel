@@ -31,7 +31,7 @@ class ShareFolderMoveSyncTest {
         phone.settle()
         runBlocking {
             phone.bookmarks.addBookmark(stored.copy(synced = true))
-            phone.bookmarks.updateBookmarkFolder(7, work)
+            phone.bookmarks.updateBookmarkFolder(7, stored.rawUrl, work)
         }
         phone.settle()
 
@@ -51,14 +51,14 @@ class ShareFolderMoveSyncTest {
         phone.save(stored)
         phone.settle()
         val before = phone.bookmark(7)
-        runBlocking { phone.bookmarks.updateBookmarkFolder(7, work) }
+        runBlocking { phone.bookmarks.updateBookmarkFolder(7, stored.rawUrl, work) }
 
         // Nothing was sent: the bookmark is as it was.
         takeBack(before)
         assertEquals(before, phone.bookmark(7))
 
         // The connection came back while the card was open, so the move was sent.
-        runBlocking { phone.bookmarks.updateBookmarkFolder(7, work) }
+        runBlocking { phone.bookmarks.updateBookmarkFolder(7, stored.rawUrl, work) }
         phone.connect()
         assertEquals(work, cloud.bookmarks.getValue("7")["folderId"])
         takeBack(before)

@@ -119,8 +119,10 @@ class FakeRepository(
 
     override suspend fun saveAgain(rawUrl: String): Bookmark? = getBookmarkByUrl(rawUrl)
 
-    override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark =
-        fill(getBookmarkById(id)).copy(synced = false).also { addBookmark(it) }
+    override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): BookmarkChange? {
+        val row = storedBookmarks.firstOrNull { it.id == id } ?: return null
+        return BookmarkChange(row, fill(row).copy(synced = false)).also { addBookmark(it.after) }
+    }
 
     override suspend fun undoChanges(changes: List<BookmarkChange>) {
         val folderIds = storedFolders.map { it.id }.toSet()
@@ -212,10 +214,15 @@ class FakeRepository(
         stands += deletion
     }
 
-    override suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long) {
-        bookmarkState.update { list ->
-            list.map { if (it.id == bookmarkId) it.copy(folderId = folderId) else it }
-        }
+    override suspend fun updateBookmarkFolder(
+        bookmarkId: Long,
+        link: String,
+        folderId: Long
+    ): BookmarkChange? {
+        val row = storedBookmarks.firstOrNull { it.id == bookmarkId }
+            ?: getBookmarkByUrl(link)
+            ?: return null
+        return BookmarkChange(row, row.copy(folderId = folderId)).also { addBookmark(it.after) }
     }
 
     override fun getSmartCollectionBookmarks(

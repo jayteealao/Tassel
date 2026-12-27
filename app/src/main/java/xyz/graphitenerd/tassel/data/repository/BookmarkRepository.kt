@@ -83,7 +83,7 @@ class BookmarkRepository @Inject constructor(
     override suspend fun saveAgain(rawUrl: String): Bookmark? =
         bookmarkDao.saveAgain(rawUrl, System.currentTimeMillis())
 
-    override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark =
+    override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): BookmarkChange? =
         bookmarkDao.fillIn(id, fill)
 
     override suspend fun undoChanges(changes: List<BookmarkChange>) {
@@ -179,11 +179,14 @@ class BookmarkRepository @Inject constructor(
         }
     }
 
-    override suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long) {
-        // Nothing is sent here: the share card sends the final bookmark when it closes, and not when
-        // the save was undone.
-        bookmarkDao.moveBookmarks(listOf(bookmarkId), folderId, System.currentTimeMillis())
-    }
+    // Nothing is sent here: the share card sends the final bookmark when it closes, and not when
+    // the save was undone.
+    override suspend fun updateBookmarkFolder(
+        bookmarkId: Long,
+        link: String,
+        folderId: Long
+    ): BookmarkChange? =
+        bookmarkDao.moveSaved(bookmarkId, link, folderId, System.currentTimeMillis())
 
     override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int {
         val moved = bookmarkDao.moveBookmarks(ids, folderId, System.currentTimeMillis())
