@@ -16,6 +16,7 @@ on:
 jobs:
   build-release:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     permissions:
       contents: write
 

@@ -21,6 +21,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       contents: read
       pull-requests: write  # needed to comment on PR
@@ -94,6 +95,8 @@ jobs:
       - name: Build debug APK
         id: build
         continue-on-error: true
+        # Shorter than the limit of the job: a hang then counts as a failed build, and the comment says so.
+        timeout-minutes: 20
         run: |
           set -o pipefail
           ./gradlew --no-daemon clean assembleDebug 2>&1 | tee build-log.txt
