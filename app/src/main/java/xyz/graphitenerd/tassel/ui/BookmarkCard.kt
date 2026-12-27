@@ -180,23 +180,22 @@ internal fun bookmarkRowTitle(bookmark: Bookmark): RowTitle {
 }
 
 /** The host as [bookmarkHost] gives it, then the path without a trailing slash; no query. */
-internal fun bookmarkHostAndPath(bookmark: Bookmark): String {
-    val host = bookmarkHost(bookmark)
-    val raw = (bookmark.url?.takeIf { it.isNotBlank() } ?: bookmark.rawUrl).trim()
-    val withScheme = if ("://" in raw) raw else "https://$raw"
-    val path = runCatching { URI(withScheme).rawPath }.getOrNull().orEmpty().trimEnd('/')
-    return host + path
-}
+internal fun bookmarkHostAndPath(bookmark: Bookmark): String =
+    bookmarkHost(bookmark) + linkUri(bookmark)?.rawPath.orEmpty().trimEnd('/')
 
 /**
  * The host of the bookmark's link without a leading `www.`, for example `example.com`. A link
  * with no scheme is read as https; text that is no link at all comes back as it is.
  */
-internal fun bookmarkHost(bookmark: Bookmark): String {
-    val raw = (bookmark.url?.takeIf { it.isNotBlank() } ?: bookmark.rawUrl).trim()
-    val withScheme = if ("://" in raw) raw else "https://$raw"
-    val host = runCatching { URI(withScheme).host }.getOrNull()
-    return host?.removePrefix("www.")?.takeIf { it.isNotBlank() } ?: raw
+internal fun bookmarkHost(bookmark: Bookmark): String =
+    linkUri(bookmark)?.host?.removePrefix("www.")?.takeIf { it.isNotBlank() } ?: linkText(bookmark)
+
+private fun linkText(bookmark: Bookmark): String =
+    (bookmark.url?.takeIf { it.isNotBlank() } ?: bookmark.rawUrl).trim()
+
+private fun linkUri(bookmark: Bookmark): URI? {
+    val link = linkText(bookmark)
+    return runCatching { URI(if ("://" in link) link else "https://$link") }.getOrNull()
 }
 
 private fun siteLetter(host: String): String =
@@ -225,8 +224,8 @@ internal fun BookmarkThumbnail(
     )
 }
 
-/** The minimum height of a row; it grows with the text at large font sizes. */
-private val ROW_MIN_HEIGHT = 72.dp
+/** The minimum height of a row and of its skeleton; a row grows with the text at large font sizes. */
+internal val ROW_MIN_HEIGHT = 72.dp
 
 @Preview(showBackground = true)
 @Composable

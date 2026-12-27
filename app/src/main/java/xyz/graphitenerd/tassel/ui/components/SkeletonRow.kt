@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.dp
+import xyz.graphitenerd.tassel.ui.ROW_MIN_HEIGHT
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
@@ -65,7 +65,5 @@ fun SkeletonRow(modifier: Modifier = Modifier) {
     }
 }
 
-/** The minimum height of a bookmark row, which the skeleton keeps so nothing jumps on load. */
-private val ROW_MIN_HEIGHT = 72.dp
 private const val LONG_BAR = 0.8f
 private const val SHORT_BAR = 0.4f
