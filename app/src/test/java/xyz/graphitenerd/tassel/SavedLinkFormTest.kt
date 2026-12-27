@@ -20,6 +20,7 @@ import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.AddBookmarkScreen
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 /** Add and Edit with a link that a saved bookmark has: the form says so, and that bookmark stays. */
@@ -94,6 +95,40 @@ class SavedLinkFormTest {
         assertEquals(saved.copy(folderId = 3), stored(21).copy(synced = true))
         // The folder that the form had is still the one for a new bookmark.
         assertEquals(4L, vm.form.value.folderId)
+    }
+
+    /** Picks another folder for the saved bookmark from the message. */
+    private fun moveTheSavedBookmark(vm: NewBookmarkViewModel) {
+        compose.onNodeWithText("Change folder").performClick()
+        compose.waitForIdle()
+        vm.folderSheet.pick(3)
+        vm.confirmChoose()
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun a_move_of_the_saved_bookmark_that_fails_says_so_and_can_be_tried_again() {
+        val vm = addTheSavedLink()
+        repo.failMoves = true
+        moveTheSavedBookmark(vm)
+
+        compose.awaitText(FolderSheetCopy.moveFailedTitle(FolderSheetCopy.items(1, 0)))
+        compose.onNodeWithText(FolderSheetCopy.MOVE_FAILED_BODY).assertExists()
+        assertEquals(saved, stored(21))
+
+        repo.failMoves = false
+        moveTheSavedBookmark(vm)
+        compose.awaitText("Already saved in Articles")
+        assertEquals(3L, stored(21).folderId)
+    }
+
+    @Test
+    fun a_move_of_a_saved_bookmark_that_is_gone_says_so() {
+        val vm = addTheSavedLink()
+        runBlocking { repo.delete(listOf(21)) }
+        moveTheSavedBookmark(vm)
+
+        compose.awaitText("This bookmark is no longer saved. Go back to your bookmarks.")
     }
 
     @Test

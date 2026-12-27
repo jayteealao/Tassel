@@ -17,6 +17,13 @@ sealed interface SaveError {
     /** The bookmark to edit no longer exists. */
     data object Gone : SaveError
 
-    /** The bookmark [saved], in the folder [folderLabel], has the link already; it was not changed. */
-    data class LinkTaken(val saved: Bookmark, val folderLabel: String) : SaveError
+    /**
+     * The bookmark [saved], in the folder [folderLabel], has the link already; it was not changed.
+     * With [moveFailed], a move of it to another folder has just failed.
+     */
+    data class LinkTaken(
+        val saved: Bookmark,
+        val folderLabel: String,
+        val moveFailed: Boolean = false
+    ) : SaveError
 }

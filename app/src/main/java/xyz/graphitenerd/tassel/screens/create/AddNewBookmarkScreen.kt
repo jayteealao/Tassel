@@ -38,6 +38,7 @@ import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.FormTopBar
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
@@ -244,8 +245,17 @@ private fun NotSavedNotice(
     val modifier = Modifier.padding(top = DesignTokens.Space.space4)
     if (error is SaveError.LinkTaken && !isEdit) {
         Notice(
-            title = "Already saved in ${error.folderLabel}",
-            body = "Nothing new was saved.",
+            title = if (error.moveFailed) {
+                FolderSheetCopy.moveFailedTitle(FolderSheetCopy.items(1, 0))
+            } else {
+                "Already saved in ${error.folderLabel}"
+            },
+            body = if (error.moveFailed) {
+                FolderSheetCopy.MOVE_FAILED_BODY
+            } else {
+                "Nothing new was saved."
+            },
+            tone = if (error.moveFailed) NoticeTone.Error else NoticeTone.Info,
             actionLabel = ShareCopy.CHANGE_FOLDER,
             onAction = onMoveSaved,
             modifier = modifier
@@ -275,6 +285,11 @@ private fun NotSavedPreview(error: SaveError, isEdit: Boolean, dark: Boolean = f
     TasselTheme(darkTheme = dark) {
         Box(Modifier.background(tasselColors().ground)) { NotSavedNotice(error, isEdit, {}, {}) }
     }
+
+@Preview
+@Composable
+private fun MoveFailedPreview() =
+    NotSavedPreview(takenForPreview.copy(moveFailed = true), isEdit = false)
 
 private val takenForPreview =
     SaveError.LinkTaken(Bookmark(rawUrl = "https://ardia.dev/"), "Reading for the long winter")

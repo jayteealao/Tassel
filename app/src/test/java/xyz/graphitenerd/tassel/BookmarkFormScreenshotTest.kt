@@ -127,6 +127,15 @@ class BookmarkFormScreenshotTest {
     }
 
     @Test
+    fun addBookmarkMoveFailedLight() {
+        captureRoboImage("src/test/screenshots/add_bookmark_move_failed_light.png") {
+            TasselTheme(darkTheme = false) {
+                Form(filled, PreviewUi.Row(ardia), saveError = taken.copy(moveFailed = true))
+            }
+        }
+    }
+
+    @Test
     fun editBookmarkTakenLight() {
         captureRoboImage("src/test/screenshots/edit_bookmark_taken_light.png") {
             TasselTheme(darkTheme = false) {

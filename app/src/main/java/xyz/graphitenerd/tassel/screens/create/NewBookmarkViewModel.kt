@@ -412,20 +412,23 @@ class NewBookmarkViewModel @AssistedInject constructor(
         }
     }
 
-    /** Moves the bookmark of [taken] to [target]; when that fails, the message keeps its old folder. */
+    /** Moves the bookmark of [taken] to [target]; when that fails, the message says so. */
     private fun moveSaved(taken: SaveError.LinkTaken, target: FolderCrumb) {
         viewModelScope.launch(coroutineDispatcher) {
-            try {
-                if (bookmarkRepository.moveBookmarks(listOf(taken.saved.id), target.id) == 0) return@launch
-                _uiState.value = _uiState.value.copy(
-                    saveError = SaveError.LinkTaken(taken.saved.copy(folderId = target.id), target.label)
-                )
+            val outcome = try {
+                if (bookmarkRepository.moveBookmarks(listOf(taken.saved.id), target.id) == 0) {
+                    SaveError.Gone
+                } else {
+                    SaveError.LinkTaken(taken.saved.copy(folderId = target.id), target.label)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 // The kind alone: the message can hold a link.
                 Log.w("Tassel", "A move of a saved link failed: ${e.javaClass.simpleName}")
+                taken.copy(moveFailed = true)
             }
+            _uiState.value = _uiState.value.copy(saveError = outcome)
         }
     }
 }
