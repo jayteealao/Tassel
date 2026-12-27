@@ -41,7 +41,4 @@ data class Bookmark(
     var openCount: Int = 0,
     @ColumnInfo(name = "last_opened")
     var lastOpened: Long? = null
-) : BookmarkMarker
-
-object EmptyBookmark : BookmarkMarker
-sealed interface BookmarkMarker
+)

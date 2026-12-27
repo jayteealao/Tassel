@@ -254,6 +254,19 @@ class NewBookmarkViewModelTest {
         assertEquals("Work", formFolder()?.folderLabel)
     }
 
+    @Test
+    fun editing_a_bookmark_of_a_missing_folder_reads_home() = runTest {
+        val stray = Bookmark(id = 7, rawUrl = "https://stray.example", folderId = 999)
+        val fake = FakeRepository(listOf(stray))
+        viewModel = NewBookmarkViewModel(fake, fake, mainDispatcherRule.testDispatcher)
+
+        viewModel!!.loadBookmark(stray.id)
+        formWhen { it.isEdit }
+
+        assertEquals(1L, formFolder()?.folderId)
+        assertEquals("Home", formFolder()?.folderLabel)
+    }
+
     /** A form opened on the Edit route of [id], as the navigation opens it. */
     private fun editForm(id: Long): NewBookmarkViewModel = NewBookmarkViewModel(
         repository,

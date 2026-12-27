@@ -32,8 +32,6 @@ import me.saket.unfurl.Unfurler
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
-import xyz.graphitenerd.tassel.model.BookmarkMarker
-import xyz.graphitenerd.tassel.model.EmptyBookmark
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
@@ -62,11 +60,10 @@ class NewBookmarkViewModel @AssistedInject constructor(
         fun create(formRoute: TasselRoute?): NewBookmarkViewModel
     }
 
-    private var _bookmarkStateFlow: MutableStateFlow<BookmarkMarker> =
-        MutableStateFlow(EmptyBookmark)
+    private val _bookmarkStateFlow = MutableStateFlow<Bookmark?>(null)
     val bookmarkStateFlow = _bookmarkStateFlow.asStateFlow()
 
-    private val _uiState = MutableStateFlow(AddBookmarkUiState.Initial)
+    private val _uiState = MutableStateFlow(AddBookmarkUiState())
     val uiState = _uiState.asStateFlow()
 
     private val unfurler = Unfurler(
@@ -260,7 +257,7 @@ class NewBookmarkViewModel @AssistedInject constructor(
             try {
                 if (formState.isEdit) {
                     // After a process death the stored bookmark is read again.
-                    val stored = bookmarkStateFlow.value as? Bookmark
+                    val stored = bookmarkStateFlow.value
                         ?: bookmarkRepository.getBookmarkById(formState.editId)
                     val linkChanged = formState.address.trim() != stored.rawUrl
                     val moved = linkChanged && url != stored.rawUrl
@@ -281,7 +278,7 @@ class NewBookmarkViewModel @AssistedInject constructor(
                     )
                     if (moved) bookmarkRepository.deleteBookmark(listOf(stored))
                 } else {
-                    val preview = _bookmarkStateFlow.value as? Bookmark
+                    val preview = _bookmarkStateFlow.value
                     val bookmark = if (preview != null && preview.rawUrl == url) {
                         preview.copy(
                             title = currentTitle ?: preview.title,
@@ -336,22 +333,15 @@ class NewBookmarkViewModel @AssistedInject constructor(
                 _uiState.value = _uiState.value.copy(saveError = BOOKMARK_GONE)
                 return@launch
             }
-            // A folder that no longer exists means Home.
-            val folder = try {
-                folderRepository.getFolderById(loaded.folderId ?: HOME_FOLDER_ID)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                folderRepository.getFolderById(HOME_FOLDER_ID)
-            }
+            val folder = folderOrHome(loaded.folderId ?: HOME_FOLDER_ID)
             _bookmarkStateFlow.value = loaded
             onEvent(
                 FormEvent.Loaded(
                     editId = id,
                     address = loaded.rawUrl,
                     title = loaded.title.orEmpty(),
-                    folderId = folder.id,
-                    folderLabel = FolderSheetCopy.displayName(folder.id, folder.name)
+                    folderId = folder.folderId,
+                    folderLabel = folder.label
                 )
             )
         }
@@ -360,26 +350,18 @@ class NewBookmarkViewModel @AssistedInject constructor(
     /** Starts a new bookmark saved in [folderId]; a folder that no longer exists means Home. */
     fun startNew(folderId: Long) {
         viewModelScope.launch {
-            val folder = withContext(coroutineDispatcher) {
-                try {
-                    folderRepository.getFolderById(folderId)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    null
-                }
-            }
-            if (folder == null) {
-                onEvent(FormEvent.FolderChosen(HOME_FOLDER_ID, FolderSheetCopy.HOME))
-            } else {
-                onEvent(
-                    FormEvent.FolderChosen(
-                        folder.id,
-                        FolderSheetCopy.displayName(folder.id, folder.name)
-                    )
-                )
-            }
+            onEvent(withContext(coroutineDispatcher) { folderOrHome(folderId) })
         }
+    }
+
+    /** The folder [id] with the name to show; a folder that no longer exists means Home. */
+    private suspend fun folderOrHome(id: Long): FormEvent.FolderChosen = try {
+        val folder = folderRepository.getFolderById(id)
+        FormEvent.FolderChosen(folder.id, FolderSheetCopy.displayName(folder.id, folder.name))
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        FormEvent.FolderChosen(HOME_FOLDER_ID, FolderSheetCopy.HOME)
     }
 
     /** Opens the folder sheet to choose where the bookmark is saved. */
