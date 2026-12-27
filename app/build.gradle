@@ -174,7 +174,6 @@ dependencies {
     implementation libs.compose.runtime
     implementation libs.compose.material.icons.extended
     implementation libs.compose.ui.tooling.preview
-    implementation libs.compose.runtime.tracing
     implementation libs.compose.material3
     implementation libs.compose.material3.adaptive
 
@@ -252,6 +251,12 @@ dependencies {
 
     debugImplementation libs.compose.ui.tooling
     debugImplementation libs.compose.ui.test.manifest
+
+    // Puts the names of composables into a trace recording. It starts helpers at each app start and
+    // adds a receiver that every other app can call, so the release app leaves it out.
+    debugImplementation libs.compose.runtime.tracing
+    benchmarkImplementation libs.compose.runtime.tracing
+    profileGenImplementation libs.compose.runtime.tracing
 }
 
 tasks.withType(Test).configureEach {
