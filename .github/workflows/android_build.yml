@@ -24,7 +24,16 @@ jobs:
           java-version: "21"
 
       - name: Gradle cache
-        uses: gradle/actions/setup-gradle@d9c87d481d55275bb5441eef3fe0e46805f9ef70 # v3
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        env:
+          # The published checksum of the 9.6.1 wrapper, which this release of the action does not know.
+          # With it the wrapper check needs no download; after a Gradle upgrade the action fetches the new one.
+          ALLOWED_GRADLE_WRAPPER_CHECKSUMS: 497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7
+        with:
+          # A branch saves its own cache, so its second push gains even when master has none.
+          cache-read-only: false
+          # The cleanup starts Gradle once more and drops everything that this one run did not need.
+          cache-cleanup: never
 
       - name: Restore signingkey.jks
         run: |
