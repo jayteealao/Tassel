@@ -4,7 +4,6 @@ import androidx.appstate.transform.transform
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +49,7 @@ import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
 import xyz.graphitenerd.tassel.ui.foldersheet.UndoFallback
 import xyz.graphitenerd.tassel.ui.search.folderPathLabels
 import xyz.graphitenerd.tassel.ui.state.LongSetSaver
+import xyz.graphitenerd.tassel.ui.state.part
 import xyz.graphitenerd.tassel.ui.state.transformContainer
 
 /** Recents: the newest bookmarks, search, selection and moving bookmarks to a folder. */
@@ -210,8 +210,8 @@ class BookmarkViewModel @Inject constructor(
         )
     }
 
-    val recentScreenState: State<RecentScreenState> = derivedStateOf { uiState.value.recent }
-    val searchScreenState: State<SearchScreenState> = derivedStateOf { uiState.value.search }
+    val recentScreenState: State<RecentScreenState> = uiState.part { it.recent }
+    val searchScreenState: State<SearchScreenState> = uiState.part { it.search }
 
     fun onEvent(event: RecentsEvent) {
         when (event) {
