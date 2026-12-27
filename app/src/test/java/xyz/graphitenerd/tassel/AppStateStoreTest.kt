@@ -154,9 +154,13 @@ class AppStateStoreTest {
         val scope = CoroutineScope(
             SupervisorJob() + disk + CoroutineExceptionHandler { _, e -> failures += e }
         )
+        // The sync does not run, and so cannot end, before the test has hold of it.
+        val held = CountDownLatch(1)
+        scope.launch { held.await() }
         val store = StateStore()
         AppStateSync(store, path, scope).start()
-        val sync = scope.coroutineContext.job.children.first()
+        val sync = scope.coroutineContext.job.children.last()
+        held.countDown()
         store.setState(ThemeChoiceKey, ThemeChoice.DARK)
 
         // The sync gives up by itself, with nothing thrown into the scope of the app.
