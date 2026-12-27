@@ -48,13 +48,11 @@ jobs:
       - name: Build Project
         run: ./gradlew assembleDebug --stacktrace --scan
 
-      - name: Run unit tests
-        run: ./gradlew test --stacktrace
-
-      # The plain test run draws the screenshots but compares nothing; this compares them with the
-      # committed goldens, so a change to the light or dark screens shows up as a failure.
-      - name: Verify screenshot goldens
-        run: ./gradlew :app:verifyRoborazziDebug --stacktrace
+      # One run of the tests does both. `test` covers the unit tests of every module. Without
+      # verifyRoborazziDebug the screenshot tests pass without taking a picture; with it
+      # they compare each screen with its committed golden.
+      - name: Unit tests and screenshot goldens
+        run: ./gradlew test :app:verifyRoborazziDebug --stacktrace
 
       - name: Upload screenshot differences
         if: failure()
