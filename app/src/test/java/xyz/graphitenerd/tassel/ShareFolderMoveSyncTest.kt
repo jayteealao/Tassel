@@ -1,7 +1,6 @@
 package xyz.graphitenerd.tassel
 
 import android.content.Context
-import android.os.Build
 import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -22,7 +21,6 @@ import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockingDetails
 import org.mockito.Mockito.`when`
-import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
@@ -36,7 +34,6 @@ import xyz.graphitenerd.tassel.service.StorageServiceImpl
  * it closes, and not at all when the save is undone, so the move itself must send nothing.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class ShareFolderMoveSyncTest {
 
     private lateinit var db: AppDatabase

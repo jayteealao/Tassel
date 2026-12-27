@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel
 
-import android.os.Build
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertCountEquals
@@ -27,7 +26,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.navigation.TasselRoute
@@ -43,7 +41,6 @@ import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class SelectionScopeTest {
 
     @get:Rule

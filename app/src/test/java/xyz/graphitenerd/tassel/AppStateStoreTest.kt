@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel
 
-import android.os.Build
 import androidx.appstate.statestore.StateStore
 import androidx.appstate.statestore.StateStoreKey
 import androidx.compose.runtime.snapshots.Snapshot
@@ -21,7 +20,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.data.appstate.AppStateSync
 import xyz.graphitenerd.tassel.data.appstate.PERSISTED_APP_STATE_KEYS
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoice
@@ -31,7 +29,6 @@ import xyz.graphitenerd.tassel.data.appstate.WideNavFormKey
 
 /** Settings written to the app state file come back in a new process; others start fresh. */
 @RunWith(AndroidJUnit4::class)
-@Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class AppStateStoreTest {
 
     @get:Rule

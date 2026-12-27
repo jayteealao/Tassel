@@ -1,7 +1,6 @@
 package xyz.graphitenerd.tassel
 
 import android.content.Context
-import android.os.Build
 import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -18,7 +17,6 @@ import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
 import org.mockito.kotlin.atLeastOnce
 import org.mockito.kotlin.verify
-import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.BookmarkDao
 import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
@@ -31,7 +29,6 @@ import xyz.graphitenerd.tassel.service.StorageServiceImpl
 
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)
-@Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 open class BookmarkViewModelTest {
 
     @get:Rule

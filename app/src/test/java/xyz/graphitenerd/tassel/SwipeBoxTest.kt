@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel
 
-import android.os.Build
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -20,7 +19,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.ui.BookmarkCard
@@ -32,7 +30,6 @@ import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 /** A row swiped past three quarters of its width edits or deletes; a shorter swipe does nothing. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class SwipeBoxTest {
 
     @get:Rule

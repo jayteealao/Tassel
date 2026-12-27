@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel
 
-import android.os.Build
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -22,7 +21,6 @@ import xyz.graphitenerd.tassel.ui.theme.TasselLightColorScheme
  * role falls back to the stock Material 3 baseline.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class ThemeSchemeTest {
 
     /** One theme's token values, read straight from the generated token file. */

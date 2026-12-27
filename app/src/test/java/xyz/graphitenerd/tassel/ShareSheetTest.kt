@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel
 
-import android.os.Build
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -33,7 +32,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.screens.share.PreviewPhase
 import xyz.graphitenerd.tassel.screens.share.ShareCopy
 import xyz.graphitenerd.tassel.screens.share.SharePhase
@@ -44,7 +42,6 @@ import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 /** The share card in each state: what it says, what it names, when it closes, and that it is still. */
 @RunWith(AndroidJUnit4::class)
-@Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class ShareSheetTest {
 
     @get:Rule

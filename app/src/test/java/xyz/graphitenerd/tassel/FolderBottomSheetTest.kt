@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel
 
-import android.os.Build
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -29,7 +28,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.FolderSheetContent
 import xyz.graphitenerd.tassel.ui.foldersheet.CreateForm
@@ -42,7 +40,6 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
 
 @RunWith(AndroidJUnit4::class)
-@Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class FolderBottomSheetTest {
 
     @get:Rule

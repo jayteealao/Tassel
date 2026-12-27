@@ -2,7 +2,6 @@ package xyz.graphitenerd.tassel
 
 import android.app.UiModeManager
 import android.content.Context
-import android.os.Build
 import androidx.appstate.statestore.StateStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -21,7 +20,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.data.appstate.AppStateSync
 import xyz.graphitenerd.tassel.data.appstate.NavigationSettings
 import xyz.graphitenerd.tassel.data.appstate.NightModeApplier
@@ -34,7 +32,6 @@ import xyz.graphitenerd.tassel.ui.theme.resolveDarkTheme
 
 /** The theme the person chose is there on the first frame, follows them, and reaches the platform. */
 @RunWith(AndroidJUnit4::class)
-@Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class ThemeChoiceTest {
 
     @get:Rule

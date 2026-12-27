@@ -1,6 +1,5 @@
 package xyz.graphitenerd.tassel
 
-import android.os.Build
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,7 +20,6 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.navigation.FOLDER_ID_METADATA
 import xyz.graphitenerd.tassel.navigation.FolderPane
 import xyz.graphitenerd.tassel.navigation.FolderPaneSceneStrategy
@@ -30,7 +28,6 @@ import xyz.graphitenerd.tassel.navigation.TasselRoute
 
 /** Wide windows show the two newest folder levels side by side; compact windows show one pane. */
 @RunWith(AndroidJUnit4::class)
-@Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class FolderPanesTest {
 
     @get:Rule

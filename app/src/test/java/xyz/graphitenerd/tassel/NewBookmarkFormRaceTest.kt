@@ -1,7 +1,6 @@
 package xyz.graphitenerd.tassel
 
 import android.content.Context
-import android.os.Build
 import android.os.Looper
 import androidx.lifecycle.SavedStateHandle
 import androidx.room3.Room
@@ -17,7 +16,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
@@ -33,7 +31,6 @@ import xyz.graphitenerd.tassel.service.StorageServiceImpl
  * many times in a row. Each form must end up showing the bookmark's own folder and its edit id.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(minSdk = Build.VERSION_CODES.S, maxSdk = Build.VERSION_CODES.S)
 class NewBookmarkFormRaceTest {
 
     private lateinit var db: AppDatabase
