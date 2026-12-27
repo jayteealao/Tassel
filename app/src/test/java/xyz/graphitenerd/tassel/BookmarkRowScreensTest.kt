@@ -121,7 +121,7 @@ class BookmarkRowScreensTest(private val screen: RowScreen) {
             searchScreenState = search,
             onEvent = vm::onEvent,
             onDeleteBookmarks = vm::deleteBookmark,
-            onUndoDelete = vm::addBookmarks,
+            onUndoDelete = vm::undoDelete,
             onDeleteSnackbarDone = vm::deleteSnackbarDone,
             onBookmarkOpen = vm::trackBookmarkOpen,
             onEditBookmark = { edited += it }

@@ -20,18 +20,18 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
-import xyz.graphitenerd.tassel.data.BookmarkId
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.model.SmartCollection
+import xyz.graphitenerd.tassel.ui.DeleteController
+import xyz.graphitenerd.tassel.ui.DeleteNotice
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
 import xyz.graphitenerd.tassel.ui.state.LongSetSaver
 import xyz.graphitenerd.tassel.ui.state.transformContainer
@@ -69,8 +69,12 @@ class SmartCollectionViewModel @AssistedInject constructor(
     private val mover = FolderMoveController(bookmarkRepository, folderRepository, viewModelScope, dispatcher)
     val folderSheet = mover.sheet
 
-    /** The bookmarks deleted last, for the snackbar that offers to bring them back. */
-    private val deletedBookmarks = MutableStateFlow<List<Bookmark>>(emptyList())
+    /** The deletes of this collection and their Undo. */
+    private val deletes = DeleteController(bookmarkRepository, viewModelScope, dispatcher)
+
+    init {
+        addCloseable(deletes)
+    }
 
     private val events = Channel<CollectionEvent>(Channel.UNLIMITED)
 
@@ -82,7 +86,7 @@ class SmartCollectionViewModel @AssistedInject constructor(
     ) {
         var selected by rememberSaveable(stateSaver = LongSetSaver) { mutableStateOf(emptySet()) }
         var selectionMode by rememberSaveable { mutableStateOf(false) }
-        val deleted by deletedBookmarks.collectAsState()
+        val deleteNotice by deletes.notice.collectAsState()
 
         LaunchedEffect(Unit) {
             for (event in events) {
@@ -109,7 +113,7 @@ class SmartCollectionViewModel @AssistedInject constructor(
         SmartCollectionUiState(
             selectedBookmarks = selected,
             isSelectionMode = selectionMode,
-            deletedBookmarks = deleted
+            deleteNotice = deleteNotice
         )
     }
 
@@ -125,32 +129,20 @@ class SmartCollectionViewModel @AssistedInject constructor(
         onEvent(CollectionEvent.ClearSelection)
     }
 
-    /** Deletes the selected bookmarks [ids], keeps them for the undo, and ends the selection. */
+    /** Deletes the selected bookmarks [ids] and ends the selection. */
     fun deleteSelected(ids: List<Long>) {
-        viewModelScope.launch(dispatcher) {
-            deletedBookmarks.value = bookmarkRepository.getBookmarksById(ids)
-            bookmarkRepository.deleteBookmark(ids.map { BookmarkId(it) }.toTypedArray())
-        }
+        deletes.delete(ids)
         onEvent(CollectionEvent.ClearSelection)
     }
 
-    /** Deletes one swiped [bookmark] and keeps it for the undo. */
-    fun deleteBookmark(bookmark: Bookmark) {
-        viewModelScope.launch(dispatcher) {
-            deletedBookmarks.value = listOf(bookmark)
-            bookmarkRepository.deleteBookmark(listOf(bookmark))
-        }
-    }
+    /** Deletes one swiped [bookmark]. */
+    fun deleteBookmark(bookmark: Bookmark) = deletes.delete(listOf(bookmark.id))
 
-    /** The delete snackbar of [shown] closed, by Undo or by time: it does not come back. */
-    fun deleteSnackbarDone(shown: List<Bookmark>) {
-        deletedBookmarks.compareAndSet(shown, emptyList())
-    }
+    /** The message [shown] closed, by Undo or by time: it does not come back. */
+    fun deleteSnackbarDone(shown: DeleteNotice) = deletes.done(shown)
 
-    /** Brings back the [bookmarks] deleted last. */
-    fun undoDelete(bookmarks: List<Bookmark>) {
-        viewModelScope.launch(dispatcher) { bookmarkRepository.addBookmarks(bookmarks) }
-    }
+    /** Brings back what [deletion] took. */
+    fun undoDelete(deletion: Deletion) = deletes.undo(deletion)
 
     fun trackBookmarkOpen(bookmark: Bookmark) {
         bookmarkRepository.incrementOpenCount(bookmark.rawUrl)
@@ -170,5 +162,6 @@ sealed interface CollectionEvent {
 data class SmartCollectionUiState(
     val selectedBookmarks: Set<Long> = emptySet(),
     val isSelectionMode: Boolean = false,
-    val deletedBookmarks: List<Bookmark> = emptyList()
+    /** The message of the last delete, until it closes. */
+    val deleteNotice: DeleteNotice? = null
 )

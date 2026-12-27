@@ -51,15 +51,15 @@ class CloudBookmarkMappingTest {
         )
 
         assertEquals(
-            CustomClassMapper.convertToPlainJavaTypes(bookmark) as Map<*, *> - "openWaits",
+            CustomClassMapper.convertToPlainJavaTypes(bookmark) as Map<*, *> - "openWaits" - "cloudOf",
             bookmarkToCloud(bookmark)
         )
         assertEquals(bookmark, bookmarkFromCloud("-11", bookmarkToCloud(bookmark)))
 
         val folder =
-            BookmarkFolder(id = 5, name = "Work", parentId = 1, synced = true, inCloud = true)
+            BookmarkFolder(id = 5, name = "Work", parentId = 1, synced = true)
         assertEquals(
-            CustomClassMapper.convertToPlainJavaTypes(folder) as Map<*, *> - "synced" - "inCloud",
+            CustomClassMapper.convertToPlainJavaTypes(folder) as Map<*, *> - "synced" - "cloudOf",
             folderToCloud(folder)
         )
         assertEquals(folder, folderFromCloud("5", folderToCloud(folder)))

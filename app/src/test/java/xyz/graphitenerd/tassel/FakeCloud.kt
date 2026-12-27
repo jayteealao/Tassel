@@ -25,15 +25,18 @@ import org.mockito.Mockito.`when`
 import org.mockito.Mockito.withSettings
 
 /**
- * An in-memory stand-in for the cloud store of one account, under StorageServiceImpl: the app's own
- * reading and writing of documents runs, and nothing reaches Firebase. Several phones can share it.
+ * An in-memory stand-in for the cloud store, under StorageServiceImpl: the app's own reading and
+ * writing of documents runs, and nothing reaches Firebase. Several phones can share it. It holds the
+ * account "uid-1", and [OTHER_ACCOUNT] apart from it.
  * It can be offline, slow, refuse a document, fail to read a collection and drop half way.
  */
 class FakeCloud {
     private val lock = Any()
     private val stored = mapOf(
         "Bookmarks" to LinkedHashMap<String, Map<String, Any?>>(),
-        "Folders" to LinkedHashMap()
+        "Folders" to LinkedHashMap(),
+        "$OTHER_ACCOUNT/Bookmarks" to LinkedHashMap(),
+        "$OTHER_ACCOUNT/Folders" to LinkedHashMap()
     )
     private val background = Executors.newCachedThreadPool {
         Thread(it, "cloud").apply {
@@ -48,6 +51,14 @@ class FakeCloud {
     }
     val folders: Map<String, Map<String, Any?>> get() = synchronized(lock) {
         stored.getValue("Folders").toMap()
+    }
+
+    /** The bookmarks and folders of [OTHER_ACCOUNT]. */
+    val otherBookmarks: Map<String, Map<String, Any?>> get() = synchronized(lock) {
+        stored.getValue("$OTHER_ACCOUNT/Bookmarks").toMap()
+    }
+    val otherFolders: Map<String, Map<String, Any?>> get() = synchronized(lock) {
+        stored.getValue("$OTHER_ACCOUNT/Folders").toMap()
     }
 
     /** No connection: a read fails, and a write does not arrive. */
@@ -74,8 +85,22 @@ class FakeCloud {
     fun putBookmark(id: Long, vararg fields: Pair<String, Any?>) =
         put("Bookmarks", id, fields.toMap())
 
+    fun putOtherBookmark(id: Long, vararg fields: Pair<String, Any?>) =
+        put("$OTHER_ACCOUNT/Bookmarks", id, fields.toMap())
+
     fun putFolder(id: Long, name: String, parentId: Long?) =
         put("Folders", id, mapOf("id" to id, "name" to name, "parentId" to parentId))
+
+    fun putOtherFolder(id: Long, name: String, parentId: Long?) = put(
+        "$OTHER_ACCOUNT/Folders",
+        id,
+        mapOf("id" to id, "name" to name, "parentId" to parentId)
+    )
+
+    /** Another phone deletes a document. */
+    fun remove(collection: String, id: Long) {
+        synchronized(lock) { stored.getValue(collection).remove(id.toString()) }
+    }
 
     private fun put(collection: String, id: Long, fields: Map<String, Any?>) {
         synchronized(lock) { stored.getValue(collection)[id.toString()] = plain(fields) }
@@ -93,12 +118,14 @@ class FakeCloud {
         val firestore = stub<FirebaseFirestore>()
         val names = IdentityHashMap<DocumentReference, Pair<String, String>>()
         val root = stub<CollectionReference>()
-        val user = stub<DocumentReference>()
         `when`(firestore.collection("UserData")).thenReturn(root)
-        `when`(root.document("uid-1")).thenReturn(user)
-        for (name in stored.keys) {
-            val collection = collection(name, names, signedIn)
-            `when`(user.collection(name)).thenReturn(collection)
+        for ((account, prefix) in listOf("uid-1" to "", OTHER_ACCOUNT to "$OTHER_ACCOUNT/")) {
+            val user = stub<DocumentReference>()
+            `when`(root.document(account)).thenReturn(user)
+            for (name in listOf("Bookmarks", "Folders")) {
+                val collection = collection(prefix + name, names, signedIn)
+                `when`(user.collection(name)).thenReturn(collection)
+            }
         }
         `when`(firestore.runTransaction(any<Transaction.Function<Any?>>())).thenAnswer { call ->
             val function = call.getArgument<Transaction.Function<Any?>>(0)
@@ -148,19 +175,36 @@ class FakeCloud {
             }
             query
         }
+        `when`(collection.whereEqualTo(anyString(), any())).thenAnswer { call ->
+            val field = call.getArgument<String>(0)
+            val value = call.getArgument<Any?>(1)
+            val query = stub<Query>()
+            `when`(query.get(Source.SERVER)).thenAnswer {
+                later {
+                    check(signedIn)
+                    read(name, field, down = false) { it == value }
+                }
+            }
+            query
+        }
         return collection
     }
 
-    private fun read(name: String, field: String, down: Boolean): QuerySnapshot {
+    private fun read(
+        name: String,
+        field: String,
+        down: Boolean,
+        wanted: (Any?) -> Boolean = { true }
+    ): QuerySnapshot {
         if (offline) throw failure(Code.UNAVAILABLE)
         if (unreadable == name) throw failure(Code.INTERNAL)
         val order = compareBy<Map.Entry<String, Map<String, Any?>>> {
-            it.value[field] as Long?
+            it.value[field] as? Long
                 ?: Long.MIN_VALUE
         }
         // Like Firestore, a query leaves out the documents without the field that it sorts by.
         val found = synchronized(lock) {
-            stored.getValue(name).entries.filter { field in it.value }
+            stored.getValue(name).entries.filter { field in it.value && wanted(it.value[field]) }
                 .sortedWith(if (down) order.reversed() else order)
                 .map { snapshot(it.key, it.value) }
         }
@@ -190,7 +234,8 @@ class FakeCloud {
             check(signedIn)
             if (offline) throw failure(Code.UNAVAILABLE)
             val read = mutableMapOf<Pair<String, String>, Map<String, Any?>?>()
-            val writes = mutableMapOf<Pair<String, String>, Map<String, Any?>>()
+            // What each document becomes; null deletes it.
+            val writes = mutableMapOf<Pair<String, String>, Map<String, Any?>?>()
             fun key(ref: DocumentReference) = synchronized(names) { names.getValue(ref) }
             val transaction = stub<Transaction>()
             `when`(transaction.get(any())).thenAnswer { call ->
@@ -201,6 +246,10 @@ class FakeCloud {
             }
             `when`(transaction.set(any(), any())).thenAnswer { call ->
                 writes[key(call.getArgument(0))] = plain(call.getArgument(1))
+                transaction
+            }
+            `when`(transaction.delete(any())).thenAnswer { call ->
+                writes[key(call.getArgument(0))] = null
                 transaction
             }
             val result = function.apply(transaction)
@@ -223,13 +272,14 @@ class FakeCloud {
         if (!signedIn()) throw failure(Code.PERMISSION_DENIED)
     }
 
-    private fun write(collection: String, id: String, fields: Map<String, Any?>) =
+    private fun write(collection: String, id: String, fields: Map<String, Any?>?) =
         synchronized(lock) {
             if (writesUntilDrop <= 0) offline = true
             if (offline) throw failure(Code.UNAVAILABLE)
             if (id in refused) throw failure(Code.PERMISSION_DENIED)
             writesUntilDrop--
-            stored.getValue(collection)[id] = fields
+            val documents = stored.getValue(collection)
+            if (fields == null) documents.remove(id) else documents[id] = fields
         }
 
     private val running = AtomicInteger()
@@ -259,5 +309,6 @@ class FakeCloud {
 
     companion object {
         const val PRIVATE = "private text"
+        const val OTHER_ACCOUNT = "uid-2"
     }
 }

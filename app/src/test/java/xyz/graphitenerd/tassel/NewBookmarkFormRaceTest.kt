@@ -39,15 +39,11 @@ class NewBookmarkFormRaceTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         val scope = CoroutineScope(Dispatchers.IO)
-        bookmarks = BookmarkRepository(
-            db.bookmarkDao(),
-            signedOutSync(db, scope),
-            scope
-        )
+        bookmarks = signedOutBookmarks(db, scope)
         folders = FolderRepository(db.folderDao(), signedOutSync(db, scope))
         runBlocking {
-            folders.insertFolder(BookmarkFolder(id = 1, name = "HOME", parentId = null))
-            folders.insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
+            db.folderDao().insertFolder(BookmarkFolder(id = 1, name = "HOME", parentId = null))
+            db.folderDao().insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
             bookmarks.addBookmark(
                 Bookmark(id = 7, rawUrl = "https://example.com/a", title = "A", folderId = 20)
             )

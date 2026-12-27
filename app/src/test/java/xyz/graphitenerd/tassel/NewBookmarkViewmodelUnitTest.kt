@@ -62,16 +62,12 @@ class NewBookmarkViewModelTest {
             .setQueryCoroutineContext(mainDispatcherRule.testDispatcher)
             .build()
         val scope = TestScope(mainDispatcherRule.testDispatcher)
-        repository = BookmarkRepository(
-            bookmarkDao = db.bookmarkDao(),
-            cloud = signedOutSync(db, scope),
-            scope = scope
-        )
+        repository = signedOutBookmarks(db, scope)
         folderRepository = FolderRepository(db.folderDao(), signedOutSync(db, scope))
         runTest {
-            folderRepository.insertFolder(BookmarkFolder(id = 1, name = "HOME", parentId = null))
-            folders.forEach { folderRepository.insertFolder(it) }
-            repository.addBookmarks(bookmarks)
+            db.folderDao().insertFolder(BookmarkFolder(id = 1, name = "HOME", parentId = null))
+            folders.forEach { db.folderDao().insertFolder(it) }
+            db.bookmarkDao().addBookmarks(bookmarks)
         }
 
         viewModel = NewBookmarkViewModel(
@@ -131,7 +127,7 @@ class NewBookmarkViewModelTest {
 
     @Test
     fun startNew_in_a_folder_saves_there() = runTest {
-        folderRepository.insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
+        db.folderDao().insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
         val vm = viewModel!!
 
         vm.startNew(20)
@@ -143,7 +139,7 @@ class NewBookmarkViewModelTest {
 
     @Test
     fun startNew_at_home_reads_save_in_home() = runTest {
-        folderRepository.insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
+        db.folderDao().insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
         val vm = viewModel!!
         // A new form already says Home, so go to Work first: then Home can only come from the read.
         vm.startNew(20)
@@ -216,7 +212,7 @@ class NewBookmarkViewModelTest {
 
     @Test
     fun editing_a_bookmark_saves_it_in_its_own_folder() = runTest {
-        folderRepository.insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
+        db.folderDao().insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
         val bookmark = repository.getBookmarkById(5327466503284867000)
         repository.addBookmark(bookmark.copy(folderId = 20))
 

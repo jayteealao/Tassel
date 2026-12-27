@@ -35,12 +35,14 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import xyz.graphitenerd.tassel.data.BookmarkId
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
+import xyz.graphitenerd.tassel.ui.DeleteController
+import xyz.graphitenerd.tassel.ui.DeleteNotice
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
@@ -63,7 +65,12 @@ class BookmarkViewModel @Inject constructor(
             .cachedIn(viewModelScope)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PagingData.empty())
 
-    private val deletedBookmarks = MutableStateFlow<List<Bookmark>>(emptyList())
+    /** The deletes of Recents and of Search, and their Undo. */
+    private val deletes = DeleteController(bookmarkRepository, viewModelScope, dispatcher)
+
+    init {
+        addCloseable(deletes)
+    }
 
     /** The search the screen asks for now: none while search is closed. */
     private val searchRequest = MutableStateFlow<SearchRequest?>(null)
@@ -120,7 +127,7 @@ class BookmarkViewModel @Inject constructor(
         var query by rememberSaveable { mutableStateOf("") }
         var searchOpen by rememberSaveable { mutableStateOf(false) }
         var attempt by rememberSaveable { mutableIntStateOf(0) }
-        val deleted by deletedBookmarks.collectAsState()
+        val deleteNotice by deletes.notice.collectAsState()
         val outcome by searchOutcome.collectAsState()
         val lastMove by mover.lastMove.collectAsState()
         val undoFallback by mover.undoFallback.collectAsState()
@@ -172,7 +179,7 @@ class BookmarkViewModel @Inject constructor(
             recent = RecentScreenState(
                 selectedBookmarks = selected,
                 isSelectionMode = selectionMode,
-                deletedBookmarks = deleted,
+                deleteNotice = deleteNotice,
                 lastMove = lastMove,
                 undoFallback = undoFallback
             ),
@@ -207,27 +214,13 @@ class BookmarkViewModel @Inject constructor(
     /** The move snackbar closed without an undo. */
     fun moveSnackbarDone() = mover.clearLastMove()
 
-    fun addBookmarks(bookmarks: List<Bookmark>) {
-        viewModelScope.launch(dispatcher) {
-            bookmarkRepository.addBookmarks(bookmarks)
-        }
-    }
+    /** Deletes [bookmarkIds] and offers one Undo; a newer delete ends the Undo of the one before. */
+    fun deleteBookmark(bookmarkIds: List<Long>) = deletes.delete(bookmarkIds)
 
-    /**
-     * Deletes [bookmarkIds] and keeps them for one Undo. A newer delete takes the Undo over, so
-     * Undo never brings back a deletion the person already let stand.
-     */
-    fun deleteBookmark(bookmarkIds: List<Long>) {
-        viewModelScope.launch(dispatcher) {
-            deletedBookmarks.value = bookmarkRepository.getBookmarksById(bookmarkIds)
-            bookmarkRepository.deleteBookmark(bookmarkIds.map { BookmarkId(it) }.toTypedArray())
-        }
-    }
+    fun undoDelete(deletion: Deletion) = deletes.undo(deletion)
 
-    /** The delete snackbar of [shown] closed, by Undo or by time: it does not come back. */
-    fun deleteSnackbarDone(shown: List<Bookmark>) {
-        deletedBookmarks.compareAndSet(shown, emptyList())
-    }
+    /** The message [shown] closed, by Undo or by time: it does not come back. */
+    fun deleteSnackbarDone(shown: DeleteNotice) = deletes.done(shown)
 
     // Smart Collections
 
@@ -274,7 +267,8 @@ data class RecentsUiState(
 data class RecentScreenState(
     val selectedBookmarks: Set<Long> = emptySet(),
     val isSelectionMode: Boolean = false,
-    val deletedBookmarks: List<Bookmark> = emptyList(),
+    /** The message of the last delete, until it closes. */
+    val deleteNotice: DeleteNotice? = null,
     /** The last move, shown in a snackbar with Undo until it closes. */
     val lastMove: MoveRecord? = null,
     /** The last undo that sent bookmarks to Home because their folder is gone. */

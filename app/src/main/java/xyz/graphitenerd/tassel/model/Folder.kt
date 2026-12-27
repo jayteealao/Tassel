@@ -27,8 +27,8 @@ data class BookmarkFolder(
     var parentId: Long?,
     /** False while this folder, or its place, still has to be sent to the cloud. */
     @ColumnInfo(defaultValue = "0") var synced: Boolean = false,
-    /** Whether the cloud is known to hold this folder under this id. */
-    @ColumnInfo(name = "in_cloud", defaultValue = "0") var inCloud: Boolean = false
+    /** The account whose cloud is known to have held this folder under this id; null when none is. */
+    @ColumnInfo(name = "cloud_of") var cloudOf: String? = null
 )
 
 /**

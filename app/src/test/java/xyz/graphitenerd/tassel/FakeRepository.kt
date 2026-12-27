@@ -14,11 +14,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import xyz.graphitenerd.tassel.data.BookmarkId
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
+import xyz.graphitenerd.tassel.model.DeletedFolder
+import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.model.FolderSummary
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
@@ -81,10 +82,6 @@ class FakeRepository(
         return bookmark.id
     }
 
-    override suspend fun addBookmarks(bookmarks: List<Bookmark>) {
-        bookmarks.forEach { addBookmark(it) }
-    }
-
     override suspend fun getBookmarkById(id: Long): Bookmark = storedBookmarks.first { it.id == id }
 
     override suspend fun getBookmarkByUrl(rawUrl: String): Bookmark? =
@@ -124,15 +121,47 @@ class FakeRepository(
     override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> =
         bookmarkState.map { PagingData.from(it) }
 
-    override suspend fun deleteBookmark(bookmarks: List<Bookmark>) {
-        bookmarkState.update { list ->
-            list.filterNot { stored -> bookmarks.any { it.rawUrl == stored.rawUrl } }
+    /** When true, deletes and their Undo fail and change nothing. */
+    var failDeletes = false
+
+    /** The deletes whose Undo has passed, in order. */
+    val stands = mutableListOf<Deletion>()
+
+    override suspend fun delete(bookmarkIds: List<Long>, folderIds: List<Long>): Deletion {
+        if (failDeletes) error("delete failed")
+        val marks = storedBookmarks.filter { it.id in bookmarkIds }
+        bookmarkState.update { it - marks.toSet() }
+        val gone = folderIds.map { id ->
+            val deleted = DeletedFolder(
+                getFolderById(id),
+                getBookmarksByFolderId(id).map { it.id },
+                getFoldersByParentId(id).map { it.id }
+            )
+            moveBookmarks(deleted.bookmarkIds, deleted.movedTo)
+            moveFolders(deleted.subfolderIds, deleted.movedTo)
+            deleteFolderById(id)
+            deleted
         }
+        return Deletion(marks, gone)
     }
 
-    override suspend fun deleteBookmark(bookmarkIds: Array<BookmarkId>) {
-        val ids = bookmarkIds.map { it.id }
-        bookmarkState.update { list -> list.filterNot { it.id in ids } }
+    override fun undoDelete(deletion: Deletion, onFailed: () -> Unit) {
+        if (failDeletes) return onFailed()
+        for (deleted in deletion.folders.asReversed()) {
+            val id = deleted.folder.id
+            folderState.update { list ->
+                list.map { if (it.id in deleted.subfolderIds) it.copy(parentId = id) else it } +
+                    deleted.folder
+            }
+            bookmarkState.update { list ->
+                list.map { if (it.id in deleted.bookmarkIds) it.copy(folderId = id) else it }
+            }
+        }
+        bookmarkState.update { it + deletion.bookmarks }
+    }
+
+    override fun deleteStands(deletion: Deletion) {
+        stands += deletion
     }
 
     override suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long) {
@@ -188,7 +217,7 @@ class FakeRepository(
     override suspend fun getFoldersByParentId(id: Long?): List<BookmarkFolder> =
         storedFolders.filter { it.parentId == id }
 
-    override suspend fun insertFolder(folder: BookmarkFolder) {
+    suspend fun insertFolder(folder: BookmarkFolder) {
         folderState.update { list -> list.filterNot { it.id == folder.id } + folder }
     }
 
@@ -198,7 +227,8 @@ class FakeRepository(
 
     override suspend fun getFolders(): List<BookmarkFolder> = storedFolders
 
-    override suspend fun deleteFolderById(folderId: Long) {
+    /** A folder that goes without this screen, as in a sync. */
+    suspend fun deleteFolderById(folderId: Long) {
         folderState.update { list -> list.filterNot { it.id == folderId } }
     }
 

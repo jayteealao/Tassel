@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 5,
-    "identityHash": "d04c48b1bbbd5efb6d2b0a1465f186de",
+    "identityHash": "9fa4443fb98893d20cd75d338b88b18f",
     "entities": [
       {
         "tableName": "Bookmark",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `rawUrl` TEXT NOT NULL, `url` TEXT, `title` TEXT, `desc` TEXT, `imageUrl` TEXT, `name` TEXT, `mediaType` TEXT, `favIcon` TEXT, `folderId` INTEGER, `creation_date` INTEGER NOT NULL, `synced` INTEGER NOT NULL DEFAULT true, `isRead` INTEGER NOT NULL DEFAULT 0, `isFavorite` INTEGER NOT NULL DEFAULT 0, `openCount` INTEGER NOT NULL DEFAULT 0, `last_opened` INTEGER, `changed_at` INTEGER, `open_waits` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`rawUrl`), FOREIGN KEY(`folderId`) REFERENCES `bookmark_folder`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `rawUrl` TEXT NOT NULL, `url` TEXT, `title` TEXT, `desc` TEXT, `imageUrl` TEXT, `name` TEXT, `mediaType` TEXT, `favIcon` TEXT, `folderId` INTEGER, `creation_date` INTEGER NOT NULL, `synced` INTEGER NOT NULL DEFAULT true, `isRead` INTEGER NOT NULL DEFAULT 0, `isFavorite` INTEGER NOT NULL DEFAULT 0, `openCount` INTEGER NOT NULL DEFAULT 0, `last_opened` INTEGER, `changed_at` INTEGER, `open_waits` INTEGER NOT NULL DEFAULT 0, `cloud_of` TEXT, PRIMARY KEY(`rawUrl`), FOREIGN KEY(`folderId`) REFERENCES `bookmark_folder`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
         "fields": [
           {
             "fieldPath": "id",
@@ -110,6 +110,11 @@
             "affinity": "INTEGER",
             "notNull": true,
             "defaultValue": "0"
+          },
+          {
+            "fieldPath": "cloudOf",
+            "columnName": "cloud_of",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -163,7 +168,7 @@
       },
       {
         "tableName": "bookmark_folder",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `parentId` INTEGER, `synced` INTEGER NOT NULL DEFAULT 0, `in_cloud` INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(`parentId`) REFERENCES `bookmark_folder`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `parentId` INTEGER, `synced` INTEGER NOT NULL DEFAULT 0, `cloud_of` TEXT, FOREIGN KEY(`parentId`) REFERENCES `bookmark_folder`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
         "fields": [
           {
             "fieldPath": "id",
@@ -190,11 +195,9 @@
             "defaultValue": "0"
           },
           {
-            "fieldPath": "inCloud",
-            "columnName": "in_cloud",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
+            "fieldPath": "cloudOf",
+            "columnName": "cloud_of",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -230,7 +233,7 @@
       },
       {
         "tableName": "waiting_delete",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`kind` TEXT NOT NULL, `id` INTEGER NOT NULL, `rawUrl` TEXT, `deleted_at` INTEGER NOT NULL, PRIMARY KEY(`kind`, `id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`kind` TEXT NOT NULL, `id` INTEGER NOT NULL, `account` TEXT, `rawUrl` TEXT, `name` TEXT, `deleted_at` INTEGER NOT NULL, PRIMARY KEY(`kind`, `id`))",
         "fields": [
           {
             "fieldPath": "kind",
@@ -245,8 +248,18 @@
             "notNull": true
           },
           {
+            "fieldPath": "account",
+            "columnName": "account",
+            "affinity": "TEXT"
+          },
+          {
             "fieldPath": "rawUrl",
             "columnName": "rawUrl",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
             "affinity": "TEXT"
           },
           {
@@ -267,7 +280,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd04c48b1bbbd5efb6d2b0a1465f186de')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9fa4443fb98893d20cd75d338b88b18f')"
     ]
   }
 }

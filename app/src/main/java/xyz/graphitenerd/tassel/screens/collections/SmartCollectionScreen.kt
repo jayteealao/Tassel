@@ -20,8 +20,10 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.ui.BookmarkRow
+import xyz.graphitenerd.tassel.ui.DeleteNotice
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.NestedTopBar
@@ -54,8 +56,8 @@ fun SmartCollectionScreen(
     count: Int? = null,
     deleteAction: (Bookmark) -> Unit = {},
     onDeleteSelected: (List<Long>) -> Unit = {},
-    onUndoDelete: (List<Bookmark>) -> Unit = {},
-    onDeleteSnackbarDone: (List<Bookmark>) -> Unit = {},
+    onUndoDelete: (Deletion) -> Unit = {},
+    onDeleteSnackbarDone: (DeleteNotice) -> Unit = {},
     folderSheetState: FolderSheetUiState = FolderSheetUiState(),
     folderSheetEvents: FolderSheetEvents = FolderSheetEvents(),
     onMoveSelected: (List<Long>) -> Unit = {},
@@ -77,7 +79,7 @@ fun SmartCollectionScreen(
 
     DeleteSnackbar(
         host = snackbarHostState,
-        deleted = state.deletedBookmarks,
+        notice = state.deleteNotice,
         onUndoDelete = onUndoDelete,
         onDeleteSnackbarDone = onDeleteSnackbarDone
     )

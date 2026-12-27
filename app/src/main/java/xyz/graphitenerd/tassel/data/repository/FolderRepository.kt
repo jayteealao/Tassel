@@ -18,22 +18,12 @@ class FolderRepository @Inject constructor(
 
     override suspend fun getFoldersByParentId(id: Long?) = folderDao.getFolderChildren(id)
 
-    override suspend fun insertFolder(folder: BookmarkFolder) {
-        folderDao.insertFolder(folder)
-        cloud.send()
-    }
-
     override suspend fun moveFolders(ids: List<Long>, parentId: Long) {
         folderDao.moveFolders(ids, parentId)
         cloud.send()
     }
 
     override suspend fun getFolders() = folderDao.getFolders()
-
-    override suspend fun deleteFolderById(folderId: Long) {
-        val folder = folderDao.getFolderById(folderId)
-        folderDao.deleteFolder(folder)
-    }
 
     override fun observeFolder(id: Long): Flow<BookmarkFolder?> = folderDao.observeFolder(id)
 

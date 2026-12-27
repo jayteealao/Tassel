@@ -10,6 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import xyz.graphitenerd.tassel.data.BookmarkDao
 import xyz.graphitenerd.tassel.data.FolderDao
+import xyz.graphitenerd.tassel.data.WaitingDeleteDao
 
 /**
  * Keeps database work off the calling thread: app code never blocks a thread on a coroutine, and
@@ -37,7 +38,11 @@ class DataLayerContractTest {
 
     @Test
     fun everyDaoFunctionIsSuspendOrObservable() {
-        val offenders = listOf(BookmarkDao::class.java, FolderDao::class.java).flatMap { dao ->
+        val offenders = listOf(
+            BookmarkDao::class.java,
+            FolderDao::class.java,
+            WaitingDeleteDao::class.java
+        ).flatMap { dao ->
             dao.declaredMethods
                 .filterNot { it.isSynthetic || Modifier.isStatic(it.modifiers) }
                 .filterNot { it.isSuspend() || it.isObservable() }

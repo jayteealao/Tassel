@@ -58,7 +58,7 @@ class NewestChangeTest {
     @Test
     fun folders_that_two_phones_moved_into_each_other_stay_reachable() {
         fun cloud(id: Long, parent: Long) =
-            BookmarkFolder(id, "F$id", parent, synced = true, inCloud = true)
+            BookmarkFolder(id, "F$id", parent, synced = true, cloudOf = "uid-1")
         // The cloud has 6 in 5; this phone moved 5 into 6 meanwhile.
         val merged = mergeFolders(
             phone = listOf(home, cloud(5, 6).copy(synced = false), cloud(6, 1)),

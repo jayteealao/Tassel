@@ -16,7 +16,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestDispatcher
 import org.mockito.Mockito.mock
 import xyz.graphitenerd.tassel.data.AppDatabase
+import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.CloudSync
+import xyz.graphitenerd.tassel.data.repository.Deletions
 import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.service.StorageService
 
@@ -31,8 +33,17 @@ fun loadStates(refresh: LoadState) = LoadStates(
 val allLoaded = loadStates(LoadState.NotLoading(endOfPaginationReached = true))
 
 /** The sync of a phone that is signed out: it sends nothing. */
-fun signedOutSync(db: AppDatabase, scope: CoroutineScope) =
-    CloudSync(db, mock(StorageService::class.java), FakeAccountService(), scope)
+fun signedOutSync(db: AppDatabase, scope: CoroutineScope) = FakeAccountService().let {
+    CloudSync(db, mock(StorageService::class.java), it, Deletions(db, it), scope)
+}
+
+/** The bookmarks of a phone that is signed out. */
+fun signedOutBookmarks(db: AppDatabase, scope: CoroutineScope) = BookmarkRepository(
+    db.bookmarkDao(),
+    signedOutSync(db, scope),
+    Deletions(db, FakeAccountService()),
+    scope
+)
 
 /** The ViewModel of Recents over [repository], signed out, with no cloud behind it. */
 fun bookmarkViewModel(

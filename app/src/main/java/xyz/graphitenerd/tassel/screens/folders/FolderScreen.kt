@@ -27,12 +27,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.navigation.FolderPane
 import xyz.graphitenerd.tassel.navigation.FolderPanesLayout
 import xyz.graphitenerd.tassel.navigation.LocalFolderPane
 import xyz.graphitenerd.tassel.navigation.LocalPaneFooter
 import xyz.graphitenerd.tassel.ui.BarIconButton
 import xyz.graphitenerd.tassel.ui.BookmarkRow
+import xyz.graphitenerd.tassel.ui.DeleteNotice
 import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.FolderBottomSheet
 import xyz.graphitenerd.tassel.ui.FolderCard
@@ -41,6 +43,7 @@ import xyz.graphitenerd.tassel.ui.NestedTopBar
 import xyz.graphitenerd.tassel.ui.SelectionTopBar
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.components.Breadcrumb
+import xyz.graphitenerd.tassel.ui.components.DeleteSnackbar
 import xyz.graphitenerd.tassel.ui.components.MoveSnackbars
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
@@ -77,9 +80,7 @@ fun FolderScreen(
     val selection by VM.selection
     val folderSheetState by VM.folderSheet.state.collectAsStateWithLifecycle()
     val createdMessage by VM.snackbarMessage.collectAsStateWithLifecycle()
-    val deletedBookmark by VM.deletedBookmark.collectAsStateWithLifecycle()
-    val deletedFolders by VM.deletedFolders.collectAsStateWithLifecycle()
-    val deletedBookmarks by VM.deletedBookmarks.collectAsStateWithLifecycle()
+    val deleteNotice by VM.deleteNotice.collectAsStateWithLifecycle()
     val lastMove by VM.lastMove.collectAsStateWithLifecycle()
     val undoFallback by VM.undoFallback.collectAsStateWithLifecycle()
 
@@ -89,8 +90,7 @@ fun FolderScreen(
         folderSheetState = folderSheetState,
         folderSheetEvents = VM.folderSheet.events,
         createdMessage = createdMessage,
-        deletedBookmark = deletedBookmark,
-        deletedItemIds = deletedFolders.map { it.folder.id } + deletedBookmarks.map { it.id },
+        deleteNotice = deleteNotice,
         lastMove = lastMove,
         undoFallback = undoFallback,
         onEvent = VM::onEvent,
@@ -113,8 +113,6 @@ fun FolderScreen(
         onDeleteBookmark = VM::deleteBookmark,
         onEditBookmark = onEditBookmark,
         onBookmarkOpen = VM::trackBookmarkOpen,
-        onUndoDeleteBookmark = VM::addBookmark,
-        onBookmarkSnackbarDone = VM::bookmarkSnackbarDone,
         onUndoDelete = VM::undoDelete,
         onDeleteSnackbarDone = VM::deleteSnackbarDone,
         onUndoMove = VM::undoMove,
@@ -144,8 +142,7 @@ fun FolderScreenContent(
     folderSheetState: FolderSheetUiState = FolderSheetUiState(),
     folderSheetEvents: FolderSheetEvents = FolderSheetEvents(),
     createdMessage: String? = null,
-    deletedBookmark: Bookmark? = null,
-    deletedItemIds: List<Long> = emptyList(),
+    deleteNotice: DeleteNotice? = null,
     lastMove: MoveRecord? = null,
     undoFallback: UndoFallback? = null,
     onEvent: (FolderEvent) -> Unit = {},
@@ -162,10 +159,8 @@ fun FolderScreenContent(
     onDeleteBookmark: (Bookmark) -> Unit = {},
     onEditBookmark: (Long) -> Unit = {},
     onBookmarkOpen: (Bookmark) -> Unit = {},
-    onUndoDeleteBookmark: (Bookmark) -> Unit = {},
-    onBookmarkSnackbarDone: (Bookmark) -> Unit = {},
-    onUndoDelete: () -> Unit = {},
-    onDeleteSnackbarDone: () -> Unit = {},
+    onUndoDelete: (Deletion) -> Unit = {},
+    onDeleteSnackbarDone: (DeleteNotice) -> Unit = {},
     onUndoMove: (MoveRecord) -> Unit = {},
     onMoveSnackbarDone: () -> Unit = {},
     onCreatedShown: () -> Unit = {},
@@ -188,29 +183,7 @@ fun FolderScreenContent(
         onCreatedShown()
     }
 
-    // Keyed on the id, so one swipe shows one snackbar however often the screen recomposes.
-    LaunchedEffect(deletedBookmark?.id) {
-        val bookmark = deletedBookmark ?: return@LaunchedEffect
-        val result = snackbarHostState.showSnackbar(
-            message = "Deleted “${bookmarkRowTitle(bookmark).text}”",
-            actionLabel = FolderSheetCopy.UNDO,
-            duration = SnackbarDuration.Long
-        )
-        if (result == SnackbarResult.ActionPerformed) onUndoDeleteBookmark(bookmark)
-        onBookmarkSnackbarDone(bookmark)
-    }
-
-    LaunchedEffect(deletedItemIds) {
-        if (deletedItemIds.isEmpty()) return@LaunchedEffect
-        val count = deletedItemIds.size
-        val result = snackbarHostState.showSnackbar(
-            message = if (count == 1) "Deleted 1 item" else "Deleted $count items",
-            actionLabel = FolderSheetCopy.UNDO,
-            duration = SnackbarDuration.Long
-        )
-        // Undo clears the deletion itself once it has restored it.
-        if (result == SnackbarResult.ActionPerformed) onUndoDelete() else onDeleteSnackbarDone()
-    }
+    DeleteSnackbar(snackbarHostState, deleteNotice, onUndoDelete, onDeleteSnackbarDone)
 
     MoveSnackbars(snackbarHostState, lastMove, undoFallback, onUndoMove, onMoveSnackbarDone)
 

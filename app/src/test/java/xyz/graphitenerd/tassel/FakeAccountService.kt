@@ -3,7 +3,7 @@ package xyz.graphitenerd.tassel
 import kotlinx.coroutines.flow.MutableStateFlow
 import xyz.graphitenerd.tassel.service.AccountService
 
-/** An account service with no Firebase: it records each token and signs in as "uid-1". */
+/** An account service with no Firebase: it records each token and signs in as [uid]. */
 class FakeAccountService(startSignedIn: Boolean = false) : AccountService {
     override val signedIn = MutableStateFlow(startSignedIn)
 
@@ -13,6 +13,9 @@ class FakeAccountService(startSignedIn: Boolean = false) : AccountService {
     /** When set, Firebase sign-in throws it. */
     var failWith: Exception? = null
 
+    /** The account that signs in. */
+    var uid = "uid-1"
+
     var signOuts = 0
         private set
 
@@ -20,12 +23,12 @@ class FakeAccountService(startSignedIn: Boolean = false) : AccountService {
         tokens += idToken
         failWith?.let { throw it }
         signedIn.value = true
-        return "uid-1"
+        return uid
     }
 
     override fun hasUser(): Boolean = signedIn.value
 
-    override fun getUserId(): String = if (signedIn.value) "uid-1" else ""
+    override fun getUserId(): String = if (signedIn.value) uid else ""
 
     override fun signOut() {
         signOuts++

@@ -253,7 +253,7 @@ class FolderViewModelTest {
         dispatcher.settle()
         assertTrue(repository.foldersNow().none { it.id == 7L })
 
-        viewModel.undoDelete()
+        undoDelete()
         dispatcher.settle()
 
         val restored = repository.foldersNow().single { it.id == 7L }
@@ -265,7 +265,7 @@ class FolderViewModelTest {
             BookmarkFolder(id = 2, name = "Work", parentId = 1),
             repository.foldersNow().single { it.id == 2L }
         )
-        assertTrue(viewModel.deletedFolders.value.isEmpty())
+        assertTrue(viewModel.deleteNotice.value == null)
     }
 
     @Test
@@ -278,7 +278,7 @@ class FolderViewModelTest {
         assertEquals(1L, repository.foldersNow().single { it.id == 3L }.parentId)
         assertEquals(listOf(1L, 1L), listOf(104L, 105L).map { repository.folderOf(it) })
 
-        viewModel.undoDelete()
+        undoDelete()
         dispatcher.settle()
 
         val restored = repository.foldersNow().single { it.id == 2L }
@@ -297,7 +297,7 @@ class FolderViewModelTest {
         dispatcher.settle()
         assertTrue(repository.foldersNow().none { it.name == "Reading" })
 
-        viewModel.undoDelete()
+        undoDelete()
         dispatcher.settle()
 
         val restored = repository.foldersNow().single { it.id == 3L }
@@ -306,6 +306,8 @@ class FolderViewModelTest {
         assertEquals(others, repository.foldersNow().filterNot { it.id == restored.id })
         assertEquals(placement, placement.keys.associateWith { repository.folderOf(it) })
     }
+
+    private fun undoDelete() = viewModel.undoDelete(viewModel.deleteNotice.value!!.deletion!!)
 
     /** Selects folder [id] the way the Folders screen does, and waits for the selection. */
     private fun selectFolder(id: Long) {

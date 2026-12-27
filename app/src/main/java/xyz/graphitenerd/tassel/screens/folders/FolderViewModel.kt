@@ -14,7 +14,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -36,8 +35,10 @@ import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
-import xyz.graphitenerd.tassel.model.DeletedFolderWithBookmarks
+import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
+import xyz.graphitenerd.tassel.ui.DeleteController
+import xyz.graphitenerd.tassel.ui.DeleteNotice
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderRowUi
@@ -192,13 +193,12 @@ class FolderViewModel @AssistedInject constructor(
         FolderSelection(folders, bookmarks, selectionMode)
     }
 
-    private val _deletedFolders: MutableStateFlow<List<DeletedFolderWithBookmarks>> =
-        MutableStateFlow(emptyList())
-    private val _deletedBookmarks: MutableStateFlow<List<Bookmark>> =
-        MutableStateFlow(emptyList())
+    /** The deletes of this folder and their Undo. */
+    private val deletes =
+        DeleteController(bookmarkRepository, viewModelScope, coroutineDispatcher)
 
-    val deletedFolders: StateFlow<List<DeletedFolderWithBookmarks>> = _deletedFolders.asStateFlow()
-    val deletedBookmarks: StateFlow<List<Bookmark>> = _deletedBookmarks.asStateFlow()
+    /** The message of the last delete, until it closes. */
+    val deleteNotice: StateFlow<DeleteNotice?> = deletes.notice
 
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
@@ -209,6 +209,7 @@ class FolderViewModel @AssistedInject constructor(
     val folderSheet = mover.sheet
 
     init {
+        addCloseable(deletes)
         viewModelScope.launch {
             folderSheet.created.collect {
                 _snackbarMessage.value = "Folder created"
@@ -221,32 +222,10 @@ class FolderViewModel @AssistedInject constructor(
         currentFolderIdFlow.value = id
     }
 
-    var deletedBookmark: MutableStateFlow<Bookmark?> = MutableStateFlow(null)
-        private set
+    fun deleteBookmark(bookmark: Bookmark) = deletes.delete(listOf(bookmark.id))
 
-    fun deleteBookmark(bookmark: Bookmark) {
-        deletedBookmark.value = bookmark
-        viewModelScope.launch(coroutineDispatcher) {
-            bookmarkRepository.deleteBookmark(listOf(bookmark))
-        }
-    }
-
-    /** The snackbar of the swiped [bookmark] closed, by Undo or by time: it does not come back. */
-    fun bookmarkSnackbarDone(bookmark: Bookmark) {
-        deletedBookmark.compareAndSet(bookmark, null)
-    }
-
-    /** The delete snackbar closed without Undo: the deletion stands and is not offered again. */
-    fun deleteSnackbarDone() {
-        _deletedFolders.value = emptyList()
-        _deletedBookmarks.value = emptyList()
-    }
-
-    fun addBookmark(bookmark: Bookmark) {
-        viewModelScope.launch(coroutineDispatcher) {
-            bookmarkRepository.addBookmark(bookmark)
-        }
-    }
+    /** The message [shown] closed, by Undo or by time: it does not come back. */
+    fun deleteSnackbarDone(shown: DeleteNotice) = deletes.done(shown)
 
     fun onEvent(event: FolderEvent) {
         selectionEvents.trySend(event)
@@ -269,75 +248,17 @@ class FolderViewModel @AssistedInject constructor(
     }
 
     /**
-     * Delete selected folders and bookmarks with undo support.
+     * Deletes the selected folders and bookmarks in one step, and ends the selection. What is in a
+     * folder moves up to its parent.
      */
     fun deleteSelectedItems() {
-        viewModelScope.launch(coroutineDispatcher) {
-            val deletedFoldersList = mutableListOf<DeletedFolderWithBookmarks>()
-            val deletedBookmarksList = mutableListOf<Bookmark>()
-
-            // Delete folders (with validation - skip HOME folder). Each folder's bookmarks and
-            // subfolders move up to its parent first, and the move is awaited, so the delete
-            // never breaks a foreign key. A failure leaves that folder as it was.
-            val selected = selection.value
-            selected.folders.forEach { folderId ->
-                if (folderId == HOME_FOLDER_ID) return@forEach // Home is never deleted
-                try {
-                    val folder = folderRepository.getFolderById(folderId)
-                    val bookmarks = bookmarkRepository.getBookmarksByFolderId(folderId)
-                    val subfolders = folderRepository.getFoldersByParentId(folderId)
-                    val target = folder.parentId ?: HOME_FOLDER_ID
-                    if (bookmarks.isNotEmpty()) {
-                        bookmarkRepository.moveBookmarks(bookmarks.map { it.id }, target)
-                    }
-                    if (subfolders.isNotEmpty()) {
-                        folderRepository.moveFolders(subfolders.map { it.id }, target)
-                    }
-                    folderRepository.deleteFolderById(folderId)
-                    deletedFoldersList.add(
-                        DeletedFolderWithBookmarks(folder, bookmarks, subfolders)
-                    )
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    _snackbarMessage.value = DELETE_FAILED
-                }
-            }
-
-            selected.bookmarks.forEach { bookmarkId ->
-                val bookmark = bookmarkRepository.getBookmarkById(bookmarkId)
-                bookmarkRepository.deleteBookmark(listOf(bookmark))
-                deletedBookmarksList.add(bookmark)
-            }
-
-            _deletedFolders.value = deletedFoldersList
-            _deletedBookmarks.value = deletedBookmarksList
-
-            onEvent(FolderEvent.ClearSelection)
-        }
+        val selected = selection.value
+        deletes.delete(selected.bookmarks.toList(), selected.folders.toList())
+        onEvent(FolderEvent.ClearSelection)
     }
 
-    fun undoDelete() {
-        viewModelScope.launch(coroutineDispatcher) {
-            // The folder deleted last comes back first: it can have been inside one deleted before it.
-            _deletedFolders.value.asReversed().forEach { deleted ->
-                // Under its own id, so it stays the folder that the cloud has.
-                folderRepository.insertFolder(deleted.folder)
-                val ids = deleted.bookmarks.map { it.id }
-                if (ids.isNotEmpty()) bookmarkRepository.moveBookmarks(ids, deleted.folder.id)
-                if (deleted.subfolders.isNotEmpty()) {
-                    folderRepository.moveFolders(deleted.subfolders.map { it.id }, deleted.folder.id)
-                }
-            }
-
-            _deletedBookmarks.value.forEach { bookmark ->
-                bookmarkRepository.addBookmark(bookmark)
-            }
-
-            _deletedFolders.value = emptyList()
-            _deletedBookmarks.value = emptyList()
-        }
-    }
+    /** Brings back what [deletion] took. */
+    fun undoDelete(deletion: Deletion) = deletes.undo(deletion)
 
     /**
      * Moves the selected folders and bookmarks into the folder the sheet confirms, then clears the
@@ -432,6 +353,3 @@ data class FolderSelection(
     val bookmarks: Set<Long> = emptySet(),
     val isSelectionMode: Boolean = false
 )
-
-/** The snackbar text when a folder could not be deleted; the folder stays as it was. */
-private const val DELETE_FAILED = "Couldn’t delete the folder. Nothing was changed. Try again."

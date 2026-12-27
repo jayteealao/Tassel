@@ -2,7 +2,6 @@ package xyz.graphitenerd.tassel.data
 
 import androidx.paging.PagingSource
 import androidx.room3.Dao
-import androidx.room3.Delete
 import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Upsert
@@ -19,11 +18,9 @@ interface BookmarkDao {
     @Upsert
     suspend fun addBookmarks(bookmarks: List<Bookmark>)
 
-    @Delete
-    suspend fun deleteBookmark(bookmarks: List<Bookmark>)
-
-    @Delete(entity = Bookmark::class)
-    suspend fun deleteBookmark(vararg bookmarkIds: BookmarkId)
+    /** Deletes the bookmarks stored under [links] in one statement. */
+    @Query("DELETE FROM bookmark WHERE rawUrl IN (:links)")
+    suspend fun deleteBookmarks(links: List<String>)
 
     /**
      * Stores [bookmark] as changed by a person at [now], under its link and its id: the row that had
@@ -39,10 +36,11 @@ interface BookmarkDao {
             bookmark.copy(
                 id = sameLink?.id ?: bookmark.id,
                 changedAt = maxOf(now, known + 1),
-                synced = false
+                synced = false,
+                cloudOf = (sameLink ?: oldLink.firstOrNull())?.cloudOf
             )
         )
-        deleteBookmark(oldLink)
+        deleteBookmarks(oldLink.map { it.rawUrl })
     }
 
     /** What has to be sent, without the bookmarks in a folder that the cloud does not have yet. */
@@ -50,7 +48,7 @@ interface BookmarkDao {
         """
         SELECT b.* FROM bookmark b LEFT JOIN bookmark_folder f ON f.id = b.folderId
         WHERE (b.synced = 0 OR b.open_waits = 1)
-        AND (b.folderId IS NULL OR b.folderId = $HOME_FOLDER_ID OR f.in_cloud = 1)
+        AND (b.folderId IS NULL OR b.folderId = $HOME_FOLDER_ID OR f.cloud_of IS NOT NULL)
     """
     )
     suspend fun getWaitingBookmarks(): List<Bookmark>
@@ -59,10 +57,24 @@ interface BookmarkDao {
     @Query("SELECT * FROM bookmark WHERE id IN (:ids) OR rawUrl IN (:links)")
     suspend fun getMatchingBookmarks(ids: List<Long>, links: List<String>): List<Bookmark>
 
-    @Query("SELECT id FROM bookmark WHERE synced = 1")
+    /** The bookmarks that count as sent, or as known to a cloud. */
+    @Query("SELECT id FROM bookmark WHERE synced = 1 OR cloud_of IS NOT NULL")
     suspend fun getSentBookmarkIds(): List<Long>
 
-    @Query("UPDATE bookmark SET synced = 0 WHERE id IN (:ids)")
+    /**
+     * The bookmarks that the cloud of [account] is known to have held and that have not changed
+     * since. One without a link is left out, as a download never holds it.
+     */
+    @Query(
+        "SELECT id FROM bookmark WHERE synced = 1 AND cloud_of = :account AND TRIM(rawUrl) != ''"
+    )
+    suspend fun getUnchangedSince(account: String): List<Long>
+
+    @Query("DELETE FROM bookmark WHERE id IN (:ids)")
+    suspend fun deleteBookmarksById(ids: List<Long>)
+
+    /** The cloud does not have the bookmarks [ids]: they wait to be sent. */
+    @Query("UPDATE bookmark SET synced = 0, cloud_of = NULL WHERE id IN (:ids)")
     suspend fun markWaiting(ids: List<Long>)
 
     @Query("SELECT id FROM bookmark")
@@ -140,6 +152,10 @@ interface BookmarkDao {
     @Query("UPDATE bookmark SET folderId = :folderId, $CHANGED WHERE id IN (:ids)")
     suspend fun moveBookmarks(ids: List<Long>, folderId: Long, now: Long): Int
 
+    /** Moves those of [ids] that are still in [from] to [to]: the undo of a move, itself a change. */
+    @Query("UPDATE bookmark SET folderId = :to, $CHANGED WHERE id IN (:ids) AND folderId = :from")
+    suspend fun moveBack(ids: List<Long>, from: Long, to: Long, now: Long)
+
     @Query("UPDATE bookmark SET isFavorite = :isFavorite, $CHANGED WHERE rawUrl = :url")
     suspend fun updateFavoriteStatus(url: String, isFavorite: Boolean, now: Long)
 
@@ -159,5 +175,3 @@ interface BookmarkDao {
             "changed_at = MAX(:now, COALESCE(changed_at, creation_date) + 1), synced = 0"
     }
 }
-
-data class BookmarkId(val id: Long)

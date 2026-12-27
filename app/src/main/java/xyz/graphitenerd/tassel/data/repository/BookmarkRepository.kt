@@ -1,19 +1,21 @@
 package xyz.graphitenerd.tassel.data.repository
 
+import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.data.BookmarkDao
-import xyz.graphitenerd.tassel.data.BookmarkId
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 
@@ -21,6 +23,7 @@ import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 class BookmarkRepository @Inject constructor(
     private val bookmarkDao: BookmarkDao,
     private val cloud: CloudSync,
+    private val deletions: Deletions,
     private val scope: CoroutineScope
 ) : IBookmarkRepository {
 
@@ -31,9 +34,6 @@ class BookmarkRepository @Inject constructor(
 
     override suspend fun addBookmark(bookmark: Bookmark) = bookmarkDao.addBookmark(bookmark)
 
-    override suspend fun addBookmarks(bookmarks: List<Bookmark>) =
-        bookmarkDao.addBookmarks(bookmarks)
-
     override suspend fun getBookmarkById(id: Long) = bookmarkDao.getBookmarkById(id)
 
     override suspend fun getBookmarkByUrl(rawUrl: String): Bookmark? =
@@ -41,11 +41,28 @@ class BookmarkRepository @Inject constructor(
 
     override suspend fun getBookmarksById(ids: List<Long>) = bookmarkDao.getBookmarksById(ids)
 
-    override suspend fun deleteBookmark(bookmarks: List<Bookmark>) =
-        bookmarkDao.deleteBookmark(bookmarks)
+    override suspend fun delete(bookmarkIds: List<Long>, folderIds: List<Long>): Deletion =
+        deletions.delete(bookmarkIds, folderIds)
 
-    override suspend fun deleteBookmark(bookmarkIds: Array<BookmarkId>) =
-        bookmarkDao.deleteBookmark(*bookmarkIds)
+    override fun undoDelete(deletion: Deletion, onFailed: () -> Unit) {
+        scope.launch(Dispatchers.IO) {
+            try {
+                deletions.undo(deletion)
+                sendToCloud()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The kind alone: the message can hold a link.
+                Log.w("Tassel", "An undo failed: ${e.javaClass.simpleName}")
+                onFailed()
+            }
+        }
+    }
+
+    override fun deleteStands(deletion: Deletion) {
+        deletions.close(deletion)
+        sendToCloud()
+    }
 
     override fun getBookmarksByFolders(id: Long) = bookmarkDao.getBookmarksByFolder(id)
 

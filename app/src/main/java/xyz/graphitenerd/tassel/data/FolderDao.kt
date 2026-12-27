@@ -29,21 +29,43 @@ interface FolderDao {
     @Query("UPDATE bookmark_folder SET parentId = :parentId, synced = 0 WHERE id IN (:ids)")
     suspend fun moveFolders(ids: List<Long>, parentId: Long)
 
+    /** Moves those of [ids] that are still in [from] to [to]. */
+    @Query(
+        "UPDATE bookmark_folder SET parentId = :to, synced = 0 " +
+            "WHERE id IN (:ids) AND parentId = :from"
+    )
+    suspend fun moveBack(ids: List<Long>, from: Long, to: Long)
+
+    /** The folders with no bookmark and no subfolder in them. */
+    @Query(
+        """
+        SELECT id FROM bookmark_folder
+        WHERE id NOT IN (SELECT folderId FROM bookmark WHERE folderId IS NOT NULL)
+        AND id NOT IN (SELECT parentId FROM bookmark_folder WHERE parentId IS NOT NULL)
+    """
+    )
+    suspend fun getEmptyFolderIds(): List<Long>
+
     /** The folders to send now: those whose parent the cloud has already. Home is never sent. */
     @Query(
         """
         SELECT f.* FROM bookmark_folder f LEFT JOIN bookmark_folder p ON p.id = f.parentId
         WHERE f.synced = 0 AND f.id != $HOME_FOLDER_ID
-        AND (f.parentId IS NULL OR f.parentId = $HOME_FOLDER_ID OR p.in_cloud = 1)
+        AND (f.parentId IS NULL OR f.parentId = $HOME_FOLDER_ID OR p.cloud_of IS NOT NULL)
     """
     )
     suspend fun getWaitingFolders(): List<BookmarkFolder>
 
-    /** The cloud has folder [id] in [parentId]; one that moved again meanwhile still waits. */
+    /** The cloud of [account] has folder [id] in [parentId]; one that moved meanwhile still waits. */
     @Query(
-        "UPDATE bookmark_folder SET in_cloud = 1, synced = (parentId IS :parentId) WHERE id = :id"
+        "UPDATE bookmark_folder SET cloud_of = :account, synced = (parentId IS :parentId) " +
+            "WHERE id = :id"
     )
-    suspend fun markSent(id: Long, parentId: Long?)
+    suspend fun markSent(id: Long, parentId: Long?, account: String)
+
+    /** The cloud does not have the folders [ids]: they wait to be sent. */
+    @Query("UPDATE bookmark_folder SET synced = 0, cloud_of = NULL WHERE id IN (:ids)")
+    suspend fun markWaiting(ids: List<Long>)
 
     /**
      * Gives folder [old] a new id, with its subfolders and bookmarks, because another folder has its id
@@ -53,7 +75,7 @@ interface FolderDao {
     suspend fun renumber(old: Long): Long {
         val folder = getFolderById(old)
         val id = newFolderId()
-        insertNewFolder(folder.copy(id = id, synced = false, inCloud = false))
+        insertNewFolder(folder.copy(id = id, synced = false, cloudOf = null))
         moveFolders(getFolderChildren(old).map { it.id }, id)
         refileBookmarks(old, id)
         deleteFolder(folder)

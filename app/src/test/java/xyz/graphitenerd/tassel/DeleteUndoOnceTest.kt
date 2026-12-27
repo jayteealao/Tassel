@@ -17,11 +17,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
 import xyz.graphitenerd.tassel.screens.recents.RecentScreen
+import xyz.graphitenerd.tassel.ui.components.DELETE_FAILED
+import xyz.graphitenerd.tassel.ui.components.UNDO_FAILED
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 /**
@@ -44,6 +47,40 @@ class DeleteUndoOnceTest {
     private val rows = MutableStateFlow(PagingData.from(rustBookmarks, allLoaded))
 
     @Test
+    fun aFailedDeleteAndAFailedUndoSaySo() {
+        val vm = bookmarkViewModel(repo, dispatcher)
+        compose.setContent {
+            TasselTheme(darkTheme = false) {
+                RecentScreen(
+                    bookmarks = rows.collectAsLazyPagingItems(),
+                    recentScreenState = vm.recentScreenState.value,
+                    onUndoDelete = vm::undoDelete,
+                    onDeleteSnackbarDone = vm::deleteSnackbarDone
+                )
+            }
+        }
+        repo.failDeletes = true
+        vm.deleteBookmark(listOf(first.id))
+        compose.awaitText(DELETE_FAILED)
+
+        repo.failDeletes = false
+        vm.deleteBookmark(listOf(first.id))
+        compose.awaitText("Deleted “${first.title}”")
+        repo.failDeletes = true
+        compose.onNodeWithText("Undo").performClick()
+        compose.awaitText(UNDO_FAILED)
+        assertTrue("the Undo is still open", repo.stands.isEmpty())
+
+        repo.failDeletes = false
+        compose.onNodeWithText("Try again").performClick()
+        compose.awaitGone(UNDO_FAILED)
+
+        val stored = runBlocking { repo.getAllBookmarks().first() }
+        assertEquals(1, stored.count { it.id == first.id })
+        assertTrue(repo.stands.isEmpty())
+    }
+
+    @Test
     fun aSecondDeleteOffersToUndoOnlyItself() {
         val vm = bookmarkViewModel(repo, dispatcher)
         var onRecents by mutableStateOf(true)
@@ -55,7 +92,7 @@ class DeleteUndoOnceTest {
                         bookmarks = rows.collectAsLazyPagingItems(),
                         recentScreenState = vm.recentScreenState.value,
                         onDeleteBookmarks = vm::deleteBookmark,
-                        onUndoDelete = vm::addBookmarks,
+                        onUndoDelete = vm::undoDelete,
                         onDeleteSnackbarDone = vm::deleteSnackbarDone
                     )
                 }

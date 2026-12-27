@@ -15,6 +15,18 @@ interface StorageService {
      */
     suspend fun updateBookmark(id: Long, change: (Bookmark?) -> Bookmark?)
 
+    /** The ids under which the cloud has a bookmark with the link [rawUrl]. */
+    suspend fun findBookmarks(rawUrl: String): List<Long>
+
+    /**
+     * Deletes the bookmark stored under [id] when [wanted] says so of the copy that the cloud has
+     * now, and returns that copy when it stays.
+     */
+    suspend fun deleteBookmark(id: Long, wanted: (Bookmark) -> Boolean): Bookmark?
+
+    /** Deletes the folder stored under [id] when [wanted] says so of the copy that the cloud has. */
+    suspend fun deleteFolder(id: Long, wanted: (BookmarkFolder) -> Boolean)
+
     /** Like [updateBookmark], for the folder stored under [id]. */
     suspend fun updateFolder(id: Long, change: (BookmarkFolder?) -> BookmarkFolder?)
 }

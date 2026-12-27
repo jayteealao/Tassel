@@ -2,8 +2,8 @@ package xyz.graphitenerd.tassel.data.repository
 
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
-import xyz.graphitenerd.tassel.data.BookmarkId
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
 
@@ -47,9 +47,22 @@ interface IBookmarkRepository {
     fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>>
     suspend fun getBookmarksByFolderId(folderId: Long): List<Bookmark>
     fun bookmarksPagingData(): Flow<PagingData<Bookmark>>
-    suspend fun deleteBookmark(bookmarks: List<Bookmark>)
-    suspend fun deleteBookmark(bookmarkIds: Array<BookmarkId>)
-    suspend fun addBookmarks(bookmarks: List<Bookmark>)
+
+    /**
+     * Deletes the bookmarks [bookmarkIds] and the folders [folderIds] on this phone, all or nothing;
+     * what is in a folder moves up to its parent, and Home is never deleted. The cloud copies stay
+     * until [deleteStands], or until the app was closed.
+     */
+    suspend fun delete(bookmarkIds: List<Long>, folderIds: List<Long> = emptyList()): Deletion
+
+    /**
+     * Brings back all of [deletion], or nothing and calls [onFailed]. It goes on when the screen is
+     * gone. A bookmark whose folder no longer exists comes back in Home.
+     */
+    fun undoDelete(deletion: Deletion, onFailed: () -> Unit)
+
+    /** The Undo of [deletion] has passed: the cloud copies go too, now or when there is a connection. */
+    fun deleteStands(deletion: Deletion)
 
     /**
      * Moves one bookmark to [folderId] on this phone and marks it unsynced. It sends nothing to the

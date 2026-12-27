@@ -2,6 +2,10 @@ package xyz.graphitenerd.tassel
 
 import android.content.Context
 import android.os.Looper
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.room3.Room
 import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.driver.AndroidSQLiteDriver
@@ -20,14 +24,19 @@ import org.robolectric.Shadows.shadowOf
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.CloudSync
+import xyz.graphitenerd.tassel.data.repository.Deletions
 import xyz.graphitenerd.tassel.data.repository.FolderMoves
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.screens.AccountViewModel
+import xyz.graphitenerd.tassel.screens.folders.FolderEvent
+import xyz.graphitenerd.tassel.screens.folders.FolderViewModel
 import xyz.graphitenerd.tassel.screens.login.LoginPhase
+import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.service.GoogleIdTokenResult
 import xyz.graphitenerd.tassel.service.StorageServiceImpl
+import xyz.graphitenerd.tassel.ui.DeleteNotice
 
 /** The app's data, account and sync on one phone, with [cloud] in place of Firebase. */
 class Phone(
@@ -51,6 +60,7 @@ class Phone(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val accounts = FakeAccountService(signedIn)
     private val tokens = FakeTokenSource()
+    private val deletions = Deletions(db, accounts)
     private val sync =
         CloudSync(
             db,
@@ -61,12 +71,13 @@ class Phone(
                 accounts
             ),
             accounts,
+            deletions,
             scope
         )
 
     /** Each connection that came back, completed once the sync has been told of it. */
     private val connections = Channel<CompletableDeferred<Unit>>()
-    val bookmarks = BookmarkRepository(db.bookmarkDao(), sync, scope)
+    val bookmarks = BookmarkRepository(db.bookmarkDao(), sync, deletions, scope)
     val folders = FolderRepository(db.folderDao(), sync)
     val account = AccountViewModel(accounts, tokens, bookmarks)
     private var permanent: Set<Job> = emptySet()
@@ -74,7 +85,7 @@ class Phone(
     init {
         runBlocking {
             if (db.folderDao().getFolders().isEmpty()) {
-                folders.insertFolder(BookmarkFolder(id = 1, name = "home", parentId = null))
+                db.folderDao().insertFolder(BookmarkFolder(id = 1, name = "home", parentId = null))
             }
         }
         settle()
@@ -140,6 +151,77 @@ class Phone(
 
     fun folderNamed(name: String): BookmarkFolder = allFolders().single { it.name == name }
 
+    // Deletes, as the screens make them
+
+    val recents by lazy {
+        BookmarkViewModel(bookmarks, folders, SavedStateHandle(), Dispatchers.IO)
+    }
+    val folderScreen by lazy { FolderViewModel(bookmarks, folders, Dispatchers.IO) }
+    private var notice: DeleteNotice? = null
+
+    /** Deletes the bookmarks [ids] in Recents, whose message with Undo shows from now on. */
+    fun delete(vararg ids: Long) {
+        run(recents) { recents.deleteBookmark(ids.toList()) }
+        notice = shown()
+    }
+
+    /** The message that Recents shows, once it has got to the screen. */
+    fun shown(): DeleteNotice? {
+        val before = notice
+        awaitThat {
+            recents.recentScreenState.value.deleteNotice.let { it != null && it !== before }
+        }
+        return recents.recentScreenState.value.deleteNotice
+    }
+
+    /** Deletes [id] and lets the message pass, without waiting for what is on its way. */
+    fun deleteAtOnce(id: Long) {
+        recents.deleteBookmark(listOf(id))
+        notice = shown()
+        recents.deleteSnackbarDone(notice!!)
+    }
+
+    fun undo() = run(recents) { recents.undoDelete(notice!!.deletion!!) }
+
+    /** The time of the message is over. */
+    fun messageCloses() = run(recents) { recents.deleteSnackbarDone(notice!!) }
+
+    /** Deletes a selection in Folders. */
+    fun deleteInFolders(folderIds: List<Long>, bookmarkIds: List<Long> = emptyList()) {
+        selectInFolders(folderIds, bookmarkIds)
+        run(folderScreen) { folderScreen.deleteSelectedItems() }
+    }
+
+    fun selectInFolders(folderIds: List<Long>, bookmarkIds: List<Long>) {
+        folderScreen.onEvent(FolderEvent.Select(folderIds, bookmarkIds))
+        awaitThat {
+            folderScreen.selection.value.let {
+                it.folders == folderIds.toSet() && it.bookmarks == bookmarkIds.toSet()
+            }
+        }
+    }
+
+    fun undoInFolders() = run(folderScreen) {
+        folderScreen.undoDelete(folderScreen.deleteNotice.value!!.deletion!!)
+    }
+
+    fun messageClosesInFolders() = run(folderScreen) {
+        folderScreen.deleteSnackbarDone(folderScreen.deleteNotice.value!!)
+    }
+
+    /** Runs [action] of [screen] and waits until the work that it started is done. */
+    fun run(screen: ViewModel, action: () -> Unit) {
+        val jobs = screen.viewModelScope.coroutineContext.job
+        val before = jobs.children.toSet()
+        action()
+        while (jobs.children.any { it !in before } ||
+            scope.coroutineContext.job.children.any { it !in permanent }
+        ) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.yield()
+        }
+    }
+
     /** Waits until this phone has nothing left to do. */
     fun settle() = awaitThat {
         !cloud.busy && scope.coroutineContext.job.children.all { it in permanent }
@@ -149,6 +231,8 @@ class Phone(
         val deadline = System.nanoTime() + 20_000_000_000L
         var held = 0
         while (held < 3) {
+            // Nothing else tells the screen states of a change when no screen is there.
+            Snapshot.sendApplyNotifications()
             shadowOf(Looper.getMainLooper()).idle()
             held = if (ready()) held + 1 else 0
             check(System.nanoTime() < deadline) { "not ready in 20 s" }

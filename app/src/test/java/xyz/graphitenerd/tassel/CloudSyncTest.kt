@@ -7,7 +7,6 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.concurrent.CountDownLatch
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -19,8 +18,6 @@ import org.junit.runner.RunWith
 import org.robolectric.shadows.ShadowLog
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
-import xyz.graphitenerd.tassel.screens.folders.FolderEvent
-import xyz.graphitenerd.tassel.screens.folders.FolderViewModel
 import xyz.graphitenerd.tassel.screens.login.LoginPhase
 
 /**
@@ -185,8 +182,8 @@ class CloudSyncTest {
         putMark(9, "folderId" to 3L)
         val phone = phone()
         runBlocking {
-            phone.folders.insertFolder(folderRow(2, "Work", 1))
-            phone.folders.insertFolder(folderRow(3, "Rust", 2))
+            phone.db.folderDao().insertFolder(folderRow(2, "Work", 1))
+            phone.db.folderDao().insertFolder(folderRow(3, "Rust", 2))
         }
         phone.save(mark(1, folderId = 2))
         phone.save(mark(2, folderId = 3))
@@ -239,7 +236,7 @@ class CloudSyncTest {
     fun the_same_folder_keeps_its_number() {
         cloud.putFolder(2, "Work", 1)
         val phone = phone()
-        runBlocking { phone.folders.insertFolder(folderRow(2, "Work", 1)) }
+        runBlocking { phone.db.folderDao().insertFolder(folderRow(2, "Work", 1)) }
         phone.save(mark(1, folderId = 2))
 
         phone.signIn()
@@ -289,16 +286,10 @@ class CloudSyncTest {
         phone.save(mark(2, folderId = rust))
         phone.settle()
         val before = phone.allFolders()
-        val model = FolderViewModel(phone.bookmarks, phone.folders, Dispatchers.IO)
-        model.onEvent(FolderEvent.Select(listOf(work, rust), emptyList()))
-        phone.awaitThat { model.selection.value.folders.size == 2 }
-        model.deleteSelectedItems()
-        phone.awaitThat { model.deletedFolders.value.size == 2 }
-        phone.settle()
+        phone.deleteInFolders(listOf(work, rust))
         assertEquals(listOf(1L), phone.allFolders().map { it.id })
 
-        model.undoDelete()
-        phone.awaitThat { model.deletedFolders.value.isEmpty() }
+        phone.undoInFolders()
         phone.settle()
 
         assertEquals(before, phone.allFolders())
@@ -322,13 +313,14 @@ class CloudSyncTest {
         phone.save(mark(1, title = "Old"))
         phone.save(mark(2, title = "Old"))
         phone.awaitThat { cloud.begun.isNotEmpty() }
-        runBlocking { phone.bookmarks.deleteBookmark(listOf(phone.bookmark(1))) }
+        phone.deleteAtOnce(1)
         phone.edit(2) { it.copy(title = "New") }
 
         cloud.slow!!.countDown()
         phone.settle()
 
         assertEquals(listOf(2L to "New"), phone.all().map { it.id to it.title })
+        assertEquals(setOf("2"), cloud.bookmarks.keys)
         assertEquals("New", cloudTitle(2))
         assertTrue(phone.bookmark(2).synced)
     }

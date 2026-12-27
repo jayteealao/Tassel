@@ -22,7 +22,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.Deletion
+import xyz.graphitenerd.tassel.ui.DeleteNotice
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
@@ -84,33 +85,52 @@ fun TasselSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
 }
 
 /**
- * Says in [host] that the [deleted] bookmarks are gone, with Undo, and then calls
- * [onDeleteSnackbarDone]. Keyed on their ids, so one deletion shows one snackbar however often the
- * screen recomposes.
+ * Says in [host] what [notice] is about: a delete, with Undo, or a failure. Then it calls
+ * [onDeleteSnackbarDone]. Keyed on the notice, so one delete shows one snackbar however often the
+ * screen recomposes, and a newer one takes its place at once.
  */
 @Composable
 fun DeleteSnackbar(
     host: SnackbarHostState,
-    deleted: List<Bookmark>,
-    onUndoDelete: (List<Bookmark>) -> Unit,
-    onDeleteSnackbarDone: (List<Bookmark>) -> Unit
+    notice: DeleteNotice?,
+    onUndoDelete: (Deletion) -> Unit,
+    onDeleteSnackbarDone: (DeleteNotice) -> Unit
 ) {
-    LaunchedEffect(deleted.map { it.id }) {
-        if (deleted.isEmpty()) return@LaunchedEffect
-        val message = if (deleted.size == 1) {
-            "Deleted “${bookmarkRowTitle(deleted.first()).text}”"
-        } else {
-            "Deleted ${deleted.size} bookmarks"
+    LaunchedEffect(notice) {
+        if (notice == null) return@LaunchedEffect
+        val deletion = notice.deletion
+        val result = when {
+            deletion == null -> host.showSnackbar(DELETE_FAILED)
+
+            notice.undoFailed -> host.showSnackbar(
+                message = UNDO_FAILED,
+                actionLabel = FolderSheetCopy.TRY_AGAIN,
+                duration = SnackbarDuration.Long
+            )
+
+            else -> host.showSnackbar(
+                message = deletedMessage(deletion),
+                actionLabel = FolderSheetCopy.UNDO,
+                duration = SnackbarDuration.Long
+            )
         }
-        val result = host.showSnackbar(
-            message = message,
-            actionLabel = FolderSheetCopy.UNDO,
-            duration = SnackbarDuration.Long
-        )
-        if (result == SnackbarResult.ActionPerformed) onUndoDelete(deleted)
-        onDeleteSnackbarDone(deleted)
+        if (deletion != null && result == SnackbarResult.ActionPerformed) onUndoDelete(deletion)
+        onDeleteSnackbarDone(notice)
     }
 }
+
+/** One bookmark is named; with folders among them, they are items. */
+private fun deletedMessage(deletion: Deletion): String = when {
+    deletion.folders.isNotEmpty() ->
+        if (deletion.size == 1) "Deleted 1 item" else "Deleted ${deletion.size} items"
+
+    deletion.size == 1 -> "Deleted “${bookmarkRowTitle(deletion.bookmarks.first()).text}”"
+
+    else -> "Deleted ${deletion.size} bookmarks"
+}
+
+internal const val DELETE_FAILED = "Couldn’t delete. Nothing was changed. Try again."
+internal const val UNDO_FAILED = "Couldn’t undo the delete. Nothing was brought back."
 
 /**
  * Says in [host] that [lastMove] went through, with Undo, and that an undo had to send bookmarks to

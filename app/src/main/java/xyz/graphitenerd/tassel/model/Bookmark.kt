@@ -48,7 +48,10 @@ data class Bookmark(
     var changedAt: Long? = null,
     /** True while an open still has to be sent. An open is no change, so it has a mark of its own. */
     @ColumnInfo(name = "open_waits", defaultValue = "0")
-    var openWaits: Boolean = false
+    var openWaits: Boolean = false,
+    /** The account whose cloud is known to have held it; null when none is. */
+    @ColumnInfo(name = "cloud_of")
+    var cloudOf: String? = null
 ) {
     /** The time that decides which of two versions is newer. */
     fun lastChange(): Long = changedAt ?: creationDate

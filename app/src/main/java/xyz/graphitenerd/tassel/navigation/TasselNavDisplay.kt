@@ -74,7 +74,7 @@ fun TasselNavDisplay(
                     searchScreenState = vm.searchScreenState.value,
                     onEvent = vm::onEvent,
                     onDeleteBookmarks = vm::deleteBookmark,
-                    onUndoDelete = vm::addBookmarks,
+                    onUndoDelete = vm::undoDelete,
                     onDeleteSnackbarDone = vm::deleteSnackbarDone,
                     smartCollections = collections.value,
                     onCollectionClick = { backStack.add(TasselRoute.SmartCollection(it.id)) },

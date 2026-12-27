@@ -1,5 +1,6 @@
 package xyz.graphitenerd.tassel.data.repository
 
+import xyz.graphitenerd.tassel.data.WaitingDelete
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.FIRST_RANDOM_FOLDER_ID
@@ -32,8 +33,20 @@ internal fun Bookmark.sameChange(cloud: Bookmark): Boolean = copy(
     isRead = cloud.isRead,
     openCount = cloud.openCount,
     lastOpened = cloud.lastOpened,
-    openWaits = cloud.openWaits
+    openWaits = cloud.openWaits,
+    cloudOf = cloud.cloudOf
 ) == cloud
+
+/**
+ * Whether the delete wins over the copy that the cloud has: that one is what was deleted, or the same
+ * link under another id, and nobody changed it since.
+ */
+internal fun WaitingDelete.beats(cloud: Bookmark): Boolean = kind == WaitingDelete.BOOKMARK &&
+    (id == cloud.id || rawUrl == cloud.rawUrl) && cloud.lastChange() <= deletedAt
+
+/** The same for a folder, which has no time of a change; another name is another folder. */
+internal fun WaitingDelete.beats(cloud: BookmarkFolder): Boolean =
+    kind == WaitingDelete.FOLDER && id == cloud.id && name == cloud.name
 
 internal fun Bookmark.sameOpens(cloud: Bookmark): Boolean =
     isRead == cloud.isRead && openCount == cloud.openCount && lastOpened == cloud.lastOpened
@@ -46,24 +59,32 @@ internal fun Bookmark.sameOpens(cloud: Bookmark): Boolean =
  */
 internal fun sameFolder(phone: BookmarkFolder, cloud: BookmarkFolder): Boolean =
     phone.name == cloud.name &&
-        (phone.parentId == cloud.parentId || phone.inCloud || phone.id >= FIRST_RANDOM_FOLDER_ID)
+        (
+            phone.parentId == cloud.parentId || phone.id >= FIRST_RANDOM_FOLDER_ID ||
+                (phone.cloudOf != null && phone.cloudOf == cloud.cloudOf)
+            )
+
+/** Whether [account]'s cloud is known to have held this folder, and it has not changed here since. */
+internal fun BookmarkFolder.unchangedSince(account: String): Boolean = synced && cloudOf == account
 
 /**
  * The folders that the phone holds after a download, a parent before its subfolders. No id of [phone]
  * may be another folder's in [cloud]. A place that waits to be sent stays, and a folder whose
- * parent is gone, or that is inside itself after moves on two phones, goes to Home.
+ * parent is gone, or that is inside itself after moves on two phones, goes to Home. One that the cloud
+ * lacks waits to be sent, except those that [deletedThere] names: they keep their marks.
  */
 internal fun mergeFolders(
     phone: List<BookmarkFolder>,
-    cloud: List<BookmarkFolder>
+    cloud: List<BookmarkFolder>,
+    deletedThere: (BookmarkFolder) -> Boolean = { false }
 ): List<BookmarkFolder> {
     val here = phone.associateBy { it.id }
-    val merged = phone.map { it.copy(synced = false, inCloud = false) }
+    val merged = phone.map { if (deletedThere(it)) it else it.copy(synced = false, cloudOf = null) }
         .associateByTo(LinkedHashMap()) { it.id }
     for (folder in cloud) {
         val row = here[folder.id]
         val movedHere = row != null && !row.synced && row.parentId != folder.parentId
-        merged[folder.id] = if (movedHere) row.copy(inCloud = true) else folder
+        merged[folder.id] = if (movedHere) row.copy(cloudOf = folder.cloudOf) else folder
     }
     // Home is the same on every phone and never sent.
     val home = here[HOME_FOLDER_ID]?.also { merged[it.id] = it }

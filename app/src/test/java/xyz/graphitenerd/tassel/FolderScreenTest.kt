@@ -17,10 +17,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.screens.folders.FolderEvent
 import xyz.graphitenerd.tassel.screens.folders.FolderListUi
 import xyz.graphitenerd.tassel.screens.folders.FolderScreenContent
 import xyz.graphitenerd.tassel.screens.folders.FolderSelection
+import xyz.graphitenerd.tassel.ui.DeleteNotice
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderCrumb
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderRowUi
 import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
@@ -64,7 +66,7 @@ class FolderScreenTest {
         selection: FolderSelection = FolderSelection(),
         lastMove: MoveRecord? = null,
         undoFallback: UndoFallback? = null,
-        deletedBookmark: Bookmark? = null
+        deleteNotice: DeleteNotice? = null
     ) {
         compose.setContent {
             TasselTheme(darkTheme = false) {
@@ -73,7 +75,7 @@ class FolderScreenTest {
                     selection = selection,
                     lastMove = lastMove,
                     undoFallback = undoFallback,
-                    deletedBookmark = deletedBookmark,
+                    deleteNotice = deleteNotice,
                     onEvent = { calls += "event $it" },
                     onOpenFolder = { calls += "open $it" },
                     onNavigateToFolder = { path, target -> calls += "go $path $target" },
@@ -83,7 +85,7 @@ class FolderScreenTest {
                     onRetry = { calls += "retry" },
                     onUndoMove = { calls += "undo move ${it.id}" },
                     onMoveSnackbarDone = { calls += "move done" },
-                    onUndoDeleteBookmark = { calls += "undo delete ${it.id}" }
+                    onUndoDelete = { calls += "undo delete ${it.bookmarks.single().id}" }
                 )
             }
         }
@@ -207,7 +209,7 @@ class FolderScreenTest {
 
     @Test
     fun deleting_a_bookmark_names_it_and_can_be_undone() {
-        show(homeState, deletedBookmark = marks[0])
+        show(homeState, deleteNotice = DeleteNotice(Deletion(listOf(marks[0]))))
 
         compose.awaitText("Deleted “Rust book”")
         compose.onNodeWithText("Undo").performClick()

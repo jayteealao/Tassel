@@ -23,6 +23,8 @@ class StorageServiceImpl @Inject constructor(
     private fun collection(name: String): CollectionReference =
         firestore.collection("UserData").document(accounts.getUserId()).collection(name)
 
+    // Source.SERVER never answers from Firestore's own cache: when the connection drops, it fails.
+
     override suspend fun loadBookmarks(): List<Bookmark> = collection(BOOKMARKS)
         .orderBy("creationDate", Query.Direction.DESCENDING).get(Source.SERVER).await()
         .documents.mapNotNull { bookmarkFromCloud(it.id, it.data) }
@@ -40,6 +42,29 @@ class StorageServiceImpl @Inject constructor(
         update(collection(FOLDERS).document(id.toString())) { stored ->
             change(folderFromCloud(stored.id, stored.data))?.let(::folderToCloud)
         }
+
+    override suspend fun findBookmarks(rawUrl: String): List<Long> = collection(BOOKMARKS)
+        .whereEqualTo("rawUrl", rawUrl).get(Source.SERVER).await()
+        .documents.mapNotNull { it.id.toLongOrNull() }
+
+    override suspend fun deleteBookmark(id: Long, wanted: (Bookmark) -> Boolean): Bookmark? =
+        delete(collection(BOOKMARKS).document(id.toString()), ::bookmarkFromCloud, wanted)
+
+    override suspend fun deleteFolder(id: Long, wanted: (BookmarkFolder) -> Boolean) {
+        delete(collection(FOLDERS).document(id.toString()), ::folderFromCloud, wanted)
+    }
+
+    /** Reads and deletes in one step. A document that holds nothing readable goes as well. */
+    private suspend fun <T : Any> delete(
+        document: DocumentReference,
+        read: (String, Map<String, Any?>?) -> T?,
+        wanted: (T) -> Boolean
+    ): T? = firestore.runTransaction { transaction ->
+        val stored = transaction.get(document)
+        val kept = read(stored.id, stored.data)?.takeUnless(wanted)
+        if (stored.data != null && kept == null) transaction.delete(document)
+        kept
+    }.await()
 
     private suspend fun update(
         document: DocumentReference,
@@ -121,8 +146,7 @@ internal fun folderFromCloud(id: String, data: Map<String, Any?>?): BookmarkFold
         id = id.toLongOrNull() ?: return null,
         name = data["name"].toString(),
         parentId = data["parentId"].asLong(),
-        synced = true,
-        inCloud = true
+        synced = true
     )
 }
 

@@ -18,7 +18,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import xyz.graphitenerd.tassel.data.BookmarkId
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
@@ -147,7 +146,7 @@ class ShareViewModel @Inject constructor(
         launchGuarded {
             writes.withLock {
                 when {
-                    wasNew -> bookmarks.deleteBookmark(arrayOf(BookmarkId(id)))
+                    wasNew -> bookmarks.deleteStands(bookmarks.delete(listOf(id)))
                     before != null -> bookmarks.restoreBookmark(before)
                     previousFolder != null -> bookmarks.updateBookmarkFolder(id, previousFolder)
                 }
