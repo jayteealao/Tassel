@@ -11,12 +11,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
 import kotlin.math.sign
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestDispatcher
 import org.mockito.Mockito.mock
+import xyz.graphitenerd.tassel.data.AppDatabase
+import xyz.graphitenerd.tassel.data.repository.CloudSync
 import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
-import xyz.graphitenerd.tassel.service.AccountServiceImpl
-import xyz.graphitenerd.tassel.service.StorageServiceImpl
+import xyz.graphitenerd.tassel.service.StorageService
 
 /** The load states of a list whose first page is [refresh] and that has no more pages. */
 fun loadStates(refresh: LoadState) = LoadStates(
@@ -28,6 +30,10 @@ fun loadStates(refresh: LoadState) = LoadStates(
 /** The load states of a list that has loaded every row. */
 val allLoaded = loadStates(LoadState.NotLoading(endOfPaginationReached = true))
 
+/** The sync of a phone that is signed out: it sends nothing. */
+fun signedOutSync(db: AppDatabase, scope: CoroutineScope) =
+    CloudSync(db, mock(StorageService::class.java), FakeAccountService(), scope)
+
 /** The ViewModel of Recents over [repository], signed out, with no cloud behind it. */
 fun bookmarkViewModel(
     repository: FakeRepository,
@@ -36,8 +42,6 @@ fun bookmarkViewModel(
 ) = BookmarkViewModel(
     repository,
     repository,
-    mock(StorageServiceImpl::class.java),
-    mock(AccountServiceImpl::class.java),
     savedState,
     dispatcher
 )

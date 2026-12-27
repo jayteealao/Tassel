@@ -41,8 +41,6 @@ import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
-import xyz.graphitenerd.tassel.service.AccountService
-import xyz.graphitenerd.tassel.service.StorageService
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderMoveController
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
@@ -56,8 +54,6 @@ import xyz.graphitenerd.tassel.ui.state.transformContainer
 class BookmarkViewModel @Inject constructor(
     private val bookmarkRepository: IBookmarkRepository,
     private val folderRepository: IFolderRepository,
-    private val storageService: StorageService,
-    private val accountService: AccountService,
     savedStateHandle: SavedStateHandle = SavedStateHandle(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
@@ -187,10 +183,6 @@ class BookmarkViewModel @Inject constructor(
     val recentScreenState: State<RecentScreenState> = derivedStateOf { uiState.value.recent }
     val searchScreenState: State<SearchScreenState> = derivedStateOf { uiState.value.search }
 
-    init {
-        initializeUserStorage()
-    }
-
     fun onEvent(event: RecentsEvent) {
         when (event) {
             RecentsEvent.SelectAll -> viewModelScope.launch(dispatcher) {
@@ -235,16 +227,6 @@ class BookmarkViewModel @Inject constructor(
     /** The delete snackbar of [shown] closed, by Undo or by time: it does not come back. */
     fun deleteSnackbarDone(shown: List<Bookmark>) {
         deletedBookmarks.compareAndSet(shown, emptyList())
-    }
-
-    fun syncBookmarksToCloud() {
-        viewModelScope.launch(dispatcher) { bookmarkRepository.syncUnsyncedBookmarks() }
-    }
-
-    private fun initializeUserStorage() {
-        if (accountService.hasUser() and !storageService.isUserSet()) {
-            storageService.setUserId(accountService.getUserId())
-        }
     }
 
     // Smart Collections

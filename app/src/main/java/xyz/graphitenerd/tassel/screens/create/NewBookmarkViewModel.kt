@@ -267,8 +267,8 @@ class NewBookmarkViewModel @AssistedInject constructor(
                         _uiState.value = _uiState.value.copy(isSaving = false, saveError = LINK_TAKEN)
                         return@launch
                     }
-                    // The new row is saved before the old one goes, so a failed save loses nothing.
-                    bookmarkRepository.saveAndSyncBookmark(
+                    // With a new link, the row of the old link goes in the same step.
+                    bookmarkRepository.saveBookmark(
                         stored.copy(
                             rawUrl = if (linkChanged) url else stored.rawUrl,
                             url = if (linkChanged) url else stored.url,
@@ -276,7 +276,6 @@ class NewBookmarkViewModel @AssistedInject constructor(
                             folderId = currentFolderId
                         )
                     )
-                    if (moved) bookmarkRepository.deleteBookmark(listOf(stored))
                 } else {
                     val preview = _bookmarkStateFlow.value
                     val bookmark = if (preview != null && preview.rawUrl == url) {
@@ -301,8 +300,9 @@ class NewBookmarkViewModel @AssistedInject constructor(
                             folderId = currentFolderId
                         )
                     }
-                    bookmarkRepository.saveAndSyncBookmark(bookmark)
+                    bookmarkRepository.saveBookmark(bookmark)
                 }
+                bookmarkRepository.sendToCloud()
                 _uiState.value = _uiState.value.copy(isSaving = false, bookmarkSaved = true)
                 withContext(Dispatchers.Main) { onSuccess() }
             } catch (e: CancellationException) {

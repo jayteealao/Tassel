@@ -93,31 +93,33 @@ class FakeRepository(
     override suspend fun getBookmarksById(ids: List<Long>): List<Bookmark> =
         storedBookmarks.filter { it.id in ids }
 
-    override suspend fun getLastSavedBookmark(time: Long): List<Bookmark> =
-        storedBookmarks.filter { it.creationDate > time }
-
     override fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>> =
         bookmarkState.map { list -> list.filter { it.folderId == id } }.distinctUntilChanged()
 
     override suspend fun getBookmarksByFolderId(folderId: Long): List<Bookmark> =
         storedBookmarks.filter { it.folderId == folderId }
 
-    override fun syncBookmarksToCloud() = Unit
-
     /** Every bookmark sent to the cloud, in order. */
     val cloudSaves = mutableListOf<Bookmark>()
 
-    override suspend fun saveBookmarkToCloud(bookmark: Bookmark) {
-        cloudSaves += bookmark
+    override suspend fun saveBookmark(bookmark: Bookmark) {
+        bookmarkState.update { list -> list.filterNot { it.id == bookmark.id } }
+        addBookmark(bookmark.copy(synced = false))
     }
 
-    override suspend fun saveAndSyncBookmark(bookmark: Bookmark) {
-        addBookmark(bookmark)
+    override suspend fun restoreBookmark(before: Bookmark) {
+        addBookmark(before)
     }
 
-    override suspend fun syncUnsyncedBookmarks() = Unit
+    override fun sendToCloud() {
+        cloudSaves += storedBookmarks.filterNot { it.synced }
+        bookmarkState.update { list -> list.map { it.copy(synced = true) } }
+    }
 
-    override fun syncBookmarksFromCloud(onComplete: () -> Unit) = onComplete()
+    override suspend fun loadFromCloud(signIn: suspend () -> Unit): Boolean {
+        signIn()
+        return true
+    }
 
     override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> =
         bookmarkState.map { PagingData.from(it) }
@@ -190,19 +192,11 @@ class FakeRepository(
         folderState.update { list -> list.filterNot { it.id == folder.id } + folder }
     }
 
-    override suspend fun updateFolders(folders: List<BookmarkFolder>) {
-        folders.forEach { insertFolder(it) }
+    override suspend fun moveFolders(ids: List<Long>, parentId: Long) {
+        folderState.update { list -> list.map { if (it.id in ids) it.copy(parentId = parentId) else it } }
     }
 
     override suspend fun getFolders(): List<BookmarkFolder> = storedFolders
-
-    override fun syncFoldersToCloud() = Unit
-
-    override fun syncFoldersFromCloud(onComplete: () -> Unit) = onComplete()
-
-    override suspend fun saveAndSyncFolder(folder: BookmarkFolder) {
-        insertFolder(folder)
-    }
 
     override suspend fun deleteFolderById(folderId: Long) {
         folderState.update { list -> list.filterNot { it.id == folderId } }

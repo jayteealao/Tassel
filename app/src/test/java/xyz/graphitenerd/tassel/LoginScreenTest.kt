@@ -28,7 +28,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.mock
 import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.screens.AccountViewModel
 import xyz.graphitenerd.tassel.screens.login.LoginContent
@@ -37,7 +36,6 @@ import xyz.graphitenerd.tassel.screens.login.LoginPhase
 import xyz.graphitenerd.tassel.screens.login.LoginScreen
 import xyz.graphitenerd.tassel.screens.login.LoginUiState
 import xyz.graphitenerd.tassel.service.GoogleIdTokenResult
-import xyz.graphitenerd.tassel.service.StorageService
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
 /** The sign-in screen: one button, an honest consent line, and a reason when sign-in stops. */
@@ -135,13 +133,10 @@ class LoginScreenTest {
     fun aFinishedSignInLeavesTheScreenOnce() {
         val context: Context = ApplicationProvider.getApplicationContext()
         val tokens = FakeTokenSource().apply { results += GoogleIdTokenResult.Token("t") }
-        val repo = FakeRepository()
         val vm = AccountViewModel(
             FakeAccountService(),
             tokens,
-            mock(StorageService::class.java),
-            repo,
-            repo
+            FakeRepository()
         )
         var signedIn = 0
         compose.setContent {

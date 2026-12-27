@@ -27,7 +27,6 @@ import org.junit.Test
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 import org.junit.runner.RunWith
-import org.mockito.Mockito.mock
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
@@ -40,8 +39,6 @@ import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.create.LINK_ERROR
 import xyz.graphitenerd.tassel.screens.create.LINK_TAKEN
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
-import xyz.graphitenerd.tassel.service.AccountServiceImpl
-import xyz.graphitenerd.tassel.service.StorageServiceImpl
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetMode
 
@@ -51,8 +48,6 @@ class NewBookmarkViewModelTest {
     private lateinit var db: AppDatabase
     private lateinit var repository: BookmarkRepository
     private lateinit var folderRepository: FolderRepository
-    private val storageService = mock(StorageServiceImpl::class.java)
-    private val accountService = mock(AccountServiceImpl::class.java)
     var viewModel: NewBookmarkViewModel? = null
 
     @get:Rule
@@ -69,16 +64,10 @@ class NewBookmarkViewModelTest {
         val scope = TestScope(mainDispatcherRule.testDispatcher)
         repository = BookmarkRepository(
             bookmarkDao = db.bookmarkDao(),
-            storageService = storageService,
-            accountService = accountService,
+            cloud = signedOutSync(db, scope),
             scope = scope
         )
-        folderRepository = FolderRepository(
-            folderDao = db.folderDao(),
-            storageService = storageService,
-            accountService = accountService,
-            scope = scope
-        )
+        folderRepository = FolderRepository(db.folderDao(), signedOutSync(db, scope))
         runTest {
             folderRepository.insertFolder(BookmarkFolder(id = 1, name = "HOME", parentId = null))
             folders.forEach { folderRepository.insertFolder(it) }

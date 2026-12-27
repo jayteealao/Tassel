@@ -4,9 +4,11 @@ import androidx.paging.PagingSource
 import androidx.room3.Dao
 import androidx.room3.Delete
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
 @Dao
 interface BookmarkDao {
@@ -23,14 +25,48 @@ interface BookmarkDao {
     @Delete(entity = Bookmark::class)
     suspend fun deleteBookmark(vararg bookmarkIds: BookmarkId)
 
-    @Query("SELECT * FROM bookmark WHERE synced = 0")
-    suspend fun getUnsyncedBookmarks(): List<Bookmark>
+    /**
+     * Stores [bookmark] as changed by a person at [now], under its link and its id: the row that had
+     * its id with another link goes, and a link that is stored already keeps the id that it has.
+     */
+    @Transaction
+    suspend fun saveChange(bookmark: Bookmark, now: Long) {
+        val sameLink = getBookmarkByUrl(bookmark.rawUrl)
+        val oldLink = getBookmarksById(listOf(bookmark.id)).filter { it.rawUrl != bookmark.rawUrl }
+        // Later than every version known here, also when the clock of the phone is behind.
+        val known = (oldLink + listOfNotNull(sameLink, bookmark)).maxOf { it.lastChange() }
+        addBookmark(
+            bookmark.copy(
+                id = sameLink?.id ?: bookmark.id,
+                changedAt = maxOf(now, known + 1),
+                synced = false
+            )
+        )
+        deleteBookmark(oldLink)
+    }
+
+    /** What has to be sent, without the bookmarks in a folder that the cloud does not have yet. */
+    @Query(
+        """
+        SELECT b.* FROM bookmark b LEFT JOIN bookmark_folder f ON f.id = b.folderId
+        WHERE (b.synced = 0 OR b.open_waits = 1)
+        AND (b.folderId IS NULL OR b.folderId = $HOME_FOLDER_ID OR f.in_cloud = 1)
+    """
+    )
+    suspend fun getWaitingBookmarks(): List<Bookmark>
+
+    /** The bookmarks with one of [ids] or under one of [links]. */
+    @Query("SELECT * FROM bookmark WHERE id IN (:ids) OR rawUrl IN (:links)")
+    suspend fun getMatchingBookmarks(ids: List<Long>, links: List<String>): List<Bookmark>
+
+    @Query("SELECT id FROM bookmark WHERE synced = 1")
+    suspend fun getSentBookmarkIds(): List<Long>
+
+    @Query("UPDATE bookmark SET synced = 0 WHERE id IN (:ids)")
+    suspend fun markWaiting(ids: List<Long>)
 
     @Query("SELECT id FROM bookmark")
     suspend fun getAllBookmarkIds(): List<Long>
-
-    @Query("SELECT * FROM bookmark WHERE creation_date > :time ORDER BY creation_date DESC")
-    suspend fun getLastSavedBookmark(time: Long): List<Bookmark>
 
     @Query("SELECT * FROM bookmark WHERE id = :id")
     suspend fun getBookmarkById(id: Long): Bookmark
@@ -98,21 +134,30 @@ interface BookmarkDao {
     fun countVideoBookmarks(): Flow<Int>
 
     /**
-     * Moves every listed bookmark in one statement, so a move is all or nothing. The moved rows
-     * are marked unsynced, so the next sync sends the move to the cloud.
+     * Moves every listed bookmark in one statement, so a move is all or nothing. A move is a change
+     * made at [now], and waits to be sent.
      */
-    @Query("UPDATE bookmark SET folderId = :folderId, synced = 0 WHERE id IN (:ids)")
-    suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int
+    @Query("UPDATE bookmark SET folderId = :folderId, $CHANGED WHERE id IN (:ids)")
+    suspend fun moveBookmarks(ids: List<Long>, folderId: Long, now: Long): Int
 
-    @Query("UPDATE bookmark SET isFavorite = :isFavorite WHERE rawUrl = :url")
-    suspend fun updateFavoriteStatus(url: String, isFavorite: Boolean)
+    @Query("UPDATE bookmark SET isFavorite = :isFavorite, $CHANGED WHERE rawUrl = :url")
+    suspend fun updateFavoriteStatus(url: String, isFavorite: Boolean, now: Long)
 
-    /** Counts an open of the bookmark at [url]; an opened bookmark is read, so it leaves Read later. */
+    /**
+     * Counts an open of the bookmark at [url]; an opened bookmark is read, so it leaves Read later.
+     * An open is no change of the bookmark, so it never beats an edit made elsewhere.
+     */
     @Query(
-        "UPDATE bookmark SET openCount = openCount + 1, last_opened = :timestamp, isRead = 1 " +
-            "WHERE rawUrl = :url"
+        "UPDATE bookmark SET openCount = openCount + 1, last_opened = :timestamp, isRead = 1, " +
+            "open_waits = 1 WHERE rawUrl = :url"
     )
     suspend fun incrementOpenCount(url: String, timestamp: Long = System.currentTimeMillis())
+
+    private companion object {
+        /** A change made at `:now`, later than the last one also when the clock is behind. */
+        const val CHANGED =
+            "changed_at = MAX(:now, COALESCE(changed_at, creation_date) + 1), synced = 0"
+    }
 }
 
 data class BookmarkId(val id: Long)

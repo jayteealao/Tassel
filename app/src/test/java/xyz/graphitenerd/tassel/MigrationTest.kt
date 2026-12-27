@@ -1,7 +1,6 @@
 package xyz.graphitenerd.tassel
 
 import android.content.Context
-import android.os.Build
 import androidx.room3.Room
 import androidx.room3.testing.MigrationTestHelper
 import androidx.sqlite.SQLiteConnection
@@ -17,15 +16,15 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.data.AppDatabase
+import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.BookmarkFolder
 
 /**
- * Proves that a database written by the earlier versions of the app opens at the current version
- * with every bookmark and folder, and every parent link, intact.
+ * Proves that a database written by any earlier version of the app opens at the current version,
+ * through the app's own queries, with every bookmark, folder and mark intact.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [Build.VERSION_CODES.S])
 class MigrationTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val file = context.getDatabasePath(TEST_DB)
@@ -44,171 +43,195 @@ class MigrationTest {
     }
 
     @Test
-    fun migrate3To4KeepsEveryRow() = runTest {
-        val db3 = helper.createDatabase(3)
-        seedFolders(db3)
-        for (b in BOOKMARKS) {
-            db3.execSQL(
-                "INSERT INTO bookmark (id, rawUrl, url, title, folderId, creation_date, " +
-                    "synced, isRead, isFavorite, openCount, last_opened) VALUES " +
-                    "(${b.id}, '${b.rawUrl}', '${b.rawUrl}', '${b.title}', " +
-                    "${b.folderId ?: "NULL"}, ${b.id * 1000}, ${b.synced}, 0, " +
-                    "${b.isFavorite}, ${b.openCount}, NULL)"
-            )
-        }
-        db3.close()
-
-        val db = helper.runMigrationsAndValidate(4, emptyList())
-        try {
-            assertEquals(FOLDERS, folders(db))
-            assertEquals(BOOKMARKS, bookmarks(db))
-            val indices = indexNames(db, "Bookmark") + indexNames(db, "bookmark_folder")
-            assertTrue(indices.toString(), "index_Bookmark_folderId" in indices)
-            assertTrue(indices.toString(), "index_bookmark_folder_parentId" in indices)
-        } finally {
-            db.close()
-        }
-    }
+    fun from1() = keepsEveryRow(1)
 
     @Test
-    fun migrate1To4KeepsEveryRow() = runTest {
-        val db1 = helper.createDatabase(1)
-        seedFolders(db1)
-        for (b in BOOKMARKS) {
-            db1.execSQL(
-                "INSERT INTO bookmark (id, rawUrl, url, title, folderId, creation_date) VALUES " +
-                    "(${b.id}, '${b.rawUrl}', '${b.rawUrl}', '${b.title}', " +
-                    "${b.folderId ?: "NULL"}, ${b.id * 1000})"
-            )
-        }
-        db1.close()
-
-        val db = helper.runMigrationsAndValidate(4, emptyList())
-        try {
-            assertEquals(FOLDERS, folders(db))
-            // Columns added after version 1 take their defaults: synced is true, the rest are 0.
-            val expected = BOOKMARKS.map { it.copy(synced = 1, isFavorite = 0, openCount = 0) }
-            assertEquals(expected, bookmarks(db))
-        } finally {
-            db.close()
-        }
-    }
+    fun from2() = keepsEveryRow(2)
 
     @Test
-    fun roomOpensMigratedFileThroughDaos() = runTest {
-        val db3 = helper.createDatabase(3)
-        seedFolders(db3)
-        db3.execSQL(
-            "INSERT INTO bookmark (id, rawUrl, folderId, creation_date) " +
-                "VALUES (7, 'https://example.com/reading', 3, 7000)"
+    fun from3() = keepsEveryRow(3)
+
+    @Test
+    fun from4() = keepsEveryRow(4)
+
+    /** An edited link and its old link, back from the cloud, could be stored under one id. */
+    @Test
+    fun two_rows_with_one_id_are_both_kept_and_get_an_id_each() = runTest {
+        val old = helper.createDatabase(4)
+        FOLDERS.forEach { insert(old, it) }
+        insert(
+            old,
+            4,
+            Bookmark(
+                id = 7,
+                rawUrl = "https://z.example/edited",
+                title = "Mine",
+                folderId = 2,
+                synced = true
+            )
         )
-        db3.close()
-        helper.runMigrationsAndValidate(4, emptyList()).close()
+        insert(
+            old,
+            4,
+            Bookmark(
+                id = 7,
+                rawUrl = "https://a.example/old",
+                title = "Cloud",
+                folderId = 3,
+                synced = true
+            )
+        )
+        insert(old, 4, Bookmark(id = 8, rawUrl = "https://b.example", folderId = 1, synced = true))
+        old.close()
 
+        val rows = migratedRows()
+
+        assertEquals(3, rows.size)
+        assertEquals(3, rows.map { it.id }.toSet().size)
+        val edited = rows.single { it.title == "Mine" }
+        assertTrue(edited.id != 7L && !edited.synced && edited.folderId == 2L)
+        val back = rows.single { it.title == "Cloud" }
+        assertTrue(back.id == 7L && back.synced && back.folderId == 3L)
+        assertTrue(rows.single { it.id == 8L }.synced)
+    }
+
+    private fun keepsEveryRow(version: Int) = runTest {
+        val old = helper.createDatabase(version)
+        FOLDERS.forEach { insert(old, it) }
+        BOOKMARKS.forEach { insert(old, version, it) }
+        old.close()
+
+        val rows = migratedRows()
+
+        // What an earlier version did not have yet takes its default: sent, not read, never opened.
+        val expected = BOOKMARKS.map {
+            when (version) {
+                1 -> it.copy(
+                    synced = true,
+                    isRead = false,
+                    isFavorite = false,
+                    openCount = 0,
+                    lastOpened = null
+                )
+
+                2 -> it.copy(isRead = false, isFavorite = false, openCount = 0, lastOpened = null)
+
+                else -> it
+            }
+        }.map { it.copy(openWaits = it.isRead || it.openCount > 0) }
+        assertEquals(expected.sortedBy { it.rawUrl }, rows.sortedBy { it.rawUrl })
+    }
+
+    /** Migrates and checks the tables, then opens the file as the app does and reads it. */
+    private suspend fun migratedRows(): List<Bookmark> {
+        helper.runMigrationsAndValidate(5, emptyList()).close()
         val room = Room.databaseBuilder(context, AppDatabase::class.java, file.path)
             .setDriver(AndroidSQLiteDriver())
-            .allowMainThreadQueries()
             .build()
         try {
-            val homeChildren = room.folderDao().getFolderChildren(1).map { it.name }.toSet()
-            assertEquals(setOf("Work", "Personal", "undefined"), homeChildren)
-            assertEquals(listOf("Reading"), room.folderDao().getFolderChildren(2).map { it.name })
+            // No folder counts as known to the cloud, so each is compared with it before it is sent.
+            assertEquals(FOLDERS, room.folderDao().getFolders())
             assertEquals(
-                listOf("https://example.com/reading"),
-                room.bookmarkDao().getBookmarksByFolderId(3).map { it.rawUrl }
+                FOLDERS.filter { it.parentId == 1L }.map { it.id },
+                room.folderDao().getWaitingFolders().map { it.id }
             )
+            return room.bookmarkDao().getBookmarksById(room.bookmarkDao().getAllBookmarkIds())
         } finally {
             room.close()
         }
     }
 
-    private fun seedFolders(db: SQLiteConnection) {
-        for (f in FOLDERS) {
-            db.execSQL(
-                "INSERT INTO bookmark_folder (id, name, parentId) VALUES " +
-                    "(${f.id}, '${f.name}', ${f.parentId ?: "NULL"})"
-            )
-        }
-    }
-
-    private fun folders(db: SQLiteConnection): List<FolderRow> {
-        val s = db.prepare("SELECT id, name, parentId FROM bookmark_folder ORDER BY id")
-        try {
-            val rows = mutableListOf<FolderRow>()
-            while (s.step()) {
-                rows +=
-                    FolderRow(s.getLong(0), s.getText(1), if (s.isNull(2)) null else s.getLong(2))
-            }
-            return rows
-        } finally {
-            s.close()
-        }
-    }
-
-    private fun bookmarks(db: SQLiteConnection): List<BookmarkRow> {
-        val s = db.prepare(
-            "SELECT rawUrl, id, title, folderId, isFavorite, openCount, synced " +
-                "FROM bookmark ORDER BY rawUrl"
-        )
-        try {
-            val rows = mutableListOf<BookmarkRow>()
-            while (s.step()) {
-                rows += BookmarkRow(
-                    rawUrl = s.getText(0),
-                    id = s.getLong(1),
-                    title = s.getText(2),
-                    folderId = if (s.isNull(3)) null else s.getLong(3),
-                    isFavorite = s.getLong(4).toInt(),
-                    openCount = s.getLong(5).toInt(),
-                    synced = s.getLong(6).toInt()
-                )
-            }
-            return rows
-        } finally {
-            s.close()
-        }
-    }
-
-    private fun indexNames(db: SQLiteConnection, table: String): List<String> {
-        // PRAGMA index_list columns: seq, name, unique, origin, partial.
-        val s = db.prepare("PRAGMA index_list(`$table`)")
-        try {
-            val names = mutableListOf<String>()
-            while (s.step()) names += s.getText(1)
-            return names
-        } finally {
-            s.close()
-        }
-    }
-
-    private data class FolderRow(val id: Long, val name: String, val parentId: Long?)
-
-    private data class BookmarkRow(
-        val rawUrl: String,
-        val id: Long,
-        val title: String,
-        val folderId: Long?,
-        val isFavorite: Int,
-        val openCount: Int,
-        val synced: Int
+    private fun insert(db: SQLiteConnection, folder: BookmarkFolder) = db.insert(
+        "bookmark_folder",
+        mapOf("id" to folder.id, "name" to folder.name, "parentId" to folder.parentId)
     )
+
+    private fun insert(db: SQLiteConnection, version: Int, b: Bookmark) {
+        val first = mapOf(
+            "id" to b.id, "rawUrl" to b.rawUrl, "url" to b.url, "title" to b.title, "desc" to b.desc,
+            "imageUrl" to b.imageUrl, "name" to b.name, "mediaType" to b.mediaType,
+            "favIcon" to b.favIcon, "folderId" to b.folderId, "creation_date" to b.creationDate
+        )
+        val synced = mapOf("synced" to b.synced)
+        val marks = mapOf(
+            "isRead" to b.isRead,
+            "isFavorite" to b.isFavorite,
+            "openCount" to b.openCount,
+            "last_opened" to b.lastOpened
+        )
+        db.insert(
+            "bookmark",
+            first + (if (version > 1) synced else emptyMap()) +
+                (if (version > 2) marks else emptyMap())
+        )
+    }
+
+    private fun SQLiteConnection.insert(table: String, values: Map<String, Any?>) {
+        val columns = values.keys.joinToString { "`$it`" }
+        val literals = values.values.joinToString {
+            when (it) {
+                null -> "NULL"
+                is String -> "'" + it.replace("'", "''") + "'"
+                is Boolean -> if (it) "1" else "0"
+                else -> it.toString()
+            }
+        }
+        execSQL("INSERT INTO `$table` ($columns) VALUES ($literals)")
+    }
 
     private companion object {
         const val TEST_DB = "migration-test.db"
 
         val FOLDERS = listOf(
-            FolderRow(1, "home", null),
-            FolderRow(2, "Work", 1),
-            FolderRow(3, "Reading", 2),
-            FolderRow(4, "Personal", 1),
-            FolderRow(5, "undefined", 1)
+            BookmarkFolder(1, "home", null),
+            BookmarkFolder(2, "Work", 1),
+            BookmarkFolder(3, "Reading", 2),
+            BookmarkFolder(4, "", 1),
+            BookmarkFolder(5, "undefined", 1),
+            BookmarkFolder(6, "Work", 1),
+            BookmarkFolder(70_000_000_000, "It's \"odd\" 📚", 3)
         )
 
         val BOOKMARKS = listOf(
-            BookmarkRow("https://a.example/home", 1, "In Home", 1, 1, 3, 0),
-            BookmarkRow("https://b.example/reading", 2, "In Reading", 3, 0, 0, 1),
-            BookmarkRow("https://c.example/personal", 3, "In Personal", 4, 0, 1, 0),
-            BookmarkRow("https://d.example/loose", 4, "In no folder", null, 1, 0, 1)
+            Bookmark(
+                id = 1, rawUrl = "https://a.example/full", url = "https://a.example/", title = "It's full",
+                desc = "50% \"quoted\"\nsecond line", imageUrl = "null", name = "Ä 📚", mediaType = "video.other",
+                favIcon = "", folderId = 70_000_000_000, creationDate = 1_700_000_000_000, synced = false,
+                isRead = true, isFavorite = true, openCount = 3, lastOpened = 1_700_000_000_500
+            ),
+            Bookmark(
+                id = 0,
+                rawUrl = "",
+                title = "",
+                folderId = 1,
+                creationDate = 0,
+                synced = true
+            ),
+            Bookmark(
+                id = -5,
+                rawUrl = "no link at all",
+                folderId = null,
+                creationDate = -1,
+                synced = false,
+                isFavorite = true
+            ),
+            Bookmark(
+                id = Long.MIN_VALUE,
+                rawUrl = "https://b.example/%C3%A4?q='x'&a=%",
+                folderId = 4,
+                creationDate = 5,
+                synced = true,
+                openCount = Int.MAX_VALUE
+            ),
+            Bookmark(
+                id = Long.MAX_VALUE,
+                rawUrl = "HTTPS://B.example/",
+                folderId = 3,
+                creationDate = 253_402_300_800_000,
+                synced = true,
+                isRead = true,
+                lastOpened = -7
+            )
         )
     }
 }

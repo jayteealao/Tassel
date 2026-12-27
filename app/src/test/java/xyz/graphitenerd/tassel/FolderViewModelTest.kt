@@ -252,13 +252,11 @@ class FolderViewModelTest {
         viewModel.deleteSelectedItems()
         dispatcher.settle()
         assertTrue(repository.foldersNow().none { it.id == 7L })
-        // The restored folder is the one that was not there after the delete; its id may be reused.
-        val afterDelete = repository.foldersNow().map { it.id }.toSet()
 
         viewModel.undoDelete()
         dispatcher.settle()
 
-        val restored = repository.foldersNow().single { it.id !in afterDelete }
+        val restored = repository.foldersNow().single { it.id == 7L }
         assertEquals("Work", restored.name)
         assertEquals(4L, restored.parentId)
         assertEquals(restored.id, repository.folderOf(106))
@@ -279,12 +277,11 @@ class FolderViewModelTest {
         assertTrue(repository.foldersNow().none { it.id == 2L })
         assertEquals(1L, repository.foldersNow().single { it.id == 3L }.parentId)
         assertEquals(listOf(1L, 1L), listOf(104L, 105L).map { repository.folderOf(it) })
-        val afterDelete = repository.foldersNow().map { it.id }.toSet()
 
         viewModel.undoDelete()
         dispatcher.settle()
 
-        val restored = repository.foldersNow().single { it.id !in afterDelete }
+        val restored = repository.foldersNow().single { it.id == 2L }
         assertEquals("Work", restored.name)
         assertEquals(restored.id, repository.foldersNow().single { it.id == 3L }.parentId)
         assertEquals(listOf(restored.id, restored.id), listOf(104L, 105L).map { repository.folderOf(it) })
@@ -299,12 +296,11 @@ class FolderViewModelTest {
         viewModel.deleteSelectedItems()
         dispatcher.settle()
         assertTrue(repository.foldersNow().none { it.name == "Reading" })
-        val afterDelete = repository.foldersNow().map { it.id }.toSet()
 
         viewModel.undoDelete()
         dispatcher.settle()
 
-        val restored = repository.foldersNow().single { it.id !in afterDelete }
+        val restored = repository.foldersNow().single { it.id == 3L }
         assertEquals("Reading", restored.name)
         assertEquals(2L, restored.parentId)
         assertEquals(others, repository.foldersNow().filterNot { it.id == restored.id })

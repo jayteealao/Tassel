@@ -1,9 +1,15 @@
 package xyz.graphitenerd.tassel
 
+import com.google.firebase.firestore.util.CustomClassMapper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.service.bookmarkFromCloud
+import xyz.graphitenerd.tassel.service.bookmarkToCloud
+import xyz.graphitenerd.tassel.service.folderFromCloud
+import xyz.graphitenerd.tassel.service.folderToCloud
 import xyz.graphitenerd.tassel.ui.bookmarkRowTitle
 
 class CloudBookmarkMappingTest {
@@ -32,6 +38,32 @@ class CloudBookmarkMappingTest {
 
         assertEquals(4L, bookmark.folderId)
         assertEquals(1700L, bookmark.creationDate)
+    }
+
+    /** Earlier versions wrote a bookmark with Firestore's own mapping, and read the same names. */
+    @Test
+    fun a_document_has_the_fields_of_earlier_versions_and_reads_back_whole() {
+        val bookmark = Bookmark(
+            id = -11, rawUrl = "https://a.example", url = "https://a.example/", title = "A", desc = "B",
+            imageUrl = "https://a.example/i.png", name = "Site", mediaType = "video", favIcon = "https://a.example/f.ico",
+            folderId = 4, creationDate = 1_700, synced = true, isRead = true, isFavorite = true, openCount = 3,
+            lastOpened = 1_800, changedAt = 1_900
+        )
+
+        assertEquals(
+            CustomClassMapper.convertToPlainJavaTypes(bookmark) as Map<*, *> - "openWaits",
+            bookmarkToCloud(bookmark)
+        )
+        assertEquals(bookmark, bookmarkFromCloud("-11", bookmarkToCloud(bookmark)))
+
+        val folder =
+            BookmarkFolder(id = 5, name = "Work", parentId = 1, synced = true, inCloud = true)
+        assertEquals(
+            CustomClassMapper.convertToPlainJavaTypes(folder) as Map<*, *> - "synced" - "inCloud",
+            folderToCloud(folder)
+        )
+        assertEquals(folder, folderFromCloud("5", folderToCloud(folder)))
+        assertNull(folderFromCloud("not a number", folderToCloud(folder)))
     }
 
     @Test

@@ -39,9 +39,7 @@ class FolderMoves(
             folderParents = foldersToMove.associate { it.id to (it.parentId ?: HOME_FOLDER_ID) }
         )
         if (toMove.isNotEmpty()) bookmarks.moveBookmarks(toMove.map { it.id }, targetId)
-        if (foldersToMove.isNotEmpty()) {
-            folders.updateFolders(foldersToMove.map { it.copy(parentId = targetId) })
-        }
+        if (foldersToMove.isNotEmpty()) folders.moveFolders(foldersToMove.map { it.id }, targetId)
         return moved
     }
 
@@ -65,15 +63,10 @@ class FolderMoves(
                 }
                 bookmarks.moveBookmarks(ids, to)
             }
-        if (moved.folderParents.isNotEmpty()) {
-            val back = moved.folderParents.keys.filter { it in existing }.map { folders.getFolderById(it) }
-            folders.updateFolders(
-                back.map { folder ->
-                    val previous = moved.folderParents.getValue(folder.id)
-                    folder.copy(parentId = if (previous in existing) previous else HOME_FOLDER_ID)
-                }
-            )
-        }
+        moved.folderParents.entries
+            .filter { it.key in existing }
+            .groupBy({ if (it.value in existing) it.value else HOME_FOLDER_ID }, { it.key })
+            .forEach { (previous, ids) -> folders.moveFolders(ids, previous) }
         return fellBack
     }
 

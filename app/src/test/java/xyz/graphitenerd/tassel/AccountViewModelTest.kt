@@ -11,16 +11,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.ArgumentMatchers.anyString
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.never
-import org.mockito.Mockito.verify
 import org.robolectric.annotation.Config
 import xyz.graphitenerd.tassel.screens.AccountViewModel
 import xyz.graphitenerd.tassel.screens.login.LoginPhase
 import xyz.graphitenerd.tassel.service.GoogleIdTokenResult
 import xyz.graphitenerd.tassel.service.GoogleIdTokenSource
-import xyz.graphitenerd.tassel.service.StorageService
 
 /** A token source that answers from a queue, or waits on [pending] when it is set. */
 class FakeTokenSource : GoogleIdTokenSource {
@@ -42,7 +37,7 @@ class FakeTokenSource : GoogleIdTokenSource {
 }
 
 /**
- * The one sign-in path: a picked account signs in to Firebase and points the cloud store at it;
+ * The one sign-in path: a picked account signs in to Firebase (CloudSyncTest has what follows);
  * a closed picker, no account or a failure leave the person on the screen with a reason.
  */
 @RunWith(AndroidJUnit4::class)
@@ -55,21 +50,19 @@ class AccountViewModelTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val accounts = FakeAccountService()
     private val tokens = FakeTokenSource()
-    private val storage: StorageService = mock(StorageService::class.java)
     private val repo = FakeRepository()
 
     private fun model(service: FakeAccountService = accounts) =
-        AccountViewModel(service, tokens, storage, repo, repo)
+        AccountViewModel(service, tokens, repo)
 
     @Test
-    fun aPickedAccountSignsInToFirebaseAndTheCloudStore() {
+    fun aPickedAccountSignsInToFirebase() {
         tokens.results += GoogleIdTokenResult.Token("t")
         val vm = model()
 
         vm.signIn(context)
 
         assertEquals(listOf("t"), accounts.tokens)
-        verify(storage).setUserId("uid-1")
         assertEquals(LoginPhase.Done, vm.login.value.phase)
         assertTrue(vm.signedIn.value)
     }
@@ -112,7 +105,6 @@ class AccountViewModelTest {
 
         assertEquals(LoginPhase.Failed, vm.login.value.phase)
         assertFalse(vm.signedIn.value)
-        verify(storage, never()).setUserId(anyString())
     }
 
     @Test

@@ -3,27 +3,18 @@ package xyz.graphitenerd.tassel.service
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 
+/** The cloud copy of the signed-in person. Every function throws when the cloud does not answer. */
 interface StorageService {
-    fun isUserSet(): Boolean
+    suspend fun loadBookmarks(): List<Bookmark>
 
-    suspend fun syncBookmarksToFirebase(
-        getLocalBookmark: suspend (Long) -> List<Bookmark>,
-        onError: (Throwable) -> Unit
-    )
+    suspend fun loadFolders(): List<BookmarkFolder>
 
-    fun syncBookmarksFromFirebase(
-        onError: (Throwable) -> Unit = {},
-        onResult: (List<Bookmark>) -> Unit
-    )
+    /**
+     * Reads the bookmark stored under [id], or null, and stores what [change] makes of it, with no
+     * other phone in between. [change] can run more than once; null leaves the cloud as it is.
+     */
+    suspend fun updateBookmark(id: Long, change: (Bookmark?) -> Bookmark?)
 
-    fun syncFoldersFromFirebase(
-        onError: (Throwable) -> Unit = {},
-        onResult: (List<BookmarkFolder>) -> Unit
-    )
-
-    suspend fun syncFoldersToCloud(folders: List<BookmarkFolder>)
-
-    suspend fun saveBookmark(bookmark: Bookmark, onSuccess: (Bookmark) -> Unit = {})
-    fun setUserId(userId: String)
-    suspend fun saveFolder(folder: BookmarkFolder)
+    /** Like [updateBookmark], for the folder stored under [id]. */
+    suspend fun updateFolder(id: Long, change: (BookmarkFolder?) -> BookmarkFolder?)
 }

@@ -1,17 +1,13 @@
 package xyz.graphitenerd.tassel.data.repository
 
-import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -20,14 +16,11 @@ import xyz.graphitenerd.tassel.data.BookmarkId
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
-import xyz.graphitenerd.tassel.service.AccountService
-import xyz.graphitenerd.tassel.service.StorageService
 
 @Singleton
 class BookmarkRepository @Inject constructor(
     private val bookmarkDao: BookmarkDao,
-    private val storageService: StorageService,
-    private val accountService: AccountService,
+    private val cloud: CloudSync,
     private val scope: CoroutineScope
 ) : IBookmarkRepository {
 
@@ -48,8 +41,6 @@ class BookmarkRepository @Inject constructor(
 
     override suspend fun getBookmarksById(ids: List<Long>) = bookmarkDao.getBookmarksById(ids)
 
-    override suspend fun getLastSavedBookmark(time: Long) = bookmarkDao.getLastSavedBookmark(time)
-
     override suspend fun deleteBookmark(bookmarks: List<Bookmark>) =
         bookmarkDao.deleteBookmark(bookmarks)
 
@@ -61,86 +52,18 @@ class BookmarkRepository @Inject constructor(
     override suspend fun getBookmarksByFolderId(folderId: Long) =
         bookmarkDao.getBookmarksByFolderId(folderId)
 
-    init {
-        if (accountService.hasUser() and !storageService.isUserSet()) {
-            storageService.setUserId(accountService.getUserId())
-        }
+    override suspend fun saveBookmark(bookmark: Bookmark) =
+        bookmarkDao.saveChange(bookmark, System.currentTimeMillis())
+
+    override suspend fun restoreBookmark(before: Bookmark) {
+        val now = bookmarkDao.getBookmarkByUrl(before.rawUrl)
+        val changeWasSent = now != null && now.synced && now.changedAt != before.changedAt
+        if (changeWasSent) saveBookmark(before) else addBookmark(before)
     }
 
-    override fun syncBookmarksToCloud() {
-        if (!accountService.hasUser()) {
-            return
-        }
+    override fun sendToCloud() = cloud.send()
 
-        val job = SupervisorJob()
-        scope.launch(Dispatchers.IO + job) {
-            storageService.syncBookmarksToFirebase(
-                getLocalBookmark = {
-                    getLastSavedBookmark(it)
-                }
-            ) {
-//                Log.e("sync", "${it.message}")
-                job.completeExceptionally(it)
-            }
-        }
-    }
-
-    override suspend fun saveBookmarkToCloud(bookmark: Bookmark) = storageService
-        .saveBookmark(bookmark.copy(synced = true)) {
-            scope.launch(Dispatchers.IO) {
-                bookmarkDao.addBookmark(it)
-            }
-        }
-
-    override suspend fun saveAndSyncBookmark(bookmark: Bookmark) {
-        bookmarkDao.addBookmark(bookmark)
-        saveBookmarkToCloud(bookmark)
-    }
-
-    override suspend fun syncUnsyncedBookmarks() {
-        delay(1000)
-        bookmarkDao.getUnsyncedBookmarks().forEach {
-            scope.launch {
-                saveBookmarkToCloud(it)
-            }
-        }
-    }
-
-    override fun syncBookmarksFromCloud(onComplete: () -> Unit) {
-        if (!accountService.hasUser()) {
-            onComplete()
-            return
-        }
-
-        if (!storageService.isUserSet()) {
-            storageService.setUserId(accountService.getUserId())
-        }
-
-        storageService.syncBookmarksFromFirebase(
-            onError = {
-                onComplete()
-            },
-            onResult = { bookmarks ->
-                scope.launch(Dispatchers.IO) {
-                    // One bad row (say, a folder this phone does not have) skips that bookmark
-                    // and keeps the rest of the sync going.
-                    bookmarks.forEach { bookmark ->
-                        try {
-                            // A local change the cloud has not had yet (a move, say) wins.
-                            val local = bookmarkDao.getBookmarkByUrl(bookmark.rawUrl)
-                            if (local != null && !local.synced) return@forEach
-                            bookmarkDao.addBookmark(bookmark.copy(synced = true))
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Log.w(SYNC_TAG, "Skipped a cloud bookmark that could not be stored", e)
-                        }
-                    }
-                    onComplete()
-                }
-            }
-        )
-    }
+    override suspend fun loadFromCloud(signIn: suspend () -> Unit): Boolean = cloud.download(signIn)
 
     override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> = Pager(
         config = PagingConfig(pageSize = 20),
@@ -206,27 +129,27 @@ class BookmarkRepository @Inject constructor(
 
     override fun updateFavoriteStatus(url: String, isFavorite: Boolean) {
         scope.launch(Dispatchers.IO) {
-            bookmarkDao.updateFavoriteStatus(url, isFavorite)
+            bookmarkDao.updateFavoriteStatus(url, isFavorite, System.currentTimeMillis())
+            sendToCloud()
         }
     }
 
     override fun incrementOpenCount(url: String, timestamp: Long) {
         scope.launch(Dispatchers.IO) {
             bookmarkDao.incrementOpenCount(url, timestamp)
+            sendToCloud()
         }
     }
 
     override suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long) {
-        val bookmark = bookmarkDao.getBookmarkById(bookmarkId)
-        // No upload here: the share card sends the final bookmark when it closes, and skips it when
-        // the save was undone. An upload now could put an undone bookmark in the cloud.
-        bookmarkDao.addBookmark(bookmark.copy(folderId = folderId, synced = false))
+        // Nothing is sent here: the share card sends the final bookmark when it closes, and not when
+        // the save was undone.
+        bookmarkDao.moveBookmarks(listOf(bookmarkId), folderId, System.currentTimeMillis())
     }
 
     override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int {
-        val moved = bookmarkDao.moveBookmarks(ids, folderId)
-        // Send the move to the cloud, so the next sign-in sync does not move it back.
-        if (moved > 0 && accountService.hasUser()) scope.launch { syncUnsyncedBookmarks() }
+        val moved = bookmarkDao.moveBookmarks(ids, folderId, System.currentTimeMillis())
+        if (moved > 0) sendToCloud()
         return moved
     }
 }

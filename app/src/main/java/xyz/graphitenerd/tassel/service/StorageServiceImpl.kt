@@ -1,135 +1,85 @@
 package xyz.graphitenerd.tassel.service
 
-import android.util.Log
 import com.google.firebase.firestore.CollectionReference
+import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
-import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import xyz.graphitenerd.tassel.data.repository.SYNC_TAG
+import kotlinx.coroutines.tasks.await
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 
+/** The cloud copy in Firestore. The account is asked at each call, so it is never an earlier one. */
 @Singleton
-open class StorageServiceImpl @Inject constructor(
-    val firestore: FirebaseFirestore,
-    val scope: CoroutineScope
+class StorageServiceImpl @Inject constructor(
+    private val firestore: FirebaseFirestore,
+    private val accounts: AccountService
 ) : StorageService {
-    private var userId: String? = null
 
-    override fun setUserId(userId: String) {
-        this@StorageServiceImpl.userId = userId
-        setBookmarksRef(userId)
-        setFoldersRef(userId)
-    }
+    private fun collection(name: String): CollectionReference =
+        firestore.collection("UserData").document(accounts.getUserId()).collection(name)
 
-    private var bookmarksRef: CollectionReference? = null
-    private fun setBookmarksRef(userId: String) {
-        bookmarksRef = firestore
-            .collection(APPDATA_COLLECTION)
-            .document(userId)
-            .collection("Bookmarks")
-    }
+    override suspend fun loadBookmarks(): List<Bookmark> = collection(BOOKMARKS)
+        .orderBy("creationDate", Query.Direction.DESCENDING).get(Source.SERVER).await()
+        .documents.mapNotNull { bookmarkFromCloud(it.id, it.data) }
 
-    private lateinit var foldersRef: CollectionReference
-    private fun setFoldersRef(userId: String) {
-        foldersRef = firestore
-            .collection(APPDATA_COLLECTION)
-            .document(userId)
-            .collection("Folders")
-    }
-    override fun isUserSet() = userId != null
+    override suspend fun loadFolders(): List<BookmarkFolder> = collection(FOLDERS)
+        .orderBy("parentId", Query.Direction.ASCENDING).get(Source.SERVER).await()
+        .documents.mapNotNull { folderFromCloud(it.id, it.data) }
 
-    override suspend fun syncBookmarksToFirebase(
-        getLocalBookmark: suspend (Long) -> List<Bookmark>,
-        onError: (Throwable) -> Unit
+    override suspend fun updateBookmark(id: Long, change: (Bookmark?) -> Bookmark?) =
+        update(collection(BOOKMARKS).document(id.toString())) { stored ->
+            change(bookmarkFromCloud(stored.id, stored.data))?.let(::bookmarkToCloud)
+        }
+
+    override suspend fun updateFolder(id: Long, change: (BookmarkFolder?) -> BookmarkFolder?) =
+        update(collection(FOLDERS).document(id.toString())) { stored ->
+            change(folderFromCloud(stored.id, stored.data))?.let(::folderToCloud)
+        }
+
+    private suspend fun update(
+        document: DocumentReference,
+        change: (DocumentSnapshot) -> Map<String, Any?>?
     ) {
-        var bookmark: Bookmark?
-        bookmarksRef?.orderBy(
-            "creationDate",
-            Query.Direction.DESCENDING
-        )?.limit(1)?.get(Source.SERVER)?.addOnSuccessListener { querySnapshot ->
-            bookmark = querySnapshot.toBookmarks().firstOrNull()
-            scope.launch {
-                getLocalBookmark(bookmark?.creationDate ?: 0).forEach {
-                    bookmarksRef?.document(it.id.toString())?.set(it)
-                }
-            }
-        }?.addOnFailureListener {
-//            Log.d("sync", "error: ${it.message}")
-        }
+        firestore.runTransaction { transaction ->
+            change(transaction.get(document))?.let { transaction.set(document, it) }
+            null
+        }.await()
     }
 
-    override fun syncBookmarksFromFirebase(
-        onError: (Throwable) -> Unit,
-        onResult: (List<Bookmark>) -> Unit
-    ) {
-        bookmarksRef?.orderBy(
-            "creationDate",
-            Query.Direction.DESCENDING
-        )?.get(Source.SERVER)?.addOnSuccessListener { querySnapshot ->
-            val bookmarks = querySnapshot.toBookmarks()
-            onResult(bookmarks)
-        }?.addOnFailureListener {
-        }
-    }
-
-    override fun syncFoldersFromFirebase(
-        onError: (Throwable) -> Unit,
-        onResult: (List<BookmarkFolder>) -> Unit
-    ) {
-        foldersRef.orderBy("parentId", Query.Direction.ASCENDING).get(Source.SERVER)
-            .addOnSuccessListener { querySnapshot ->
-                val folders = querySnapshot.toFolders()
-                onResult(folders)
-            }
-    }
-
-    override suspend fun syncFoldersToCloud(folders: List<BookmarkFolder>) {
-//        Log.d("","folder sync started")
-        folders.forEach {
-            scope.launch {
-                foldersRef.document(it.id.toString()).set(it).addOnSuccessListener {
-//                    Log.d("","folder synced")
-                }
-            }
-        }
-    }
-
-    override suspend fun saveBookmark(bookmark: Bookmark, onSuccess: (Bookmark) -> Unit) {
-        scope.launch {
-            bookmarksRef?.document(bookmark.id.toString())?.set(bookmark)?.addOnSuccessListener {
-                onSuccess(bookmark.copy(synced = true))
-            }?.addOnFailureListener { logFailedUpload("bookmark", it) }
-        }
-    }
-
-    override suspend fun saveFolder(folder: BookmarkFolder) {
-        scope.launch {
-            foldersRef.document(folder.id.toString()).set(folder)
-                .addOnFailureListener { logFailedUpload("folder", it) }
-        }
-    }
-
-    /** Names only the kind of failure: the message of [e] can hold the user id or a link. */
-    private fun logFailedUpload(what: String, e: Exception) {
-        val kind = (e as? FirebaseFirestoreException)?.code ?: e.javaClass.simpleName
-        Log.w(SYNC_TAG, "A $what did not reach the cloud: $kind")
-    }
-
-    companion object {
-        private const val APPDATA_COLLECTION = "UserData"
+    private companion object {
+        const val BOOKMARKS = "Bookmarks"
+        const val FOLDERS = "Folders"
     }
 }
 
-fun QuerySnapshot.toBookmarks(): List<Bookmark> =
-    documents.mapNotNull { bookmarkFromCloud(it.id, it.data) }
+/**
+ * The fields of a bookmark's cloud document. Earlier versions of the app read and write the same
+ * documents, so the names and meanings stay; they ignore `changedAt`.
+ */
+internal fun bookmarkToCloud(bookmark: Bookmark): Map<String, Any?> = mapOf(
+    "id" to bookmark.id,
+    "rawUrl" to bookmark.rawUrl,
+    "url" to bookmark.url,
+    "title" to bookmark.title,
+    "desc" to bookmark.desc,
+    "imageUrl" to bookmark.imageUrl,
+    "name" to bookmark.name,
+    "mediaType" to bookmark.mediaType,
+    "favIcon" to bookmark.favIcon,
+    "folderId" to bookmark.folderId,
+    "creationDate" to bookmark.creationDate,
+    "synced" to true,
+    "read" to bookmark.isRead,
+    "favorite" to bookmark.isFavorite,
+    "openCount" to bookmark.openCount,
+    "lastOpened" to bookmark.lastOpened,
+    "changedAt" to bookmark.changedAt
+)
 
 /**
  * The bookmark that cloud document [id] with fields [data] holds, or null when it has no link.
@@ -138,11 +88,7 @@ fun QuerySnapshot.toBookmarks(): List<Bookmark> =
  */
 internal fun bookmarkFromCloud(id: String, data: Map<String, Any?>?): Bookmark? {
     fun text(key: String) = (data?.get(key) as? String)?.takeIf { it.isNotBlank() }
-    fun number(key: String) = when (val value = data?.get(key)) {
-        is Number -> value.toLong()
-        is String -> value.toLongOrNull()
-        else -> null
-    }
+    fun number(key: String) = data?.get(key).asLong()
     val rawUrl = text("rawUrl") ?: return null
     return Bookmark(
         id = id.toLongOrNull() ?: return null,
@@ -155,21 +101,33 @@ internal fun bookmarkFromCloud(id: String, data: Map<String, Any?>?): Bookmark? 
         mediaType = text("mediaType"),
         favIcon = text("favIcon"),
         folderId = number("folderId") ?: HOME_FOLDER_ID,
-        creationDate = number("creationDate") ?: System.currentTimeMillis()
+        creationDate = number("creationDate") ?: System.currentTimeMillis(),
+        synced = true,
+        isRead = data?.get("read") == true,
+        isFavorite = data?.get("favorite") == true,
+        openCount = (number("openCount") ?: 0).coerceIn(0, Int.MAX_VALUE.toLong()).toInt(),
+        lastOpened = number("lastOpened"),
+        changedAt = number("changedAt")
     )
 }
 
-fun QuerySnapshot.toFolders(): List<BookmarkFolder> = this.documents.map {
-    val data = it.data
-    BookmarkFolder(
-        id = it.id.toLong(),
-        name = data?.get("name").toString(),
-        parentId = if (data?.get("parentId") ==
-            null
-        ) {
-            null
-        } else {
-            data.get("parentId").toString().toLong()
-        }
+internal fun folderToCloud(folder: BookmarkFolder): Map<String, Any?> =
+    mapOf("id" to folder.id, "name" to folder.name, "parentId" to folder.parentId)
+
+/** The folder that cloud document [id] holds, or null when there is none or its name is no number. */
+internal fun folderFromCloud(id: String, data: Map<String, Any?>?): BookmarkFolder? {
+    if (data == null) return null
+    return BookmarkFolder(
+        id = id.toLongOrNull() ?: return null,
+        name = data["name"].toString(),
+        parentId = data["parentId"].asLong(),
+        synced = true,
+        inCloud = true
     )
+}
+
+private fun Any?.asLong(): Long? = when (this) {
+    is Number -> toLong()
+    is String -> toLongOrNull()
+    else -> null
 }

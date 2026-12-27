@@ -17,20 +17,35 @@ interface IBookmarkRepository {
      * [limit] bookmarks come back, so a broad query never loads the whole table.
      */
     fun observeSearch(query: String, limit: Int = SEARCH_RESULT_LIMIT): Flow<List<Bookmark>>
+
+    /** Stores [bookmark] just as it is; a change that a person makes goes through [saveBookmark]. */
     suspend fun addBookmark(bookmark: Bookmark): Long
+
+    /**
+     * Stores [bookmark] as changed now, in the place of the one with its id or its link, and marks it
+     * to be sent. [sendToCloud] sends it.
+     */
+    suspend fun saveBookmark(bookmark: Bookmark)
+
+    /** Puts the stored link of [before] back as it was, also in the cloud if a change got there. */
+    suspend fun restoreBookmark(before: Bookmark)
+
+    /** Sends all that waits to the signed-in account, in the background; signed out, it stays. */
+    fun sendToCloud()
+
+    /**
+     * Runs [signIn], then brings in the bookmarks and folders of that account. Returns false, and
+     * signs out again, when they could not be loaded.
+     */
+    suspend fun loadFromCloud(signIn: suspend () -> Unit): Boolean
+
     suspend fun getBookmarkById(id: Long): Bookmark
 
     /** The bookmark stored under the link [rawUrl], or null when there is none. */
     suspend fun getBookmarkByUrl(rawUrl: String): Bookmark?
     suspend fun getBookmarksById(ids: List<Long>): List<Bookmark>
-    suspend fun getLastSavedBookmark(time: Long): List<Bookmark>
     fun getBookmarksByFolders(id: Long): Flow<List<Bookmark>>
     suspend fun getBookmarksByFolderId(folderId: Long): List<Bookmark>
-    fun syncBookmarksToCloud()
-    suspend fun saveBookmarkToCloud(bookmark: Bookmark) // TODO: move sync to service
-    suspend fun saveAndSyncBookmark(bookmark: Bookmark)
-    suspend fun syncUnsyncedBookmarks()
-    fun syncBookmarksFromCloud(onComplete: () -> Unit = {})
     fun bookmarksPagingData(): Flow<PagingData<Bookmark>>
     suspend fun deleteBookmark(bookmarks: List<Bookmark>)
     suspend fun deleteBookmark(bookmarkIds: Array<BookmarkId>)
@@ -38,7 +53,7 @@ interface IBookmarkRepository {
 
     /**
      * Moves one bookmark to [folderId] on this phone and marks it unsynced. It sends nothing to the
-     * cloud itself: the caller uploads the final bookmark when it is done, so a move that is then
+     * cloud itself: the caller sends the final bookmark when it is done, so a move that is then
      * undone never reaches the cloud.
      */
     suspend fun updateBookmarkFolder(bookmarkId: Long, folderId: Long)

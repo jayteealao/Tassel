@@ -8,7 +8,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.mock
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.BookmarkFormState
 import xyz.graphitenerd.tassel.screens.create.FormEvent
@@ -18,8 +17,6 @@ import xyz.graphitenerd.tassel.screens.folders.FolderSelection
 import xyz.graphitenerd.tassel.screens.folders.FolderViewModel
 import xyz.graphitenerd.tassel.screens.recents.BookmarkViewModel
 import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
-import xyz.graphitenerd.tassel.service.AccountServiceImpl
-import xyz.graphitenerd.tassel.service.StorageServiceImpl
 
 /**
  * What a person did on a screen comes back after the system closes the app: a new ViewModel built
@@ -37,10 +34,8 @@ class ScreenStateRestoreTest {
     @Test
     fun recents_selection_comes_back() {
         val repo = FakeRepository()
-        val storage = mock(StorageServiceImpl::class.java)
-        val account = mock(AccountServiceImpl::class.java)
         fun build(handle: SavedStateHandle) =
-            BookmarkViewModel(repo, repo, storage, account, handle, dispatcher)
+            BookmarkViewModel(repo, repo, handle, dispatcher)
 
         val expected = setOf(11L, 12L)
         val handle = SavedStateHandle()

@@ -14,25 +14,21 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
-import xyz.graphitenerd.tassel.data.repository.IFolderRepository
 import xyz.graphitenerd.tassel.screens.login.LoginPhase
 import xyz.graphitenerd.tassel.screens.login.LoginUiState
 import xyz.graphitenerd.tassel.service.AccountService
 import xyz.graphitenerd.tassel.service.GoogleIdTokenResult
 import xyz.graphitenerd.tassel.service.GoogleIdTokenSource
-import xyz.graphitenerd.tassel.service.StorageService
 
 /**
  * The account for the whole activity: whether someone is signed in, and the one sign-in path
- * (pick a Google account, then sign in to Firebase and sync).
+ * (pick a Google account, then sign in to Firebase and load what the account has).
  */
 @HiltViewModel
 class AccountViewModel @Inject constructor(
     private val accounts: AccountService,
     private val tokens: GoogleIdTokenSource,
-    private val storage: StorageService,
-    private val bookmarks: IBookmarkRepository,
-    private val folders: IFolderRepository
+    private val bookmarks: IBookmarkRepository
 ) : ViewModel() {
 
     /** Follows Firebase's auth state, so a cold start while signed in reads true at once. */
@@ -63,13 +59,9 @@ class AccountViewModel @Inject constructor(
     }
 
     private suspend fun signInToFirebase(idToken: String): LoginPhase = try {
-        val uid = accounts.signInWithGoogleIdToken(idToken)
-        // Point the cloud store at this account before syncing, so a second account after a
-        // sign-out reads its own bookmarks.
-        storage.setUserId(uid)
-        // Folders first: a bookmark refers to its folder, so it can only land once the folder has.
-        folders.syncFoldersFromCloud(onComplete = { bookmarks.syncBookmarksFromCloud() })
-        LoginPhase.Done
+        // Done only once the bookmarks are here.
+        val loaded = bookmarks.loadFromCloud { accounts.signInWithGoogleIdToken(idToken) }
+        if (loaded) LoginPhase.Done else LoginPhase.Failed
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

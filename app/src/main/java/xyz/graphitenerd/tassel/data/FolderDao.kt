@@ -4,26 +4,64 @@ import androidx.room3.Dao
 import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.FolderSummary
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
+import xyz.graphitenerd.tassel.model.newFolderId
 
 @Dao
 interface FolderDao {
     @Upsert
     suspend fun insertFolder(folder: BookmarkFolder)
 
-    /** Inserts a new folder and returns the id that the database gave it. */
+    /** Inserts a new folder; a folder that has its id already is never replaced. */
     @Insert
-    suspend fun insertNewFolder(folder: BookmarkFolder): Long
+    suspend fun insertNewFolder(folder: BookmarkFolder)
 
     /** The subfolders of [parentId] with their counts, again each time a folder or bookmark changes. */
     @Query(FOLDER_SUMMARIES)
     fun observeFolderSummaries(parentId: Long): Flow<List<FolderSummary>>
 
-    @Upsert
-    suspend fun updateFolders(folders: List<BookmarkFolder>)
+    /** Moves the folders [ids] into [parentId]; the move waits to be sent. */
+    @Query("UPDATE bookmark_folder SET parentId = :parentId, synced = 0 WHERE id IN (:ids)")
+    suspend fun moveFolders(ids: List<Long>, parentId: Long)
+
+    /** The folders to send now: those whose parent the cloud has already. Home is never sent. */
+    @Query(
+        """
+        SELECT f.* FROM bookmark_folder f LEFT JOIN bookmark_folder p ON p.id = f.parentId
+        WHERE f.synced = 0 AND f.id != $HOME_FOLDER_ID
+        AND (f.parentId IS NULL OR f.parentId = $HOME_FOLDER_ID OR p.in_cloud = 1)
+    """
+    )
+    suspend fun getWaitingFolders(): List<BookmarkFolder>
+
+    /** The cloud has folder [id] in [parentId]; one that moved again meanwhile still waits. */
+    @Query(
+        "UPDATE bookmark_folder SET in_cloud = 1, synced = (parentId IS :parentId) WHERE id = :id"
+    )
+    suspend fun markSent(id: Long, parentId: Long?)
+
+    /**
+     * Gives folder [old] a new id, with its subfolders and bookmarks, because another folder has its id
+     * in the cloud. This is no change of the bookmarks, so they keep the time of their last one.
+     */
+    @Transaction
+    suspend fun renumber(old: Long): Long {
+        val folder = getFolderById(old)
+        val id = newFolderId()
+        insertNewFolder(folder.copy(id = id, synced = false, inCloud = false))
+        moveFolders(getFolderChildren(old).map { it.id }, id)
+        refileBookmarks(old, id)
+        deleteFolder(folder)
+        return id
+    }
+
+    @Query("UPDATE bookmark SET folderId = :to, synced = 0 WHERE folderId = :from")
+    suspend fun refileBookmarks(from: Long, to: Long)
 
     @Delete
     suspend fun deleteFolder(folder: BookmarkFolder)

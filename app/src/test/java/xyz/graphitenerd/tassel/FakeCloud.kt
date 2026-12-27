@@ -1,0 +1,263 @@
+package xyz.graphitenerd.tassel
+
+import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.TaskCompletionSource
+import com.google.firebase.firestore.CollectionReference
+import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.FirebaseFirestoreException.Code
+import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.QuerySnapshot
+import com.google.firebase.firestore.Source
+import com.google.firebase.firestore.Transaction
+import com.google.firebase.firestore.util.CustomClassMapper
+import java.util.Collections
+import java.util.IdentityHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.anyString
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
+import org.mockito.Mockito.withSettings
+
+/**
+ * An in-memory stand-in for the cloud store of one account, under StorageServiceImpl: the app's own
+ * reading and writing of documents runs, and nothing reaches Firebase. Several phones can share it.
+ * It can be offline, slow, refuse a document, fail to read a collection and drop half way.
+ */
+class FakeCloud {
+    private val lock = Any()
+    private val stored = mapOf(
+        "Bookmarks" to LinkedHashMap<String, Map<String, Any?>>(),
+        "Folders" to LinkedHashMap()
+    )
+    private val background = Executors.newCachedThreadPool {
+        Thread(it, "cloud").apply {
+            isDaemon =
+                true
+        }
+    }
+
+    /** The documents of the account now, by name. */
+    val bookmarks: Map<String, Map<String, Any?>> get() = synchronized(lock) {
+        stored.getValue("Bookmarks").toMap()
+    }
+    val folders: Map<String, Map<String, Any?>> get() = synchronized(lock) {
+        stored.getValue("Folders").toMap()
+    }
+
+    /** No connection: a read fails, and a write does not arrive. */
+    @Volatile var offline = false
+
+    /** The collection whose documents cannot be read. */
+    @Volatile var unreadable: String? = null
+
+    /** The documents that the cloud refuses to write. */
+    @Volatile var refused: Set<String> = emptySet()
+
+    /** How many more writes arrive before the connection drops. */
+    @Volatile var writesUntilDrop = Int.MAX_VALUE
+
+    /** While set, a write that has begun waits for it before it arrives. */
+    @Volatile var slow: CountDownLatch? = null
+
+    /** The writes that have begun, the names of their documents, in order. */
+    val begun: MutableList<String> = Collections.synchronizedList(mutableListOf())
+
+    /** The threads on which the app read the documents of a download. */
+    val readOn: MutableSet<Thread> = Collections.synchronizedSet(mutableSetOf())
+
+    fun putBookmark(id: Long, vararg fields: Pair<String, Any?>) =
+        put("Bookmarks", id, fields.toMap())
+
+    fun putFolder(id: Long, name: String, parentId: Long?) =
+        put("Folders", id, mapOf("id" to id, "name" to name, "parentId" to parentId))
+
+    private fun put(collection: String, id: Long, fields: Map<String, Any?>) {
+        synchronized(lock) { stored.getValue(collection)[id.toString()] = plain(fields) }
+    }
+
+    /** The fields as Firestore stores them: by its own mapping, with every whole number a Long. */
+    private fun plain(data: Any): Map<String, Any?> {
+        @Suppress("UNCHECKED_CAST")
+        val fields = CustomClassMapper.convertToPlainJavaTypes(data) as Map<String, Any?>
+        return fields.mapValues { (_, value) -> if (value is Int) value.toLong() else value }
+    }
+
+    /** A new client of this cloud, as each phone has its own; it is refused while not [signedIn]. */
+    fun client(signedIn: () -> Boolean): FirebaseFirestore {
+        val firestore = stub<FirebaseFirestore>()
+        val names = IdentityHashMap<DocumentReference, Pair<String, String>>()
+        val root = stub<CollectionReference>()
+        val user = stub<DocumentReference>()
+        `when`(firestore.collection("UserData")).thenReturn(root)
+        `when`(root.document("uid-1")).thenReturn(user)
+        for (name in stored.keys) {
+            val collection = collection(name, names, signedIn)
+            `when`(user.collection(name)).thenReturn(collection)
+        }
+        `when`(firestore.runTransaction(any<Transaction.Function<Any?>>())).thenAnswer { call ->
+            val function = call.getArgument<Transaction.Function<Any?>>(0)
+            later { transaction(function, names, signedIn) }
+        }
+        return firestore
+    }
+
+    private fun collection(
+        name: String,
+        names: MutableMap<DocumentReference, Pair<String, String>>,
+        signedIn: () -> Boolean
+    ): CollectionReference {
+        val collection = stub<CollectionReference>()
+        `when`(collection.document(anyString())).thenAnswer { call ->
+            val id = call.getArgument<String>(0)
+            val ref = stub<DocumentReference>()
+            synchronized(names) { names[ref] = name to id }
+            `when`(ref.set(any())).thenAnswer { set ->
+                val fields = plain(set.getArgument(0))
+                // Without a connection the write stays in the memory of the client.
+                if (offline) {
+                    TaskCompletionSource<Void>().task
+                } else {
+                    later<Void?> {
+                        begun += id
+                        slow?.await()
+                        check(signedIn)
+                        write(name, id, fields)
+                        null
+                    }
+                }
+            }
+            ref
+        }
+        `when`(
+            collection.orderBy(anyString(), any(Query.Direction::class.java))
+        ).thenAnswer { call ->
+            val field = call.getArgument<String>(0)
+            val down = call.getArgument<Query.Direction>(1) == Query.Direction.DESCENDING
+            val query = stub<Query>()
+            `when`(query.get(Source.SERVER)).thenAnswer {
+                later {
+                    check(signedIn)
+                    read(name, field, down)
+                }
+            }
+            query
+        }
+        return collection
+    }
+
+    private fun read(name: String, field: String, down: Boolean): QuerySnapshot {
+        if (offline) throw failure(Code.UNAVAILABLE)
+        if (unreadable == name) throw failure(Code.INTERNAL)
+        val order = compareBy<Map.Entry<String, Map<String, Any?>>> {
+            it.value[field] as Long?
+                ?: Long.MIN_VALUE
+        }
+        // Like Firestore, a query leaves out the documents without the field that it sorts by.
+        val found = synchronized(lock) {
+            stored.getValue(name).entries.filter { field in it.value }
+                .sortedWith(if (down) order.reversed() else order)
+                .map { snapshot(it.key, it.value) }
+        }
+        val result = stub<QuerySnapshot>()
+        `when`(result.documents).thenAnswer {
+            readOn += Thread.currentThread()
+            found
+        }
+        return result
+    }
+
+    private fun snapshot(id: String, fields: Map<String, Any?>?): DocumentSnapshot {
+        val snapshot = stub<DocumentSnapshot>()
+        `when`(snapshot.id).thenReturn(id)
+        `when`(snapshot.data).thenReturn(fields)
+        `when`(snapshot.exists()).thenReturn(fields != null)
+        return snapshot
+    }
+
+    /** Runs [function] again when a document that it read has changed before its writes arrive. */
+    private fun transaction(
+        function: Transaction.Function<Any?>,
+        names: Map<DocumentReference, Pair<String, String>>,
+        signedIn: () -> Boolean
+    ): Any? {
+        while (true) {
+            check(signedIn)
+            if (offline) throw failure(Code.UNAVAILABLE)
+            val read = mutableMapOf<Pair<String, String>, Map<String, Any?>?>()
+            val writes = mutableMapOf<Pair<String, String>, Map<String, Any?>>()
+            fun key(ref: DocumentReference) = synchronized(names) { names.getValue(ref) }
+            val transaction = stub<Transaction>()
+            `when`(transaction.get(any())).thenAnswer { call ->
+                val key = key(call.getArgument(0))
+                val fields = synchronized(lock) { stored.getValue(key.first)[key.second] }
+                read[key] = fields
+                snapshot(key.second, fields)
+            }
+            `when`(transaction.set(any(), any())).thenAnswer { call ->
+                writes[key(call.getArgument(0))] = plain(call.getArgument(1))
+                transaction
+            }
+            val result = function.apply(transaction)
+            if (writes.isEmpty()) return result
+            begun += writes.keys.map { it.second }
+            slow?.await()
+            synchronized(lock) {
+                if (read.all { (key, fields) ->
+                        stored.getValue(key.first)[key.second] == fields
+                    }
+                ) {
+                    writes.forEach { (key, fields) -> write(key.first, key.second, fields) }
+                    return result
+                }
+            }
+        }
+    }
+
+    private fun check(signedIn: () -> Boolean) {
+        if (!signedIn()) throw failure(Code.PERMISSION_DENIED)
+    }
+
+    private fun write(collection: String, id: String, fields: Map<String, Any?>) =
+        synchronized(lock) {
+            if (writesUntilDrop <= 0) offline = true
+            if (offline) throw failure(Code.UNAVAILABLE)
+            if (id in refused) throw failure(Code.PERMISSION_DENIED)
+            writesUntilDrop--
+            stored.getValue(collection)[id] = fields
+        }
+
+    private val running = AtomicInteger()
+
+    /** Whether a read or a write of the app is on its way. */
+    val busy: Boolean get() = running.get() > 0
+
+    private fun <T> later(work: () -> T): Task<T> {
+        val source = TaskCompletionSource<T>()
+        running.incrementAndGet()
+        background.execute {
+            try {
+                source.setResult(work())
+            } catch (e: Exception) {
+                source.setException(e)
+            } finally {
+                running.decrementAndGet()
+            }
+        }
+        return source.task
+    }
+
+    /** Like a real failure, its message holds what must not reach the log. */
+    private fun failure(code: Code) = FirebaseFirestoreException("$PRIVATE: UserData/uid-1", code)
+
+    private inline fun <reified T : Any> stub(): T = mock(T::class.java, withSettings().stubOnly())
+
+    companion object {
+        const val PRIVATE = "private text"
+    }
+}

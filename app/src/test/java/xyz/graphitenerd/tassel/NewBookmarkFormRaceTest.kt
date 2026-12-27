@@ -14,7 +14,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito.mock
 import org.robolectric.Shadows.shadowOf
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
@@ -23,8 +22,6 @@ import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.navigation.TasselRoute
 import xyz.graphitenerd.tassel.screens.create.NewBookmarkViewModel
-import xyz.graphitenerd.tassel.service.AccountServiceImpl
-import xyz.graphitenerd.tassel.service.StorageServiceImpl
 
 /**
  * The edit form, run as the app runs it: its transform and its loads on [Dispatchers.IO], opened
@@ -44,16 +41,10 @@ class NewBookmarkFormRaceTest {
         val scope = CoroutineScope(Dispatchers.IO)
         bookmarks = BookmarkRepository(
             db.bookmarkDao(),
-            mock(StorageServiceImpl::class.java),
-            mock(AccountServiceImpl::class.java),
+            signedOutSync(db, scope),
             scope
         )
-        folders = FolderRepository(
-            db.folderDao(),
-            mock(StorageServiceImpl::class.java),
-            mock(AccountServiceImpl::class.java),
-            scope
-        )
+        folders = FolderRepository(db.folderDao(), signedOutSync(db, scope))
         runBlocking {
             folders.insertFolder(BookmarkFolder(id = 1, name = "HOME", parentId = null))
             folders.insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))

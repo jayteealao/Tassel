@@ -291,7 +291,7 @@ class FolderViewModel @AssistedInject constructor(
                         bookmarkRepository.moveBookmarks(bookmarks.map { it.id }, target)
                     }
                     if (subfolders.isNotEmpty()) {
-                        folderRepository.updateFolders(subfolders.map { it.copy(parentId = target) })
+                        folderRepository.moveFolders(subfolders.map { it.id }, target)
                     }
                     folderRepository.deleteFolderById(folderId)
                     deletedFoldersList.add(
@@ -319,19 +319,14 @@ class FolderViewModel @AssistedInject constructor(
 
     fun undoDelete() {
         viewModelScope.launch(coroutineDispatcher) {
-            _deletedFolders.value.forEach { deleted ->
-                // Re-create the folder under its original parent and use the id it comes back
-                // with: another folder may share its name, so it is never looked up by name.
-                val restored = folderRepository.createFolder(
-                    deleted.folder.name,
-                    deleted.folder.parentId ?: HOME_FOLDER_ID
-                )
+            // The folder deleted last comes back first: it can have been inside one deleted before it.
+            _deletedFolders.value.asReversed().forEach { deleted ->
+                // Under its own id, so it stays the folder that the cloud has.
+                folderRepository.insertFolder(deleted.folder)
                 val ids = deleted.bookmarks.map { it.id }
-                if (ids.isNotEmpty()) bookmarkRepository.moveBookmarks(ids, restored.id)
+                if (ids.isNotEmpty()) bookmarkRepository.moveBookmarks(ids, deleted.folder.id)
                 if (deleted.subfolders.isNotEmpty()) {
-                    folderRepository.updateFolders(
-                        deleted.subfolders.map { it.copy(parentId = restored.id) }
-                    )
+                    folderRepository.moveFolders(deleted.subfolders.map { it.id }, deleted.folder.id)
                 }
             }
 

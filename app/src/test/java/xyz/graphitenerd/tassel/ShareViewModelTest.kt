@@ -172,8 +172,7 @@ class ShareViewModelTest {
         // The cloud copy fails when the sheet closes.
         val offlineBase = repo()
         val offline = object : IBookmarkRepository by offlineBase {
-            override suspend fun saveBookmarkToCloud(bookmark: Bookmark) =
-                throw IOException("offline")
+            override fun sendToCloud() = throw IOException("offline")
         }
         val closing = build(offline, offlineBase, { ardia })
         closing.start("https://ardia.dev/", null)
@@ -188,7 +187,7 @@ class ShareViewModelTest {
         // Each failure leaves a line that names its kind, and nothing of the link or the message.
         val lines = ShadowLog.getLogsForTag("ShareViewModel")
         assertEquals(
-            listOf("IllegalStateException", "IllegalStateException", "IOException")
+            listOf("IllegalStateException", "IOException")
                 .map { "Work on a shared link failed: $it" },
             lines.map { it.msg }
         )

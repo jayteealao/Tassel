@@ -148,7 +148,7 @@ class ShareViewModel @Inject constructor(
             writes.withLock {
                 when {
                     wasNew -> bookmarks.deleteBookmark(arrayOf(BookmarkId(id)))
-                    before != null -> bookmarks.addBookmark(before)
+                    before != null -> bookmarks.restoreBookmark(before)
                     previousFolder != null -> bookmarks.updateBookmarkFolder(id, previousFolder)
                 }
             }
@@ -158,7 +158,7 @@ class ShareViewModel @Inject constructor(
 
     /**
      * Closes the sheet once. Unless the save was undone, the final bookmark is sent to the cloud
-     * after its preview; signed out, or when that fails, it stays unsynced for the next sync.
+     * after its preview; signed out, or when that fails, it waits in the database.
      */
     fun close() {
         if (closing) return
@@ -166,10 +166,10 @@ class ShareViewModel @Inject constructor(
         val save = saveJob
         launchGuarded {
             save?.join()
-            val id = savedId ?: return@launchGuarded
+            if (savedId == null) return@launchGuarded
             if (handle.get<Boolean>(KEY_UNDONE) == true) return@launchGuarded
             previewJob?.join()
-            bookmarks.saveBookmarkToCloud(bookmarks.getBookmarkById(id))
+            bookmarks.sendToCloud()
         }
         _state.update { it.copy(closed = true) }
     }
@@ -229,7 +229,7 @@ class ShareViewModel @Inject constructor(
                     imageUrl = preview.thumbnail ?: current.imageUrl,
                     name = preview.name ?: current.name,
                     mediaType = preview.mediaType ?: current.mediaType
-                ).also { bookmarks.addBookmark(it) }
+                ).also { bookmarks.saveBookmark(it) }
             }
             val title = updated.title?.takeIf { it.isNotBlank() }
             _state.update {
