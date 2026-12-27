@@ -22,7 +22,6 @@ navigation3 = "1.2.2"
 appstate = "1.0.0-alpha03"
 activity = "1.13.0"
 coreKtx = "1.19.1"
-appcompat = "1.8.0"
 material = "1.14.0"
 paging = "3.5.3"
 work = "2.12.0"
@@ -46,7 +45,6 @@ roborazzi = "1.79.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
-androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 google-material = { module = "com.google.android.material:material", version.ref = "material" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }

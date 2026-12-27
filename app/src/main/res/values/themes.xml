@@ -16,8 +16,4 @@
         <item name="android:windowIsFloating">false</item>
         <item name="android:backgroundDimEnabled">false</item>
     </style>
-
-    <style name="Theme.Tassel.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
-
-    <style name="Theme.Tassel.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 </resources>
