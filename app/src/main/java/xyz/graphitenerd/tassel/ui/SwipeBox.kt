@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
@@ -49,17 +48,17 @@ import xyz.graphitenerd.tassel.ui.theme.tasselColors
 /** How far a row must be dragged, as a share of its width, before letting go edits or deletes it. */
 private const val SWIPE_COMMIT_FRACTION = 0.75f
 
-/** The speed, a second, from which Compose takes a release as a fling and asks for no distance. */
+/** The speed, a second, from which Compose takes a release as a fling and lets it set the direction. */
 private val FlingVelocity = 125.dp
 
 /**
  * A list row that can be swiped. Dragged start-to-end past 75 % of its width it calls [onEdit]
  * behind an ink "Edit" reveal; dragged end-to-start it calls [onDelete] behind a red "Delete"
- * reveal. A shorter drag snaps back and does nothing, also when the finger rests before it lifts;
- * only a fling acts from a shorter distance. Directions follow the layout direction, so they mirror
- * in right-to-left languages. With [enabled] false, for example in selection mode, the row does not
- * move. The action runs once the row has settled, then the row snaps back in place for the list to
- * keep or remove it.
+ * reveal. A shorter drag snaps back and does nothing, however fast it is and also when the finger
+ * rests before it lifts; so does a longer one that is flung back. Directions follow the layout
+ * direction, so they mirror in right-to-left languages. With [enabled] false, for example in
+ * selection mode, the row does not move. The action runs once the row has settled, then the row
+ * snaps back in place for the list to keep or remove it.
  *
  * It is no SwipeToDismissBox of Material, because that takes no fling behaviour of the app and
  * always lets a resting row go to its nearest end.
@@ -132,9 +131,9 @@ private val AnchoredDraggableState<SwipeEnd>.dragOffset: Float
 
 /**
  * Decides where a row goes when the finger lifts. Compose measures the 75 % from the end that the
- * finger moves away from, and does not measure at all for a finger at rest. So a release slower
- * than a fling is passed on as a slow move away from the row's place, and the 75 % always count
- * from there.
+ * finger moves away from, and does not measure at all for a finger at rest or for a fling. So each
+ * release is passed on as a slow move away from the row's place, and the 75 % always count from
+ * there. Only a fling back towards that place keeps its speed, and takes the row there.
  */
 @Composable
 private fun rememberSwipeRelease(state: AnchoredDraggableState<SwipeEnd>): FlingBehavior {
@@ -146,11 +145,9 @@ private fun rememberSwipeRelease(state: AnchoredDraggableState<SwipeEnd>): Fling
     return remember(state, settle, flingVelocity) {
         object : FlingBehavior {
             override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
-                val velocity = if (abs(initialVelocity) < flingVelocity) {
-                    state.dragOffset.sign
-                } else {
-                    initialVelocity
-                }
+                val away = state.dragOffset.sign
+                val flungBack = initialVelocity * away <= -flingVelocity
+                val velocity = if (flungBack) initialVelocity else away
                 return with(settle) { performFling(velocity) }
             }
         }

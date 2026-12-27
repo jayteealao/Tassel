@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlin.math.sign
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -29,7 +30,7 @@ import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.rowSwipeActions
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
-/** A row swiped past three quarters of its width edits or deletes; a shorter swipe does nothing. */
+/** A row swiped past three quarters of its width edits or deletes; a shorter swipe does nothing, however fast. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SwipeBoxTest {
@@ -163,23 +164,76 @@ class SwipeBoxTest {
         assertEquals(0, deletes)
     }
 
+    /** A quick flick of [fraction] of the width in 100 ms, lifted while it still moves. */
+    private fun fling(fraction: Float) {
+        compose.onNodeWithTag("swipe").performTouchInput {
+            val distance = width * fraction + sign(fraction) * viewConfiguration.touchSlop
+            down(center)
+            repeat(10) { moveBy(Offset(distance / 10, 0f), delayMillis = 10) }
+            up()
+        }
+        compose.waitForIdle()
+    }
+
     @Test
-    fun aQuickFlingActsFromAShorterDistance() {
+    fun aQuickFlingShortOf75PercentSnapsBackInBothDirections() {
+        compose.setContent { Row() }
+        val before = titleLeft()
+
+        listOf(0.4f, -0.4f, 0.7f, -0.7f).forEach {
+            fling(it)
+            assertEquals(before, titleLeft())
+        }
+
+        assertEquals(0, edits)
+        assertEquals(0, deletes)
+    }
+
+    @Test
+    fun aQuickFlingPast75PercentActs() {
         compose.setContent { Row() }
 
-        fun fling(fraction: Float) {
+        fling(0.8f)
+        assertEquals(1, edits)
+        assertEquals(0, deletes)
+        fling(-0.8f)
+        assertEquals(1, deletes)
+        assertEquals(1, edits)
+    }
+
+    @Test
+    fun aRightToLeftFlingHasTheSameLimit() {
+        compose.setContent { Row(direction = LayoutDirection.Rtl) }
+
+        fling(0.7f)
+        fling(-0.7f)
+        assertEquals(0, edits)
+        assertEquals(0, deletes)
+
+        fling(-0.8f)
+        assertEquals(1, edits)
+        assertEquals(0, deletes)
+    }
+
+    @Test
+    fun aFlingBackFromPast75PercentDoesNothing() {
+        compose.setContent { Row() }
+
+        listOf(1f, -1f).forEach { side ->
             compose.onNodeWithTag("swipe").performTouchInput {
+                val distance = side * (width * 0.95f + viewConfiguration.touchSlop)
                 down(center)
-                repeat(10) { moveBy(Offset(width * fraction / 10, 0f), delayMillis = 10) }
+                repeat(100) { moveBy(Offset(distance / 100, 0f), delayMillis = 10) }
+                moveBy(Offset.Zero, delayMillis = 300)
+                // Back quickly, but lifted while the row is still past the limit.
+                repeat(5) { moveBy(Offset(-side * width * 0.02f, 0f), delayMillis = 10) }
                 up()
             }
             compose.waitForIdle()
         }
-        fling(0.4f)
-        assertEquals(1, edits)
-        fling(-0.4f)
-        assertEquals(1, deletes)
-        assertEquals(1, edits)
+
+        assertEquals(0, edits)
+        assertEquals(0, deletes)
     }
 
     @Test
