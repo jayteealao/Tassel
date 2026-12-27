@@ -364,6 +364,52 @@ class SavedAgainTest {
         assertTrue(cloud.bookmarks.isEmpty())
     }
 
+    // An edit form that was opened before the first bookmark came
+
+    /** Opens the form of the bookmark that the phone has, and saves it after [meanwhile]. */
+    private fun Phone.editInForm(change: (NewBookmarkViewModel) -> Unit, meanwhile: () -> Unit) {
+        val form = NewBookmarkViewModel(
+            bookmarks,
+            folders,
+            Dispatchers.IO,
+            SavedStateHandle(),
+            TasselRoute.EditBookmark(byLink(LINK).id)
+        )
+        awaitThat { form.form.value.isEdit && !form.form.value.loading }
+        meanwhile()
+        change(form)
+        form.saveBookmarkForm()
+        awaitThat { form.uiState.value.bookmarkSaved }
+        form.viewModelScope.cancel()
+        settle()
+    }
+
+    @Test
+    fun an_edit_form_changes_only_its_title_in_the_first_bookmark_that_came_meanwhile() {
+        val phone = phone()
+        phone.share().close()
+
+        phone.editInForm({ it.titleField.setTextAndPlaceCursorAtEnd("Mine") }) { phone.signIn() }
+
+        val here = phone.all().single()
+        assertEquals(THEIRS, here.id)
+        val there = cloud.bookmarks.getValue("$THEIRS")
+        val whole = listOf("Mine", "Their text", true, RUST)
+        assertEquals(whole, listOf(here.title, here.desc, here.isFavorite, here.folderId))
+        assertEquals(whole, listOf("title", "desc", "favorite", "folderId").map { there[it] })
+    }
+
+    @Test
+    fun an_edit_form_without_a_change_leaves_the_first_bookmark_that_came_meanwhile() {
+        val phone = phone()
+        phone.share().close()
+
+        phone.editInForm({}) { phone.signIn() }
+
+        phone.assertTheirs()
+        assertEquals(2_000L, phone.all().single().changedAt)
+    }
+
     // A save at the same moment as a download
 
     /** A phone whose look number [look] for the link is followed by a whole download, if one can run. */

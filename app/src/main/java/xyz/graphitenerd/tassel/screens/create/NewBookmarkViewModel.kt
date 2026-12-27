@@ -263,28 +263,18 @@ class NewBookmarkViewModel @AssistedInject constructor(
                 if (formState.isEdit) {
                     // A sync can have brought a newer version since the form was filled in: only what
                     // the person changed goes into it. After a process death that is the whole form.
-                    val current = bookmarkRepository.getBookmarksById(listOf(formState.editId))
-                        .firstOrNull()
-                    val shown = bookmarkStateFlow.value ?: current
-                    val stored = current ?: shown
-                        ?: bookmarkRepository.getBookmarkById(formState.editId)
-                    val before = shown ?: stored
-                    val linkChanged = formState.address.trim() != before.rawUrl
-                    val moved = linkChanged && url != stored.rawUrl
-                    val titleChanged = currentTitle != before.title?.ifBlank { null }
-                    val folderChanged = currentFolderId != (before.folderId ?: HOME_FOLDER_ID)
-                    val edited = stored.copy(
-                        rawUrl = if (linkChanged) url else stored.rawUrl,
-                        url = if (linkChanged) url else stored.url,
-                        title = if (titleChanged) currentTitle else stored.title,
-                        folderId = if (folderChanged) currentFolderId else stored.folderId
-                    )
-                    // With a new link, the row of the old link goes in the same step.
-                    val taken = if (moved) {
-                        bookmarkRepository.saveIfFree(edited, isNew = false)
-                    } else {
-                        bookmarkRepository.saveBookmark(edited)
-                        null
+                    val shown = bookmarkStateFlow.value
+                    val taken = bookmarkRepository.edit(formState.editId, shown) { stored ->
+                        val before = shown ?: stored
+                        val linkChanged = formState.address.trim() != before.rawUrl
+                        val titleChanged = currentTitle != before.title?.ifBlank { null }
+                        val folderChanged = currentFolderId != (before.folderId ?: HOME_FOLDER_ID)
+                        stored.copy(
+                            rawUrl = if (linkChanged) url else stored.rawUrl,
+                            url = if (linkChanged) url else stored.url,
+                            title = if (titleChanged) currentTitle else stored.title,
+                            folderId = if (folderChanged) currentFolderId else stored.folderId
+                        )
                     }
                     if (taken != null) {
                         refuse(taken)

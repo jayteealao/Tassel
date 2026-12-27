@@ -111,6 +111,12 @@ class FakeRepository(
         return null
     }
 
+    override suspend fun edit(
+        id: Long,
+        shown: Bookmark?,
+        change: (Bookmark) -> Bookmark
+    ): Bookmark? = saveIfFree(change(getBookmarkById(id)), isNew = false)
+
     override suspend fun saveAgain(rawUrl: String): Bookmark? = getBookmarkByUrl(rawUrl)
 
     override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): Bookmark =

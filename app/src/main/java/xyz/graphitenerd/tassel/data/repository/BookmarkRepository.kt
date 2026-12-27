@@ -74,6 +74,12 @@ class BookmarkRepository @Inject constructor(
     override suspend fun saveIfFree(bookmark: Bookmark, isNew: Boolean): Bookmark? =
         bookmarkDao.saveIfFree(bookmark, isNew, System.currentTimeMillis())
 
+    override suspend fun edit(
+        id: Long,
+        shown: Bookmark?,
+        change: (Bookmark) -> Bookmark
+    ): Bookmark? = bookmarkDao.edit(id, shown, System.currentTimeMillis(), change)
+
     override suspend fun saveAgain(rawUrl: String): Bookmark? =
         bookmarkDao.saveAgain(rawUrl, System.currentTimeMillis())
 

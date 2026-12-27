@@ -73,6 +73,24 @@ interface BookmarkDao {
     }
 
     /**
+     * Stores what [change] makes of bookmark [id] as it is now, like [saveIfFree]. A download can have
+     * put another bookmark of the same link in the place of [shown], the one that the person saw: then
+     * that one is changed. When both are gone, [shown] comes back with the change.
+     */
+    @Transaction
+    suspend fun edit(
+        id: Long,
+        shown: Bookmark?,
+        now: Long,
+        change: (Bookmark) -> Bookmark
+    ): Bookmark? {
+        val row = getBookmarksById(listOf(id)).firstOrNull()
+            ?: shown?.let { getBookmarkByUrl(it.rawUrl) ?: it }
+            ?: getBookmarkById(id)
+        return saveIfFree(change(row), isNew = false, now)
+    }
+
+    /**
      * Notes that somebody saves the link [rawUrl] at [now], when a bookmark has it already, and returns
      * that one as it was; null when there is none. Another phone can have deleted it before, and its
      * delete can arrive later.

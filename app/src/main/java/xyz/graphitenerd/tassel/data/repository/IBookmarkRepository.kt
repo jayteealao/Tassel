@@ -37,6 +37,13 @@ interface IBookmarkRepository {
     suspend fun saveIfFree(bookmark: Bookmark, isNew: Boolean): Bookmark?
 
     /**
+     * Stores what [change] makes of bookmark [id] as it is now, in one step. When another bookmark of
+     * the same link took the place of [shown], the one that the person saw, that one is changed.
+     * Returns the bookmark that has the changed link already; then nothing is stored.
+     */
+    suspend fun edit(id: Long, shown: Bookmark?, change: (Bookmark) -> Bookmark): Bookmark?
+
+    /**
      * The bookmark that has the link [rawUrl] already, or null when there is none. Somebody saves that
      * link now, so a delete that another phone made before does not take it. [sendToCloud] sends that.
      */
