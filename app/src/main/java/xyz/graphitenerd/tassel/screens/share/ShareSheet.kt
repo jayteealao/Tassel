@@ -86,8 +86,7 @@ fun ShareSheet(vm: ShareViewModel, idleCloseMillis: Long, onClosed: () -> Unit) 
         FolderBottomSheet(
             state = sheet,
             events = vm.folderSheet.events,
-            onConfirm = vm::confirmFolder,
-            onRetry = vm.folderSheet::retryLoad
+            onConfirm = vm::confirmFolder
         )
     }
 }

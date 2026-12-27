@@ -89,8 +89,7 @@ fun FolderBottomSheet(
     onNameChange: (String) -> Unit,
     onSubmitCreate: () -> Unit,
     onCancelCreate: () -> Unit,
-    onConfirm: () -> Unit,
-    onRetry: () -> Unit
+    onConfirm: () -> Unit
 ) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -141,19 +140,17 @@ fun FolderBottomSheet(
             onNameChange = onNameChange,
             onSubmitCreate = onSubmitCreate,
             onCancelCreate = onCancelCreate,
-            onConfirm = onConfirm,
-            onRetry = onRetry
+            onConfirm = onConfirm
         )
     }
 }
 
-/** The folder sheet with its events in one [events] bundle; [onConfirm] and [onRetry] are the screen's. */
+/** The folder sheet with its events in one [events] bundle; [onConfirm] is the screen's. */
 @Composable
 fun FolderBottomSheet(
     state: FolderSheetUiState,
     events: FolderSheetEvents,
-    onConfirm: () -> Unit,
-    onRetry: () -> Unit = onConfirm
+    onConfirm: () -> Unit
 ) {
     FolderBottomSheet(
         state = state,
@@ -164,8 +161,7 @@ fun FolderBottomSheet(
         onNameChange = events.onNameChange,
         onSubmitCreate = events.onSubmitCreate,
         onCancelCreate = events.onCancelCreate,
-        onConfirm = onConfirm,
-        onRetry = onRetry
+        onConfirm = onConfirm
     )
 }
 
@@ -181,7 +177,6 @@ fun FolderSheetContent(
     onSubmitCreate: () -> Unit,
     onCancelCreate: () -> Unit,
     onConfirm: () -> Unit,
-    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     colors: TasselColors = tasselColors()
 ) {
@@ -231,7 +226,7 @@ fun FolderSheetContent(
                 .verticalScroll(rememberScrollState())
         ) {
             if (create == null) {
-                BrowseBody(state, colors, onBrowse, onPick, onStartCreate, onRetry)
+                BrowseBody(state, colors, onBrowse, onPick, onStartCreate, onConfirm)
             } else {
                 NameField(create, colors, onNameChange, onSubmitCreate)
             }
@@ -292,7 +287,7 @@ private fun BrowseBody(
     onBrowse: (Long) -> Unit,
     onPick: (Long) -> Unit,
     onStartCreate: () -> Unit,
-    onRetry: () -> Unit
+    onConfirm: () -> Unit
 ) {
     // The folder on show is a target too, so Home (or any level with subfolders) can be picked.
     Breadcrumb(
@@ -309,7 +304,7 @@ private fun BrowseBody(
             body = FolderSheetCopy.MOVE_FAILED_BODY,
             tone = NoticeTone.Error,
             actionLabel = FolderSheetCopy.TRY_AGAIN,
-            onAction = onRetry,
+            onAction = onConfirm,
             modifier = Modifier.padding(vertical = DesignTokens.Space.space2)
         )
 

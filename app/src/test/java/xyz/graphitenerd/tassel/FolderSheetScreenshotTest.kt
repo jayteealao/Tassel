@@ -71,8 +71,7 @@ class FolderSheetScreenshotTest {
                 onNameChange = {},
                 onSubmitCreate = {},
                 onCancelCreate = {},
-                onConfirm = {},
-                onRetry = {}
+                onConfirm = {}
             )
         }
     }

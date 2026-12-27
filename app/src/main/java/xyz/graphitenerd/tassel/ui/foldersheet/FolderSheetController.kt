@@ -109,9 +109,6 @@ class FolderSheetController(
         }
     }
 
-    /** Loads the sheet's folder again after a failed load. */
-    fun retryLoad() = browse(_state.value.folderId, _state.value.pickedId)
-
     /** Picks [folderId], or clears the pick when it is already picked. */
     fun pick(folderId: Long) {
         _state.update { it.copy(pickedId = if (it.pickedId == folderId) null else folderId) }

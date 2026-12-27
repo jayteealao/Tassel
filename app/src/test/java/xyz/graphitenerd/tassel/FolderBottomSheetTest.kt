@@ -97,8 +97,7 @@ class FolderBottomSheetTest {
                     onNameChange = {},
                     onSubmitCreate = {},
                     onCancelCreate = {},
-                    onConfirm = {},
-                    onRetry = {}
+                    onConfirm = {}
                 )
             }
         }
