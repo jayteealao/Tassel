@@ -1,0 +1,59 @@
+{
+  "id": "C20",
+  "title": "Save a new bookmark first, fetch its details later (S104, S105, S106, S111, S112, bug 13)",
+  "date": "2026-12-27",
+  "how": {
+    "page": "a stand-in that answers after 5,000 ms with a title and a description; no real site was called",
+    "clock": "the simulated clock of the coroutine tests, so the numbers do not vary and hold no time of the PC",
+    "run": "one temporary probe in :app:testDebugUnitTest, the same steps for before and after, over an in-memory list of bookmarks: type a link in the form of Add, let its preview start or not, tap Save",
+    "seamForBefore": "the old form made its page fetcher itself, so for the first run one private field was made settable, in the working tree only; nothing else of the old code was changed",
+    "storedMs": "from the tap on Save to the first stored bookmark of the link",
+    "closedMs": "from the tap on Save to the call that closes the form",
+    "detailsMs": "from the tap on Save to the title and the description in the stored bookmark",
+    "pageFetches": "how often the form asked the stand-in for the page"
+  },
+  "builds": {
+    "before": "commit bc0e8f6",
+    "after": "commit 09c0130"
+  },
+  "cases": [
+    {
+      "case": "Save before the preview has started (it waits 0.8 s after the last letter)",
+      "before": { "storedMs": 5000, "closedMs": 5000, "detailsMs": 5000, "pageFetches": 1 },
+      "after": { "storedMs": 0, "closedMs": 0, "detailsMs": 5000, "pageFetches": 1 }
+    },
+    {
+      "case": "Save at the moment the preview starts",
+      "before": { "storedMs": 5000, "closedMs": 5000, "detailsMs": 5000, "pageFetches": 2 },
+      "after": { "storedMs": 0, "closedMs": 0, "detailsMs": 5000, "pageFetches": 1 }
+    },
+    {
+      "case": "Save 1 s after the preview started",
+      "before": { "storedMs": 5000, "closedMs": 5000, "detailsMs": 5000, "pageFetches": 2 },
+      "after": { "storedMs": 0, "closedMs": 0, "detailsMs": 4000, "pageFetches": 1 }
+    },
+    {
+      "case": "Save 4 s after the preview started",
+      "before": { "storedMs": 5000, "closedMs": 5000, "detailsMs": 5000, "pageFetches": 2 },
+      "after": { "storedMs": 0, "closedMs": 0, "detailsMs": 1000, "pageFetches": 1 }
+    },
+    {
+      "case": "Save after the preview is in",
+      "before": { "storedMs": 0, "closedMs": 0, "detailsMs": 0, "pageFetches": 1 },
+      "after": { "storedMs": 0, "closedMs": 0, "detailsMs": 0, "pageFetches": 1 }
+    }
+  ],
+  "notes": [
+    "0 ms means that nothing is waited for. The write itself takes time on a phone, before and after, and is not in these numbers.",
+    "Before, a save during the preview started the fetch from the beginning. Now it takes over the one that runs.",
+    "The bookmark is sent to the cloud once, after its details, as the share card does; in each case above that is one sending, before and after. When the app is closed first, it is sent without them at the next start.",
+    "A page that has not answered after 10 s is given up, as on the share card. Before, the form had only the limits of the connection.",
+    "When the app is closed before the page answers, nothing fetches the details by itself later. The row shows the address in place of the title. Saving the same link again fetches them."
+  ],
+  "keptBy": "SaveBeforePageTest checks on the same simulated clock that the bookmark is stored at once, that the page is asked for once and that it is filled in after the form is closed",
+  "notMeasured": [
+    "time on a phone, with the real database, or on a real network",
+    "how often people tap Save before the preview is in",
+    "real Firestore"
+  ]
+}
