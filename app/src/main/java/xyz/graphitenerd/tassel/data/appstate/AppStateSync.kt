@@ -14,9 +14,11 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okio.Buffer
 import okio.FileSystem
@@ -101,18 +103,24 @@ class AppStateSync(
  * The app state file as a place to write to: it looks empty when read, so the library finds nothing
  * to put back in the store and writes what the store holds. A write that changes nothing, as each
  * start makes for each key, leaves the file alone.
+ *
+ * A write that has begun is always finished. The library notes a value as written before it is, and
+ * at a start it can cancel that write to begin it again: it would then find the note, and the value
+ * would never get to the file.
  */
-private class WritesOnly(private val file: DataStore<StateStorePreferences>) :
+internal class WritesOnly(private val file: DataStore<StateStorePreferences>) :
     DataStore<StateStorePreferences> {
 
     override val data: Flow<StateStorePreferences> = flowOf(StateStoreSerializer.defaultValue)
 
     override suspend fun updateData(
         transform: suspend (StateStorePreferences) -> StateStorePreferences
-    ): StateStorePreferences = file.updateData { stored ->
-        val changed = transform(stored)
-        // DataStore writes unless both are equal, and the library's type has no equals of its own.
-        if (textOf(changed) == textOf(stored)) stored else changed
+    ): StateStorePreferences = withContext(NonCancellable) {
+        file.updateData { stored ->
+            val changed = transform(stored)
+            // DataStore writes unless both are equal, and the library's type has no equals of its own.
+            if (textOf(changed) == textOf(stored)) stored else changed
+        }
     }
 
     private suspend fun textOf(preferences: StateStorePreferences): String =

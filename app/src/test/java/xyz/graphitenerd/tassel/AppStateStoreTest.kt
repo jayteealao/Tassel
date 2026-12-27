@@ -1,14 +1,18 @@
 package xyz.graphitenerd.tassel
 
+import androidx.appstate.datastore.StateStoreSerializer
 import androidx.appstate.statestore.StateStore
 import androidx.appstate.statestore.StateStoreKey
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.okio.OkioStorage
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -19,6 +23,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import okio.Buffer
+import okio.FileSystem
+import okio.Path.Companion.toPath
+import okio.SYSTEM
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -31,6 +39,7 @@ import xyz.graphitenerd.tassel.data.appstate.ThemeChoice
 import xyz.graphitenerd.tassel.data.appstate.ThemeChoiceKey
 import xyz.graphitenerd.tassel.data.appstate.WideNavForm
 import xyz.graphitenerd.tassel.data.appstate.WideNavFormKey
+import xyz.graphitenerd.tassel.data.appstate.WritesOnly
 
 /** Settings written to the app state file come back in a new process; others start fresh. */
 @RunWith(AndroidJUnit4::class)
@@ -168,6 +177,33 @@ class AppStateStoreTest {
 
         assertEquals(ThemeChoice.SYSTEM, store.getState(ThemeChoiceKey).value)
         assertEquals(WideNavForm.BOTTOM_BAR, store.getState(WideNavFormKey).value)
+        scope.coroutineContext.job.cancelAndJoin()
+    }
+
+    /**
+     * The library does this at a start: it cancels a write that has begun, and takes the value for
+     * written. The setting then never got to the file, so it was gone in the next process.
+     */
+    @Test
+    fun a_write_that_is_cancelled_after_it_began_still_gets_to_the_file() = runBlocking {
+        val path = File(tmp.root, "cancelled.json").path
+        val scope = CoroutineScope(SupervisorJob() + disk)
+        val file = DataStoreFactory.create(
+            storage = OkioStorage(FileSystem.SYSTEM, StateStoreSerializer) { path.toPath() },
+            scope = scope
+        )
+        val dark = StateStoreSerializer.readFrom(Buffer().writeUtf8("""{"theme_choice":"\"DARK\""}"""))
+
+        val write = scope.launch(start = CoroutineStart.LAZY) {
+            val itself = coroutineContext.job
+            WritesOnly(file).updateData {
+                itself.cancel()
+                dark
+            }
+        }
+        write.join()
+
+        assertTrue("DARK" in textOf(path))
         scope.coroutineContext.job.cancelAndJoin()
     }
 
