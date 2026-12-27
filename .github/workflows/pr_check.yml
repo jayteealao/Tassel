@@ -1,22 +1,13 @@
 name: PR Build Check
 
+# Only started by hand: the Android Build workflow already makes this build on each push.
 on:
-  pull_request:
-    branches:
-      - master
-      - dev
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       pr_number:
-        description: 'PR number to test (optional for manual runs)'
+        description: 'PR number to comment on (optional)'
         required: false
         type: number
-
-# A new push to a pull request replaces the run of the previous push.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -53,12 +44,12 @@ jobs:
           ./gradlew --no-daemon clean assembleDebug 2>&1 | tee build-log.txt
 
       - name: Check build result and comment on PR
-        # Not on a cancelled run: a newer push replaced it, and its result says nothing.
+        # Not on a cancelled run: its result says nothing.
         if: ${{ !cancelled() }}
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           BUILD_STATUS: ${{ steps.build.outcome }}
-          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+          PR_NUMBER: ${{ inputs.pr_number }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -66,7 +57,7 @@ jobs:
             const buildStatus = process.env.BUILD_STATUS;
             const prNumber = process.env.PR_NUMBER;
 
-            // Skip commenting if no PR context (e.g., manual workflow_dispatch without PR number)
+            // Skip commenting when the run was started without a PR number
             if (!prNumber) {
               console.log('Skipping PR comment: no PR number available');
               console.log(`Build status: ${buildStatus}`);
@@ -104,7 +95,7 @@ jobs:
               }
 
               comment += `### Build Log (last 50 lines):\n<details>\n<summary>Click to expand</summary>\n\n\`\`\`\n${contextLines.join('\n')}\n\`\`\`\n</details>\n\n`;
-              comment += `Please fix these issues and push your changes to re-trigger the build check.`;
+              comment += `Please fix these issues, push your changes and start this workflow again.`;
             } else if (buildStatus === 'success') {
               comment = `## ✅ Build Successful\n\nThe PR build completed successfully! The code compiles without errors.`;
             } else {
