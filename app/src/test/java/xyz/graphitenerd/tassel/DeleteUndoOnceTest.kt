@@ -1,5 +1,8 @@
 package xyz.graphitenerd.tassel
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -43,16 +46,19 @@ class DeleteUndoOnceTest {
     @Test
     fun aSecondDeleteOffersToUndoOnlyItself() {
         val vm = bookmarkViewModel(repo, dispatcher)
+        var onRecents by mutableStateOf(true)
         compose.setContent {
             TasselTheme(darkTheme = false) {
                 // Wired as the app wires Recents.
-                RecentScreen(
-                    bookmarks = rows.collectAsLazyPagingItems(),
-                    recentScreenState = vm.recentScreenState.value,
-                    onDeleteBookmarks = vm::deleteBookmark,
-                    onUndoDelete = vm::addBookmarks,
-                    onDeleteSnackbarDone = vm::deleteSnackbarDone
-                )
+                if (onRecents) {
+                    RecentScreen(
+                        bookmarks = rows.collectAsLazyPagingItems(),
+                        recentScreenState = vm.recentScreenState.value,
+                        onDeleteBookmarks = vm::deleteBookmark,
+                        onUndoDelete = vm::addBookmarks,
+                        onDeleteSnackbarDone = vm::deleteSnackbarDone
+                    )
+                }
             }
         }
 
@@ -60,6 +66,14 @@ class DeleteUndoOnceTest {
         compose.awaitText("Deleted “${first.title}”")
         compose.onNodeWithText("Undo").performClick()
         compose.waitForIdle()
+
+        // Another screen and back: the delete that was undone is not offered again.
+        onRecents = false
+        compose.awaitGone("Recents")
+        onRecents = true
+        compose.awaitText("Recents")
+        compose.waitForIdle()
+        compose.onAllNodesWithText("Deleted “${first.title}”").assertCountEquals(0)
 
         vm.deleteBookmark(listOf(second.id))
         compose.awaitText("Deleted “${second.title}”")
