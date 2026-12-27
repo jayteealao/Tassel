@@ -1,0 +1,320 @@
+{
+  "id": "C18",
+  "title": "Download each page once for its preview (S095)",
+  "date": "2026-12-27",
+  "how": {
+    "pages": "made up, served by the JDK's HttpServer on 127.0.0.1; no real site was called",
+    "delay": "the server waits 200 ms before it answers each request, redirects included",
+    "run": "a temporary probe in :app:testDebugUnitTest (Robolectric, on a PC), the same for before and after; one round to warm up, then 5 rounds with a new UnfurlLinkPreviewer each",
+    "requests": "counted by the server for one preview",
+    "bytes": "bytes of the answers' bodies that the server set out to send for one preview; headers are not in it",
+    "ms": "time of UnfurlLinkPreviewer.preview"
+  },
+  "builds": {
+    "before": "commit 143f3d6",
+    "after": "commit 15709f2"
+  },
+  "pages": [
+    {
+      "page": "large-ranges-ignored",
+      "what": "600 KB, the server ignores the request for a part",
+      "before": {
+        "requests": 2,
+        "bytes": 1200962,
+        "medianMs": 441,
+        "allMs": [
+          423,
+          440,
+          441,
+          452,
+          458
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 600481,
+        "medianMs": 273,
+        "allMs": [
+          208,
+          240,
+          273,
+          282,
+          392
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "large-ranges-honoured",
+      "what": "600 KB, the server sends the part it is asked for",
+      "before": {
+        "requests": 2,
+        "bytes": 633250,
+        "medianMs": 437,
+        "allMs": [
+          421,
+          436,
+          437,
+          477,
+          480
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 600481,
+        "medianMs": 281,
+        "allMs": [
+          251,
+          268,
+          281,
+          303,
+          359
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "large-strict-416",
+      "what": "600 KB, the server refuses a request for a part that is not valid (416, no page)",
+      "before": {
+        "requests": 2,
+        "bytes": 32769,
+        "medianMs": 424,
+        "allMs": [
+          412,
+          417,
+          424,
+          441,
+          453
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 600481,
+        "medianMs": 227,
+        "allMs": [
+          219,
+          224,
+          227,
+          358,
+          363
+        ]
+      },
+      "preview": "better: the site name and the media type were missing"
+    },
+    {
+      "page": "tags-after-100KB",
+      "what": "all tags after the first 100 KB, the server sends the part it is asked for",
+      "before": {
+        "requests": 2,
+        "bytes": 133257,
+        "medianMs": 428,
+        "allMs": [
+          421,
+          426,
+          428,
+          464,
+          484
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 100488,
+        "medianMs": 254,
+        "allMs": [
+          236,
+          248,
+          254,
+          262,
+          283
+        ]
+      },
+      "preview": "better: the title, description, picture and favicon of the page were missing"
+    },
+    {
+      "page": "redirect",
+      "what": "a redirect to a page of 50 KB",
+      "before": {
+        "requests": 4,
+        "bytes": 100962,
+        "medianMs": 865,
+        "allMs": [
+          832,
+          833,
+          865,
+          914,
+          991
+        ]
+      },
+      "after": {
+        "requests": 2,
+        "bytes": 50481,
+        "medianMs": 433,
+        "allMs": [
+          414,
+          414,
+          433,
+          545,
+          674
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "no-tags",
+      "what": "5 KB, no title and no tags",
+      "before": {
+        "requests": 2,
+        "bytes": 10108,
+        "medianMs": 433,
+        "allMs": [
+          422,
+          429,
+          433,
+          456,
+          484
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 5054,
+        "medianMs": 253,
+        "allMs": [
+          208,
+          227,
+          253,
+          268,
+          313
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "latin-1",
+      "what": "ISO-8859-1, named in the page",
+      "before": {
+        "requests": 2,
+        "bytes": 202,
+        "medianMs": 426,
+        "allMs": [
+          417,
+          422,
+          426,
+          454,
+          502
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 101,
+        "medianMs": 251,
+        "allMs": [
+          208,
+          213,
+          251,
+          443,
+          593
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "charset-only-in-header",
+      "what": "ISO-8859-1, named only in the Content-Type header",
+      "before": {
+        "requests": 2,
+        "bytes": 148,
+        "medianMs": 421,
+        "allMs": [
+          413,
+          416,
+          421,
+          449,
+          537
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 74,
+        "medianMs": 266,
+        "allMs": [
+          210,
+          258,
+          266,
+          268,
+          320
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "not-html",
+      "what": "a PDF of 200,000 bytes",
+      "before": {
+        "requests": 2,
+        "bytes": 400000,
+        "medianMs": 426,
+        "allMs": [
+          406,
+          425,
+          426,
+          427,
+          444
+        ]
+      },
+      "after": {
+        "requests": 2,
+        "bytes": 400000,
+        "medianMs": 445,
+        "allMs": [
+          430,
+          437,
+          445,
+          544,
+          663
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "breaks-off",
+      "what": "the server closes the connection without an answer",
+      "before": {
+        "requests": 2,
+        "bytes": 0,
+        "medianMs": 421,
+        "allMs": [
+          412,
+          419,
+          421,
+          444,
+          447
+        ]
+      },
+      "after": {
+        "requests": 2,
+        "bytes": 0,
+        "medianMs": 429,
+        "allMs": [
+          414,
+          423,
+          429,
+          487,
+          492
+        ]
+      },
+      "preview": "the same"
+    }
+  ],
+  "notes": [
+    "The time is one wait of 200 ms less for each download less. Loopback has no download time of its own, so the bytes cost nothing here. Other programs were busy on the PC in the second run, so some single times are high; requests and bytes do not vary.",
+    "A server that refuses the old request (large-strict-416) now sends the whole page: 600,481 bytes in place of 32,769. That is the price of the site name and the media type.",
+    "A page that is not HTML, or that breaks off, still costs 2 requests: when the app's extension gives nothing, the library tries its own, which it always adds last. The bodies of the PDF are not read by the app.",
+    "charset-only-in-header: the letters are wrong before and after, because the library does not read the charset of the header."
+  ],
+  "keptBy": "LinkPreviewDownloadTest counts requests and bytes in the unit tests",
+  "notMeasured": [
+    "time on a phone or a real network",
+    "real sites; the byte counts of four of them are in docs/cost-perf-ideas-2026-12-25.md, section 5"
+  ]
+}
