@@ -1,0 +1,131 @@
+{
+  "id": "C24",
+  "title": "Remove WorkManager (S022, S026, S046, S094), then trim the release settings (S035, S044)",
+  "date": "2026-12-27",
+  "how": {
+    "build": "ANDROID_SERIAL=none ./gradlew :app:assembleRelease -x :app:uploadCrashlyticsMappingFileRelease, on the same PC, one after the other",
+    "size": "bytes of app-release.apk; packed sizes from unzip -v",
+    "classesAndMethods": "headers and class data of classes.dex; names from the R8 mapping.txt",
+    "manifest": "apkanalyzer manifest print app-release.apk"
+  },
+  "builds": {
+    "before": "commit 62d8210",
+    "afterWorkManager": "commit bb6d5af",
+    "afterReleaseSettings": "commit f379c23"
+  },
+  "before": {
+    "apkBytes": 10698492,
+    "dexBytes": 8039672,
+    "dexBytesPackedInApk": 3928771,
+    "baselineProfileBytes": 16853,
+    "baselineProfileMetadataBytes": 2188,
+    "resourcesArscBytes": 877896,
+    "classesInDex": 9395,
+    "methodsDefinedInDex": 43441,
+    "methodReferencesInDex": 48707,
+    "classNamesInR8Mapping": {
+      "all": 10771,
+      "androidx.work": 248,
+      "androidx.room (2)": 71,
+      "androidx.hilt.work": 0,
+      "androidx.room3": 134
+    },
+    "manifest": {
+      "permissions": 13,
+      "services": 13,
+      "receivers": 10,
+      "providers": 2,
+      "startupInitializers": 5
+    },
+    "profileable": "<profileable android:shell=\"true\" />"
+  },
+  "afterWorkManager": {
+    "apkBytes": 10590847,
+    "dexBytes": 7781700,
+    "dexBytesPackedInApk": 3815525,
+    "baselineProfileBytes": 16539,
+    "baselineProfileMetadataBytes": 2153,
+    "resourcesArscBytes": 877676,
+    "classesInDex": 9079,
+    "methodsDefinedInDex": 42294,
+    "methodReferencesInDex": 47461,
+    "classNamesInR8Mapping": {
+      "all": 10393,
+      "androidx.work": 0,
+      "androidx.room (2)": 0,
+      "androidx.hilt.work": 0,
+      "androidx.room3": 136
+    },
+    "manifest": {
+      "permissions": 11,
+      "services": 9,
+      "receivers": 7,
+      "providers": 2,
+      "startupInitializers": 5
+    },
+    "profileable": "<profileable android:shell=\"true\" />"
+  },
+  "afterReleaseSettings": {
+    "apkBytes": 10590811,
+    "dexBytes": 7781700,
+    "dexBytesPackedInApk": 3815525,
+    "baselineProfileBytes": 16539,
+    "baselineProfileMetadataBytes": 2153,
+    "resourcesArscBytes": 877676,
+    "classesInDex": 9079,
+    "methodsDefinedInDex": 42294,
+    "methodReferencesInDex": 47461,
+    "classNamesInR8Mapping": {
+      "all": 10393,
+      "androidx.work": 0,
+      "androidx.room (2)": 0,
+      "androidx.hilt.work": 0,
+      "androidx.room3": 136
+    },
+    "manifest": {
+      "permissions": 11,
+      "services": 9,
+      "receivers": 7,
+      "providers": 2,
+      "startupInitializers": 5
+    },
+    "profileable": null
+  },
+  "goneFromReleaseManifest": {
+    "permissions": [
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.RECEIVE_BOOT_COMPLETED"
+    ],
+    "services": [
+      "androidx.room.MultiInstanceInvalidationService",
+      "androidx.work.impl.background.systemjob.SystemJobService",
+      "androidx.work.impl.foreground.SystemForegroundService",
+      "androidx.work.multiprocess.RemoteWorkManagerService"
+    ],
+    "receivers": [
+      "androidx.work.impl.background.systemalarm.RescheduleReceiver",
+      "androidx.work.impl.diagnostics.DiagnosticsReceiver",
+      "androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
+    ],
+    "providers": [],
+    "profileable": "gone with S044; the benchmark and profileGen manifests keep it, enabled and with shell"
+  },
+  "startUp": {
+    "initializersThatNoLongerRun": [],
+    "initializersThatStillRun": [
+      "androidx.compose.runtime.tracing.ComposeTracingInitializer",
+      "androidx.emoji2.text.EmojiCompatInitializer",
+      "androidx.lifecycle.ProcessLifecycleInitializer",
+      "androidx.profileinstaller.ProfileInstallerInitializer",
+      "androidx.tracing.profiler.ConnectedProfilerTracingInitializer"
+    ],
+    "note": "No start-up work goes: the app had already switched the WorkManager initializer off. No time was measured."
+  },
+  "releaseSettings": {
+    "dex": "classes.dex is byte for byte the same with and without the 40 lines of keep rules (S035)"
+  },
+  "notMeasured": [
+    "start-up time, battery and memory, which need a phone",
+    "the download size of a split APK from a store"
+  ]
+}
