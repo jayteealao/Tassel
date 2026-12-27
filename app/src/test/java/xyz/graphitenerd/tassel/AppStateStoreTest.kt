@@ -200,7 +200,7 @@ class AppStateStoreTest {
 
         val write = scope.launch(start = CoroutineStart.LAZY) {
             val itself = coroutineContext.job
-            WritesOnly(file).updateData {
+            WritesOnly(file, scope).updateData {
                 itself.cancel()
                 dark
             }
@@ -209,6 +209,26 @@ class AppStateStoreTest {
 
         assertTrue("DARK" in textOf(path))
         scope.coroutineContext.job.cancelAndJoin()
+    }
+
+    @Test
+    fun a_write_that_waits_ends_with_the_scope_of_the_file() = runBlocking {
+        val path = File(tmp.root, "ended.json").path
+        val scope = CoroutineScope(SupervisorJob() + disk)
+        // The file cannot be written before the scope is cancelled.
+        val held = CountDownLatch(1)
+        scope.launch { held.await() }
+        val file = DataStoreFactory.create(
+            storage = OkioStorage(FileSystem.SYSTEM, StateStoreSerializer) { path.toPath() },
+            scope = scope
+        )
+        val write = scope.launch(Dispatchers.Unconfined) { WritesOnly(file, scope).updateData { it } }
+        assertTrue(write.isActive)
+
+        scope.coroutineContext.job.cancel()
+        held.countDown()
+
+        withTimeout(10_000) { scope.coroutineContext.job.join() }
     }
 
     private suspend fun awaitUntil(condition: suspend () -> Boolean) {

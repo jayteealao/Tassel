@@ -14,11 +14,13 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okio.Buffer
 import okio.FileSystem
@@ -56,7 +58,7 @@ class AppStateSync(
                 )
                 // After a failed read the store holds defaults, which must not replace the file: the
                 // library then reads it itself, and stops when it cannot.
-                stateStore.syncToDataStore(if (seeded) WritesOnly(file) else file)
+                stateStore.syncToDataStore(if (seeded) WritesOnly(file, scope) else file)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -104,23 +106,31 @@ class AppStateSync(
  * to put back in the store and writes what the store holds. A write that changes nothing, as each
  * start makes for each key, leaves the file alone.
  *
- * A write that has begun is always finished. The library notes a value as written before it is, and
- * at a start it can cancel that write to begin it again: it would then find the note, and the value
- * would never get to the file.
+ * A write that has begun is finished, also when its caller is cancelled. The library notes a value as
+ * written before it is, and at a start it can cancel that write to begin it again: it would then find
+ * the note, and the value would never get to the file. So the write runs in [scope], that of the file,
+ * and ends with it. One that was cancelled before it began is not made: a newer value can follow it.
  */
-internal class WritesOnly(private val file: DataStore<StateStorePreferences>) :
-    DataStore<StateStorePreferences> {
+internal class WritesOnly(
+    private val file: DataStore<StateStorePreferences>,
+    private val scope: CoroutineScope
+) : DataStore<StateStorePreferences> {
 
     override val data: Flow<StateStorePreferences> = flowOf(StateStoreSerializer.defaultValue)
 
     override suspend fun updateData(
         transform: suspend (StateStorePreferences) -> StateStorePreferences
-    ): StateStorePreferences = withContext(NonCancellable) {
-        file.updateData { stored ->
-            val changed = transform(stored)
-            // DataStore writes unless both are equal, and the library's type has no equals of its own.
-            if (textOf(changed) == textOf(stored)) stored else changed
-        }
+    ): StateStorePreferences {
+        val caller = currentCoroutineContext().job
+        return scope.async {
+            file.updateData { stored ->
+                caller.ensureActive()
+                val changed = transform(stored)
+                // DataStore writes unless both are equal, and the library's type has no equals of its
+                // own.
+                if (textOf(changed) == textOf(stored)) stored else changed
+            }
+        }.await()
     }
 
     private suspend fun textOf(preferences: StateStorePreferences): String =
