@@ -1,6 +1,12 @@
 package xyz.graphitenerd.tassel.ui.theme
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -17,4 +23,18 @@ object ElevationTokens {
 
     /** How far the offset falls while a raised control is pressed: it sinks toward the ground. */
     val shadowPressedOffset = 1.dp
+}
+
+/**
+ * The hard offset shadow of a raised control or card whose corners have [radius]; it sinks while
+ * [pressed]. It goes before a clip in the chain, which would cut it off.
+ */
+@Composable
+fun Modifier.hardShadow(radius: Dp, pressed: Boolean = false): Modifier {
+    val color = tasselColors().shadow
+    val fall = if (pressed) ElevationTokens.shadowPressedOffset else ElevationTokens.shadowRaisedOffset
+    return drawBehind {
+        val offset = fall.toPx()
+        drawRoundRect(color, Offset(offset, offset), size, CornerRadius(radius.toPx()))
+    }
 }

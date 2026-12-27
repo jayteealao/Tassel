@@ -20,9 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -30,8 +27,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import xyz.graphitenerd.tassel.ui.theme.ClearColor
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
-import xyz.graphitenerd.tassel.ui.theme.ElevationTokens
 import xyz.graphitenerd.tassel.ui.theme.focusOutline
+import xyz.graphitenerd.tassel.ui.theme.hardShadow
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 enum class ButtonTone {
@@ -71,12 +68,7 @@ fun TasselButton(
         tone == ButtonTone.Outlined -> colors.surface
         else -> ClearColor
     }
-    val edge = when {
-        !enabled && tone != ButtonTone.Text -> colors.surfaceSunken
-        tone == ButtonTone.Filled -> colors.accent
-        tone == ButtonTone.Outlined -> colors.border
-        else -> ClearColor
-    }
+    val edge = if (enabled && tone == ButtonTone.Outlined) colors.border else fill
     val content = when {
         !enabled -> colors.textSecondary
         tone == ButtonTone.Filled -> colors.textOnAccent
@@ -90,23 +82,12 @@ fun TasselButton(
         hovered -> content.copy(alpha = HOVER_WASH)
         else -> ClearColor
     }
-    val shadowOffset = if (pressed) ElevationTokens.shadowPressedOffset else ElevationTokens.shadowRaisedOffset
-    val shadowColor = colors.shadow
-    val radius = DesignTokens.Radius.radiusSm
 
     Row(
         modifier = modifier
             .then(
                 if (raised) {
-                    Modifier.drawBehind {
-                        val offset = shadowOffset.toPx()
-                        drawRoundRect(
-                            color = shadowColor,
-                            topLeft = Offset(offset, offset),
-                            size = size,
-                            cornerRadius = CornerRadius(radius.toPx())
-                        )
-                    }
+                    Modifier.hardShadow(DesignTokens.Radius.radiusSm, pressed)
                 } else {
                     Modifier
                 }
@@ -162,5 +143,6 @@ fun TasselButton(
     }
 }
 
-private const val PRESSED_WASH = 0.16f
+/** How strongly the label colour washes over a pressed button or bar item. */
+internal const val PRESSED_WASH = 0.16f
 private const val HOVER_WASH = 0.08f

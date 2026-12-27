@@ -34,9 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -54,7 +51,7 @@ import xyz.graphitenerd.tassel.ui.components.SkeletonRow
 import xyz.graphitenerd.tassel.ui.components.StatusIcons
 import xyz.graphitenerd.tassel.ui.components.TasselButton
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
-import xyz.graphitenerd.tassel.ui.theme.ElevationTokens
+import xyz.graphitenerd.tassel.ui.theme.hardShadow
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /** How long a settled share card waits for a touch before it closes, before the system's "Time to take action". */
@@ -207,20 +204,11 @@ private fun ShareCard(
     val colors = tasselColors()
     val radius = DesignTokens.Radius.radiusMd
     val shape = RoundedCornerShape(radius)
-    val shadow = colors.shadow
     Column(
         modifier = modifier
             .fillMaxWidth()
             .semantics { paneTitle = ShareCopy.SHARE_DIALOG }
-            .drawBehind {
-                val offset = ElevationTokens.shadowRaisedOffset.toPx()
-                drawRoundRect(
-                    color = shadow,
-                    topLeft = Offset(offset, offset),
-                    size = size,
-                    cornerRadius = CornerRadius(radius.toPx())
-                )
-            }
+            .hardShadow(radius)
             .clip(shape)
             .background(colors.surfaceRaised)
             .border(DesignTokens.Radius.borderWidth, colors.border, shape)

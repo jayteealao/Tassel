@@ -33,9 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -44,11 +42,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import xyz.graphitenerd.tassel.ui.components.PRESSED_WASH
 import xyz.graphitenerd.tassel.ui.theme.ClearColor
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
-import xyz.graphitenerd.tassel.ui.theme.ElevationTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 import xyz.graphitenerd.tassel.ui.theme.focusOutline
+import xyz.graphitenerd.tassel.ui.theme.hardShadow
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /** The two top-level places of the app. */
@@ -120,22 +119,11 @@ private fun NavBarItem(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val shape = RoundedCornerShape(DesignTokens.Radius.radiusSm)
-    val shadowOffset = if (pressed) ElevationTokens.shadowPressedOffset else ElevationTokens.shadowRaisedOffset
-    val shadowColor = colors.shadow
-    val radius = DesignTokens.Radius.radiusSm
     val content = if (selected) colors.textOnAccent else colors.text
 
     Row(
         modifier = modifier
-            .drawBehind {
-                val offset = shadowOffset.toPx()
-                drawRoundRect(
-                    color = shadowColor,
-                    topLeft = Offset(offset, offset),
-                    size = size,
-                    cornerRadius = CornerRadius(radius.toPx())
-                )
-            }
+            .hardShadow(DesignTokens.Radius.radiusSm, pressed)
             .focusOutline(shape)
             .clip(shape)
             .background(if (selected) colors.accent else colors.surface)
@@ -268,7 +256,6 @@ private fun NavRailItem(label: String, icon: ImageVector, selected: Boolean, onC
 
 /** The widest a bar button grows on a wide phone. */
 private val NAV_ITEM_MAX_WIDTH = 156.dp
-private const val PRESSED_WASH = 0.16f
 
 @Preview
 @Composable
