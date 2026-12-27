@@ -1,5 +1,6 @@
 package xyz.graphitenerd.tassel.screens.share
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -294,6 +295,8 @@ class ShareViewModel @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            // The kind alone: the message can hold the link.
+            Log.w("ShareViewModel", "Work on a shared link failed: ${e.javaClass.simpleName}")
             onFailure(e)
         }
     }

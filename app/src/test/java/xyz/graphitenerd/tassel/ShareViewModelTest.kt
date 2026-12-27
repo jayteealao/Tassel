@@ -21,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.shadows.ShadowLog
 import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
@@ -183,6 +184,15 @@ class ShareViewModelTest {
         assertFalse(rows(offlineBase).single().synced)
 
         assertTrue(appScope.coroutineContext[Job]!!.isActive)
+
+        // Each failure leaves a line that names its kind, and nothing of the link or the message.
+        val lines = ShadowLog.getLogsForTag("ShareViewModel")
+        assertEquals(
+            listOf("IllegalStateException", "IllegalStateException", "IOException")
+                .map { "Work on a shared link failed: $it" },
+            lines.map { it.msg }
+        )
+        assertTrue(lines.all { it.throwable == null })
     }
 
     @Test

@@ -1,7 +1,9 @@
 package xyz.graphitenerd.tassel.service
 
+import android.util.Log
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
@@ -9,6 +11,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import xyz.graphitenerd.tassel.data.repository.SYNC_TAG
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
@@ -103,14 +106,21 @@ open class StorageServiceImpl @Inject constructor(
         scope.launch {
             bookmarksRef?.document(bookmark.id.toString())?.set(bookmark)?.addOnSuccessListener {
                 onSuccess(bookmark.copy(synced = true))
-            }
+            }?.addOnFailureListener { logFailedUpload("bookmark", it) }
         }
     }
 
     override suspend fun saveFolder(folder: BookmarkFolder) {
         scope.launch {
             foldersRef.document(folder.id.toString()).set(folder)
+                .addOnFailureListener { logFailedUpload("folder", it) }
         }
+    }
+
+    /** Names only the kind of failure: the message of [e] can hold the user id or a link. */
+    private fun logFailedUpload(what: String, e: Exception) {
+        val kind = (e as? FirebaseFirestoreException)?.code ?: e.javaClass.simpleName
+        Log.w(SYNC_TAG, "A $what did not reach the cloud: $kind")
     }
 
     companion object {
