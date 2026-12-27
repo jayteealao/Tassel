@@ -37,7 +37,7 @@ class DatabaseModule {
         .addCallback(
             object : RoomDatabase.Callback() {
                 override suspend fun onCreate(connection: SQLiteConnection) {
-                    connection.execSQL("INSERT INTO bookmark_folder VALUES ($HOME_FOLDER_ID, 'home', NULL)")
+                    connection.execSQL("INSERT INTO bookmark_folder (id, name, parentId) VALUES ($HOME_FOLDER_ID, 'home', NULL)")
                 }
             }
         ).build()

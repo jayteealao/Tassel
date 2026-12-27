@@ -4,7 +4,7 @@ import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
-import java.util.*
+import java.util.UUID
 
 @Entity(
     foreignKeys = [
@@ -14,7 +14,8 @@ import java.util.*
             childColumns = arrayOf("folderId")
         )
     ],
-    indices = [Index(value = ["folderId"])],
+    // Not unique: an id clash in stored data must never stop the app from opening.
+    indices = [Index("folderId"), Index("creation_date"), Index("id")],
     primaryKeys = ["rawUrl"]
 )
 data class Bookmark(
@@ -30,6 +31,7 @@ data class Bookmark(
     var folderId: Long? = null,
     @ColumnInfo(name = "creation_date")
     var creationDate: Long = System.currentTimeMillis(),
+    /** False while a change of this bookmark still has to be sent to the cloud. */
     @ColumnInfo(defaultValue = true.toString())
     var synced: Boolean = false,
     // Smart Collections fields
@@ -40,5 +42,14 @@ data class Bookmark(
     @ColumnInfo(defaultValue = "0")
     var openCount: Int = 0,
     @ColumnInfo(name = "last_opened")
-    var lastOpened: Long? = null
-)
+    var lastOpened: Long? = null,
+    /** When a person last changed it; null for one from before version 5 of the database. */
+    @ColumnInfo(name = "changed_at")
+    var changedAt: Long? = null,
+    /** True while an open still has to be sent. An open is no change, so it has a mark of its own. */
+    @ColumnInfo(name = "open_waits", defaultValue = "0")
+    var openWaits: Boolean = false
+) {
+    /** The time that decides which of two versions is newer. */
+    fun lastChange(): Long = changedAt ?: creationDate
+}
