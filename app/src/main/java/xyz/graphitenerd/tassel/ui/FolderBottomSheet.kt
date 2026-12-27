@@ -26,7 +26,6 @@ import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -70,7 +69,6 @@ import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetUiState
 import xyz.graphitenerd.tassel.ui.foldersheet.SheetError
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselColors
-import xyz.graphitenerd.tassel.ui.theme.focusOutline
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
 /**
@@ -190,16 +188,7 @@ fun FolderSheetContent(
             horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(
-                onClick = onClose,
-                modifier = Modifier.focusOutline().size(DesignTokens.Size.sizeTarget)
-            ) {
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = FolderSheetCopy.CLOSE,
-                    tint = colors.text
-                )
-            }
+            BarIconButton(Icons.Filled.Close, FolderSheetCopy.CLOSE, onClose)
             Text(
                 text = title,
                 color = colors.text,

@@ -108,7 +108,7 @@ fun HomeAppBar(
     }
 }
 
-/** A 48 dp icon button of a top bar; [label] is its spoken name. */
+/** A 48 dp icon button of a top bar, a sheet or the search pill; [label] is its spoken name. */
 @Composable
 internal fun BarIconButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     // The Material button draws 40 dp; the whole 48 dp target is the button here.
@@ -151,14 +151,7 @@ fun NestedTopBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (onBack != null) {
-                IconButton(onClick = onBack, modifier = Modifier.focusOutline()) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = backLabel,
-                        tint = colors.text,
-                        modifier = Modifier.size(DesignTokens.Size.sizeIcon)
-                    )
-                }
+                BarIconButton(Icons.AutoMirrored.Filled.ArrowBack, backLabel, onBack)
             }
             Text(
                 text = title,
@@ -280,12 +273,12 @@ private fun SearchField(
         },
         trailingIcon = when {
             showClear -> {
-                { SearchBarButton(Icons.Filled.Close, "Clear search") { onClear?.invoke() } }
+                { BarIconButton(Icons.Filled.Close, "Clear search") { onClear?.invoke() } }
             }
 
             onClear == null -> {
                 {
-                    SearchBarButton(Icons.Filled.Search, SEARCH_LABEL) {
+                    BarIconButton(Icons.Filled.Search, SEARCH_LABEL) {
                         onEvent(RecentsEvent.ShowSearchResults(true))
                     }
                 }
@@ -318,23 +311,6 @@ private fun SearchField(
         shape = RoundedCornerShape(DesignTokens.Radius.radiusFull),
         singleLine = true
     )
-}
-
-/** The 48 dp button at the end of the search pill; [label] is its spoken name. */
-@Composable
-private fun SearchBarButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .size(DesignTokens.Size.sizeTarget)
-            .focusOutline()
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            modifier = Modifier.size(DesignTokens.Size.sizeIcon)
-        )
-    }
 }
 
 @Preview
