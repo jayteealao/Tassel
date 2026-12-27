@@ -1,11 +1,9 @@
 package xyz.graphitenerd.tassel.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,6 +24,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import xyz.graphitenerd.tassel.ui.components.Hairline
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.focusOutline
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
@@ -72,13 +71,7 @@ fun SelectionTopBar(
             SelectionAction(Icons.Outlined.FolderOpen, "Move to folder", onMoveToFolder)
             SelectionAction(Icons.Outlined.Delete, "Delete", onDelete)
         }
-        Box(
-            Modifier
-                .padding(horizontal = DesignTokens.Space.gutter)
-                .fillMaxWidth()
-                .height(DesignTokens.Radius.hairlineWidth)
-                .background(colors.hairline)
-        )
+        Hairline(Modifier.padding(horizontal = DesignTokens.Space.gutter))
     }
 }
 

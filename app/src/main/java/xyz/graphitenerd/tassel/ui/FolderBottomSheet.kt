@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.ui.components.Breadcrumb
 import xyz.graphitenerd.tassel.ui.components.ButtonTone
+import xyz.graphitenerd.tassel.ui.components.Hairline
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.components.TasselButton
@@ -231,11 +232,7 @@ fun FolderSheetContent(
             }
         }
 
-        Box(
-            Modifier.fillMaxWidth().height(
-                DesignTokens.Radius.hairlineWidth
-            ).background(colors.hairline)
-        )
+        Hairline()
         Row(
             modifier = Modifier
                 .fillMaxWidth()

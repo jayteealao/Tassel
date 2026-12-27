@@ -46,6 +46,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import java.net.URI
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.ui.components.Hairline
 import xyz.graphitenerd.tassel.ui.search.highlightMatches
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
@@ -131,12 +132,7 @@ fun BookmarkCard(
                 )
             }
         }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(DesignTokens.Radius.hairlineWidth)
-                .background(colors.hairline)
-        )
+        Hairline()
     }
 }
 

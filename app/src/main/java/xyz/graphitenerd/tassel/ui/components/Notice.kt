@@ -51,11 +51,7 @@ fun Notice(
             .fillMaxWidth()
             .background(colors.surface)
     ) {
-        Box(
-            Modifier.fillMaxWidth().height(
-                DesignTokens.Radius.hairlineWidth
-            ).background(colors.hairline)
-        )
+        Hairline()
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             // The tone edge stays a hairline: a thicker coloured stripe reads as decoration.
             Box(
@@ -124,10 +120,6 @@ fun Notice(
                 }
             }
         }
-        Box(
-            Modifier.fillMaxWidth().height(
-                DesignTokens.Radius.hairlineWidth
-            ).background(colors.hairline)
-        )
+        Hairline()
     }
 }

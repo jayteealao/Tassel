@@ -1,14 +1,11 @@
 package xyz.graphitenerd.tassel.screens.recents
 
 import android.content.Intent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -39,6 +36,7 @@ import xyz.graphitenerd.tassel.ui.EmptyBookmarkFolder
 import xyz.graphitenerd.tassel.ui.SmartCollectionsSection
 import xyz.graphitenerd.tassel.ui.SwipeBox
 import xyz.graphitenerd.tassel.ui.TasselSearchBar
+import xyz.graphitenerd.tassel.ui.components.Hairline
 import xyz.graphitenerd.tassel.ui.components.Notice
 import xyz.graphitenerd.tassel.ui.components.NoticeTone
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
@@ -243,13 +241,7 @@ private fun SearchHeader(
             onCollectionClick = onCollectionClick,
             contentPadding = gutter
         )
-        Box(
-            Modifier
-                .padding(gutter)
-                .fillMaxWidth()
-                .height(DesignTokens.Radius.hairlineWidth)
-                .background(tasselColors().hairline)
-        )
+        Hairline(Modifier.padding(gutter))
     }
 }
 

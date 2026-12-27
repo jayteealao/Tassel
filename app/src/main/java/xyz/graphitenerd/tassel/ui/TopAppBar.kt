@@ -2,7 +2,6 @@ package xyz.graphitenerd.tassel.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
 import xyz.graphitenerd.tassel.screens.recents.SearchScreenState
+import xyz.graphitenerd.tassel.ui.components.Hairline
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.focusOutline
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
@@ -104,13 +104,7 @@ fun HomeAppBar(
                 actionIconContentColor = colors.text
             )
         )
-        Box(
-            Modifier
-                .padding(horizontal = DesignTokens.Space.gutter)
-                .fillMaxWidth()
-                .height(DesignTokens.Radius.hairlineWidth)
-                .background(colors.hairline)
-        )
+        Hairline(Modifier.padding(horizontal = DesignTokens.Space.gutter))
     }
 }
 
@@ -186,13 +180,7 @@ fun NestedTopBar(
             )
             actions()
         }
-        Box(
-            Modifier
-                .padding(horizontal = DesignTokens.Space.gutter)
-                .fillMaxWidth()
-                .height(DesignTokens.Radius.hairlineWidth)
-                .background(colors.hairline)
-        )
+        Hairline(Modifier.padding(horizontal = DesignTokens.Space.gutter))
     }
 }
 
@@ -225,13 +213,7 @@ fun FormTopBar(title: String, onClose: () -> Unit, modifier: Modifier = Modifier
                     .semantics { heading() }
             )
         }
-        Box(
-            Modifier
-                .padding(horizontal = DesignTokens.Space.gutter)
-                .fillMaxWidth()
-                .height(DesignTokens.Radius.hairlineWidth)
-                .background(colors.hairline)
-        )
+        Hairline(Modifier.padding(horizontal = DesignTokens.Space.gutter))
     }
 }
 

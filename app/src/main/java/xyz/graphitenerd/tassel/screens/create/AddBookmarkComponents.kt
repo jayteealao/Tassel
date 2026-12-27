@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.ui.BookmarkCard
 import xyz.graphitenerd.tassel.ui.components.ButtonTone
+import xyz.graphitenerd.tassel.ui.components.Hairline
 import xyz.graphitenerd.tassel.ui.components.SkeletonRow
 import xyz.graphitenerd.tassel.ui.components.TasselButton
 import xyz.graphitenerd.tassel.ui.components.TasselListItem
@@ -333,12 +334,7 @@ private fun PreviewNote(text: String) {
 fun FormFoot(label: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = tasselColors()
     Column(modifier.fillMaxWidth().background(colors.surfaceRaised)) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(DesignTokens.Radius.hairlineWidth)
-                .background(colors.hairline)
-        )
+        Hairline()
         Box(
             Modifier.padding(
                 start = DesignTokens.Space.space4,

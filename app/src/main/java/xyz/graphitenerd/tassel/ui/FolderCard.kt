@@ -9,11 +9,9 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,6 +34,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import xyz.graphitenerd.tassel.ui.components.Hairline
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderRowUi
 import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 import xyz.graphitenerd.tassel.ui.theme.DesignTokens
@@ -133,12 +132,7 @@ fun FolderCard(
                 )
             }
         }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(DesignTokens.Radius.hairlineWidth)
-                .background(colors.hairline)
-        )
+        Hairline()
     }
 }
 
@@ -239,13 +233,7 @@ fun FolderSheetRow(
                 }
             }
         }
-        Box(
-            Modifier
-                .padding(horizontal = DesignTokens.Space.gutter)
-                .fillMaxWidth()
-                .height(DesignTokens.Radius.hairlineWidth)
-                .background(colors.hairline)
-        )
+        Hairline(Modifier.padding(horizontal = DesignTokens.Space.gutter))
     }
 }
 
