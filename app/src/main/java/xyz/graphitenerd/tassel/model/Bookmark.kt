@@ -111,8 +111,8 @@ data class BookmarkChange(val before: Bookmark, val after: Bookmark) {
      * is no newer than it was. When it did, the Undo is later than that change by the smallest step,
      * so it wins over it and over nothing that another phone changed since. A row that got another
      * change meanwhile keeps that one, and only goes back to its folder. So does one whose page
-     * preview filled in meanwhile, which gives no new time. That marks the row as not sent, so only
-     * [neverSent] says then that the change did not get to the cloud.
+     * preview filled in meanwhile, which gives no new time. That, and a new save of the link, marks
+     * the row as not sent, so only [neverSent] says then that the change did not get to the cloud.
      */
     fun undone(now: Bookmark, folders: Set<Long>, neverSent: Boolean = false): Bookmark? {
         val folder = before.folderId.takeIf { it == null || it in folders } ?: HOME_FOLDER_ID
@@ -137,7 +137,8 @@ data class BookmarkChange(val before: Bookmark, val after: Bookmark) {
             else -> return null
         }.copy(folderId = if (before.folderId == null && folder == HOME_FOLDER_ID) null else folder)
         val asBefore = untouched && folder == (before.folderId ?: HOME_FOLDER_ID)
-        val sent = now.synced || (filledIn && !neverSent)
+        val waitsForMore = filledIn || now.savedAgainAt != after.savedAgainAt
+        val sent = now.synced || (waitsForMore && !neverSent)
         return when {
             back.content() == now.content() -> null
             asBefore && !sent -> back

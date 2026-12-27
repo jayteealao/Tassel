@@ -336,6 +336,21 @@ class CloudUnchangedTest {
         assertEquals(changedAt, phone.bookmark(1).changedAt)
     }
 
+    @Test
+    fun the_undo_of_a_move_that_was_sent_wins_over_the_move_when_the_link_was_saved_again_since() {
+        val moves = FolderMoves(phone.bookmarks, phone.folders)
+        val moved = runBlocking { moves.move(listOf(1), emptyList(), inner) }!!
+        phone.settle()
+        runBlocking {
+            phone.bookmarks.saveAgain(LINK)
+            moves.undo(moved)
+        }
+        phone.settle()
+
+        assertEquals(work, phone.bookmark(1).folderId)
+        assertEquals(work, cloud.bookmarks.getValue("1")["folderId"])
+    }
+
     private fun share(): ShareViewModel {
         val card = ShareViewModel(
             phone.bookmarks,
