@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
+import kotlin.math.sign
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestDispatcher
 import org.mockito.Mockito.mock
@@ -59,10 +60,10 @@ fun ComposeTestRule.awaitGone(text: String) {
 }
 
 /**
- * A slow drag of [row] by [fraction] of its width (negative is to the left), held still before
- * letting go, so where the row is decides, not how fast it moved. Compose then takes the nearest
- * end and does not ask for the 75 % limit: with [hold] false the finger lifts while it still
- * moves, slower than a fling, and the limit decides.
+ * A slow drag that moves [row] by [fraction] of its width (negative is to the left), held still
+ * before letting go. The finger goes further by the touch slop, which the row does not follow.
+ * With [hold] false the finger lifts while it still moves, slower than the 125 dp a second from
+ * which Compose takes it as a fling.
  */
 fun ComposeTestRule.slowSwipe(
     row: SemanticsNodeInteraction,
@@ -70,10 +71,10 @@ fun ComposeTestRule.slowSwipe(
     hold: Boolean = true
 ) {
     row.performTouchInput {
-        val distance = width * fraction
+        val distance = width * fraction + sign(fraction) * viewConfiguration.touchSlop
         down(center)
         // A move every 10 ms: with 40 ms or more between two, Compose takes the finger as still.
-        repeat(200) { moveBy(Offset(distance / 200, 0f), delayMillis = 10) }
+        repeat(300) { moveBy(Offset(distance / 300, 0f), delayMillis = 10) }
         if (hold) moveBy(Offset.Zero, delayMillis = 300)
         up()
     }

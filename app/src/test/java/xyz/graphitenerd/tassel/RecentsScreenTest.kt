@@ -25,6 +25,7 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -59,8 +60,8 @@ class RecentsScreenTest {
         data: PagingData<Bookmark>,
         state: RecentScreenState = RecentScreenState(),
         onAdd: () -> Unit = {},
-        onUndo: (List<Bookmark>) -> Unit = {},
-        onEdit: (Long) -> Unit = {}
+        onEdit: (Long) -> Unit = {},
+        onDelete: (List<Long>) -> Unit = {}
     ) {
         TasselTheme(darkTheme = false) {
             val items = remember { MutableStateFlow(data) }.collectAsLazyPagingItems()
@@ -68,8 +69,8 @@ class RecentsScreenTest {
                 bookmarks = items,
                 recentScreenState = state,
                 onNavigateToAddNew = onAdd,
-                onUndoDelete = onUndo,
-                onEditBookmark = onEdit
+                onEditBookmark = onEdit,
+                onDeleteBookmarks = onDelete
             )
         }
     }
@@ -146,22 +147,6 @@ class RecentsScreenTest {
     }
 
     @Test
-    fun aDeletedBookmarkIsNamedInTheSnackbarAndCanBeUndone() {
-        var undone: List<Bookmark>? = null
-        compose.setContent {
-            Screen(
-                PagingData.from(listOf(untitled), allLoaded),
-                state = RecentScreenState(deletedBookmarks = listOf(titled)),
-                onUndo = { undone = it }
-            )
-        }
-        compose.onNodeWithText("Deleted “A page”").assertExists()
-        compose.onNodeWithText("Undo").performClick()
-        compose.waitForIdle()
-        assertEquals(listOf(titled), undone)
-    }
-
-    @Test
     fun aSlowSwipeRightPastTheThresholdEditsTheRow() {
         val edited = mutableListOf<Long>()
         compose.setContent {
@@ -172,6 +157,31 @@ class RecentsScreenTest {
         compose.slowSwipe(compose.onNodeWithText("A page"), 0.85f)
 
         assertEquals(listOf(titled.id), edited)
+    }
+
+    @Test
+    fun aRowHeldShortOfTheThresholdIsNeitherEditedNorDeleted() {
+        val edited = mutableListOf<Long>()
+        val deleted = CopyOnWriteArrayList<List<Long>>()
+        compose.setContent {
+            Screen(
+                PagingData.from(listOf(titled, untitled), allLoaded),
+                onEdit = { edited += it },
+                onDelete = { deleted += it }
+            )
+        }
+        compose.awaitText("A page")
+
+        compose.slowSwipe(compose.onNodeWithText("A page"), 0.7f)
+        compose.slowSwipe(compose.onNodeWithText("A page"), -0.7f)
+        assertTrue(edited.isEmpty())
+        assertTrue(deleted.isEmpty())
+
+        compose.slowSwipe(compose.onNodeWithText("A page"), -0.8f)
+        // The delete runs on a background thread.
+        compose.waitUntil(timeoutMillis = 5_000) { deleted.isNotEmpty() }
+        assertEquals(listOf(listOf(titled.id)), deleted.toList())
+        assertTrue(edited.isEmpty())
     }
 
     @Test
