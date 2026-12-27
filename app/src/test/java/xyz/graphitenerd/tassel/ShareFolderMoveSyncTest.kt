@@ -9,7 +9,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -57,7 +60,7 @@ class ShareFolderMoveSyncTest {
             folders.insertFolder(BookmarkFolder(id = 1, name = "HOME", parentId = null))
             folders.insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
             bookmarks.addBookmark(
-                Bookmark(id = 7, rawUrl = "https://example.com/a", title = "A", folderId = 1)
+                Bookmark(id = 7, rawUrl = "https://example.com/a", title = "A", folderId = 1, synced = true)
             )
         }
     }
@@ -71,8 +74,8 @@ class ShareFolderMoveSyncTest {
     @Test
     fun a_folder_change_moves_the_bookmark_and_sends_nothing_to_the_cloud() {
         runBlocking { bookmarks.updateBookmarkFolder(7, 20) }
-        // The sync that a move used to start waits one second before it uploads: wait well past it.
-        Thread.sleep(UPLOAD_WAIT_MS)
+        // An upload runs in the app's scope after the move has returned, so wait for all of its work.
+        awaitWorkOf(scope)
 
         val moved = runBlocking { bookmarks.getBookmarkById(7) }
         assertEquals(20L, moved.folderId)
@@ -81,7 +84,14 @@ class ShareFolderMoveSyncTest {
         assertEquals("cloud uploads made by the move", 0, uploads)
     }
 
-    private companion object {
-        const val UPLOAD_WAIT_MS = 3_000L
+    /** Returns once [scope] has nothing left to run, the work that its own work started included. */
+    private fun awaitWorkOf(scope: CoroutineScope) = runBlocking {
+        withTimeout(30_000) {
+            while (true) {
+                val running = scope.coroutineContext.job.children.toList()
+                if (running.isEmpty()) break
+                running.joinAll()
+            }
+        }
     }
 }

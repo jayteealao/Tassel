@@ -167,7 +167,7 @@ class FolderMoveUndoTest {
             dispatcher
         )
         vm.onEvent(RecentsEvent.SelectIds(listOf(101, 102)))
-        awaitRecents(vm) { it.selectedBookmarks == listOf(101L, 102L) }
+        awaitRecents(vm) { it.selectedBookmarks == setOf(101L, 102L) }
 
         vm.openMoveSheet(listOf(101, 102))
         vm.folderSheet.pick(9)
@@ -191,12 +191,13 @@ class FolderMoveUndoTest {
         ready: (RecentScreenState) -> Boolean
     ): RecentScreenState {
         val deadline = System.nanoTime() + 5_000_000_000L
-        while (System.nanoTime() < deadline) {
+        while (true) {
             Snapshot.sendApplyNotifications()
             dispatcher.scheduler.runCurrent()
-            if (ready(vm.recentScreenState.value)) break
+            val state = vm.recentScreenState.value
+            if (ready(state)) return state
+            check(System.nanoTime() < deadline) { "Recents did not get ready in 5 s: $state" }
             Thread.sleep(5)
         }
-        return vm.recentScreenState.value
     }
 }
