@@ -126,7 +126,7 @@ class StorageServiceImpl @Inject constructor(
 /**
  * The fields of a bookmark's cloud document. Earlier versions of the app read and write the same
  * documents, so the names and meanings stay; they ignore `changedAt`,
- * `asSaved` and `savedAgainAt`.
+ * `asSaved`, `savedAgainAt` and `joined`.
  */
 internal fun bookmarkToCloud(bookmark: Bookmark): Map<String, Any?> = mapOf(
     "id" to bookmark.id,
@@ -147,7 +147,8 @@ internal fun bookmarkToCloud(bookmark: Bookmark): Map<String, Any?> = mapOf(
     "lastOpened" to bookmark.lastOpened,
     "changedAt" to bookmark.changedAt,
     "asSaved" to bookmark.asSaved,
-    "savedAgainAt" to bookmark.savedAgainAt
+    "savedAgainAt" to bookmark.savedAgainAt,
+    "joined" to bookmark.joined
 )
 
 /**
@@ -178,7 +179,8 @@ internal fun bookmarkFromCloud(id: String, data: Map<String, Any?>?): Bookmark? 
         lastOpened = number("lastOpened"),
         changedAt = number("changedAt"),
         asSaved = data?.get("asSaved") == true,
-        savedAgainAt = number("savedAgainAt")
+        savedAgainAt = number("savedAgainAt"),
+        joined = data?.get("joined") == true
     )
 }
 

@@ -27,12 +27,19 @@ internal fun newest(phone: Bookmark, cloud: Bookmark): Bookmark {
     }.withSavesOf(phone, cloud)
 }
 
-/** This one of the two versions, with the time when the link was last saved in either. */
+/**
+ * This one of the two versions, with what is known of the saves of its link: when the last one was,
+ * and whether two phones made one each.
+ */
 internal fun Bookmark.withSavesOf(phone: Bookmark, cloud: Bookmark): Bookmark {
     val laterSave = maxOf(phone.creationDate, cloud.creationDate)
         .takeIf { phone.creationDate != cloud.creationDate && it > lastChange() }
     val saves = listOfNotNull(phone.savedAgainAt, cloud.savedAgainAt, laterSave)
-    return copy(savedAgainAt = saves.maxOrNull())
+    val twoSaves = phone.joined || cloud.joined || phone.creationDate != cloud.creationDate
+    return copy(
+        savedAgainAt = saves.maxOrNull(),
+        joined = if (phone.rawUrl == cloud.rawUrl) twoSaves else joined
+    )
 }
 
 /** This bookmark in the folder of [again], when that was chosen after the last change of this one. */
@@ -72,11 +79,12 @@ internal fun Bookmark.sameChange(cloud: Bookmark): Boolean = copy(
 
 /**
  * Whether the delete wins over the copy that the cloud has: that one is what was deleted, and nobody
- * changed or saved it since. A delete of a link means every bookmark of it, any other the one bookmark.
+ * changed or saved it since. A delete of a link means every bookmark of it. Any other means the one
+ * that this phone saved, and not one that the save of another phone went into since.
  */
 internal fun WaitingDelete.beats(cloud: Bookmark): Boolean {
     val isMeant = when (rawUrl) {
-        null -> id == cloud.id && creationDate == cloud.creationDate
+        null -> id == cloud.id && !cloud.joined
         else -> id == cloud.id || rawUrl == cloud.rawUrl
     }
     return kind == WaitingDelete.BOOKMARK && isMeant && cloud.lastWanted() <= deletedAt

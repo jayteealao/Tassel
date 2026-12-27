@@ -70,7 +70,13 @@ data class Bookmark(
      * take the bookmark. The cloud has this time too.
      */
     @ColumnInfo(name = "saved_again_at")
-    var savedAgainAt: Long? = null
+    var savedAgainAt: Long? = null,
+    /**
+     * True once two bookmarks of its link, which two phones saved, became this one. A phone that does
+     * not know that, and deletes only its own, does not mean this one then. The cloud has this too.
+     */
+    @ColumnInfo(name = "joined", defaultValue = "0")
+    var joined: Boolean = false
 ) {
     /** The time that decides which of two versions is newer. */
     fun lastChange(): Long = changedAt ?: creationDate
@@ -126,6 +132,7 @@ data class BookmarkChange(val before: Bookmark, val after: Bookmark) {
                 openWaits = now.openWaits,
                 cloudOf = now.cloudOf,
                 linkDownloaded = now.linkDownloaded,
+                joined = now.joined,
                 savedAgainAt = when (now.savedAgainAt) {
                     after.savedAgainAt -> before.savedAgainAt
                     else -> now.savedAgainAt

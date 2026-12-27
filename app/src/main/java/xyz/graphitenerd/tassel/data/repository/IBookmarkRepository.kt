@@ -103,10 +103,10 @@ interface IBookmarkRepository {
     fun undoDelete(deletion: Deletion, onFailed: () -> Unit)
 
     /**
-     * Takes back that bookmark [id] was saved at [savedAt], its creation date, without an Undo. An
-     * older bookmark of the same link, from another phone, stays here and in the cloud.
+     * Takes back that bookmark [id] was saved just now, without an Undo. When another phone saved the
+     * same link, its bookmark stays, here and in the cloud.
      */
-    suspend fun takeBackSave(id: Long, savedAt: Long)
+    suspend fun takeBackSave(id: Long)
 
     /** The Undo of [deletion] has passed: the cloud copies go too, now or when there is a connection. */
     fun deleteStands(deletion: Deletion)

@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 5,
-    "identityHash": "e4a23a063533dd19aec6699d63ee3a9a",
+    "identityHash": "6cc8ac6dcd3546f1355fba99d63fcb73",
     "entities": [
       {
         "tableName": "Bookmark",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `rawUrl` TEXT NOT NULL, `url` TEXT, `title` TEXT, `desc` TEXT, `imageUrl` TEXT, `name` TEXT, `mediaType` TEXT, `favIcon` TEXT, `folderId` INTEGER, `creation_date` INTEGER NOT NULL, `synced` INTEGER NOT NULL DEFAULT true, `isRead` INTEGER NOT NULL DEFAULT 0, `isFavorite` INTEGER NOT NULL DEFAULT 0, `openCount` INTEGER NOT NULL DEFAULT 0, `last_opened` INTEGER, `changed_at` INTEGER, `open_waits` INTEGER NOT NULL DEFAULT 0, `cloud_of` TEXT, `link_downloaded` INTEGER NOT NULL DEFAULT 0, `as_saved` INTEGER NOT NULL DEFAULT 0, `saved_again_at` INTEGER, PRIMARY KEY(`rawUrl`), FOREIGN KEY(`folderId`) REFERENCES `bookmark_folder`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `rawUrl` TEXT NOT NULL, `url` TEXT, `title` TEXT, `desc` TEXT, `imageUrl` TEXT, `name` TEXT, `mediaType` TEXT, `favIcon` TEXT, `folderId` INTEGER, `creation_date` INTEGER NOT NULL, `synced` INTEGER NOT NULL DEFAULT true, `isRead` INTEGER NOT NULL DEFAULT 0, `isFavorite` INTEGER NOT NULL DEFAULT 0, `openCount` INTEGER NOT NULL DEFAULT 0, `last_opened` INTEGER, `changed_at` INTEGER, `open_waits` INTEGER NOT NULL DEFAULT 0, `cloud_of` TEXT, `link_downloaded` INTEGER NOT NULL DEFAULT 0, `as_saved` INTEGER NOT NULL DEFAULT 0, `saved_again_at` INTEGER, `joined` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`rawUrl`), FOREIGN KEY(`folderId`) REFERENCES `bookmark_folder`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
         "fields": [
           {
             "fieldPath": "id",
@@ -134,6 +134,13 @@
             "fieldPath": "savedAgainAt",
             "columnName": "saved_again_at",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "joined",
+            "columnName": "joined",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
           }
         ],
         "primaryKey": {
@@ -252,7 +259,7 @@
       },
       {
         "tableName": "waiting_delete",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`kind` TEXT NOT NULL, `id` INTEGER NOT NULL, `account` TEXT, `rawUrl` TEXT, `name` TEXT, `creation_date` INTEGER, `deleted_at` INTEGER NOT NULL, `sent_at` INTEGER, PRIMARY KEY(`kind`, `id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`kind` TEXT NOT NULL, `id` INTEGER NOT NULL, `account` TEXT, `rawUrl` TEXT, `name` TEXT, `deleted_at` INTEGER NOT NULL, `sent_at` INTEGER, PRIMARY KEY(`kind`, `id`))",
         "fields": [
           {
             "fieldPath": "kind",
@@ -280,11 +287,6 @@
             "fieldPath": "name",
             "columnName": "name",
             "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "creationDate",
-            "columnName": "creation_date",
-            "affinity": "INTEGER"
           },
           {
             "fieldPath": "deletedAt",
@@ -338,7 +340,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e4a23a063533dd19aec6699d63ee3a9a')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6cc8ac6dcd3546f1355fba99d63fcb73')"
     ]
   }
 }

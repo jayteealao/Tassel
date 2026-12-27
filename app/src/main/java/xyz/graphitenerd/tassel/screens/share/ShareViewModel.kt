@@ -33,7 +33,6 @@ const val PREVIEW_TIMEOUT_MS = 10_000L
 
 private const val KEY_ID = "share_id"
 private const val KEY_NEW = "share_new"
-private const val KEY_SAVED_AT = "share_saved_at"
 private const val KEY_PREV_FOLDER = "share_prev_folder"
 private const val KEY_UNDONE = "share_undone"
 
@@ -155,7 +154,7 @@ class ShareViewModel @Inject constructor(
                 val before = stored
                 val after = changed
                 when {
-                    wasNew -> bookmarks.takeBackSave(id, handle.get<Long>(KEY_SAVED_AT) ?: 0)
+                    wasNew -> bookmarks.takeBackSave(id)
                     before != null ->
                         if (after != null) bookmarks.undoChanges(listOf(BookmarkChange(before, after)))
 
@@ -198,7 +197,6 @@ class ShareViewModel @Inject constructor(
             savedId = row.id
             folderId = row.folderId ?: HOME_FOLDER_ID
             handle[KEY_ID] = row.id
-            handle[KEY_SAVED_AT] = row.creationDate
             handle[KEY_NEW] = existing == null
             handle[KEY_PREV_FOLDER] = existing?.folderId
             val title = existing?.title?.takeIf { it.isNotBlank() }

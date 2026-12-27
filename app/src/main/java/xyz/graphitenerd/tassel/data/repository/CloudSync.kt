@@ -406,13 +406,14 @@ class CloudSync @Inject constructor(
         sendTo(account)
     }
 
-    /** Deletes come last, so what was in a deleted folder has its new place by then. */
+    /** Deletes come after the rest, so what was in a deleted folder has its new place by then. */
     private suspend fun sendTo(account: String) {
         val filedIn: MutableSet<Long> = ConcurrentHashMap.newKeySet()
         if (sendFolders(account) && sendBookmarks(account, filedIn) &&
-            confirmFolders(account, filedIn)
+            confirmFolders(account, filedIn) && sendDeletes(account)
         ) {
-            sendDeletes(account)
+            // A delete that was not carried out can bring a bookmark back, with a save of this phone.
+            sendBookmarks(account)
         }
     }
 
@@ -590,11 +591,13 @@ class CloudSync @Inject constructor(
                 bookmarks.addBookmark(bookmark.withOpensOf(merged).copy(openWaits = false))
             } else if (unchanged) {
                 val sameLink = merged.rawUrl == bookmark.rawUrl
+                // The cloud had the bookmark of another phone there, and now this phone has it.
+                val isOther = merged.creationDate != bookmark.creationDate
                 storeSent(
                     bookmark,
                     merged.copy(
                         cloudOf = account,
-                        linkDownloaded = bookmark.linkDownloaded && sameLink
+                        linkDownloaded = (bookmark.linkDownloaded && sameLink) || isOther
                     )
                 )
             } else if (merged.sameChange(bookmark)) {

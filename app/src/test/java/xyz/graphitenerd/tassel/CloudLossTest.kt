@@ -302,6 +302,53 @@ class CloudLossTest {
         phone.assertHasOld()
     }
 
+    private fun newSave(id: Long) =
+        Bookmark(id = id, rawUrl = LINK, title = "New", folderId = 1, asSaved = true)
+
+    /** The other phone's save is older here, so its bookmark stays, with the save of this phone in it. */
+    @Test
+    fun a_delete_of_a_share_leaves_the_later_save_of_another_phone_that_went_into_it() {
+        for (undo in listOf(false, true)) {
+            putMark(9)
+            val other = phone()
+            val card = other.share()
+            other.connect()
+            val phone = phone(signedIn = false)
+            Thread.sleep(2) // a later save has a later time
+            phone.put(newSave(2))
+            // This one saves the link once more, later than the other phone.
+            Thread.sleep(2)
+            runBlocking { other.bookmarks.saveAgain(LINK) }
+            other.connect()
+            assertEquals(LoginPhase.Done, phone.signIn())
+            assertEquals(2, cloud.bookmarks.size)
+
+            if (undo) other.undoToTheEnd(card) else other.deleteForGood(other.byLink(LINK).id)
+            other.settle()
+
+            phone.signInAgain()
+            assertEquals(1, phone.all().count { it.rawUrl == LINK })
+            other.signInAgain()
+            // Now it knows the link from the cloud, so a delete means the link.
+            other.deleteForGood(other.byLink(LINK).id)
+            other.settle()
+            assertEquals(names(9), cloud.bookmarks.keys)
+        }
+    }
+
+    @Test
+    fun a_sign_out_also_sends_what_a_delete_that_was_not_carried_out_brought_back() {
+        val other = phone()
+        olderBookmarkInTheDocumentOf(other)
+        // Its Undo is open until the sign-out, and the link is saved again meanwhile.
+        runBlocking { other.bookmarks.delete(listOf(other.byLink(LINK).id)) }
+        other.put(newSave(3))
+
+        assertEquals(Done, other.signOut())
+
+        assertTrue("Old" in cloud.bookmarks.values.map { it["title"] })
+    }
+
     // An update from an earlier version
 
     /** A version 4 database: 1 with an edit that never got to the cloud, and 2 as the cloud has it. */

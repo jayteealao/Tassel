@@ -46,6 +46,7 @@ interface BookmarkDao {
                 synced = false,
                 cloudOf = (sameLink ?: oldLink.firstOrNull())?.cloudOf,
                 linkDownloaded = sameLink?.linkDownloaded ?: false,
+                joined = sameLink?.joined ?: false,
                 asSaved = sameLink != null && sameLink.asSaved &&
                     sameLink.copy(folderId = bookmark.folderId).content() == bookmark.content()
             )
@@ -188,7 +189,8 @@ interface BookmarkDao {
 
     /** The cloud does not have the bookmarks [ids]: they wait to be sent. */
     @Query(
-        "UPDATE bookmark SET synced = 0, cloud_of = NULL, link_downloaded = 0 WHERE id IN (:ids)"
+        "UPDATE bookmark SET synced = 0, cloud_of = NULL, link_downloaded = 0, joined = 0 " +
+            "WHERE id IN (:ids)"
     )
     suspend fun markWaiting(ids: List<Long>)
 
