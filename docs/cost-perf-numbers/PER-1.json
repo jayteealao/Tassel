@@ -1,0 +1,365 @@
+{
+  "id": "PER-1",
+  "title": "Do not ask twice for a page that gives no preview",
+  "date": "2026-12-27",
+  "how": {
+    "pages": "the ten pages of C18.json, made again from their descriptions there, with the same number of bytes; served by the JDK's HttpServer on 127.0.0.1; no real site was called",
+    "delay": "the server waits 200 ms before it answers each request, redirects included",
+    "run": "a temporary probe in :app:testDebugUnitTest (Robolectric, on a PC), the same for before and after; one round to warm up, then 5 rounds with a new UnfurlLinkPreviewer each. The probe of C18 was not kept, so this one was written again. In the after run, the tests of the preview, the share screen and the form were in the same Gradle call",
+    "requests": "counted by the server for one preview",
+    "bytes": "bytes of the answers' bodies that the server set out to send for one preview; headers are not in it",
+    "ms": "time of UnfurlLinkPreviewer.preview",
+    "bytesWritten": "only for the extra page: bytes that the server could write, in parts of 1 MB, before the client hung up. A part that was cut off is not counted, and the first MB can be partly in the buffers of the sockets"
+  },
+  "builds": {
+    "before": "commit 44754e8",
+    "after": "commit 421f9c2"
+  },
+  "pages": [
+    {
+      "page": "large-ranges-ignored",
+      "what": "600 KB, the server ignores the request for a part",
+      "before": {
+        "requests": 1,
+        "bytes": 600481,
+        "medianMs": 218,
+        "allMs": [
+          209,
+          215,
+          218,
+          218,
+          232
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 600481,
+        "medianMs": 207,
+        "allMs": [
+          207,
+          207,
+          207,
+          210,
+          214
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "large-ranges-honoured",
+      "what": "600 KB, the server sends the part it is asked for",
+      "before": {
+        "requests": 1,
+        "bytes": 600481,
+        "medianMs": 215,
+        "allMs": [
+          206,
+          207,
+          215,
+          215,
+          222
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 600481,
+        "medianMs": 215,
+        "allMs": [
+          205,
+          206,
+          215,
+          215,
+          216
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "large-strict-416",
+      "what": "600 KB, the server refuses a request for a part that is not valid (416, no page)",
+      "before": {
+        "requests": 1,
+        "bytes": 600481,
+        "medianMs": 209,
+        "allMs": [
+          205,
+          205,
+          209,
+          240,
+          242
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 600481,
+        "medianMs": 209,
+        "allMs": [
+          205,
+          206,
+          209,
+          217,
+          227
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "tags-after-100KB",
+      "what": "all tags after the first 100 KB, the server sends the part it is asked for",
+      "before": {
+        "requests": 1,
+        "bytes": 100488,
+        "medianMs": 204,
+        "allMs": [
+          204,
+          204,
+          204,
+          204,
+          206
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 100488,
+        "medianMs": 204,
+        "allMs": [
+          203,
+          204,
+          204,
+          205,
+          214
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "redirect",
+      "what": "a redirect to a page of 50 KB",
+      "before": {
+        "requests": 2,
+        "bytes": 50481,
+        "medianMs": 405,
+        "allMs": [
+          405,
+          405,
+          405,
+          406,
+          406
+        ]
+      },
+      "after": {
+        "requests": 2,
+        "bytes": 50481,
+        "medianMs": 408,
+        "allMs": [
+          406,
+          406,
+          408,
+          409,
+          414
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "no-tags",
+      "what": "5 KB, no title and no tags",
+      "before": {
+        "requests": 1,
+        "bytes": 5054,
+        "medianMs": 205,
+        "allMs": [
+          204,
+          204,
+          205,
+          206,
+          214
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 5054,
+        "medianMs": 204,
+        "allMs": [
+          203,
+          204,
+          204,
+          205,
+          206
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "latin-1",
+      "what": "ISO-8859-1, named in the page",
+      "before": {
+        "requests": 1,
+        "bytes": 101,
+        "medianMs": 205,
+        "allMs": [
+          204,
+          204,
+          205,
+          207,
+          209
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 101,
+        "medianMs": 203,
+        "allMs": [
+          203,
+          203,
+          203,
+          205,
+          206
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "charset-only-in-header",
+      "what": "ISO-8859-1, named only in the Content-Type header",
+      "before": {
+        "requests": 1,
+        "bytes": 74,
+        "medianMs": 204,
+        "allMs": [
+          203,
+          204,
+          204,
+          205,
+          205
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 74,
+        "medianMs": 203,
+        "allMs": [
+          203,
+          203,
+          203,
+          204,
+          204
+        ]
+      },
+      "preview": "the same"
+    },
+    {
+      "page": "not-html",
+      "what": "a PDF of 200,000 bytes",
+      "before": {
+        "requests": 2,
+        "bytes": 400000,
+        "medianMs": 407,
+        "allMs": [
+          406,
+          407,
+          407,
+          407,
+          409
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 200000,
+        "medianMs": 203,
+        "allMs": [
+          203,
+          203,
+          203,
+          204,
+          204
+        ]
+      },
+      "preview": "none, before and after"
+    },
+    {
+      "page": "breaks-off",
+      "what": "the server closes the connection without an answer",
+      "before": {
+        "requests": 2,
+        "bytes": 0,
+        "medianMs": 410,
+        "allMs": [
+          408,
+          408,
+          410,
+          412,
+          421
+        ]
+      },
+      "after": {
+        "requests": 1,
+        "bytes": 0,
+        "medianMs": 204,
+        "allMs": [
+          203,
+          203,
+          204,
+          211,
+          217
+        ]
+      },
+      "preview": "none, before and after"
+    }
+  ],
+  "extraPage": {
+    "page": "not-html-1GB",
+    "what": "a PDF of 1 GB, to see whether the body is read; not in C18",
+    "before": {
+      "requests": 2,
+      "bytes": 2000000000,
+      "medianMs": 608,
+      "allMs": [
+        608,
+        608,
+        608,
+        610,
+        618
+      ],
+      "bytesWritten": [
+        101000000,
+        112000000,
+        114000000,
+        128000000,
+        207000000
+      ]
+    },
+    "after": {
+      "requests": 1,
+      "bytes": 1000000000,
+      "medianMs": 204,
+      "allMs": [
+        204,
+        204,
+        204,
+        204,
+        205
+      ],
+      "bytesWritten": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "preview": "none, before and after"
+  },
+  "notes": [
+    "Cause, read in the source of unfurl 2.2.0: RealUnfurler adds its own HtmlMetadataUnfurlerExtension after the extensions of the app and takes the first result that is not null. The app's extension now gives a marked result when there is no preview, so the library stops there, and the app turns the mark into null. The library keeps the answer for the link, as before.",
+    "C18.json says that the app does not read the body of the PDF. That is not right for HTTP/1.1: nothing parsed it, but OkHttp reads on for up to 100 ms when an unread answer is closed, to use the connection again. The 1 GB page shows it. The app now ends the call when the answer is not text/html. The connection of such an answer is therefore not used again.",
+    "The eight pages that give a preview made one download before, and their numbers do not change; differences of some ms are chance.",
+    "The price: the second request was also a second try. A link whose first download fails by chance now gets no preview at that moment, where the second request might have worked."
+  ],
+  "keptBy": "LinkPreviewDownloadTest counts the requests for a PDF, a picture and a connection that breaks off, for the share screen's previewer and, with the PDF, for the add form; it also checks that the body of a file is not read",
+  "notMeasured": [
+    "time, data use and battery on a phone or a real network",
+    "real sites, and how many saved links are files or fail",
+    "HTTP/2 and https; the server of the probe speaks HTTP/1.1"
+  ]
+}
