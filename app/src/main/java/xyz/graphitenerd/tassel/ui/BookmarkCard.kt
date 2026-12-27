@@ -1,11 +1,5 @@
 package xyz.graphitenerd.tassel.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -103,15 +97,7 @@ fun BookmarkCard(
             horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space3),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AnimatedVisibility(
-                visible = selectionEnabled,
-                enter = fadeIn(tween(DesignTokens.Motion.durationFast)) +
-                    scaleIn(tween(DesignTokens.Motion.durationFast)),
-                exit = fadeOut(tween(DesignTokens.Motion.durationFast)) +
-                    scaleOut(tween(DesignTokens.Motion.durationFast))
-            ) {
-                SelectionCheckbox(isSelected = isSelected)
-            }
+            SelectionCheckbox(visible = selectionEnabled, isSelected = isSelected)
             SiteTile(host = host, favIcon = bookmark.favIcon)
             Column(Modifier.weight(1f)) {
                 Text(

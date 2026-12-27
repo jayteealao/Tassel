@@ -4,8 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,41 +86,14 @@ fun FolderCard(
             horizontalArrangement = Arrangement.spacedBy(DesignTokens.Space.space3),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AnimatedVisibility(
-                visible = selectionEnabled,
-                enter = fadeIn(tween(DesignTokens.Motion.durationFast)) +
-                    scaleIn(tween(DesignTokens.Motion.durationFast)),
-                exit = fadeOut(tween(DesignTokens.Motion.durationFast)) +
-                    scaleOut(tween(DesignTokens.Motion.durationFast))
-            ) {
-                SelectionCheckbox(isSelected = isSelected)
-            }
+            SelectionCheckbox(visible = selectionEnabled, isSelected = isSelected)
             Icon(
                 imageVector = Icons.Filled.Folder,
                 contentDescription = null,
                 tint = colors.text,
                 modifier = Modifier.size(DesignTokens.Size.sizeIcon + DesignTokens.Space.space2)
             )
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1)
-            ) {
-                Text(
-                    text = if (row.untitled) row.label else row.label.uppercase(),
-                    color = if (row.untitled) colors.textSecondary else colors.text,
-                    fontSize = DesignTokens.Type.textMd,
-                    lineHeight = DesignTokens.Type.textMd * 1.25f,
-                    fontWeight = if (row.untitled) FontWeight.Medium else FontWeight.Black,
-                    fontStyle = if (row.untitled) FontStyle.Italic else FontStyle.Normal,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = row.countLine,
-                    color = colors.textSecondary,
-                    fontSize = DesignTokens.Type.textSm
-                )
-            }
+            NameAndCount(row, Modifier.weight(1f), maxLines = 2)
             if (row.hasSubfolders) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -185,26 +156,12 @@ fun FolderSheetRow(
                         DesignTokens.Size.sizeIcon + DesignTokens.Space.space2
                     )
                 )
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1)
-                ) {
-                    Text(
-                        text = if (row.untitled) row.label else row.label.uppercase(),
-                        color = if (row.untitled) colors.textSecondary else colors.text,
-                        fontSize = DesignTokens.Type.textMd,
-                        lineHeight = DesignTokens.Type.textMd * 1.25f,
-                        fontWeight = if (row.untitled) FontWeight.Medium else FontWeight.Black,
-                        fontStyle = if (row.untitled) FontStyle.Italic else FontStyle.Normal,
-                        // Read the name as written, not as capitals.
-                        modifier = Modifier.clearAndSetSemantics { contentDescription = row.label }
-                    )
-                    Text(
-                        text = row.countLine,
-                        color = colors.textSecondary,
-                        fontSize = DesignTokens.Type.textSm
-                    )
-                }
+                NameAndCount(
+                    row,
+                    Modifier.weight(1f),
+                    // Read the name as written, not as capitals.
+                    nameModifier = Modifier.clearAndSetSemantics { contentDescription = row.label }
+                )
                 AnimatedVisibility(
                     visible = selected,
                     enter = fadeIn(tween(DesignTokens.Motion.durationFast)),
@@ -234,6 +191,35 @@ fun FolderSheetRow(
             }
         }
         Hairline(Modifier.padding(horizontal = DesignTokens.Space.gutter))
+    }
+}
+
+/** The name of a folder [row] in heavy capitals, or "Untitled" as it is, over its count. */
+@Composable
+private fun NameAndCount(
+    row: FolderRowUi,
+    modifier: Modifier,
+    nameModifier: Modifier = Modifier,
+    maxLines: Int = Int.MAX_VALUE
+) {
+    val colors = tasselColors()
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(DesignTokens.Space.space1)) {
+        Text(
+            text = if (row.untitled) row.label else row.label.uppercase(),
+            color = if (row.untitled) colors.textSecondary else colors.text,
+            fontSize = DesignTokens.Type.textMd,
+            lineHeight = DesignTokens.Type.textMd * 1.25f,
+            fontWeight = if (row.untitled) FontWeight.Medium else FontWeight.Black,
+            fontStyle = if (row.untitled) FontStyle.Italic else FontStyle.Normal,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+            modifier = nameModifier
+        )
+        Text(
+            text = row.countLine,
+            color = colors.textSecondary,
+            fontSize = DesignTokens.Type.textSm
+        )
     }
 }
 

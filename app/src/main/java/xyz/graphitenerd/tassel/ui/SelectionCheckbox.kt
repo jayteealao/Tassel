@@ -1,6 +1,7 @@
 package xyz.graphitenerd.tassel.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -15,23 +16,28 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import xyz.graphitenerd.tassel.ui.theme.DesignTokens
 import xyz.graphitenerd.tassel.ui.theme.tasselColors
 
-/**
- * A reusable checkbox component for multiselect functionality.
- *
- * This checkbox displays a circular selection indicator with a checkmark
- * when selected. It uses AnimatedVisibility for smooth enter/exit animations.
- *
- * @param isSelected Whether the checkbox is currently selected
- * @param modifier Modifier to be applied to the checkbox
- */
+/** The round tick at the start of a row; it fades and grows in while the list is in selection mode. */
 @Composable
-fun SelectionCheckbox(isSelected: Boolean, modifier: Modifier = Modifier) {
+fun SelectionCheckbox(visible: Boolean, isSelected: Boolean) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(DesignTokens.Motion.durationFast)) +
+            scaleIn(tween(DesignTokens.Motion.durationFast)),
+        exit = fadeOut(tween(DesignTokens.Motion.durationFast)) +
+            scaleOut(tween(DesignTokens.Motion.durationFast))
+    ) {
+        Tick(isSelected)
+    }
+}
+
+@Composable
+private fun Tick(isSelected: Boolean) {
     Box(
-        modifier = modifier
+        modifier = Modifier
             .size(24.dp)
             .then(
                 if (isSelected) {
