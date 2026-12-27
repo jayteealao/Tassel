@@ -159,8 +159,6 @@ dependencies {
     implementation libs.google.material
     implementation libs.androidx.lifecycle.viewmodel.compose
     implementation libs.androidx.lifecycle.runtime.compose
-    implementation libs.androidx.lifecycle.runtime.ktx
-    implementation libs.androidx.lifecycle.viewmodel.ktx
 
 //    compose
     implementation platform(libs.compose.bom)
@@ -243,17 +241,13 @@ dependencies {
     testImplementation libs.robolectric
     testImplementation libs.room3.testing
     testImplementation libs.coil.test
-    testImplementation libs.appstate.transform.testing
     testImplementation platform(libs.compose.bom)
     testImplementation libs.compose.ui.test.junit4
     testImplementation libs.roborazzi
     testImplementation libs.roborazzi.compose
-    testImplementation libs.roborazzi.junit.rule
 
     androidTestImplementation libs.androidx.test.ext.junit
     androidTestImplementation libs.androidx.test.espresso.core
-    androidTestImplementation platform(libs.compose.bom)
-    androidTestImplementation libs.compose.ui.test.junit4
 
     debugImplementation libs.compose.ui.tooling
     debugImplementation libs.compose.ui.test.manifest
