@@ -12,7 +12,12 @@ import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 
 @Database(
-    entities = [Bookmark::class, BookmarkFolder::class, WaitingDelete::class],
+    entities = [
+        Bookmark::class,
+        BookmarkFolder::class,
+        WaitingDelete::class,
+        UnfinishedSession::class
+    ],
     version = 5,
     exportSchema = true,
     autoMigrations = [
@@ -27,6 +32,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun bookmarkDao(): BookmarkDao
     abstract fun folderDao(): FolderDao
     abstract fun waitingDeleteDao(): WaitingDeleteDao
+    abstract fun unfinishedSessionDao(): UnfinishedSessionDao
 }
 
 /** Version 5: what the cloud sync has to know, and the indexes for the date and the id. */

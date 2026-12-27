@@ -18,6 +18,7 @@ import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
+import xyz.graphitenerd.tassel.model.Unsent
 
 @Singleton
 class BookmarkRepository @Inject constructor(
@@ -80,7 +81,15 @@ class BookmarkRepository @Inject constructor(
 
     override fun sendToCloud() = cloud.send()
 
-    override suspend fun loadFromCloud(signIn: suspend () -> Unit): Boolean = cloud.download(signIn)
+    override suspend fun loadFromCloud(
+        mayLose: suspend (Unsent) -> Boolean,
+        signIn: suspend () -> Unit
+    ): Boolean = cloud.download(mayLose, signIn)
+
+    override suspend fun signOut(mayLose: suspend (Unsent) -> Boolean): Boolean =
+        cloud.signOut(mayLose)
+
+    override val undosPassed: Flow<Unit> = deletions.undosPassed
 
     override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> = Pager(
         config = PagingConfig(pageSize = 20),

@@ -30,6 +30,7 @@ import xyz.graphitenerd.tassel.data.repository.FolderRepository
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.screens.AccountViewModel
+import xyz.graphitenerd.tassel.screens.SignOutUiState
 import xyz.graphitenerd.tassel.screens.folders.FolderEvent
 import xyz.graphitenerd.tassel.screens.folders.FolderViewModel
 import xyz.graphitenerd.tassel.screens.login.LoginPhase
@@ -111,6 +112,52 @@ class Phone(
     fun beginSignIn() {
         tokens.results += GoogleIdTokenResult.Token("t")
         account.signIn(context)
+    }
+
+    /** Taps Sign out and waits for the end of it, or for the question. */
+    fun signOut(): SignOutUiState? {
+        account.signOut()
+        return signOutStops()
+    }
+
+    /** Waits until the sign-out asks or has ended, and returns where it stands. */
+    fun signOutStops(): SignOutUiState? {
+        awaitThat { account.signOutState.value != SignOutUiState.Working }
+        return account.signOutState.value.also { if (it !is SignOutUiState.Question) settle() }
+    }
+
+    /** Answers the question of a sign-out, and waits for what follows. */
+    fun answer(lose: Boolean): SignOutUiState? {
+        account.answer(lose)
+        awaitThat { account.signOutState.value !is SignOutUiState.Question }
+        return signOutStops()
+    }
+
+    /** Signs in as [uid], up to the question about the bookmarks of the account before. */
+    fun signInAs(uid: String): SignOutUiState.Question {
+        accounts.uid = uid
+        beginSignIn()
+        awaitThat { account.signOutState.value is SignOutUiState.Question }
+        return account.signOutState.value as SignOutUiState.Question
+    }
+
+    /** The answer to that question, and how the sign-in ended. */
+    fun answerSignIn(lose: Boolean): LoginPhase {
+        account.answer(lose)
+        awaitThat { account.login.value.phase != LoginPhase.SigningIn }
+        settle()
+        return account.login.value.phase
+    }
+
+    /** A sign-out gives up sending after [millis]. */
+    fun sendsAtMost(millis: Long) {
+        sync.sendLimit = millis
+    }
+
+    /** The deletes that still have to reach the cloud, of any account. */
+    fun waitingDeletes(): List<Long> = runBlocking {
+        listOf("uid-1", FakeCloud.OTHER_ACCOUNT)
+            .flatMap { db.waitingDeleteDao().getWaiting(it) }.map { it.id }.distinct()
     }
 
     /** The connection is there again. */

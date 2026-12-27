@@ -6,6 +6,7 @@ import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
+import xyz.graphitenerd.tassel.model.Unsent
 
 interface IBookmarkRepository {
     suspend fun getAllBookmarkIds(): List<Long>
@@ -34,10 +35,26 @@ interface IBookmarkRepository {
     fun sendToCloud()
 
     /**
-     * Runs [signIn], then brings in the bookmarks and folders of that account. Returns false, and
-     * signs out again, when they could not be loaded.
+     * Runs [signIn], then brings in the bookmarks and folders of that account. When the phone still
+     * holds those of another account, they go first; [mayLose] is asked before anything goes that the
+     * other account does not have. Returns false, and signs out again with everything in place, when
+     * the answer is no or when the cloud could not be loaded.
      */
-    suspend fun loadFromCloud(signIn: suspend () -> Unit): Boolean
+    suspend fun loadFromCloud(
+        mayLose: suspend (Unsent) -> Boolean,
+        signIn: suspend () -> Unit
+    ): Boolean
+
+    /**
+     * Sends what waits, removes all bookmarks and folders from this phone and signs out. [mayLose] is
+     * asked before anything goes that the cloud does not have; when the answer is no, the person
+     * stays signed in with everything in place, and this returns false. The Undo of a delete that
+     * is still open has passed then.
+     */
+    suspend fun signOut(mayLose: suspend (Unsent) -> Boolean): Boolean
+
+    /** Emits when the Undo of every delete has passed at once, so that no message offers it. */
+    val undosPassed: Flow<Unit>
 
     suspend fun getBookmarkById(id: Long): Bookmark
 

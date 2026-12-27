@@ -61,7 +61,7 @@ fun NavDrawerContent(
         if (signedIn) {
             TasselListItem(
                 headline = "Sign out",
-                supporting = "Bookmarks stay on this phone",
+                supporting = "Removes your bookmarks from this phone",
                 leadingIcon = Icons.AutoMirrored.Outlined.Logout,
                 ground = colors.surfaceRaised,
                 onClick = {

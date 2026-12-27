@@ -17,8 +17,10 @@ import xyz.graphitenerd.tassel.data.appstate.NavigationSettings
 import xyz.graphitenerd.tassel.data.appstate.ThemeSettings
 import xyz.graphitenerd.tassel.navigation.TasselApp
 import xyz.graphitenerd.tassel.navigation.TasselRoute
+import xyz.graphitenerd.tassel.navigation.showSignedOut
 import xyz.graphitenerd.tassel.navigation.tasselSavedStateConfiguration
 import xyz.graphitenerd.tassel.screens.AccountViewModel
+import xyz.graphitenerd.tassel.screens.SignOutDialog
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 import xyz.graphitenerd.tassel.ui.theme.resolveDarkTheme
 import xyz.graphitenerd.tassel.ui.theme.tasselNavigationBarStyle
@@ -62,6 +64,7 @@ class MainActivity : ComponentActivity() {
                     signedIn = signedIn,
                     onSignOut = account::signOut
                 )
+                SignOutDialog(account, onSignedOut = backStack::showSignedOut)
             }
         }
     }

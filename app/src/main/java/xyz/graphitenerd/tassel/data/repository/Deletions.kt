@@ -4,6 +4,10 @@ import androidx.room3.withWriteTransaction
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.WaitingDelete
 import xyz.graphitenerd.tassel.model.Bookmark
@@ -29,6 +33,14 @@ class Deletions @Inject constructor(
 
     /** The deletes whose Undo is open, and whether no cloud copy was loaded since. */
     private val undoOpen = ConcurrentHashMap<Deletion, Boolean>()
+
+    private val _undosPassed = MutableSharedFlow<Unit>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+
+    /** Emits when [closeAll] ended every open Undo. */
+    val undosPassed: SharedFlow<Unit> = _undosPassed.asSharedFlow()
 
     /**
      * Deletes the bookmarks [bookmarkIds] and the folders [folderIds], all or nothing. What is in a
@@ -97,12 +109,14 @@ class Deletions @Inject constructor(
 
     /**
      * Brings back all of [deletion] or, when it throws, nothing. A bookmark whose folder is gone
-     * comes back in Home. A link that was saved again meanwhile keeps its newer bookmark.
+     * comes back in Home. A link that was saved again meanwhile keeps its newer bookmark. Once the
+     * Undo has passed, this does nothing.
      */
     suspend fun undo(deletion: Deletion) {
-        // The cloud can have changed since: then what comes back is compared with it and sent.
-        val asItWas = undoOpen[deletion] == true
         db.withWriteTransaction {
+            // The cloud can have changed since: then what comes back is compared with it and sent.
+            // A sign-out ends every Undo, and nothing may come back on the emptied phone.
+            val asItWas = undoOpen[deletion] ?: return@withWriteTransaction
             val now = System.currentTimeMillis()
             val here = folders.getFolders().mapTo(HashSet()) { it.id }
             // The folder deleted last comes first: it can have been in one deleted before it.
@@ -155,6 +169,12 @@ class Deletions @Inject constructor(
     /** The Undo of [deletion] has passed: the delete can be sent. */
     fun close(deletion: Deletion) {
         undoOpen.remove(deletion)
+    }
+
+    /** The Undo of every delete has passed. One that is being undone right now is undone first. */
+    suspend fun closeAll() {
+        db.withWriteTransaction { undoOpen.clear() }
+        _undosPassed.tryEmit(Unit)
     }
 
     /** A cloud copy is loaded, so what an open Undo brings back can differ from it. */

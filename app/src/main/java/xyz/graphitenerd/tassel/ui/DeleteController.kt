@@ -36,6 +36,11 @@ class DeleteController(
     @Volatile
     private var closed = false
 
+    init {
+        // The deletes stand already, so the message only leaves the screen.
+        scope.launch { bookmarks.undosPassed.collect { _notice.value = null } }
+    }
+
     /** Deletes the bookmarks [bookmarkIds] and the folders [folderIds], all or nothing. */
     fun delete(bookmarkIds: List<Long>, folderIds: List<Long> = emptyList()) {
         scope.launch(dispatcher) {

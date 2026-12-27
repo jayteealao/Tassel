@@ -86,7 +86,7 @@ class CloudDeleteTest {
     private fun Phone.ids() = all().map { it.id }.toSet()
 
     private fun Phone.signInAgain() {
-        account.signOut()
+        accounts.signOut()
         assertEquals(LoginPhase.Done, signIn())
     }
 
@@ -176,7 +176,7 @@ class CloudDeleteTest {
     @Test
     fun a_delete_made_signed_out_is_sent_after_the_sign_in_and_nothing_comes_back() {
         val phone = phoneWith(1, 2)
-        phone.account.signOut()
+        phone.accounts.signOut()
         phone.delete(1)
         phone.messageCloses()
 
@@ -189,7 +189,7 @@ class CloudDeleteTest {
     @Test
     fun a_sign_in_while_the_message_shows_brings_nothing_back_and_undo_still_works() {
         val phone = phoneWith(1, 2)
-        phone.account.signOut()
+        phone.accounts.signOut()
         phone.delete(1)
 
         phone.signIn()
@@ -471,7 +471,7 @@ class CloudDeleteTest {
         phone.deleteInFolders(listOf(work), listOf(1))
         phone.messageClosesInFolders()
         phone.settle()
-        phone.account.signOut()
+        phone.accounts.signOut()
         cloud.offline = false
 
         phone.signIn()
@@ -528,7 +528,7 @@ class CloudDeleteTest {
     @Test
     fun a_bookmark_deleted_on_another_phone_goes_from_this_one_unless_it_changed_here() {
         val phone = phoneWith(1, 2, 3, 4)
-        phone.account.signOut()
+        phone.accounts.signOut()
         listOf(1L, 2L, 3L).forEach { cloud.remove("Bookmarks", it) }
         phone.edit(2) { it.copy(title = "Edited") }
         phone.open(phone.bookmark(3))
@@ -609,7 +609,7 @@ class CloudDeleteTest {
         phone.save(mark(2, folderId = inner))
         phone.save(mark(3))
         phone.settle()
-        phone.account.signOut()
+        phone.accounts.signOut()
         listOf(empty, outer, inner, gone).forEach { cloud.remove("Folders", it) }
         listOf(1L, 2L).forEach { cloud.remove("Bookmarks", it) }
         phone.edit(2) { it.copy(title = "Edited") }
@@ -626,7 +626,7 @@ class CloudDeleteTest {
     fun a_connection_that_drops_during_the_download_removes_nothing() {
         val phone = phoneWith(1, 2, 3)
         cloud.remove("Bookmarks", 1)
-        phone.account.signOut()
+        phone.accounts.signOut()
         for (collection in listOf("Folders", "Bookmarks")) {
             cloud.unreadable = collection
             assertEquals(LoginPhase.Failed, phone.signIn())
@@ -638,7 +638,7 @@ class CloudDeleteTest {
     // Another account
 
     @Test
-    fun another_account_loses_nothing_and_takes_nothing_from_the_phone() {
+    fun a_delete_waits_for_its_own_account_while_another_one_is_signed_in() {
         val phone = phone(signedIn = true)
         runBlocking { phone.db.folderDao().insertFolder(folderRow(2, "Work")) }
         runBlocking { phone.db.folderDao().insertFolder(folderRow(3, "Kept")) }
@@ -658,21 +658,24 @@ class CloudDeleteTest {
         phone.messageClosesInFolders()
         phone.settle()
         cloud.offline = false
-        phone.account.signOut()
+        phone.accounts.signOut()
         cloud.putOtherBookmark(9, *fields(9, "rawUrl" to "https://site.example/2"))
 
         phone.accounts.uid = FakeCloud.OTHER_ACCOUNT
         phone.signIn()
 
-        assertEquals(setOf(3L, 7L, 8L, 9L), phone.ids())
-        assertEquals(names(3, 7, 8, 9), cloud.otherBookmarks.keys)
+        // Nothing of the first account was unsent but the deletes, so its rows made room.
+        assertEquals(setOf(7L, 8L, 9L), phone.ids())
+        assertEquals(names(7, 8, 9), cloud.otherBookmarks.keys)
         assertTrue("2" in cloud.otherFolders)
-        assertTrue(phone.allFolders().any { it.name == "Kept" })
+        assertFalse(phone.allFolders().any { it.name == "Kept" })
 
-        phone.account.signOut()
+        phone.accounts.signOut()
         phone.accounts.uid = "uid-1"
         phone.signIn()
-        assertFalse("2" in cloud.bookmarks)
+        assertEquals(names(3), cloud.bookmarks.keys)
+        assertEquals(setOf(3L), phone.ids())
+        assertFalse("2" in cloud.folders)
     }
 
     private fun folderRow(id: Long, name: String) =

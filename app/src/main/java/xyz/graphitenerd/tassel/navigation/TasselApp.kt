@@ -58,10 +58,7 @@ fun TasselApp(
         drawerState = drawerState,
         signedIn = signedIn,
         onSettingsClick = backStack::showSettings,
-        onSignOutClick = {
-            onSignOut()
-            backStack.add(TasselRoute.Login)
-        }
+        onSignOutClick = onSignOut
     ) {
         // The frame paints the ground behind the system bars and keeps the content
         // clear of them, of the display cutout and of the keyboard. The bottom bar

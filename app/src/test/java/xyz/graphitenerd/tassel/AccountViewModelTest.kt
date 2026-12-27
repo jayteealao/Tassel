@@ -12,7 +12,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import xyz.graphitenerd.tassel.model.Unsent
 import xyz.graphitenerd.tassel.screens.AccountViewModel
+import xyz.graphitenerd.tassel.screens.SignOutUiState
 import xyz.graphitenerd.tassel.screens.login.LoginPhase
 import xyz.graphitenerd.tassel.service.GoogleIdTokenResult
 import xyz.graphitenerd.tassel.service.GoogleIdTokenSource
@@ -131,9 +133,40 @@ class AccountViewModelTest {
         vm.signOut()
 
         assertEquals(LoginPhase.Ready, vm.login.value.phase)
-        assertFalse(vm.signedIn.value)
-        assertEquals(1, accounts.signOuts)
+        assertEquals(SignOutUiState.Done, vm.signOutState.value)
+        assertEquals(1, repo.signOuts)
         assertEquals(1, tokens.clears)
+    }
+
+    @Test
+    fun aSignOutAsksOnceAndASecondTapDoesNothing() {
+        repo.unsent = Unsent(setOf(1, 2))
+        val vm = model()
+
+        vm.signOut()
+        vm.signOut()
+        assertEquals(SignOutUiState.Question(repo.unsent!!), vm.signOutState.value)
+        assertEquals(0, repo.signOuts)
+
+        vm.answer(lose = false)
+        assertEquals(null, vm.signOutState.value)
+        assertEquals(0, repo.signOuts)
+
+        vm.signOut()
+        vm.answer(lose = true)
+        assertEquals(SignOutUiState.Done, vm.signOutState.value)
+        assertEquals(1, repo.signOuts)
+    }
+
+    @Test
+    fun aSignOutThatFailsSaysSo() {
+        repo.signOutFailure = IllegalStateException("disk")
+        val vm = model()
+
+        vm.signOut()
+
+        assertEquals(SignOutUiState.Failed, vm.signOutState.value)
+        assertEquals(0, tokens.clears)
     }
 
     @Test

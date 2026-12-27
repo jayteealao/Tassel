@@ -23,6 +23,13 @@ fun MutableList<NavKey>.showSettings() {
     if (lastOrNull() != TasselRoute.Settings) add(TasselRoute.Settings)
 }
 
+/** After a sign-out no screen of a folder or a bookmark is left: Settings stays, else sign-in shows. */
+fun MutableList<NavKey>.showSignedOut() {
+    val top = if (lastOrNull() == TasselRoute.Settings) TasselRoute.Settings else TasselRoute.Login
+    showRecents()
+    add(top)
+}
+
 /** Which main navigation the frame draws around the screen on top. */
 enum class NavChrome {
     /** No navigation: a form, a collection, sign-in. */

@@ -140,7 +140,7 @@ class NavChromeTest {
         var signedOut = 0
         setDrawer(signedIn = true, onSignOut = { signedOut++ })
         openDrawer()
-        compose.onNodeWithText("Bookmarks stay on this phone").assertExists()
+        compose.onNodeWithText("Removes your bookmarks from this phone").assertExists()
         compose.onNodeWithText("Sign out").performClick()
         compose.waitForIdle()
         assertEquals(1, signedOut)

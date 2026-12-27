@@ -255,7 +255,7 @@ class CloudSyncTest {
         cloud.offline = true
         phone.moveFolder(rust, work)
         phone.settle()
-        phone.account.signOut()
+        phone.accounts.signOut()
         cloud.offline = false
 
         phone.signIn()
@@ -331,7 +331,7 @@ class CloudSyncTest {
         putMark(2)
         val phone = phone()
         phone.signIn()
-        phone.account.signOut()
+        phone.accounts.signOut()
         phone.edit(1) { it.copy(title = "Edited") }
         phone.edit(2) { it.copy(rawUrl = "https://new.example/", url = "https://new.example/") }
 
@@ -398,7 +398,7 @@ class CloudSyncTest {
         phone.open(phone.bookmark(1))
         phone.settle()
         val before = phone.bookmark(1)
-        phone.account.signOut()
+        phone.accounts.signOut()
 
         phone.signIn()
 
@@ -465,7 +465,7 @@ class CloudSyncTest {
         assertEquals(listOf("Newer"), phone.all().map { it.title })
 
         // Saved here too before this phone knew the account: no third document.
-        phone.account.signOut()
+        phone.accounts.signOut()
         val other = phone()
         other.save(mark(3, link = link, title = "Newest"))
         other.signIn()

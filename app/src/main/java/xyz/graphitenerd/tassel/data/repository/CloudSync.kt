@@ -9,18 +9,23 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.WaitingDelete
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
+import xyz.graphitenerd.tassel.model.Unsent
 import xyz.graphitenerd.tassel.service.AccountService
 import xyz.graphitenerd.tassel.service.StorageService
 
@@ -40,15 +45,33 @@ class CloudSync @Inject constructor(
     private val bookmarks = db.bookmarkDao()
     private val folders = db.folderDao()
     private val waitingDeletes = db.waitingDeleteDao()
+    private val unfinishedSession = db.unfinishedSessionDao()
 
     private val oneAtATime = Mutex()
+
+    /** How long a sign-out sends before it asks what to do with the rest. */
+    internal var sendLimit = 20_000L
 
     /** Whether a [send] waits for its turn; it will send what a later one would. */
     private val sendWaits = AtomicBoolean()
 
-    /** Sends what waits at each of [connections]. */
+    /** The sending that has its turn or had the last one; a sign-out ends it and sends by itself. */
+    @Volatile
+    private var sending: Job? = null
+
+    /** Whether a sign-out runs or waits for its turn: nothing else is sent then. */
+    @Volatile
+    private var signingOut = false
+
+    /**
+     * Ends a session whose sign-in or sign-out was cut off when the app was closed, then sends what
+     * waits at each of [connections].
+     */
     fun start(connections: Flow<Unit>) {
-        scope.launch { connections.collect { send() } }
+        scope.launch {
+            oneAtATime.withLock { if (unfinishedSession.exists()) accounts.signOut() }
+            connections.collect { send() }
+        }
     }
 
     /** Sends everything that waits, in the background; nothing happens while signed out. */
@@ -57,24 +80,30 @@ class CloudSync @Inject constructor(
         scope.launch {
             oneAtATime.withLock {
                 sendWaits.set(false)
-                if (accounts.hasUser()) sendTo(accounts.getUserId())
+                sending = currentCoroutineContext().job
+                if (!signingOut && accounts.hasUser()) sendTo(accounts.getUserId())
             }
         }
     }
 
     /**
      * Runs [signIn], brings in what that account has in the cloud, then sends what waits. Nothing is
-     * sent in between, as the folders and links of the cloud have to be known first. Returns false
-     * when the cloud could not be read: the person is signed out again then, so that a next sign-in
-     * does it. It goes on when the caller is gone.
+     * sent in between, as the folders and links of the cloud have to be known first. What the phone
+     * holds of another account goes, after [mayLose] said yes to what that account does not have.
+     * Returns false when it said no or when the cloud could not be read: the person is signed out
+     * again then, with everything in place. It goes on when the caller is gone.
      */
-    suspend fun download(signIn: suspend () -> Unit): Boolean = scope.async {
+    suspend fun download(
+        mayLose: suspend (Unsent) -> Boolean,
+        signIn: suspend () -> Unit
+    ): Boolean = scope.async {
         val done = oneAtATime.withLock {
+            unfinishedSession.note()
             signIn()
             try {
-                // All of it before anything is stored, as what is missing decides what goes here.
-                store(accounts.getUserId(), storage.loadFolders(), storage.loadBookmarks())
-                true
+                load(accounts.getUserId(), mayLose).also {
+                    if (it) unfinishedSession.clear() else accounts.signOut()
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -87,7 +116,78 @@ class CloudSync @Inject constructor(
         done
     }.await()
 
+    /**
+     * Sends what waits, for [sendLimit] at most, then empties the phone and ends the session. Before
+     * anything goes that is not in the cloud, [mayLose] is asked; when it says no, everything stays,
+     * the session too, and this returns false. It goes on when the caller is gone.
+     */
+    suspend fun signOut(mayLose: suspend (Unsent) -> Boolean): Boolean = scope.async {
+        signingOut = true
+        sending?.cancel()
+        val done = try {
+            oneAtATime.withLock {
+                val account = accounts.getUserId()
+                deletions.closeAll()
+                if (accounts.hasUser()) withTimeoutOrNull(sendLimit) { sendAll(account) }
+                emptyPhone(Unsent(), mayLose) { deletions.toSend(account).isNotEmpty() }
+                    .also { if (it) accounts.signOut() }
+            }
+        } finally {
+            signingOut = false
+        }
+        if (!done) send()
+        done
+    }.await()
+
+    /** What only this phone has, with [deletes] for the deletes. */
+    private suspend fun unsent(deletes: Boolean = false) =
+        Unsent(bookmarks.getUnsentIds().toSet(), folders.getUnsentIds().toSet(), deletes)
+
+    /**
+     * Takes all bookmarks and folders but Home off the phone; the deletes that wait stay. When more
+     * would be lost than [accepted], [mayLose] is asked first, and a no leaves everything.
+     */
+    private suspend fun emptyPhone(
+        accepted: Unsent,
+        mayLose: suspend (Unsent) -> Boolean,
+        deletesWait: suspend () -> Boolean = { false }
+    ): Boolean {
+        var mayGo = accepted
+        while (true) {
+            // Looked up in the step that empties, so nothing saved in between is lost unasked.
+            val more = db.withWriteTransaction {
+                val unsent = unsent(deletesWait())
+                if (unsent in mayGo) {
+                    bookmarks.removeAll()
+                    folders.removeAll()
+                    unfinishedSession.note()
+                    // Also for a delete that was made meanwhile: its Undo would bring it back.
+                    deletions.closeAll()
+                    null
+                } else {
+                    unsent
+                }
+            }
+            if (more == null) return true
+            if (!mayLose(more)) return false
+            mayGo = more
+        }
+    }
+
     // From the cloud
+
+    /** Brings in the cloud copy of [account]; false when [mayLose] said no. */
+    private suspend fun load(account: String, mayLose: suspend (Unsent) -> Boolean): Boolean {
+        val ofOthers = bookmarks.hasOfOthers(account) || folders.hasOfOthers(account)
+        val left = if (ofOthers) unsent() else Unsent()
+        if (left !in Unsent() && !mayLose(left)) return false
+        // All of it before anything is stored, as what is missing decides what goes here.
+        val cloudFolders = storage.loadFolders()
+        val cloudBookmarks = storage.loadBookmarks()
+        if (ofOthers && !emptyPhone(left, mayLose)) return false
+        store(account, cloudFolders, cloudBookmarks)
+        return true
+    }
 
     private suspend fun store(
         account: String,
@@ -211,6 +311,16 @@ class CloudSync @Inject constructor(
     }
 
     // To the cloud
+
+    /** Sends what waits, and what an earlier version marked as sent but the cloud may not have. */
+    private suspend fun sendAll(account: String) {
+        if (bookmarks.hasUnprovenMarks()) {
+            attempt("check of older bookmarks") {
+                store(account, storage.loadFolders(), storage.loadBookmarks())
+            }
+        }
+        sendTo(account)
+    }
 
     /** Deletes come last, so what was in a deleted folder has its new place by then. */
     private suspend fun sendTo(account: String) {

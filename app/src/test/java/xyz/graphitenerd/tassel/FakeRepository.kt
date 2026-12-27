@@ -6,6 +6,7 @@ package xyz.graphitenerd.tassel
 import androidx.paging.PagingData
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -23,6 +24,7 @@ import xyz.graphitenerd.tassel.model.Deletion
 import xyz.graphitenerd.tassel.model.FolderSummary
 import xyz.graphitenerd.tassel.model.SmartCollection
 import xyz.graphitenerd.tassel.model.SmartCollectionWithCount
+import xyz.graphitenerd.tassel.model.Unsent
 
 /**
  * An in-memory stand-in for the bookmark and folder repositories, seeded with [seedBookmarks]
@@ -113,10 +115,30 @@ class FakeRepository(
         bookmarkState.update { list -> list.map { it.copy(synced = true) } }
     }
 
-    override suspend fun loadFromCloud(signIn: suspend () -> Unit): Boolean {
+    override suspend fun loadFromCloud(
+        mayLose: suspend (Unsent) -> Boolean,
+        signIn: suspend () -> Unit
+    ): Boolean {
         signIn()
         return true
     }
+
+    /** What a sign-out asks about; null: everything is in the cloud. */
+    var unsent: Unsent? = null
+
+    /** When set, a sign-out throws it. */
+    var signOutFailure: Exception? = null
+    var signOuts = 0
+        private set
+
+    override suspend fun signOut(mayLose: suspend (Unsent) -> Boolean): Boolean {
+        signOutFailure?.let { throw it }
+        if (unsent?.let { mayLose(it) } == false) return false
+        signOuts++
+        return true
+    }
+
+    override val undosPassed = MutableSharedFlow<Unit>()
 
     override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> =
         bookmarkState.map { PagingData.from(it) }

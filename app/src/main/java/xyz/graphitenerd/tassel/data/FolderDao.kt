@@ -56,6 +56,18 @@ interface FolderDao {
     )
     suspend fun getWaitingFolders(): List<BookmarkFolder>
 
+    /** The folders that would be lost with this phone, or whose place would. */
+    @Query("SELECT id FROM bookmark_folder WHERE synced = 0 AND id != $HOME_FOLDER_ID")
+    suspend fun getUnsentIds(): List<Long>
+
+    /** Whether a folder is known to be in the cloud of another account than [account]. */
+    @Query("SELECT EXISTS(SELECT 1 FROM bookmark_folder WHERE cloud_of != :account)")
+    suspend fun hasOfOthers(account: String): Boolean
+
+    /** Leaves only Home. This is no delete, so nothing is noted for the cloud. */
+    @Query("DELETE FROM bookmark_folder WHERE id != $HOME_FOLDER_ID")
+    suspend fun removeAll()
+
     /** The cloud of [account] has folder [id] in [parentId]; one that moved meanwhile still waits. */
     @Query(
         "UPDATE bookmark_folder SET cloud_of = :account, synced = (parentId IS :parentId) " +

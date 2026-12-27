@@ -70,6 +70,22 @@ interface BookmarkDao {
     )
     suspend fun getUnchangedSince(account: String): List<Long>
 
+    /** The bookmarks that would be lost with this phone: with something to send, or in no known cloud. */
+    @Query("SELECT id FROM bookmark WHERE synced = 0 OR open_waits = 1 OR cloud_of IS NULL")
+    suspend fun getUnsentIds(): List<Long>
+
+    /** Whether a bookmark counts as sent only by the mark of an earlier version, which proves nothing. */
+    @Query("SELECT EXISTS(SELECT 1 FROM bookmark WHERE synced = 1 AND cloud_of IS NULL)")
+    suspend fun hasUnprovenMarks(): Boolean
+
+    /** Whether a bookmark is known to be in the cloud of another account than [account]. */
+    @Query("SELECT EXISTS(SELECT 1 FROM bookmark WHERE cloud_of != :account)")
+    suspend fun hasOfOthers(account: String): Boolean
+
+    /** Empties the phone; this is no delete, so nothing is noted for the cloud. */
+    @Query("DELETE FROM bookmark")
+    suspend fun removeAll()
+
     @Query("DELETE FROM bookmark WHERE id IN (:ids)")
     suspend fun deleteBookmarksById(ids: List<Long>)
 

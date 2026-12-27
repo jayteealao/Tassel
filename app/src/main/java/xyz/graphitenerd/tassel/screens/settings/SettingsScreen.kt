@@ -121,7 +121,7 @@ fun SettingsContent(
                     )
                     TasselListItem(
                         headline = "Sign out",
-                        supporting = "Bookmarks stay on this phone until you sign in again",
+                        supporting = "Your bookmarks go from this phone and stay in your account",
                         leadingIcon = Icons.AutoMirrored.Outlined.Logout,
                         onClick = onSignOut
                     )

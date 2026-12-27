@@ -30,7 +30,11 @@ class FakeAccountService(startSignedIn: Boolean = false) : AccountService {
 
     override fun getUserId(): String = if (signedIn.value) uid else ""
 
+    /** When set, the app is closed before the session has ended: it throws, and nothing changes. */
+    var signOutFailure: Exception? = null
+
     override fun signOut() {
+        signOutFailure?.let { throw it }
         signOuts++
         signedIn.value = false
     }
