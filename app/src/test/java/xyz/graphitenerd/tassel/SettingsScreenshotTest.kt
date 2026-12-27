@@ -36,6 +36,16 @@ class SettingsScreenshotTest {
     }
 
     @Test
+    fun settingsSignedOutLight() {
+        captureRoboImage("src/test/screenshots/settings_signed_out_light.png") {
+            TasselTheme(darkTheme = false) {
+                val signedOut = state(ThemeChoice.SYSTEM).copy(account = SettingsAccount.SignedOut)
+                SettingsContent(signedOut, {}, {}, {}, {})
+            }
+        }
+    }
+
+    @Test
     fun settingsDark() {
         captureRoboImage("src/test/screenshots/settings_dark.png") {
             TasselTheme(darkTheme = true) {

@@ -130,7 +130,7 @@ fun SettingsContent(
 
                 SettingsAccount.SignedOut -> TasselListItem(
                     headline = "Sign in to sync",
-                    supporting = "Your bookmarks are only on this phone",
+                    supporting = "New bookmarks are saved only on this phone",
                     leadingIcon = Icons.AutoMirrored.Outlined.Login,
                     onClick = onSignIn
                 )

@@ -71,5 +71,7 @@ class SettingsSignOutTest {
         assertEquals(setOf("1"), cloud.bookmarks.keys)
         assertEquals(ThemeChoice.DARK, settings.themeChoice.value)
         compose.onNodeWithText("Sign in to sync").performScrollTo().assertIsDisplayed()
+        // True of the empty phone, and of a full one.
+        compose.onNodeWithText("New bookmarks are saved only on this phone").assertExists()
     }
 }
