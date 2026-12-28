@@ -752,6 +752,82 @@ class CloudLossTest {
     }
 
     @Test
+    fun a_connection_that_drops_before_the_check_of_a_folder_only_delays_it() {
+        val phone = savedIntoDeletedFolder(3)
+        cloud.writesUntilDrop = 1
+        phone.started()
+        assertEquals(3L, cloud.bookmarks.getValue("1")["folderId"])
+        assertTrue(cloud.folders.isEmpty())
+        assertTrue("the bookmark counts as sent", phone.bookmark(1).synced)
+
+        cloud.writesUntilDrop = Int.MAX_VALUE
+        phone.connect()
+
+        assertEquals("Work", cloud.folders.getValue("3")["name"])
+        // It is checked once: what another phone does with it later is its own.
+        cloud.remove("Folders", 3)
+        phone.connect()
+        assertTrue(cloud.folders.isEmpty())
+    }
+
+    @Test
+    fun a_folder_is_checked_too_when_the_answer_to_its_bookmark_was_lost() {
+        val phone = savedIntoDeletedFolder(3)
+        cloud.losesAnswer = true
+        phone.started()
+        assertEquals(3L, cloud.bookmarks.getValue("1")["folderId"])
+        assertFalse(phone.bookmark(1).synced)
+
+        phone.connect()
+
+        assertEquals("Work", cloud.folders.getValue("3")["name"])
+    }
+
+    @Test
+    fun a_folder_that_got_empty_before_its_check_stays_gone() {
+        val phone = savedIntoDeletedFolder(3)
+        cloud.writesUntilDrop = 1
+        phone.started()
+        cloud.writesUntilDrop = Int.MAX_VALUE
+        phone.edit(1) { it.copy(folderId = 1) }
+
+        phone.connect()
+
+        assertEquals(1L, cloud.bookmarks.getValue("1")["folderId"])
+        assertTrue(cloud.folders.isEmpty())
+    }
+
+    @Test
+    fun a_check_that_waits_is_not_made_in_another_account() {
+        val phone = savedIntoDeletedFolder(3)
+        cloud.writesUntilDrop = 1
+        phone.started()
+        cloud.writesUntilDrop = Int.MAX_VALUE
+        // The session ran out by itself, so nobody signed out.
+        phone.accounts.signOut()
+        cloud.offline = false
+        cloud.putOtherFolder(3, "Work", 1)
+        cloud.putOtherBookmark(
+            5,
+            "id" to 5L,
+            "rawUrl" to link(5),
+            "folderId" to 3L,
+            "creationDate" to 1_005L
+        )
+        phone.accounts.uid = FakeCloud.OTHER_ACCOUNT
+        // Or a check right after the sign-in would find the folder and be done.
+        cloud.refusedReads = names(3)
+        assertEquals(LoginPhase.Done, phone.signIn())
+        cloud.refusedReads = emptySet()
+        assertEquals(3L, phone.bookmark(5).folderId)
+        cloud.remove("${FakeCloud.OTHER_ACCOUNT}/Folders", 3)
+
+        phone.connect()
+
+        assertTrue(cloud.otherFolders.isEmpty())
+    }
+
+    @Test
     fun an_edit_that_loses_does_not_bring_a_deleted_folder_back() {
         cloud.putFolder(3, "Work", 1)
         putMark(1, "folderId" to 3L)

@@ -88,6 +88,9 @@ class FakeCloud {
     /** How many more writes arrive before the connection drops. */
     @Volatile var writesUntilDrop = Int.MAX_VALUE
 
+    /** Whether the next write arrives, but the connection drops before its answer. */
+    @Volatile var losesAnswer = false
+
     /** While set, a write that has begun waits for it before it arrives. */
     @Volatile var slow: CountDownLatch? = null
 
@@ -292,10 +295,19 @@ class FakeCloud {
                     }
                 ) {
                     writes.forEach { (key, fields) -> write(key.first, key.second, fields) }
+                    answer()
                     return result
                 }
             }
         }
+    }
+
+    /** Fails when the connection drops after the write; see [losesAnswer]. */
+    private fun answer() {
+        if (!losesAnswer) return
+        losesAnswer = false
+        offline = true
+        throw failure(Code.UNAVAILABLE)
     }
 
     private fun check(signedIn: () -> Boolean) {

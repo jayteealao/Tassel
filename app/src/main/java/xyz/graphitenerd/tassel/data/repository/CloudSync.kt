@@ -65,6 +65,12 @@ class CloudSync @Inject constructor(
     /** The folders that got a new number since the app started, with the number before. */
     private val renumbered = ConcurrentHashMap<Long, Long>()
 
+    /**
+     * The folders that this phone sent a change of a bookmark into and that [confirmFolders] has not
+     * found in the cloud since. A sending that breaks off leaves them for the next one.
+     */
+    private val filedIn: MutableSet<Long> = ConcurrentHashMap.newKeySet()
+
     /** Whether a [send] waits for its turn; it will send what a later one would. */
     private val sendWaits = AtomicBoolean()
 
@@ -176,6 +182,7 @@ class CloudSync @Inject constructor(
     /** Ends the session, and notes that the next start has nothing left to end or to clear. */
     private suspend fun endSession() {
         accounts.signOut()
+        filedIn.clear()
         content.put(PhoneContent(content.find()?.account))
     }
 
@@ -215,6 +222,7 @@ class CloudSync @Inject constructor(
                 }
             }
             if (more == null) {
+                filedIn.clear()
                 pictures.clear()
                 return true
             }
@@ -408,9 +416,8 @@ class CloudSync @Inject constructor(
 
     /** Deletes come after the rest, so what was in a deleted folder has its new place by then. */
     private suspend fun sendTo(account: String) {
-        val filedIn: MutableSet<Long> = ConcurrentHashMap.newKeySet()
-        if (sendFolders(account) && sendBookmarks(account, filedIn) &&
-            confirmFolders(account, filedIn) && sendDeletes(account)
+        if (sendFolders(account) && sendBookmarks(account) &&
+            confirmFolders(account) && sendDeletes(account)
         ) {
             // A delete that was not carried out can bring a bookmark back, with a save of this phone.
             sendBookmarks(account)
@@ -421,11 +428,13 @@ class CloudSync @Inject constructor(
      * Another phone can have deleted a folder that this one just sent a bookmark into. The bookmark
      * would point to a folder that is gone, or to another one that got its number since. So the
      * folder comes back, as it does at a sign-in when something is in it, and has a new number when
-     * its own is taken; what is in it is then sent once more.
+     * its own is taken; what is in it is then sent once more. One that is empty by now stays gone.
      */
-    private suspend fun confirmFolders(account: String, filedIn: Set<Long>): Boolean {
+    private suspend fun confirmFolders(account: String): Boolean {
         var renumbered = false
-        val folders = folders.getFolders().filter { it.id in filedIn && it.cloudOf == account }
+        val empty = folders.getEmptyFolderIds().toSet()
+        val folders = folders.getFolders()
+            .filter { it.id in filedIn && it.id !in empty && it.cloudOf == account }
         for (folder in folders) {
             val outcome = attempt("folder") {
                 var clash = false
@@ -436,7 +445,11 @@ class CloudSync @Inject constructor(
                 if (clash) renumber(folder.id, keepUnproven = true)
                 renumbered = renumbered || clash
             }
-            if (outcome == Outcome.NoConnection) return false
+            when (outcome) {
+                Outcome.Sent -> filedIn -= folder.id
+                Outcome.Refused -> Unit
+                Outcome.NoConnection -> return false
+            }
         }
         return !renumbered || (sendFolders(account) && sendBookmarks(account))
     }
@@ -469,14 +482,10 @@ class CloudSync @Inject constructor(
         }
     }
 
-    /** Sends the bookmarks; [filedIn] gets each folder that a sent change of this phone names. */
-    private suspend fun sendBookmarks(
-        account: String,
-        filedIn: MutableSet<Long> = ConcurrentHashMap.newKeySet()
-    ): Boolean = sendEach(
+    private suspend fun sendBookmarks(account: String): Boolean = sendEach(
         "bookmark",
         notHeld({ bookmarks.getWaitingBookmarks() }) { it.id !in this.bookmarks }
-    ) { sendBookmark(it, account, filedIn) }
+    ) { sendBookmark(it, account) }
 
     /**
      * What [read] finds, without what an open Undo can still put back. That is asked before and after
@@ -557,13 +566,9 @@ class CloudSync @Inject constructor(
         own.kept != null || certain ||
             (delete.sentAt != null && own.upload != UploadEnd.Running)
 
-    private suspend fun sendBookmark(
-        bookmark: Bookmark,
-        account: String,
-        filedIn: MutableSet<Long>
-    ) {
+    private suspend fun sendBookmark(bookmark: Bookmark, account: String) {
+        val caller = currentCoroutineContext().job
         var merged = bookmark
-        var written = false
         // Set when only the opens are sent: nobody knows which content is newer, so each side keeps
         // its own. The row stays without a mark of the cloud, so a sign-out names it.
         var unclear = false
@@ -578,12 +583,13 @@ class CloudSync @Inject constructor(
             val deletedThere = cloud == null && bookmark.cloudOf == account &&
                 (bookmark.synced || bookmark.neverChanged())
             val same = cloud != null && merged.sameChange(cloud) && merged.sameOpens(cloud)
-            written = !deletedThere && !same
+            val written = !deletedThere && !same
+            val folder = merged.folderId
+            val files = written && !bookmark.synced && folder == bookmark.folderId
+            // Before it is written, as it can arrive without an answer. The cloud can still ask after
+            // a sign-out cut this off: then there is nothing left to check.
+            if (files && folder != null && caller.isActive) filedIn += folder
             merged.takeIf { written }
-        }
-        val folder = merged.folderId
-        if (written && !bookmark.synced && folder != null && folder == bookmark.folderId) {
-            filedIn += folder
         }
         db.withWriteTransaction {
             // Changed or deleted while it was on its way: what the phone has now stays, and waits.
