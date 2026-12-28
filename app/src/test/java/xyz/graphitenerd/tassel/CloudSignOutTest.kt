@@ -462,6 +462,8 @@ class CloudSignOutTest {
         val before = leftBehind(FILE)
         before.signInAs(FakeCloud.OTHER_ACCOUNT)
         before.close()
+        // A closed app does not take the end of its question as an answer.
+        assertTrue(before.accounts.hasUser())
 
         val after = phone(file = FILE)
         after.accounts.uid = FakeCloud.OTHER_ACCOUNT

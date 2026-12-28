@@ -175,7 +175,7 @@ class FakeCloud {
                 } else {
                     later<Void?> {
                         begun += id
-                        slow?.await()
+                        slow?.let(work::holdUntil)
                         check(signedIn)
                         write(name, id, fields)
                         null
@@ -282,10 +282,10 @@ class FakeCloud {
             begun += writes.keys.map { it.second }
             val again = writes.keys.firstNotNullOfOrNull { failing.remove(it.second) }
             if (again != null) {
-                again.await()
+                work.holdUntil(again)
                 continue
             }
-            slow?.await()
+            slow?.let(work::holdUntil)
             synchronized(lock) {
                 if (read.all { (key, fields) ->
                         stored.getValue(key.first)[key.second] == fields

@@ -14,11 +14,12 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.robolectric.Shadows.shadowOf
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.repository.BookmarkRepository
@@ -293,31 +294,50 @@ class Phone(
     }
 
     /**
-     * Waits until [ready] holds and no more work is under way that could change it. A test can hold
-     * work back, such as a slow write; then [ready] has to hold three times in a row.
+     * Waits until [ready] holds, and still does when all work that could change it is done. [ready]
+     * comes first: the app starts some work on a dispatcher of its own, which [FakeCloud.work] does
+     * not count, so only after the end of that work is it certain that what follows it is counted.
      */
     fun awaitThat(ready: () -> Boolean) {
         val deadline = System.nanoTime() + 20_000_000_000L
-        var held = 0
-        while (held < 3) {
+        var held = false
+        while (true) {
             val done = cloud.work.isDoneAfter {
                 // Nothing else tells the screen states of a change when no screen is there.
                 Snapshot.sendApplyNotifications()
                 shadowOf(Looper.getMainLooper()).idle()
             }
-            held = if (ready()) held + 1 else 0
-            if (done && held > 0) break
+            val holds = ready()
+            if (done && held && holds) break
+            held = holds
             check(System.nanoTime() < deadline) { "not ready in 20 s" }
             // With nothing under way, only the time can bring what is missing.
-            if (done) Thread.sleep(3) else cloud.work.awaitEnd(3)
+            when {
+                !done -> cloud.work.awaitEnd(3)
+                !holds -> Thread.sleep(3)
+            }
         }
         cloud.work.awaitLaterTime()
     }
 
-    /** The app is closed: what runs stops, and only the database file stays. */
+    /**
+     * The app is closed: what runs stops, and only the database file stays. The work of the app ends
+     * before its screens, as the end of a screen answers its open question with a no, and a closed
+     * app does nothing with that answer.
+     */
     fun close() {
-        (screens + account).forEach { it.viewModelScope.cancel() }
-        scope.cancel()
+        end(listOf(scope.coroutineContext.job))
+        end((screens + account).map { it.viewModelScope.coroutineContext.job })
         db.close()
+    }
+
+    /** Cancels [jobs] and waits until what they run has ended; some of it ends on the main looper. */
+    private fun end(jobs: List<Job>) {
+        jobs.forEach { it.cancel() }
+        val deadline = System.nanoTime() + 20_000_000_000L
+        while (runBlocking { withTimeoutOrNull(3) { jobs.joinAll() } } == null) {
+            check(System.nanoTime() < deadline) { "not closed in 20 s" }
+            shadowOf(Looper.getMainLooper()).idle()
+        }
     }
 }
