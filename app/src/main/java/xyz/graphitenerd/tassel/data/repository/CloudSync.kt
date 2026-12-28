@@ -426,8 +426,10 @@ class CloudSync @Inject constructor(
 
     /** Deletes come after the rest, so what was in a deleted folder has its new place by then. */
     private suspend fun sendTo(account: String) {
+        // From an earlier sending: another phone can have deleted these on purpose since.
+        val kept = filedIn.toSet()
         if (sendFolders(account) && sendBookmarks(account) &&
-            confirmFolders(account) && sendDeletes(account)
+            confirmFolders(account, kept) && sendDeletes(account)
         ) {
             // A delete that was not carried out can bring a bookmark back, with a save of this phone.
             sendBookmarks(account)
@@ -438,20 +440,17 @@ class CloudSync @Inject constructor(
      * Another phone can have deleted a folder that this one just sent a bookmark into. The bookmark
      * would point to a folder that is gone, or to another one that got its number since. So the
      * folder comes back, as it does at a sign-in when something is in it, and has a new number when
-     * its own is taken; what is in it is then sent once more. One that is empty by now stays gone.
+     * its own is taken; what is in it is then sent once more. One that is empty by now stays gone. One
+     * of [kept], whose check waited, comes back only when the cloud still has a bookmark in it.
      */
-    private suspend fun confirmFolders(account: String): Boolean {
+    private suspend fun confirmFolders(account: String, kept: Set<Long>): Boolean {
         var renumbered = false
         val empty = folders.getEmptyFolderIds().toSet()
         val folders = folders.getFolders()
             .filter { it.id in filedIn && it.id !in empty && it.cloudOf == account }
         for (folder in folders) {
             val outcome = attempt("folder") {
-                var clash = false
-                storage.updateFolder(folder.id) { cloud ->
-                    clash = cloud != null && !sameFolder(folder, cloud.copy(cloudOf = account))
-                    folder.takeIf { cloud == null }
-                }
+                val clash = confirmFolder(folder, account, folder.id in kept)
                 if (clash) renumber(folder.id, keepUnproven = true)
                 renumbered = renumbered || clash
             }
@@ -463,6 +462,38 @@ class CloudSync @Inject constructor(
         }
         return !renumbered || (sendFolders(account) && sendBookmarks(account))
     }
+
+    /** Brings [folder] back when the cloud lost it. Returns whether it needs a new number for that. */
+    private suspend fun confirmFolder(
+        folder: BookmarkFolder,
+        account: String,
+        kept: Boolean
+    ): Boolean {
+        var gone = false
+        var clash = false
+        suspend fun look(bringBack: Boolean) = storage.updateFolder(folder.id) { cloud ->
+            gone = cloud == null
+            clash = cloud != null && !sameFolder(folder, cloud.copy(cloudOf = account))
+            folder.takeIf { gone && bringBack }
+        }
+        look(bringBack = !kept)
+        if (kept && gone && storage.hasBookmarkIn(folder.id)) look(bringBack = true)
+        return clash && (!kept || holdsOneOfOurs(folder.id))
+    }
+
+    /**
+     * Whether a bookmark that this phone has in the folder [id] is there in the cloud too. The other
+     * folder with that number has bookmarks of its own, so ours are asked for, up to the first.
+     */
+    private suspend fun holdsOneOfOurs(id: Long): Boolean =
+        bookmarks.getBookmarksByFolderId(id).any { row ->
+            var there = false
+            storage.updateBookmark(row.id) { cloud ->
+                there = cloud?.folderId == id
+                null
+            }
+            there
+        }
 
     /** Sends the folders, a parent before its subfolders; false when there is no connection. */
     private suspend fun sendFolders(account: String): Boolean {

@@ -51,6 +51,10 @@ class StorageServiceImpl @Inject constructor(
         .whereEqualTo("rawUrl", rawUrl).get(Source.SERVER).await()
         .documents.mapNotNull { it.id.toLongOrNull() }
 
+    override suspend fun hasBookmarkIn(folderId: Long): Boolean = collection(BOOKMARKS)
+        .whereEqualTo("folderId", folderId).limit(1).get(Source.SERVER).await()
+        .documents.isNotEmpty()
+
     override suspend fun deleteBookmark(id: Long, wanted: (Bookmark) -> Boolean) =
         delete(BOOKMARKS, id, ::bookmarkFromCloud, wanted)
 

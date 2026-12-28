@@ -20,6 +20,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.anyLong
 import org.mockito.ArgumentMatchers.anyString
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
@@ -104,6 +105,9 @@ class FakeCloud {
 
     /** The writes that have begun, the names of their documents, in order. */
     val begun: MutableList<String> = Collections.synchronizedList(mutableListOf())
+
+    /** The fields by which the app looked for documents, in order, and how many it asked for. */
+    val queries: MutableList<Pair<String, Long?>> = Collections.synchronizedList(mutableListOf())
 
     /** The threads on which the app read the documents of a download. */
     val readOn: MutableSet<Thread> = Collections.synchronizedSet(mutableSetOf())
@@ -205,12 +209,18 @@ class FakeCloud {
             val field = call.getArgument<String>(0)
             val value = call.getArgument<Any?>(1)
             val query = stub<Query>()
-            `when`(query.get(Source.SERVER)).thenAnswer {
-                later {
-                    check(signedIn)
-                    if (refusesLinkQueries) throw failure(Code.PERMISSION_DENIED)
-                    read(name, field, down = false) { it == value }
+            fun answers(query: Query, limit: Long?) =
+                `when`(query.get(Source.SERVER)).thenAnswer {
+                    later {
+                        check(signedIn)
+                        queries += field to limit
+                        if (refusesLinkQueries) throw failure(Code.PERMISSION_DENIED)
+                        read(name, field, down = false, limit = limit) { it == value }
+                    }
                 }
+            answers(query, limit = null)
+            `when`(query.limit(anyLong())).thenAnswer { limited ->
+                stub<Query>().also { answers(it, limited.getArgument<Long>(0)) }
             }
             query
         }
@@ -221,6 +231,7 @@ class FakeCloud {
         name: String,
         field: String,
         down: Boolean,
+        limit: Long? = null,
         wanted: (Any?) -> Boolean = { true }
     ): QuerySnapshot {
         if (offline) throw failure(Code.UNAVAILABLE)
@@ -233,6 +244,7 @@ class FakeCloud {
         val found = synchronized(lock) {
             stored.getValue(name).entries.filter { field in it.value && wanted(it.value[field]) }
                 .sortedWith(if (down) order.reversed() else order)
+                .take((limit ?: Long.MAX_VALUE).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
                 .map { snapshot(it.key, it.value) }
         }
         val result = stub<QuerySnapshot>()

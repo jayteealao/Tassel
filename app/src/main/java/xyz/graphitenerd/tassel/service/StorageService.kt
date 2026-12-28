@@ -22,6 +22,9 @@ interface StorageService {
     /** The ids under which the cloud has a bookmark with the link [rawUrl]. */
     suspend fun findBookmarks(rawUrl: String): List<Long>
 
+    /** Whether the cloud has any bookmark in the folder [folderId]. It asks for one document only. */
+    suspend fun hasBookmarkIn(folderId: Long): Boolean
+
     /**
      * Deletes the bookmark stored under [id] when [wanted] says so of the copy that the cloud has
      * now.

@@ -793,6 +793,116 @@ class CloudLossTest {
         assertTrue(cloud.folders.isEmpty())
     }
 
+    /** As [savedIntoDeletedFolder], and the connection drops after the bookmark, before the check. */
+    private fun checkIsKept(): Phone {
+        val phone = savedIntoDeletedFolder(3)
+        cloud.writesUntilDrop = 1
+        phone.started()
+        assertEquals(3L, cloud.bookmarks.getValue("1")["folderId"])
+        assertTrue(cloud.folders.isEmpty())
+        cloud.writesUntilDrop = Int.MAX_VALUE
+        cloud.offline = false
+        cloud.queries.clear()
+        return phone
+    }
+
+    /** Another phone signs in and deletes bookmark 1 and [folderIds], as a person does. */
+    private fun anotherDeletes(vararg folderIds: Long) {
+        val other = phone(signedIn = false)
+        assertEquals(LoginPhase.Done, other.signIn())
+        other.deleteForGood(1, folderIds = folderIds.toList())
+        other.settle()
+        assertFalse("1" in cloud.bookmarks)
+        assertTrue(folderIds.none { "$it" in cloud.folders })
+        cloud.queries.clear()
+    }
+
+    private fun folderQueries() = cloud.queries.filter { it.first == "folderId" }
+
+    @Test
+    fun a_folder_deleted_with_its_bookmark_before_a_kept_check_stays_gone() {
+        val phone = checkIsKept()
+        anotherDeletes()
+
+        phone.connect()
+
+        assertTrue(cloud.folders.isEmpty())
+        assertEquals("one document at most", listOf("folderId" to 1L), folderQueries())
+        // The check is done, so nothing more is asked for.
+        phone.connect()
+        assertEquals(1, folderQueries().size)
+        phone.signInAgain()
+        assertEquals(setOf(9L), phone.ids())
+        assertEquals(listOf("home"), phone.allFolders().map { it.name })
+        assertTrue(cloud.folders.isEmpty())
+    }
+
+    @Test
+    fun a_folder_with_a_new_number_stays_gone_when_another_phone_deletes_it_later() {
+        val phone = savedIntoDeletedFolder(3)
+        cloud.putFolder(3, "Recipes", 1)
+        phone.connect()
+        val work = phone.folderNamed("Work").id
+        assertEquals("Work", cloud.folders.getValue("$work")["name"])
+        assertTrue("nothing was kept, so nothing is asked", folderQueries().isEmpty())
+        anotherDeletes(work)
+
+        phone.connect()
+
+        assertEquals(names(3), cloud.folders.keys)
+        phone.signInAgain()
+        assertEquals(setOf(9L), phone.ids())
+        assertEquals(setOf("home", "Recipes"), phone.allFolders().map { it.name }.toSet())
+        assertEquals(names(3), cloud.folders.keys)
+    }
+
+    @Test
+    fun a_kept_check_brings_the_folder_back_for_the_bookmark_of_another_phone() {
+        val phone = checkIsKept()
+        anotherDeletes()
+        putMark(8, "folderId" to 3L)
+
+        phone.connect()
+
+        assertEquals("Work", cloud.folders.getValue("3")["name"])
+        assertFalse("1" in cloud.bookmarks)
+    }
+
+    @Test
+    fun a_kept_check_of_a_folder_that_the_cloud_has_asks_for_no_bookmark() {
+        val phone = checkIsKept()
+        cloud.putFolder(3, "Work", 1)
+
+        phone.connect()
+
+        assertTrue(folderQueries().isEmpty())
+        assertEquals(names(3), cloud.folders.keys)
+    }
+
+    @Test
+    fun a_kept_check_that_finds_another_folder_moves_only_a_bookmark_that_the_cloud_still_has() {
+        for (deleted in listOf(true, false)) {
+            val phone = checkIsKept()
+            if (deleted) anotherDeletes()
+            cloud.putFolder(3, "Recipes", 1)
+            putMark(8, "folderId" to 3L)
+
+            phone.connect()
+
+            assertEquals(3L, cloud.bookmarks.getValue("8")["folderId"])
+            if (deleted) {
+                assertEquals(names(3), cloud.folders.keys)
+                assertEquals(names(8, 9), cloud.bookmarks.keys)
+            } else {
+                val work = phone.folderNamed("Work").id
+                assertEquals(names(3, work), cloud.folders.keys)
+                assertEquals(work, cloud.bookmarks.getValue("1")["folderId"])
+            }
+            cloud.folders.keys.forEach { cloud.remove("Folders", it.toLong()) }
+            cloud.bookmarks.keys.forEach { cloud.remove("Bookmarks", it.toLong()) }
+        }
+    }
+
     @Test
     fun a_check_that_waits_is_not_made_in_another_account() {
         val phone = savedIntoDeletedFolder(3)
