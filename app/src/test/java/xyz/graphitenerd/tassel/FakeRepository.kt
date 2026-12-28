@@ -154,6 +154,8 @@ class FakeRepository(
 
     override val undosPassed = MutableSharedFlow<Unit>()
 
+    override val emptied = MutableStateFlow(0)
+
     override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> =
         bookmarkState.map { PagingData.from(it) }
 

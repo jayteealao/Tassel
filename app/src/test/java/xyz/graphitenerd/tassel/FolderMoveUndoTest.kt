@@ -9,7 +9,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.BookmarkChange
 import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.screens.recents.RecentsEvent
@@ -141,6 +143,53 @@ class FolderMoveUndoTest {
         assertTrue(sheet.state.value.visible)
         assertEquals(SheetError.MoveFailed, sheet.state.value.error)
         assertEquals(listOf(5L, 7L), listOf(101L, 102L).map { repository.folderOf(it) })
+    }
+
+    /** [repository], whose phone is emptied for another account at the end of a move or an undo. */
+    private val emptiedMeanwhile = object : IBookmarkRepository by repository {
+        override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int =
+            repository.moveBookmarks(ids, folderId).also { repository.emptied.value++ }
+
+        override suspend fun undoChanges(changes: List<BookmarkChange>) {
+            repository.undoChanges(changes)
+            repository.emptied.value++
+        }
+    }
+
+    @Test
+    fun a_move_during_which_the_phone_is_emptied_gives_no_message() {
+        val mover = FolderMoveController(
+            emptiedMeanwhile,
+            repository,
+            TestScope(dispatcher),
+            dispatcher
+        )
+        mover.open(listOf(101), "Recents")
+        mover.sheet.pick(9)
+
+        mover.confirm(listOf(101), emptyList()) {}
+
+        assertEquals(1, repository.emptied.value)
+        assertNull(mover.lastMove.value)
+    }
+
+    @Test
+    fun an_undo_during_which_the_phone_is_emptied_does_not_say_that_a_folder_is_gone() {
+        // Its first move empties nothing.
+        val bookmarks = object : IBookmarkRepository by emptiedMeanwhile {
+            override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int =
+                repository.moveBookmarks(ids, folderId)
+        }
+        val mover = FolderMoveController(bookmarks, repository, TestScope(dispatcher), dispatcher)
+        mover.open(listOf(102), "Recents")
+        mover.sheet.pick(9)
+        mover.confirm(listOf(102), emptyList()) {}
+        kotlinx.coroutines.runBlocking { repository.deleteFolderById(7) }
+
+        mover.undo(mover.lastMove.value!!)
+
+        assertEquals(1, repository.emptied.value)
+        assertNull(mover.undoFallback.value)
     }
 
     @Test

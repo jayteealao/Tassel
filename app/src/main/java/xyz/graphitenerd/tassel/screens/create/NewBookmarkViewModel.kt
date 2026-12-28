@@ -29,6 +29,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -113,6 +114,13 @@ class NewBookmarkViewModel @AssistedInject constructor(
 
     /** The saved bookmark that the open folder sheet moves; null while it picks the form's folder. */
     private var movingSaved: SaveError.LinkTaken? = null
+
+    init {
+        // "Already saved in" names a folder that is no longer here once the phone was emptied.
+        viewModelScope.launch {
+            bookmarkRepository.emptied.drop(1).collect { _uiState.update { it.copy(saveError = null) } }
+        }
+    }
 
     /**
      * The form as saved with the screen. Its address and title are the fields' text as last copied,

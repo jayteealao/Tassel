@@ -276,6 +276,22 @@ class ShareViewModelTest {
     }
 
     @Test
+    fun the_card_closes_when_the_phone_is_emptied() {
+        val old = Bookmark(id = 77, rawUrl = "https://kept.example/", title = "Kept", folderId = 20)
+        val repo = repo(old)
+        val vm = build(repo, repo, { ardia })
+        vm.start("https://kept.example/", null)
+        runAll()
+        assertEquals("Work", vm.state.value.folderLabel)
+        assertFalse(vm.state.value.closed)
+
+        repo.emptied.value++
+        runAll()
+
+        assertTrue(vm.state.value.closed)
+    }
+
+    @Test
     fun change_folder_moves_the_saved_link_and_survives_the_preview() {
         val repo = repo()
         val gate = CompletableDeferred<LinkPreview?>()

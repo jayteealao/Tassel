@@ -83,6 +83,16 @@ class SavedLinkFormTest {
     }
 
     @Test
+    fun the_message_goes_when_the_phone_is_emptied() {
+        addTheSavedLink()
+        compose.onNodeWithText("Already saved in Rust").assertExists()
+
+        repo.emptied.value++
+
+        compose.awaitGone("Already saved in Rust")
+    }
+
+    @Test
     fun the_message_can_change_the_folder_of_the_saved_bookmark_and_nothing_else() {
         val vm = addTheSavedLink()
 

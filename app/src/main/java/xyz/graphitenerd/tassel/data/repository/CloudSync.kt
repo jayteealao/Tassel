@@ -17,6 +17,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -70,6 +74,11 @@ class CloudSync @Inject constructor(
      * found in the cloud since. A sending that breaks off leaves them for the next one.
      */
     private val filedIn: MutableSet<Long> = ConcurrentHashMap.newKeySet()
+
+    private val _emptied = MutableStateFlow(0)
+
+    /** How often the phone was emptied since the app started, for a sign-out or another account. */
+    val emptied: StateFlow<Int> = _emptied.asStateFlow()
 
     /** Whether a [send] waits for its turn; it will send what a later one would. */
     private val sendWaits = AtomicBoolean()
@@ -222,6 +231,7 @@ class CloudSync @Inject constructor(
                 }
             }
             if (more == null) {
+                _emptied.update { it + 1 }
                 filedIn.clear()
                 pictures.clear()
                 return true

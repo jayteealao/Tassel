@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import xyz.graphitenerd.tassel.data.BookmarkDao
@@ -94,6 +95,8 @@ class BookmarkRepository @Inject constructor(
         cloud.signOut(mayLose)
 
     override val undosPassed: Flow<Unit> = deletions.undosPassed
+
+    override val emptied: StateFlow<Int> = cloud.emptied
 
     override fun bookmarksPagingData(): Flow<PagingData<Bookmark>> = Pager(
         config = PagingConfig(pageSize = 20),

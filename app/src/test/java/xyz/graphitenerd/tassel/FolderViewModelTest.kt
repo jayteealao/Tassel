@@ -120,6 +120,10 @@ class FolderViewModelTest {
         assertEquals(1, repository.foldersNow().count { it.parentId == 2L && it.name == "Rust" })
         assertFalse(sheet.visible)
         assertEquals("Folder created", viewModel.snackbarMessage.value)
+
+        // For a sign-out or another account.
+        repository.emptied.value++
+        assertNull(viewModel.snackbarMessage.value)
     }
 
     @Test

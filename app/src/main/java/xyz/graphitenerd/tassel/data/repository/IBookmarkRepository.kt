@@ -2,6 +2,7 @@ package xyz.graphitenerd.tassel.data.repository
 
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import xyz.graphitenerd.tassel.model.Bookmark
 import xyz.graphitenerd.tassel.model.BookmarkChange
 import xyz.graphitenerd.tassel.model.Deletion
@@ -71,6 +72,12 @@ interface IBookmarkRepository {
 
     /** Emits when the Undo of every delete has passed at once, so that no message offers it. */
     val undosPassed: Flow<Unit>
+
+    /**
+     * Grows each time the phone is emptied, for a sign-out or for another account. A message about
+     * something of before then leaves the screen, and its Undo does nothing any more.
+     */
+    val emptied: StateFlow<Int>
 
     suspend fun getBookmarkById(id: Long): Bookmark
 

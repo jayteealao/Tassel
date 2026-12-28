@@ -11,18 +11,24 @@ import androidx.compose.ui.test.performClick
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
+import xyz.graphitenerd.tassel.data.repository.IBookmarkRepository
+import xyz.graphitenerd.tassel.model.Deletion
+import xyz.graphitenerd.tassel.model.HOME_FOLDER_ID
 import xyz.graphitenerd.tassel.screens.recents.RecentScreen
+import xyz.graphitenerd.tassel.ui.DeleteController
 import xyz.graphitenerd.tassel.ui.components.DELETE_FAILED
 import xyz.graphitenerd.tassel.ui.components.UNDO_FAILED
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
@@ -78,6 +84,65 @@ class DeleteUndoOnceTest {
         val stored = runBlocking { repo.getAllBookmarks().first() }
         assertEquals(1, stored.count { it.id == first.id })
         assertTrue(repo.stands.isEmpty())
+    }
+
+    @Test
+    fun whenThePhoneIsEmptiedTheMessageOnScreenAndTheOneBehindItGo() {
+        val vm = bookmarkViewModel(repo, dispatcher)
+        compose.setContent {
+            TasselTheme(darkTheme = false) {
+                RecentScreen(
+                    bookmarks = rows.collectAsLazyPagingItems(),
+                    recentScreenState = vm.recentScreenState.value,
+                    onUndoMove = vm::undoMove,
+                    onMoveSnackbarDone = vm::moveSnackbarDone,
+                    onUndoDelete = vm::undoDelete,
+                    onDeleteSnackbarDone = vm::deleteSnackbarDone
+                )
+            }
+        }
+        val folder = rustFolders.first { it.parentId == HOME_FOLDER_ID && it.id != first.folderId }
+        vm.openMoveSheet(listOf(first.id))
+        vm.folderSheet.pick(folder.id)
+        vm.confirmMove(listOf(first.id))
+        compose.awaitText("Moved 1 bookmark to ${folder.name}")
+        vm.deleteBookmark(listOf(second.id))
+        compose.waitUntil(5_000) {
+            compose.waitForIdle()
+            vm.recentScreenState.value.deleteNotice != null
+        }
+        compose.onAllNodesWithText("Undo").assertCountEquals(1)
+
+        repo.emptied.value++
+
+        compose.awaitGone("Moved 1 bookmark to ${folder.name}")
+        // Longer than a message shows, so one that waits behind it has its turn.
+        compose.mainClock.advanceTimeBy(30_000)
+        compose.waitForIdle()
+        compose.onAllNodesWithText("Undo").assertCountEquals(0)
+        compose.onAllNodesWithText("Deleted “${second.title}”").assertCountEquals(0)
+    }
+
+    @Test
+    fun aDeleteOrAnUndoDuringWhichThePhoneIsEmptiedGivesNoMessage() {
+        var emptiesOnDelete = false
+        val bookmarks = object : IBookmarkRepository by repo {
+            override suspend fun delete(bookmarkIds: List<Long>, folderIds: List<Long>) =
+                repo.delete(bookmarkIds, folderIds).also { if (emptiesOnDelete) repo.emptied.value++ }
+
+            override fun undoDelete(deletion: Deletion, onFailed: () -> Unit) {
+                repo.emptied.value++
+                onFailed()
+            }
+        }
+        val deletes = DeleteController(bookmarks, CoroutineScope(dispatcher), dispatcher)
+
+        deletes.delete(listOf(first.id))
+        deletes.undo(deletes.notice.value!!.deletion!!)
+        assertNull(deletes.notice.value)
+        emptiesOnDelete = true
+        deletes.delete(listOf(second.id))
+        assertNull(deletes.notice.value)
     }
 
     @Test

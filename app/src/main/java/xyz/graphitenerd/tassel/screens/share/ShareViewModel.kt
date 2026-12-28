@@ -13,6 +13,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -75,6 +76,11 @@ class ShareViewModel @Inject constructor(
 
     /** What this card changed of the bookmark that is there now; null before it touched one. */
     private var change: BookmarkChange? = null
+
+    init {
+        // The card names the folder and the page of a bookmark that is no longer here.
+        viewModelScope.launch { bookmarks.emptied.drop(1).collect { close() } }
+    }
 
     /**
      * Reads what was shared and saves its link. A second call on the same model (the activity

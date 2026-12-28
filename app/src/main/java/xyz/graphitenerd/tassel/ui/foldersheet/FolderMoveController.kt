@@ -8,6 +8,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import xyz.graphitenerd.tassel.data.repository.FolderMoves
@@ -62,6 +63,10 @@ class FolderMoveController(
     /** The last undo that had to send bookmarks to Home instead of their own folder. */
     val undoFallback: StateFlow<UndoFallback?> = _undoFallback.asStateFlow()
 
+    init {
+        scope.launch { bookmarks.emptied.drop(1).collect { forgetAll() } }
+    }
+
     /** Opens the sheet to move [bookmarkIds] (and [folderIds]) away from [fromLabel]. */
     fun open(bookmarkIds: List<Long>, fromLabel: String, folderIds: Set<Long> = emptySet()) {
         sheet.open(
@@ -84,6 +89,7 @@ class FolderMoveController(
         val target = sheet.confirmTarget() ?: return
         if (moveJob?.isActive == true) return
         sheet.clearError()
+        val session = bookmarks.emptied.value
         moveJob = scope.launch {
             try {
                 val record = withContext(dispatcher) {
@@ -98,6 +104,8 @@ class FolderMoveController(
                 }
                 sheet.dismiss()
                 if (record != null) _lastMove.value = record
+                // Emptied while it moved: the message is of the session before.
+                if (bookmarks.emptied.value != session) forgetAll()
                 onDone()
             } catch (e: CancellationException) {
                 throw e
@@ -111,16 +119,20 @@ class FolderMoveController(
     /**
      * Puts each item of [record] back where it was. A bookmark or folder whose earlier folder no
      * longer exists goes to Home, and [undoFallback] counts the bookmarks that did. A failure
-     * leaves the items in the target, which is still a valid place.
+     * leaves the items in the target, which is still a valid place. Only the last move can be undone:
+     * one from before the phone was emptied could move a folder of the next account.
      */
     fun undo(record: MoveRecord) {
-        if (_lastMove.value?.id == record.id) _lastMove.value = null
+        if (_lastMove.value?.id != record.id) return
+        _lastMove.value = null
+        val session = bookmarks.emptied.value
         scope.launch {
             try {
                 val sentHome = withContext(dispatcher) {
                     moves.undo(MovedItems(record.bookmarks, record.folderParents))
                 }
                 if (sentHome > 0) _undoFallback.value = UndoFallback(nextId++, sentHome)
+                if (bookmarks.emptied.value != session) forgetAll()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -132,5 +144,11 @@ class FolderMoveController(
     /** Forgets the last move once its snackbar has closed without an undo. */
     fun clearLastMove() {
         _lastMove.value = null
+    }
+
+    /** The phone was emptied: no message of before is left to show. */
+    private fun forgetAll() {
+        _lastMove.value = null
+        _undoFallback.value = null
     }
 }

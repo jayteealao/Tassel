@@ -15,10 +15,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.shadows.ShadowLog
 import xyz.graphitenerd.tassel.model.Bookmark
+import xyz.graphitenerd.tassel.model.BookmarkFolder
 import xyz.graphitenerd.tassel.model.Unsent
 import xyz.graphitenerd.tassel.screens.SignOutUiState.Done
 import xyz.graphitenerd.tassel.screens.SignOutUiState.Question
 import xyz.graphitenerd.tassel.screens.login.LoginPhase
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetCopy
 
 /**
  * A sign-out sends what waits, empties the phone and ends the session, and asks before anything is
@@ -130,6 +132,59 @@ class CloudSignOutTest {
 
         assertEquals(names(1, 2), cloud.bookmarks.keys)
         phone.assertSignedOutAndEmpty()
+    }
+
+    // A message of the session before names a folder or a bookmark of it
+
+    private fun Phone.lastMove() = recents.recentScreenState.value.lastMove
+
+    @Test
+    fun a_cancelled_sign_out_leaves_the_message_of_a_move_and_a_finished_one_takes_it_away() {
+        val phone = phoneWith(1)
+        val cooking = phone.folder("Cooking")
+        phone.settle()
+        cloud.offline = true
+        val move = phone.moveInRecents(listOf(1), cooking)
+        assertEquals("Moved 1 bookmark to Cooking", FolderSheetCopy.moved(move))
+
+        assertTrue(phone.signOut() is Question)
+        assertNull(phone.answer(lose = false))
+        assertEquals(move, phone.lastMove())
+        phone.connect()
+        assertEquals(Done, phone.signOut())
+
+        phone.awaitThat { phone.lastMove() == null }
+        phone.signIn()
+        assertNull(phone.lastMove())
+        phone.run(phone.recents) { phone.recents.undoMove(move) }
+        assertEquals("the move stands", cooking, phone.bookmark(1).folderId)
+    }
+
+    @Test
+    fun another_account_sees_no_message_of_the_first_and_its_undo_moves_nothing() {
+        val phone = phoneWith(1)
+        // The numbers that earlier versions gave are the same in every account.
+        runBlocking {
+            for (id in listOf(3L, 4L)) {
+                phone.db.folderDao().insertFolder(BookmarkFolder(id, "Folder $id", parentId = 1))
+            }
+        }
+        cloud.putOtherFolder(4, "Theirs", 1)
+        cloud.putOtherFolder(3, "Theirs too", 4)
+        val move = phone.moveInFolders(3, target = 4)
+        phone.moveInRecents(listOf(1), target = 4)
+        phone.settle()
+        phone.accounts.signOut()
+        assertEquals("the phone still has all of it", move, phone.folderScreen.lastMove.value)
+        phone.accounts.uid = FakeCloud.OTHER_ACCOUNT
+
+        assertEquals(LoginPhase.Done, phone.signIn())
+
+        phone.awaitThat { phone.lastMove() == null }
+        assertNull(phone.folderScreen.lastMove.value)
+        phone.run(phone.folderScreen) { phone.folderScreen.undoMove(move) }
+        assertNull(phone.folderScreen.undoFallback.value)
+        assertEquals(4L, phone.folderNamed("Theirs too").parentId)
     }
 
     // Something cannot be sent

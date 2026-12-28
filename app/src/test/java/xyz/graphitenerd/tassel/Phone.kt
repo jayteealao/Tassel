@@ -39,6 +39,8 @@ import xyz.graphitenerd.tassel.service.CoilPictureCache
 import xyz.graphitenerd.tassel.service.GoogleIdTokenResult
 import xyz.graphitenerd.tassel.service.StorageServiceImpl
 import xyz.graphitenerd.tassel.ui.DeleteNotice
+import xyz.graphitenerd.tassel.ui.foldersheet.FolderSheetController
+import xyz.graphitenerd.tassel.ui.foldersheet.MoveRecord
 
 /** The app's data, account and sync on one phone, with [cloud] in place of Firebase. */
 class Phone(
@@ -282,6 +284,28 @@ class Phone(
     fun deleteInFolders(folderIds: List<Long>, bookmarkIds: List<Long> = emptyList()) {
         selectInFolders(folderIds, bookmarkIds)
         run(folderScreen) { folderScreen.deleteSelectedItems() }
+    }
+
+    /** Moves the bookmarks [ids] in Recents to [target], a folder of Home, as its sheet does. */
+    fun moveInRecents(ids: List<Long>, target: Long): MoveRecord {
+        recents.openMoveSheet(ids)
+        pick(recents.folderSheet, target)
+        run(recents) { recents.confirmMove(ids) }
+        awaitThat { recents.recentScreenState.value.lastMove != null }
+        return recents.recentScreenState.value.lastMove!!
+    }
+
+    /** Moves the folder [id] in Folders to [target], a folder of Home, as its sheet does. */
+    fun moveInFolders(id: Long, target: Long): MoveRecord {
+        folderScreen.openMoveSheet(emptyList(), "Folders", setOf(id))
+        pick(folderScreen.folderSheet, target)
+        run(folderScreen) { folderScreen.confirmMove(emptyList(), listOf(id)) {} }
+        return folderScreen.lastMove.value!!
+    }
+
+    private fun pick(sheet: FolderSheetController, target: Long) {
+        awaitThat { sheet.state.value.rows.any { it.id == target } }
+        sheet.pick(target)
     }
 
     fun selectInFolders(folderIds: List<Long>, bookmarkIds: List<Long>) {
