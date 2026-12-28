@@ -48,7 +48,8 @@ This page keeps the verdicts as they were decided. The line numbers in it, and i
 - **All 26 trims are done**, the two that waited for you included.
 - **The five long waits are gone.** A wait of FolderViewModelTest or FolderMoveUndoTest that never comes true now fails.
 - **AppStateStoreTest is mended.** It read the settings file while the library replaced it. Windows refuses to replace a file that is open, and the sync stops for good at a write that fails. The log of a failing run shows the refused move. The test now reads on the thread that writes.
-- **295 tests are left** of the 328: 294 in the unit suite and one for a device. New tests are not counted here. Before the last six, the suite took 38.2 s in one run after the work, against 154.9 s in one run before it. Other work on the PC made times vary a lot (the ten runs of the baseline had a median of 72.8 s), so this is not the measure of the gain; that needs the ten runs.
+- **295 tests are left** of the 328: 294 in the unit suite and one for a device. New tests are not counted here. Before the last six, the suite took 38.2 s in one run after the work, against 154.9 s in one run before it. Other work on the PC made times vary a lot (the ten runs of the baseline had a median of 72.8 s), so this is not the measure of the gain.
+- **The final suite has 562 tests**, because the cloud sync and the bug fixes brought new ones. Ten runs in a row passed, with a median of 36.1 s for the test task (`e48cd53`).
 
 Seven tests have a new name. Six were trimmed. The seventh, `loadingABookmarkPutsItsLinkInTheForm`, is a good test: the form reset that its second half called is gone from the app, so that half went, and the check that caught the mistake stays.
 
@@ -61,6 +62,16 @@ Seven tests have a new name. Six were trimmed. The seventh, `loadingABookmarkPut
 | `ShareSheetTest.loading_shows_the_placeholder_and_the_full_link_and_no_made_up_bookmark` | `loading_shows_the_placeholder_and_the_full_link` |
 | `ShareSheetTest.the_longest_title_and_link_are_shown_whole` | `the_longest_title_and_link_are_read_whole` |
 | `BookmarkViewModelTest.test that repository makes call to isUserSet` | `a cold start while signed in points the cloud store at that person` |
+
+Five more tests were kept or trimmed and later replaced, when the cloud sync changed the code that they checked. The JSON file has them under their new names, with the old name in `replaces`.
+
+| Old test | What checks it now |
+|---|---|
+| `MigrationTest.migrate1To4KeepsEveryRow` | `from1`, up to database version 5 |
+| `MigrationTest.migrate3To4KeepsEveryRow` | `from3`, up to database version 5 |
+| `MigrationTest.roomOpensMigratedFileThroughDaos` | `the_builder_of_the_app_opens_an_old_file_and_keeps_it` |
+| `AccountViewModelTest.aPickedAccountSignsInToFirebaseAndTheCloudStore` | `aPickedAccountSignsInToFirebase`; CloudSyncTest checks what reaches the cloud |
+| `BookmarkViewModelTest.a cold start while signed in points the cloud store at that person` | `CloudDeleteTest.a_delete_made_offline_is_sent_later_also_after_the_app_was_closed`: the next start writes to that person's cloud |
 
 **Do the tests still catch mistakes?** I broke the app on purpose, watched the tests and put the app back. All five mended waits, 18 other trimmed tests and the tests that cover 18 of the deletes went red. Only `ShareSheetTest.the_loading_card_is_still` was not tried among the trims. No deleted test had to come back. The two sign-in tests that waited for you also go red: one when no part of the app points the cloud store at the person at a cold start, the other when the app no longer checks the type of a credential. Three places point the cloud store at the person, so the first test sees it only when all three stop.
 

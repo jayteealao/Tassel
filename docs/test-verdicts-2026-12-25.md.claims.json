@@ -659,6 +659,14 @@
     {
       "claim": "The two sign-in tests that waited go red when the app code that they guard is broken; the first needs all three places broken",
       "source": ".ai/run/logs/break-then-full-20261227T063549Z-eb83.log => BookmarkViewModelTest and GoogleIdTokenSourceTest.anyOtherCredentialFails FAILED; setUserId in BookmarkRepository.kt:65, FolderRepository.kt:26 and BookmarkViewModel.kt:245, all under app/src/main/java/xyz/graphitenerd/tassel"
+    },
+    {
+      "claim": "Ten runs of the final suite passed in a row: 562 tests, median 36.1 s for the test task",
+      "source": "node .ai/run/test-purge-slop-perf/harness/suite-runs.mjs --runs 10 --label final => failed-runs: 0; the ten files of .ai/run/test-purge-slop-perf/suite/final"
+    },
+    {
+      "claim": "Five kept or trimmed tests were replaced by the cloud sync",
+      "source": "docs/test-verdicts-2026-12-25.json => the entries with replaces; node .ai/run/test-purge-slop-perf/harness/check-verdicts.mjs => verdict-breaks: 0"
     }
   ]
 }
