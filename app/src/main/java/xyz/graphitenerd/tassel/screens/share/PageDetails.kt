@@ -19,12 +19,9 @@ class PageDetails @Inject constructor(
     private val bookmarks: IBookmarkRepository,
     private val previewer: LinkPreviewer
 ) {
-    /** How long [of] waits for a page. */
-    internal var limit = PREVIEW_TIMEOUT_MS
-
     /** What the page of [link] says; null when it gave nothing, failed or took too long. */
     suspend fun of(link: String): LinkPreview? = try {
-        withTimeoutOrNull(limit) { previewer.preview(link) }
+        withTimeoutOrNull(PREVIEW_TIMEOUT_MS) { previewer.preview(link) }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

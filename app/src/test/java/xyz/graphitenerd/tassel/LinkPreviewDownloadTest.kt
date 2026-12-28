@@ -18,6 +18,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -28,7 +29,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -41,6 +41,11 @@ import okhttp3.Call
 import okhttp3.Connection
 import okhttp3.EventListener
 import okhttp3.OkHttpClient
+import okhttp3.ResponseBody.Companion.asResponseBody
+import okio.Buffer
+import okio.ForwardingSource
+import okio.Source
+import okio.buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -291,22 +296,39 @@ class LinkPreviewDownloadTest {
 
     // A page whose text arrives slowly, after its headers
 
-    private fun details(limit: Long) =
-        PageDetails(FakeRepository(), UnfurlLinkPreviewer()).also { it.limit = limit }
+    /** Only the test moves this clock, so a time limit passes when the test says so. */
+    private val clock = TestCoroutineScheduler()
+
+    private fun <T> onClock(work: suspend () -> T): Deferred<T> =
+        CoroutineScope(UnconfinedTestDispatcher(clock)).async { work() }
+
+    private fun <T> Deferred<T>.result(): T = runBlocking {
+        withTimeout(TimeUnit.SECONDS.toMillis(STUCK)) { await() }
+    }
+
+    private fun Deferred<*>.cancelled() = runBlocking {
+        withTimeout(TimeUnit.SECONDS.toMillis(STUCK)) { cancelAndJoin() }
+    }
+
+    private fun details(watched: WatchedClient) =
+        PageDetails(FakeRepository(), UnfurlLinkPreviewer(PageUnfurler(watched.client)))
 
     @Test
     fun theTimeLimitEndsTheDownloadOfAPageThatNeverEnds() {
         val page = server.drips("/endless")
-        val details = details(limit = 1_000)
+        val watched = WatchedClient()
+        val details = details(watched)
 
-        runBlocking(Dispatchers.IO) {
-            withTimeout(10_000) { assertNull(details.of(server.url("/endless"))) }
+        // Too late is no answer: the next one asks again.
+        repeat(2) {
+            val preview = onClock { details.of(server.url("/endless")) }
+            watched.awaitReaderInTheText()
+            clock.advanceTimeBy(PREVIEW_TIMEOUT_MS)
+            assertFalse("it ended before the limit", preview.isCompleted)
+            clock.runCurrent()
 
-            assertTrue("it was in the text", page.sent.count == 0L)
-            assertTrue("the download went on", page.ended.await(5, TimeUnit.SECONDS))
-            // Too late is no answer: the next one asks again.
-            details.limit = 100
-            withTimeout(10_000) { details.of(server.url("/endless")) }
+            assertNull(preview.result())
+            page.awaitHungUp()
         }
         assertEquals(listOf("/endless", "/endless"), server.requests)
     }
@@ -314,37 +336,29 @@ class LinkPreviewDownloadTest {
     @Test
     fun aCancelEndsTheDownloadInTheMiddleOfAPage() {
         val page = server.drips("/endless")
+        val watched = WatchedClient()
 
-        runBlocking(Dispatchers.IO) {
-            val preview = async { UnfurlLinkPreviewer().preview(server.url("/endless")) }
-            assertTrue(page.sent.await(10, TimeUnit.SECONDS))
-            withTimeout(5_000) { preview.cancelAndJoin() }
-        }
+        val preview = onClock { PageUnfurler(watched.client).unfurl(server.url("/endless")) }
+        watched.awaitReaderInTheText()
+        preview.cancelled()
 
-        assertTrue("the download went on", page.ended.await(5, TimeUnit.SECONDS))
+        page.awaitHungUp()
         assertEquals(listOf("/endless"), server.requests)
     }
 
     @Test
     fun aCancelEndsAPageThatStopsInTheMiddle() {
-        val page = server.drips("/stuck", parts = PARTS)
+        val page = server.drips("/stuck", stops = true)
+        val watched = WatchedClient()
 
-        runBlocking(Dispatchers.IO) {
-            val preview = async { UnfurlLinkPreviewer().preview(server.url("/stuck")) }
-            assertTrue(page.sent.await(10, TimeUnit.SECONDS))
-            // Now it waits for the next byte.
-            delay(100)
-            withTimeout(5_000) { preview.cancelAndJoin() }
-        }
+        val preview = onClock { PageUnfurler(watched.client).unfurl(server.url("/stuck")) }
+        // It has all that was sent, and waits for the next byte.
+        watched.awaitReaderInTheText()
+        preview.cancelled()
+
         page.goOn.countDown()
-        assertTrue("the connection stayed", page.ended.await(5, TimeUnit.SECONDS))
+        page.awaitHungUp()
     }
-
-    /** Only the test moves this clock, so a time limit passes when the test says so. */
-    private val clock = TestCoroutineScheduler()
-
-    private fun <T> onClock(work: suspend () -> T): Deferred<T> =
-        CoroutineScope(UnconfinedTestDispatcher(clock)).async { work() }
 
     @Test
     fun aCancelOrTheTimeLimitJustAsTheAnswerArrivesEndsTheDownloadToo() {
@@ -369,22 +383,27 @@ class LinkPreviewDownloadTest {
             takesTheAnswer.run()
             while (!preview.isCompleted) steps.next().run()
 
-            assertTrue("the request went on", page.ended.await(STUCK, TimeUnit.SECONDS))
+            page.awaitHungUp()
             assertTrue("nobody closed the answer", watched.closed.await(STUCK, TimeUnit.SECONDS))
         }
     }
 
     @Test
     fun aSlowPageThatEndsInTimeGivesItsDetailsAndIsAskedForOnce() {
-        server.drips("/slow", parts = PARTS, end = true)
-        val details = details(limit = 20_000)
+        val slow = server.drips("/slow", stops = true, ends = true)
+        val watched = WatchedClient()
+        val details = details(watched)
 
-        runBlocking(Dispatchers.IO) {
-            repeat(2) {
-                val page = withTimeout(30_000) { details.of(server.url("/slow")) }
-                assertEquals("A made-up article", page?.title)
-                assertEquals("article", page?.mediaType)
-            }
+        val first = onClock { details.of(server.url("/slow")) }
+        watched.awaitReaderInTheText()
+        clock.advanceTimeBy(PREVIEW_TIMEOUT_MS - 1)
+        clock.runCurrent()
+        slow.goOn.countDown()
+
+        for (preview in listOf(first, onClock { first.join(); details.of(server.url("/slow")) })) {
+            val page = preview.result()
+            assertEquals("A made-up article", page?.title)
+            assertEquals("article", page?.mediaType)
         }
         assertEquals(listOf("/slow"), server.requests)
     }
@@ -394,7 +413,7 @@ class LinkPreviewDownloadTest {
         server.answer("/private.pdf", "application/pdf") { "%PDF".toByteArray() }
         server.breakOff("/private-broken")
         server.redirect("/private-round", "/private-round")
-        val endless = server.drips("/private-endless")
+        server.drips("/private-endless")
         val badPicture = """<meta property="og:image" content="http://">"""
         server.html("/private-page", page(head = badPicture))
         val printed = ByteArrayOutputStream()
@@ -403,19 +422,25 @@ class LinkPreviewDownloadTest {
         System.setOut(print)
         System.setErr(print)
         try {
-            val details = details(limit = 1_000)
-            runBlocking(Dispatchers.IO) {
-                for (path in listOf(".pdf", "-broken", "-round", "-endless")) {
-                    assertNull(path, details.of(server.url("/private$path")))
-                }
-                details.of(server.url("/private-page"))
-                val link = server.url("/private-endless")
-                val cancelled = async { UnfurlLinkPreviewer().preview(link) }
-                assertTrue(endless.sent.await(10, TimeUnit.SECONDS))
-                cancelled.cancelAndJoin()
-                // Nothing listens there.
-                assertNull(details.of("http://127.0.0.1:1/private"))
+            val watched = WatchedClient()
+            val details = details(watched)
+            for (path in listOf(".pdf", "-broken", "-round")) {
+                assertNull(path, onClock { details.of(server.url("/private$path")) }.result())
             }
+            val tooLate = onClock { details.of(server.url("/private-endless")) }
+            watched.awaitReaderInTheText()
+            clock.advanceTimeBy(PREVIEW_TIMEOUT_MS)
+            clock.runCurrent()
+            assertNull(tooLate.result())
+            onClock { details.of(server.url("/private-page")) }.result()
+
+            val watchedToo = WatchedClient()
+            val link = server.url("/private-endless")
+            val cancelled = onClock { PageUnfurler(watchedToo.client).unfurl(link) }
+            watchedToo.awaitReaderInTheText()
+            cancelled.cancelled()
+            // Nothing listens there.
+            assertNull(onClock { details.of("http://127.0.0.1:1/private") }.result())
         } finally {
             System.setOut(out)
             System.setErr(err)
@@ -444,7 +469,7 @@ private class StepByStep : CoroutineDispatcher() {
         checkNotNull(waiting.poll(STUCK, TimeUnit.SECONDS)) { "no more work came" }
 }
 
-/** The client of the library, and what it does with its connections. */
+/** The client of the library, and what it does with a page that [PageServer.drips]. */
 private class WatchedClient {
     /** Opens when an answer was read to its end or closed, so that its connection is free. */
     val closed = CountDownLatch(1)
@@ -453,14 +478,37 @@ private class WatchedClient {
         .eventListener(object : EventListener() {
             override fun connectionReleased(call: Call, connection: Connection) = closed.countDown()
         })
+        .addNetworkInterceptor { chain ->
+            val response = chain.proceed(chain.request())
+            val body = response.body!!
+            val source = Watched(body.source()).buffer()
+            response.newBuilder()
+                .body(source.asResponseBody(body.contentType(), body.contentLength())).build()
+        }
         .build()
+
+    private val inTheText = Semaphore(0)
+
+    /** Waits until the reader of a page has got its first [PARTS] parts and asks for more. */
+    fun awaitReaderInTheText() =
+        assertTrue("nobody reads the text", inTheText.tryAcquire(STUCK, TimeUnit.SECONDS))
+
+    private inner class Watched(source: Source) : ForwardingSource(source) {
+        private var got = 0L
+        private var told = false
+
+        override fun read(sink: Buffer, byteCount: Long): Long {
+            if (!told && got >= DRIPS_HEAD.length + PARTS) {
+                told = true
+                inTheText.release()
+            }
+            return super.read(sink, byteCount).also { if (it > 0) got += it }
+        }
+    }
 }
 
 /** The parts of a page that a test waits for, so that its reader is in the middle of it. */
 private const val PARTS = 10
-
-/** The parts of an endless page: 20 s of them, so that a test that is stuck in it ends and fails. */
-private const val ENDLESS = 2_000
 
 private const val ALL_TAGS = """
 <title>The title of the tab</title>
@@ -472,6 +520,9 @@ private const val ALL_TAGS = """
 <link rel="apple-touch-icon" sizes="60x60" href="/icon-60.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
 """
+
+/** What a page that [PageServer.drips] sends before its parts. */
+private const val DRIPS_HEAD = "<!doctype html><html><head>$ALL_TAGS</head><body>"
 
 private fun page(head: String, padding: Int = 0) =
     "<!doctype html><html><head>$head</head><body>${"x".repeat(padding)}</body></html>"
@@ -537,37 +588,43 @@ private class PageServer : AutoCloseable {
     }
 
     /**
-     * What a page that [drips] does: [sent] opens after [PARTS] parts, [goOn] lets one that stopped
-     * send again, and [ended] opens when nobody reads it any more.
+     * What a page that [drips] does: [goOn] lets one that stopped send again, and [awaitHungUp] waits
+     * until a reader of it is gone.
      */
     class Drip {
-        val sent = CountDownLatch(PARTS)
         val goOn = CountDownLatch(1)
-        val ended = CountDownLatch(1)
+        val hungUp = Semaphore(0)
+
+        fun awaitHungUp() =
+            assertTrue("the download went on", hungUp.tryAcquire(STUCK, TimeUnit.SECONDS))
     }
 
     /**
-     * Sends the headers and the head of a page at once, then a byte at a time: [parts] of them, and
-     * then the end of the page, or nothing until [Drip.goOn]. Without [parts] it is [ENDLESS].
+     * Sends the headers and the head of a page at once, then a byte at a time, for as long as somebody
+     * reads it and the server runs. One that [stops] waits for [Drip.goOn] after [PARTS] parts, and
+     * when it [ends] too, that is its end.
      */
-    fun drips(path: String, parts: Int = ENDLESS, end: Boolean = false): Drip {
+    fun drips(path: String, stops: Boolean = false, ends: Boolean = false): Drip {
         val drip = Drip()
         on(path) { exchange ->
             exchange.responseHeaders.add("Content-Type", "text/html")
             exchange.sendResponseHeaders(200, 0)
             try {
                 val body = exchange.responseBody
-                body.write("<!doctype html><html><head>$ALL_TAGS</head><body>".toByteArray())
-                for (part in 0 until if (end) parts else ENDLESS) {
-                    if (part == parts) drip.goOn.await(20, TimeUnit.SECONDS)
+                body.write(DRIPS_HEAD.toByteArray())
+                var part = 0
+                while (true) {
+                    if (part++ == PARTS && stops) {
+                        drip.goOn.await()
+                        if (ends) break
+                    }
                     body.write('x'.code)
                     body.flush()
-                    drip.sent.countDown()
                     Thread.sleep(10)
                 }
                 body.close()
             } catch (expected: IOException) {
-                drip.ended.countDown()
+                drip.hungUp.release()
             } finally {
                 exchange.close()
             }
