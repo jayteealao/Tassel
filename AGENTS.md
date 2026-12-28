@@ -125,4 +125,5 @@ them.
   `C:/.../screen.png`, not `/tmp`.
 - Never use `android-simulator remote` or `--server`: both use a hosted service. The wrapper blocks
   them. A debug APK built on the owner's PC can hold local files that are not in git, so never
-  upload or share one.
+  upload or share one. Builds since commit `4149dbe` leave the known one, `Bookmarks.json`, out, but
+  older APKs still hold it.
