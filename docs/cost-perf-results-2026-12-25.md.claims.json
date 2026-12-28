@@ -93,6 +93,18 @@
    "source": "./gradlew :app:assembleRelease -x :app:uploadCrashlyticsMappingFileRelease at 68c651a, then the size of app/build/outputs/apk/release/app-release.apk"
   },
   {
+   "claim": "The release app of 68c651a ran in android-simulator without a network: saving, Recents, Folders, Search and Settings worked",
+   "source": "docs/cost-perf-numbers/release-run.json => steps; the output and seven screenshots are in .ai/run/test-purge-slop-perf/release-run (run.sh, run.log)"
+  },
+  {
+   "claim": "Seven ideas waited for a yes of the owner, given on 27 December 2026",
+   "source": "docs/cost-perf-ideas-2026-12-25.md, section 4 => C01, C04, C06, C07, C14, C15, C20; the decision D-018 of the run"
+  },
+  {
+   "claim": "The style checks took 19 s inside the build before",
+   "source": "gh run view 51558055248 --log (db20d0a), the ktlint and detekt step; now the job style of android_build.yml"
+  },
+  {
    "claim": "Release APK on this PC: 10,640,027 bytes before C29, 9,812,190 after C25, 827,837 less",
    "source": "docs/cost-perf-numbers/C29.json before.release.apkBytes and C25.json after.apkBytes"
   }

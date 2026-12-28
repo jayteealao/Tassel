@@ -1,0 +1,20 @@
+{
+  "title": "The release app with every change, started once",
+  "date": "2026-12-28",
+  "build": {
+    "commit": "68c651a",
+    "command": "./gradlew :app:assembleRelease -x :app:uploadCrashlyticsMappingFileRelease",
+    "apkBytes": 9828574,
+    "sha256": "5a3b31aee5c5803c763c0c0c46ef8f75ca6b8ce9ecddcea983dafebfb0d90779"
+  },
+  "run": "android-simulator 1.31.0, --network offline --browser none --webview none, signed out",
+  "steps": [
+    { "did": "start the app", "seen": "Recents with 'No bookmarks yet' and 'Add a bookmark'" },
+    { "did": "open the form, type https://example.com/slow, tap Save bookmark", "seen": "the form closes and Recents shows example.com/slow, although the page cannot be loaded" },
+    { "did": "open Folders", "seen": "'Bookmarks in Home · 1' with the same bookmark" },
+    { "did": "search for 'slow'", "seen": "1 bookmark, the match marked" },
+    { "did": "open the menu, then Settings", "seen": "Appearance, Navigation on wide windows, Account and About" }
+  ],
+  "log": "No crash. Errors only from requests that the missing network and the missing Play services refuse.",
+  "notMeasured": ["sign-in and sync", "a page that loads", "anything on a phone"]
+}

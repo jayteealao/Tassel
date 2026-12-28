@@ -3,8 +3,8 @@
 **All 20 ideas that survived the check are built, and none was taken out.** So is one more, PER-1, which a review found. Tassel still costs nothing, so the gains are speed, a smaller app and shorter CI runs.
 
 - **Saving:** a new link is stored when you tap Save, not after its page has answered.
-- **App size:** the release APK built on this PC went from 10,640,027 to 9,812,190 bytes in the last four size steps. 148,595 of those 827,837 bytes are a local file that CI builds never had. With the later code of C20 it is 9,828,574 bytes.
-- **CI:** an Android Build run took 506 s in the middle of its range before, measured over three green runs. The last five pushes took 149 to 202 s. Part of that comes from work outside this list: the style checks, 19 s, now run in a job beside the build.
+- **App size:** the release APK built on this PC went from 10,640,027 to 9,812,190 bytes in the last four size steps. 148,595 of those 827,837 bytes are a local file that CI builds never had. With the later code of C20 and PER-1 it is 9,828,574 bytes.
+- **CI:** an Android Build run took 506 s in the middle of its range before, measured over three green runs. Pushes 7 to 11 took 149 to 202 s. Part of that comes from work outside this list: the style checks, 19 s, now run in a job beside the build.
 - **Two things got worse.** The Undo of a large delete in Recents takes 3.4 ms in place of 1.7 ms (C15), because it now checks more. And sites that refused the old kind of request now send their whole page (C18).
 
 **Nothing was timed on a phone.** The times come from tests on a PC with made-up data, and the clock of C20 is simulated.
@@ -95,6 +95,6 @@ The times differ with what a push changes, because the cache spares the rest. A 
 ## 5. Limits
 
 - Not verified: any time on a phone, on a real network or with the real cloud.
-- The release app of `68c651a`, with every change on this page, was started in android-simulator without a network and signed out: saving a link, Recents, Folders, Search and Settings worked. Sign-in and sync were not tried in a release build.
+- The release app of `68c651a`, with every change on this page, was started in android-simulator without a network and signed out: saving a link, Recents, Folders, Search and Settings worked ([release-run.json](cost-perf-numbers/release-run.json)). Sign-in and sync were not tried in a release build.
 - Debug builds, and so the unit tests, now use slightly newer versions of three libraries than the release app (C25).
 - The setting of C29 replaces a list that is built into the Android Gradle Plugin. Compare it again when the plugin is updated.

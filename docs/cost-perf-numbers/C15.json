@@ -14,7 +14,7 @@
   },
   "builds": {
     "before": "commit 7cbde81, which has the index on the id (C01) already",
-    "after": "the commit before this file"
+    "after": "commit 308789c"
   },
   "actions": [
     {
