@@ -82,10 +82,6 @@ class CloudLossTest {
     private fun oldMark(id: Long, title: String = "Title $id", folderId: Long = 1) =
         mark(id, title, folderId).copy(synced = true)
 
-    private fun Phone.put(vararg rows: Bookmark) = runBlocking {
-        rows.forEach { bookmarks.addBookmark(it) }
-    }
-
     private fun Phone.putFolder(id: Long, name: String) = runBlocking {
         db.folderDao().insertFolder(BookmarkFolder(id = id, name = name, parentId = 1))
     }

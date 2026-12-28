@@ -20,20 +20,11 @@ interface IBookmarkRepository {
      */
     fun observeSearch(query: String, limit: Int = SEARCH_RESULT_LIMIT): Flow<List<Bookmark>>
 
-    /** Stores [bookmark] just as it is; a change that a person makes goes through [saveBookmark]. */
-    suspend fun addBookmark(bookmark: Bookmark): Long
-
-    /**
-     * Stores [bookmark] as changed now, in the place of the one with its id or its link, and marks it
-     * to be sent. [sendToCloud] sends it.
-     */
-    suspend fun saveBookmark(bookmark: Bookmark)
-
     /**
      * Stores [bookmark] unless another one has its link: that one stays as it is, and is returned. Both
      * are one step. With [isNew] somebody saves the link now, so a delete that another phone made
-     * before does not take the bookmark that has it, either; [sendToCloud] sends that. Otherwise it is
-     * a changed bookmark, as in [saveBookmark].
+     * before does not take the bookmark that has it, either. Otherwise [bookmark] is stored as changed
+     * now, in the place of the one with its id. [sendToCloud] sends what is stored.
      */
     suspend fun saveIfFree(bookmark: Bookmark, isNew: Boolean): Bookmark?
 

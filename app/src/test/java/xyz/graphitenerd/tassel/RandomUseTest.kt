@@ -3,6 +3,7 @@ package xyz.graphitenerd.tassel
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.util.Collections
 import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -66,6 +67,9 @@ class RandomUseTest {
         private val offers = mutableListOf<Offer>()
         private val history = mutableListOf<String>()
         private var made = 0
+
+        /** Each Undo that did not bring back what it should; one that fails says so on its thread. */
+        private val lostUndos = Collections.synchronizedList(mutableListOf<String>())
 
         private fun file(i: Int) = "random-use-$i.db"
 
@@ -220,23 +224,25 @@ class RandomUseTest {
                 it.events++
             }
             val deletion = runBlocking { phones[i].bookmarks.delete(listOf(row.id)) }
-            offer(i, "the delete of ${row.rawUrl}", deletion) {
-                val isBack = phones[i].all().any {
-                    it.rawUrl == row.rawUrl && it.creationDate == row.creationDate
-                }
+            val what = "the delete of ${row.rawUrl}"
+            offer(i, what, deletion) {
+                // Another one of the link is there when that was saved again meanwhile.
+                val ofLink = phones[i].all().filter { it.rawUrl == row.rawUrl }
+                if (ofLink.isEmpty()) lostUndos += "$what brought nothing back"
+                val isBack = ofLink.any { it.creationDate == row.creationDate }
                 // What came after the delete holds.
                 before.filter { (it, _, events) -> isBack && it.events == events }
                     .forEach { (it, wanted) -> it.wanted = wanted }
             }
         }
 
-        private fun offer(i: Int, what: String, deletion: Deletion, undone: () -> Unit = {}) {
+        private fun offer(i: Int, what: String, deletion: Deletion, undone: () -> Unit) {
             val phone = phones[i]
             val offer = Offer(
                 i,
                 what,
                 undo = {
-                    phone.bookmarks.undoDelete(deletion) { error("the Undo failed") }
+                    phone.bookmarks.undoDelete(deletion) { lostUndos += "$what failed" }
                     phone.settle()
                     undone()
                 },
@@ -265,7 +271,12 @@ class RandomUseTest {
                 say(i, "deletes ${folder.name}")
                 val deletion =
                     runBlocking { phones[i].bookmarks.delete(emptyList(), listOf(folder.id)) }
-                offer(i, "the delete of ${folder.name}", deletion)
+                val what = "the delete of ${folder.name}"
+                offer(i, what, deletion) {
+                    if (folders(i).none { it.name == folder.name }) {
+                        lostUndos += "$what brought nothing back"
+                    }
+                }
             }
         }
 
@@ -338,6 +349,7 @@ class RandomUseTest {
             val inCloud = cloud.bookmarks.values.map { it["rawUrl"] }.toSet()
             val strays = cloud.bookmarks.values.filter { it["folderId"] !in folders }
             return listOfNotNull(
+                "an Undo is lost: $lostUndos".takeIf { lostUndos.isNotEmpty() },
                 "lost: $lost".takeIf { lost.isNotEmpty() },
                 "the phones differ: $one and $two".takeIf { one != two },
                 "the cloud has $inCloud and a phone ${one.keys}".takeIf { inCloud != one.keys },
@@ -347,8 +359,11 @@ class RandomUseTest {
     }
 
     private companion object {
-        /** The last four fail when a delete may take what another phone saved, or saved again. */
-        val SEEDS = listOf(1, 2, 3, 4, 44, 63, 76, 79)
+        /**
+         * 15 and 55 fail when the Undo of a bookmark is lost, and 885 when that of a folder is. The
+         * last four fail when a delete may take what another phone saved, or saved again.
+         */
+        val SEEDS = listOf(1, 2, 3, 4, 15, 55, 885, 44, 63, 76, 79)
         const val STAYS = "https://random.example/stays"
         val LINKS = List(2) { "https://random.example/$it" }
     }

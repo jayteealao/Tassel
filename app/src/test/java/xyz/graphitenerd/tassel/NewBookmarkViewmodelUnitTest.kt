@@ -214,7 +214,7 @@ class NewBookmarkViewModelTest {
     fun editing_a_bookmark_saves_it_in_its_own_folder() = runTest {
         db.folderDao().insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
         val bookmark = repository.getBookmarkById(5327466503284867000)
-        repository.addBookmark(bookmark.copy(folderId = 20))
+        db.bookmarkDao().addBookmark(bookmark.copy(folderId = 20))
 
         viewModel!!.loadBookmark(bookmark.id)
         // The folder's name is read after the bookmark, so wait for both.
@@ -322,7 +322,7 @@ class NewBookmarkViewModelTest {
     @Test
     fun aLinkThatAnotherBookmarkHasIsRefusedAndNothingChanges() = runTest {
         val other = Bookmark(id = 42, rawUrl = "https://ardia.dev", title = "Ardia", folderId = 1)
-        repository.addBookmark(other)
+        db.bookmarkDao().addBookmark(other)
         val stored = repository.getBookmarkById(EDITED_ID)
         val vm = editForm(EDITED_ID)
         formWhen { it.isEdit && !it.loading }

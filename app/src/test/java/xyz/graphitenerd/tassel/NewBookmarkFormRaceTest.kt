@@ -46,7 +46,7 @@ class NewBookmarkFormRaceTest {
         runBlocking {
             db.folderDao().insertFolder(BookmarkFolder(id = 1, name = "HOME", parentId = null))
             db.folderDao().insertFolder(BookmarkFolder(id = 20, name = "Work", parentId = 1))
-            bookmarks.addBookmark(
+            db.bookmarkDao().addBookmark(
                 Bookmark(id = 7, rawUrl = "https://example.com/a", title = "A", folderId = 20)
             )
         }

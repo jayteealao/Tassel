@@ -120,7 +120,7 @@ class CloudSignOutTest {
     @Test
     fun a_mark_as_sent_from_an_older_version_proves_nothing() {
         val phone = phoneWith(1)
-        runBlocking { phone.bookmarks.addBookmark(mark(2).copy(synced = true)) }
+        phone.put(mark(2).copy(synced = true))
         cloud.offline = true
         assertEquals(Question(Unsent(setOf(2), unprovenBookmarks = setOf(2))), phone.signOut())
         phone.answer(lose = false)
@@ -288,7 +288,7 @@ class CloudSignOutTest {
         cloud.offline = true
         phone.save(mark(2))
         assertEquals(Question(Unsent(setOf(2))), phone.signOut())
-        runBlocking { phone.bookmarks.saveBookmark(mark(3)) }
+        runBlocking { phone.bookmarks.saveIfFree(mark(3), isNew = true) }
 
         phone.account.answer(lose = true)
         phone.awaitThat {

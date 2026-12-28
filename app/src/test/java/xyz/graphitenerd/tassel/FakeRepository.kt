@@ -80,10 +80,8 @@ class FakeRepository(
         )
     }
 
-    override suspend fun addBookmark(bookmark: Bookmark): Long {
+    private fun store(bookmark: Bookmark) =
         bookmarkState.update { list -> list.filterNot { it.rawUrl == bookmark.rawUrl } + bookmark }
-        return bookmark.id
-    }
 
     override suspend fun getBookmarkById(id: Long): Bookmark = storedBookmarks.first { it.id == id }
 
@@ -99,15 +97,11 @@ class FakeRepository(
     /** Every bookmark sent to the cloud, in order. */
     val cloudSaves = mutableListOf<Bookmark>()
 
-    override suspend fun saveBookmark(bookmark: Bookmark) {
-        bookmarkState.update { list -> list.filterNot { it.id == bookmark.id } }
-        addBookmark(bookmark.copy(synced = false))
-    }
-
     override suspend fun saveIfFree(bookmark: Bookmark, isNew: Boolean): Bookmark? {
         val taken = getBookmarkByUrl(bookmark.rawUrl)
         if (taken != null && (isNew || taken.id != bookmark.id)) return taken
-        saveBookmark(bookmark)
+        bookmarkState.update { list -> list.filterNot { it.id == bookmark.id } }
+        store(bookmark.copy(synced = false))
         return null
     }
 
@@ -119,14 +113,14 @@ class FakeRepository(
 
     override suspend fun fillIn(id: Long, fill: (Bookmark) -> Bookmark): BookmarkChange? {
         val row = storedBookmarks.firstOrNull { it.id == id } ?: return null
-        return BookmarkChange(row, fill(row).copy(synced = false)).also { addBookmark(it.after) }
+        return BookmarkChange(row, fill(row).copy(synced = false)).also { store(it.after) }
     }
 
     override suspend fun undoChanges(changes: List<BookmarkChange>) {
         val folderIds = storedFolders.map { it.id }.toSet()
         for (change in changes) {
             val now = storedBookmarks.firstOrNull { it.id == change.before.id } ?: continue
-            change.undone(now, folderIds)?.let { addBookmark(it) }
+            change.undone(now, folderIds)?.let { store(it) }
         }
     }
 
@@ -220,7 +214,7 @@ class FakeRepository(
         val row = storedBookmarks.firstOrNull { it.id == bookmarkId }
             ?: getBookmarkByUrl(link)
             ?: return null
-        return BookmarkChange(row, row.copy(folderId = folderId)).also { addBookmark(it.after) }
+        return BookmarkChange(row, row.copy(folderId = folderId)).also { store(it.after) }
     }
 
     override fun getSmartCollectionBookmarks(

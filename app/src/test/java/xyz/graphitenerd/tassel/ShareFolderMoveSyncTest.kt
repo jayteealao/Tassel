@@ -29,10 +29,8 @@ class ShareFolderMoveSyncTest {
     fun a_folder_change_moves_the_bookmark_and_sends_nothing_to_the_cloud() {
         val work = phone.folder("Work")
         phone.settle()
-        runBlocking {
-            phone.bookmarks.addBookmark(stored.copy(synced = true))
-            phone.bookmarks.updateBookmarkFolder(7, stored.rawUrl, work)
-        }
+        phone.put(stored.copy(synced = true))
+        runBlocking { phone.bookmarks.updateBookmarkFolder(7, stored.rawUrl, work) }
         phone.settle()
 
         assertEquals(work, phone.bookmark(7).folderId)

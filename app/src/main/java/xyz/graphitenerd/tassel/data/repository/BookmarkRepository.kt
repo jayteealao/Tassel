@@ -34,8 +34,6 @@ class BookmarkRepository @Inject constructor(
     override fun observeSearch(query: String, limit: Int): Flow<List<Bookmark>> =
         bookmarkDao.observeSearch("%" + escapeLike(query.trim()) + "%", limit)
 
-    override suspend fun addBookmark(bookmark: Bookmark) = bookmarkDao.addBookmark(bookmark)
-
     override suspend fun getBookmarkById(id: Long) = bookmarkDao.getBookmarkById(id)
 
     override suspend fun getBookmarksById(ids: List<Long>) = bookmarkDao.getBookmarksById(ids)
@@ -67,9 +65,6 @@ class BookmarkRepository @Inject constructor(
     }
 
     override fun getBookmarksByFolders(id: Long) = bookmarkDao.getBookmarksByFolder(id)
-
-    override suspend fun saveBookmark(bookmark: Bookmark) =
-        bookmarkDao.saveChange(bookmark, System.currentTimeMillis())
 
     override suspend fun saveIfFree(bookmark: Bookmark, isNew: Boolean): Bookmark? =
         bookmarkDao.saveIfFree(bookmark, isNew, System.currentTimeMillis())

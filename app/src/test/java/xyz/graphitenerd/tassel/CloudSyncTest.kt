@@ -165,7 +165,7 @@ class CloudSyncTest {
     fun a_bookmark_marked_as_sent_that_the_cloud_does_not_have_is_sent() {
         // An update from the first version of the app marks every bookmark as sent.
         val phone = phone()
-        runBlocking { phone.bookmarks.addBookmark(mark(1).copy(synced = true)) }
+        phone.put(mark(1).copy(synced = true))
 
         phone.signIn()
 
@@ -444,10 +444,10 @@ class CloudSyncTest {
         putMark(1, "title" to "Cloud")
         putMark(2, "title" to "Cloud")
         val phone = phone()
-        runBlocking {
-            phone.bookmarks.addBookmark(mark(1, title = "Phone").copy(synced = false))
-            phone.bookmarks.addBookmark(mark(2, title = "Phone").copy(synced = true))
-        }
+        phone.put(
+            mark(1, title = "Phone").copy(synced = false),
+            mark(2, title = "Phone").copy(synced = true)
+        )
 
         phone.signIn()
 
@@ -467,7 +467,8 @@ class CloudSyncTest {
         // Saved here too before this phone knew the account: no third document.
         phone.accounts.signOut()
         val other = phone()
-        other.save(mark(3, link = link, title = "Newest"))
+        other.save(mark(3, link = link, title = "Saved again"))
+        other.edit(3) { it.copy(title = "Newest") }
         other.signIn()
 
         assertEquals("Newest", other.all().single().title)

@@ -179,15 +179,36 @@ class Phone(
 
     /** The app has started, and tried to send what waits; without a connection nothing arrives. */
     fun started() {
-        runBlocking { CompletableDeferred<Unit>().also { connections.send(it) }.await() }
+        val told = runBlocking {
+            withTimeoutOrNull(20_000) {
+                CompletableDeferred<Unit>().also { connections.send(it) }.await()
+            }
+        }
+        checkNotNull(told) { "the start of the sync did not take a connection in 20 s" }
         settle()
     }
 
-    /** Saves [bookmark] as the form does. */
+    /** Saves [bookmark] as the form does: a new one, made now, or an edit of the one with its id. */
     fun save(bookmark: Bookmark) {
         awaitLaterTime()
-        runBlocking { bookmarks.saveBookmark(bookmark) }
+        val taken = runBlocking {
+            val shown = bookmarks.getBookmarksById(listOf(bookmark.id)).firstOrNull()
+            if (shown == null) {
+                bookmarks.saveIfFree(
+                    bookmark.copy(creationDate = System.currentTimeMillis()),
+                    isNew = true
+                )
+            } else {
+                bookmarks.edit(bookmark.id, shown) { bookmark }
+            }
+        }
+        check(taken == null) { "the link is taken" }
         bookmarks.sendToCloud()
+    }
+
+    /** Puts [rows] on the phone just as they are, as an earlier version of the app left them. */
+    fun put(vararg rows: Bookmark) = runBlocking {
+        rows.forEach { db.bookmarkDao().addBookmark(it) }
     }
 
     fun edit(id: Long, change: (Bookmark) -> Bookmark) = save(change(bookmark(id)))

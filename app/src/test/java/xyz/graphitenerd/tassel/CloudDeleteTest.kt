@@ -356,7 +356,7 @@ class CloudDeleteTest {
     fun a_large_delete_and_its_undo_are_one_step_each() {
         val driver = CountingDriver()
         val phone = phone(driver = driver)
-        (1L..300L).forEach { runBlocking { phone.bookmarks.addBookmark(mark(it)) } }
+        (1L..300L).forEach { phone.put(mark(it)) }
         val ids = (1L..200L).toList()
         phone.selectInFolders(emptyList(), ids)
         val screen = phone.folderScreen
@@ -590,7 +590,7 @@ class CloudDeleteTest {
         // An update from an older version marks bookmarks as sent, which proves nothing.
         putMark(1)
         val phone = phone()
-        runBlocking { phone.bookmarks.addBookmark(mark(2).copy(synced = true)) }
+        phone.put(mark(2).copy(synced = true))
 
         phone.signIn()
 
