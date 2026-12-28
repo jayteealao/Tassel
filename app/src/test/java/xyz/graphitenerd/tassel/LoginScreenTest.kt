@@ -3,6 +3,9 @@ package xyz.graphitenerd.tassel
 import android.content.Context
 import android.os.Build
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -14,6 +17,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -35,6 +41,7 @@ import xyz.graphitenerd.tassel.screens.login.LoginCopy
 import xyz.graphitenerd.tassel.screens.login.LoginPhase
 import xyz.graphitenerd.tassel.screens.login.LoginScreen
 import xyz.graphitenerd.tassel.screens.login.LoginUiState
+import xyz.graphitenerd.tassel.service.AccountService
 import xyz.graphitenerd.tassel.service.GoogleIdTokenResult
 import xyz.graphitenerd.tassel.ui.theme.TasselTheme
 
@@ -150,5 +157,79 @@ class LoginScreenTest {
 
         assertEquals(LoginPhase.Done, vm.login.value.phase)
         assertEquals(1, signedIn)
+    }
+
+    /** Whether the sign-in screen is open; a finished sign-in closes it and counts in [returns]. */
+    private var open by mutableStateOf(true)
+    private var returns = 0
+
+    private fun showWhileOpen(account: AccountViewModel): StateRestorationTester {
+        val screen = StateRestorationTester(compose)
+        screen.setContent {
+            TasselTheme(darkTheme = false) {
+                if (open) {
+                    LoginScreen(
+                        account = account,
+                        onSignedIn = {
+                            returns++
+                            open = false
+                        }
+                    )
+                }
+            }
+        }
+        return screen
+    }
+
+    @Test
+    fun afterASessionThatEndedByItselfThePersonCanSignInAgain() {
+        val accounts = FakeAccountService()
+        val tokens = FakeTokenSource().apply {
+            repeat(2) { results += GoogleIdTokenResult.Token("t") }
+        }
+        showWhileOpen(AccountViewModel(accounts, tokens, FakeRepository()))
+        compose.onNodeWithText(LoginCopy.CONTINUE).performClick()
+        compose.waitForIdle()
+        assertEquals("the first sign-in leads back", 1, returns)
+
+        // Firebase reports no user, and nobody has signed out in the app.
+        compose.runOnIdle { accounts.signedIn.value = false }
+        compose.runOnIdle { open = true }
+
+        compose.onNodeWithText(LoginCopy.CONTINUE).assertIsDisplayed()
+        assertEquals("the screen stays open", 1, returns)
+
+        compose.onNodeWithText(LoginCopy.CONTINUE).performClick()
+        compose.waitForIdle()
+        assertEquals(2, accounts.tokens.size)
+        assertEquals("the second sign-in leads back once", 2, returns)
+    }
+
+    @Test
+    fun aSignInLeadsBackOnceWhenThePhoneTurnsAndTheAuthStateComesLate() {
+        val firebase = FakeAccountService()
+        val reported = MutableStateFlow(false)
+        val accounts = object : AccountService by firebase {
+            override val signedIn = reported
+        }
+        val picked = CompletableDeferred<GoogleIdTokenResult>()
+        val tokens = FakeTokenSource().apply { pending = picked }
+        val account = AccountViewModel(accounts, tokens, FakeRepository())
+        val screen = showWhileOpen(account)
+        compose.onNodeWithText(LoginCopy.CONTINUE).performClick()
+
+        screen.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText(LoginCopy.SIGNING_IN).assertIsNotEnabled()
+        assertEquals(0, returns)
+
+        compose.runOnIdle { picked.complete(GoogleIdTokenResult.Token("t")) }
+        compose.waitForIdle()
+        assertEquals("not reported yet", false, account.signedIn.value)
+        assertEquals(1, returns)
+
+        compose.runOnIdle { reported.value = true }
+        compose.waitForIdle()
+        assertEquals(true, account.signedIn.value)
+        assertEquals(1, returns)
     }
 }

@@ -80,6 +80,17 @@ class AccountViewModel @Inject constructor(
         LoginPhase.Failed
     }
 
+    /**
+     * Whether the person of a finished sign-in is still signed in. If that session has ended since,
+     * the sign-in is over and the screen starts afresh. It asks the account itself, because
+     * [signedIn] can lag behind.
+     */
+    fun stillSignedIn(): Boolean {
+        if (accounts.hasUser()) return true
+        _login.compareAndSet(LoginUiState(LoginPhase.Done), LoginUiState())
+        return false
+    }
+
     /** Back from the system's Add account screen: offer "Continue with Google" again. */
     fun onAccountAdded() {
         if (_login.value.phase == LoginPhase.NoAccount) _login.value = LoginUiState()

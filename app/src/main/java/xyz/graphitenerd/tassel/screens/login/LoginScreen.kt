@@ -53,7 +53,7 @@ fun LoginScreen(
     val context = LocalContext.current
     val signedIn by rememberUpdatedState(onSignedIn)
     LaunchedEffect(state.phase) {
-        if (state.phase == LoginPhase.Done) signedIn()
+        if (state.phase == LoginPhase.Done && account.stillSignedIn()) signedIn()
     }
     val addAccount = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
