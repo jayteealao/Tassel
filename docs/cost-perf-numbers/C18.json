@@ -309,7 +309,7 @@
   "notes": [
     "The time is one wait of 200 ms less for each download less. Loopback has no download time of its own, so the bytes cost nothing here. Other programs were busy on the PC in the second run, so some single times are high; requests and bytes do not vary.",
     "A server that refuses the old request (large-strict-416) now sends the whole page: 600,481 bytes in place of 32,769. That is the price of the site name and the media type.",
-    "A page that is not HTML, or that breaks off, still costs 2 requests: when the app's extension gives nothing, the library tries its own, which it always adds last. The bodies of the PDF are not read by the app.",
+    "A page that is not HTML, or that breaks off, still costs 2 requests: when the app's extension gives nothing, the library tries its own, which it always adds last. The app does not ask for the body of the PDF, but the connection read on for a moment when it was closed: PER-1.json has the bytes and the fix.",
     "charset-only-in-header: the letters are wrong before and after, because the library does not read the charset of the header."
   ],
   "keptBy": "LinkPreviewDownloadTest counts requests and bytes in the unit tests",

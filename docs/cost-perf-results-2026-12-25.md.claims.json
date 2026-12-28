@@ -1,7 +1,7 @@
 {
  "claims": [
   {
-   "claim": "C01: before First page of Recents with 5,000 bookmarks reads 5,000 rows; after 60 rows; commit c70451f",
+   "claim": "C01: before First page of Recents with 5,000 bookmarks reads 5,000 rows; after 60 rows; commit 48292b3",
    "source": "docs/cost-perf-numbers/C01.json => the commands under \"how\", the numbers under before and after"
   },
   {
@@ -21,7 +21,7 @@
    "source": "docs/cost-perf-numbers/C14.json => the commands under \"how\", the numbers under before and after"
   },
   {
-   "claim": "C15: before Delete 7.4 ms, Undo 1.7 ms (200 of 1,000); after 4.9 ms and 3.4 ms; commit 308789c",
+   "claim": "C15: before Deleting 200 of 1,000 in Recents takes 200 write statements, its Undo 1.7 ms; after 2 write statements, Undo 3.4 ms; commit 308789c",
    "source": "docs/cost-perf-numbers/C15.json => the commands under \"how\", the numbers under before and after"
   },
   {
@@ -53,8 +53,8 @@
    "source": "docs/cost-perf-numbers/C29.json => the commands under \"how\", the numbers under before and after"
   },
   {
-   "claim": "C31: before 0 of 44 build tasks from the cache; after 25 of 59; commit 02e7dea",
-   "source": "gh run view 51558055248 --log (db20d0a) => 44 actionable tasks: 44 executed; gh run view 52170910731 --log (bc0e8f6) => 59 actionable tasks: 34 executed, 25 from cache"
+   "claim": "C31: before 0 of 59 tasks from the cache, in the first push, with an empty cache; after 25 of 59, in the 8th; commit 02e7dea",
+   "source": "gh run view 51558055248 --log (db20d0a) => 44 actionable tasks: 44 executed; gh run view 52080032935 --log (d1f0f4f) => 59 actionable tasks, none from the cache; gh run view 52170910731 --log (bc0e8f6) => 59 actionable tasks: 34 executed, 25 from cache"
   },
   {
    "claim": "C32: before 652 passed lines in the log: 326 tests, twice; after 332 tests, once; commit 3b0cb0a",
@@ -73,7 +73,7 @@
    "source": ".github/workflows/android_build.yml:16, pr_check.yml:15 and manual-release.yml:19 => timeout-minutes 25, 25 and 40; the default of GitHub is 360"
   },
   {
-   "claim": "C44: before 5.02, 5.01, 5.04, 5.02 and 3.04 s; after 0.075 s at most for any test of those three classes; commit a10adcc",
+   "claim": "C44: before 5.02, 5.01, 5.04, 5.02 and 3.04 s; after 0.075 s at most for any test of those three classes, in one run; commit a10adcc",
    "source": "before: docs/test-baseline-2026-12-25.md and the ideas page, step 2; after: ./gradlew :app:testDebugUnitTest at 09c0130, app/build/test-results/testDebugUnitTest, classes FolderViewModelTest, FolderMoveUndoTest and ShareFolderMoveSyncTest => largest time 0.075"
   },
   {
@@ -85,8 +85,12 @@
    "source": "docs/cost-perf-numbers/PER-1.json => the commands under \"how\", the numbers under before and after"
   },
   {
-   "claim": "CI: 506 s in the middle before, 439 s for the first push, 147, 75, 219, 335, 251, 181 and 189 s for the next ones",
-   "source": "gh run list --branch orchestrate/test-purge-slop-perf --workflow \"Android Build\" --json headSha,startedAt,updatedAt => 439 d1f0f4f, 147 50605d2, 75 286ce5b, 219 6beb548, 335 d7765f9, 251 0134020, 181 20a43c3, 189 bc0e8f6; before: docs/test-baseline-2026-12-25.md"
+   "claim": "CI: 506 s in the middle before, 439 s for the first push, 147, 75, 219, 335, 251, 181, 189, 202, 162 (one test failed) and 149 s for the next ones",
+   "source": "gh run list --branch orchestrate/test-purge-slop-perf --workflow \"Android Build\" --json headSha,startedAt,updatedAt => 439 d1f0f4f, 147 50605d2, 75 286ce5b, 219 6beb548, 335 d7765f9, 251 0134020, 181 20a43c3, 189 bc0e8f6, 202 4f05a74, 162 015eb7b (failure), 149 68c651a; before: docs/test-baseline-2026-12-25.md"
+  },
+  {
+   "claim": "The release APK of 68c651a has 9,828,574 bytes",
+   "source": "./gradlew :app:assembleRelease -x :app:uploadCrashlyticsMappingFileRelease at 68c651a, then the size of app/build/outputs/apk/release/app-release.apk"
   },
   {
    "claim": "Release APK on this PC: 10,640,027 bytes before C29, 9,812,190 after C25, 827,837 less",
