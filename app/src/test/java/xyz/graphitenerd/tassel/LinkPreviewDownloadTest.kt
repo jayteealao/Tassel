@@ -6,6 +6,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.PrintStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.nio.charset.Charset
@@ -19,19 +22,23 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.shadows.ShadowLog
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
 import xyz.graphitenerd.tassel.screens.share.LinkPreview
+import xyz.graphitenerd.tassel.screens.share.PageDetails
 import xyz.graphitenerd.tassel.screens.share.UnfurlLinkPreviewer
 
 /**
@@ -264,7 +271,117 @@ class LinkPreviewDownloadTest {
             release.countDown()
         }
     }
+
+    // A page whose text arrives slowly, after its headers
+
+    private fun details(limit: Long) =
+        PageDetails(FakeRepository(), UnfurlLinkPreviewer()).also { it.limit = limit }
+
+    @Test
+    fun theTimeLimitEndsTheDownloadOfAPageThatNeverEnds() {
+        val page = server.drips("/endless")
+        val details = details(limit = 1_000)
+
+        runBlocking(Dispatchers.IO) {
+            withTimeout(10_000) { assertNull(details.of(server.url("/endless"))) }
+
+            assertTrue("it was in the text", page.sent.count == 0L)
+            assertTrue("the download went on", page.ended.await(5, TimeUnit.SECONDS))
+            // Too late is no answer: the next one asks again.
+            details.limit = 100
+            withTimeout(10_000) { details.of(server.url("/endless")) }
+        }
+        assertEquals(listOf("/endless", "/endless"), server.requests)
+    }
+
+    @Test
+    fun aCancelEndsTheDownloadInTheMiddleOfAPage() {
+        val page = server.drips("/endless")
+
+        runBlocking(Dispatchers.IO) {
+            val preview = async { UnfurlLinkPreviewer().preview(server.url("/endless")) }
+            assertTrue(page.sent.await(10, TimeUnit.SECONDS))
+            withTimeout(5_000) { preview.cancelAndJoin() }
+        }
+
+        assertTrue("the download went on", page.ended.await(5, TimeUnit.SECONDS))
+        assertEquals(listOf("/endless"), server.requests)
+    }
+
+    @Test
+    fun aCancelEndsAPageThatStopsInTheMiddle() {
+        val page = server.drips("/stuck", parts = PARTS)
+
+        runBlocking(Dispatchers.IO) {
+            val preview = async { UnfurlLinkPreviewer().preview(server.url("/stuck")) }
+            assertTrue(page.sent.await(10, TimeUnit.SECONDS))
+            // Now it waits for the next byte.
+            delay(100)
+            withTimeout(5_000) { preview.cancelAndJoin() }
+        }
+        page.goOn.countDown()
+        assertTrue("the connection stayed", page.ended.await(5, TimeUnit.SECONDS))
+    }
+
+    @Test
+    fun aSlowPageThatEndsInTimeGivesItsDetailsAndIsAskedForOnce() {
+        server.drips("/slow", parts = PARTS, end = true)
+        val details = details(limit = 20_000)
+
+        runBlocking(Dispatchers.IO) {
+            repeat(2) {
+                val page = withTimeout(30_000) { details.of(server.url("/slow")) }
+                assertEquals("A made-up article", page?.title)
+                assertEquals("article", page?.mediaType)
+            }
+        }
+        assertEquals(listOf("/slow"), server.requests)
+    }
+
+    @Test
+    fun noLinkGetsToTheLogWhenAPageGivesNoPreview() {
+        server.answer("/private.pdf", "application/pdf") { "%PDF".toByteArray() }
+        server.breakOff("/private-broken")
+        server.redirect("/private-round", "/private-round")
+        val endless = server.drips("/private-endless")
+        val badPicture = """<meta property="og:image" content="http://">"""
+        server.html("/private-page", page(head = badPicture))
+        val printed = ByteArrayOutputStream()
+        val (out, err) = System.out to System.err
+        val print = PrintStream(printed, true)
+        System.setOut(print)
+        System.setErr(print)
+        try {
+            val details = details(limit = 1_000)
+            runBlocking(Dispatchers.IO) {
+                for (path in listOf(".pdf", "-broken", "-round", "-endless")) {
+                    assertNull(path, details.of(server.url("/private$path")))
+                }
+                details.of(server.url("/private-page"))
+                val link = server.url("/private-endless")
+                val cancelled = async { UnfurlLinkPreviewer().preview(link) }
+                assertTrue(endless.sent.await(10, TimeUnit.SECONDS))
+                cancelled.cancelAndJoin()
+                // Nothing listens there.
+                assertNull(details.of("http://127.0.0.1:1/private"))
+            }
+        } finally {
+            System.setOut(out)
+            System.setErr(err)
+        }
+
+        val logged = ShadowLog.getLogs().map { "${it.msg} ${it.throwable}" } + printed.toString()
+        for (text in listOf("private", "127.0.0.1", "Failed to")) {
+            logged.forEach { assertFalse(it, text in it) }
+        }
+    }
 }
+
+/** The parts of a page that a test waits for, so that its reader is in the middle of it. */
+private const val PARTS = 10
+
+/** The parts of an endless page: 20 s of them, so that a test that is stuck in it ends and fails. */
+private const val ENDLESS = 2_000
 
 private const val ALL_TAGS = """
 <title>The title of the tab</title>
@@ -338,6 +455,45 @@ private class PageServer : AutoCloseable {
     fun redirect(path: String, target: String) = on(path) { exchange ->
         exchange.responseHeaders.add("Location", target)
         exchange.send(302, ByteArray(0))
+    }
+
+    /**
+     * What a page that [drips] does: [sent] opens after [PARTS] parts, [goOn] lets one that stopped
+     * send again, and [ended] opens when nobody reads it any more.
+     */
+    class Drip {
+        val sent = CountDownLatch(PARTS)
+        val goOn = CountDownLatch(1)
+        val ended = CountDownLatch(1)
+    }
+
+    /**
+     * Sends the headers and the head of a page at once, then a byte at a time: [parts] of them, and
+     * then the end of the page, or nothing until [Drip.goOn]. Without [parts] it is [ENDLESS].
+     */
+    fun drips(path: String, parts: Int = ENDLESS, end: Boolean = false): Drip {
+        val drip = Drip()
+        on(path) { exchange ->
+            exchange.responseHeaders.add("Content-Type", "text/html")
+            exchange.sendResponseHeaders(200, 0)
+            try {
+                val body = exchange.responseBody
+                body.write("<!doctype html><html><head>$ALL_TAGS</head><body>".toByteArray())
+                for (part in 0 until if (end) parts else ENDLESS) {
+                    if (part == parts) drip.goOn.await(20, TimeUnit.SECONDS)
+                    body.write('x'.code)
+                    body.flush()
+                    drip.sent.countDown()
+                    Thread.sleep(10)
+                }
+                body.close()
+            } catch (expected: IOException) {
+                drip.ended.countDown()
+            } finally {
+                exchange.close()
+            }
+        }
+        return drip
     }
 
     /** Closes the connection without an answer. */

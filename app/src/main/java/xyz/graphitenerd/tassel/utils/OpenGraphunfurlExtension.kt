@@ -2,31 +2,51 @@ package xyz.graphitenerd.tassel.utils
 
 import android.util.Log
 import java.io.IOException
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.saket.unfurl.UnfurlLogger
 import me.saket.unfurl.UnfurlResult
 import me.saket.unfurl.Unfurler
 import me.saket.unfurl.defaultOkHttpClient
 import me.saket.unfurl.extension.HtmlMetadataUnfurlerExtension
 import me.saket.unfurl.extension.UnfurlerScope
+import okhttp3.Call
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
+import okhttp3.OkHttpClient
 import org.jsoup.nodes.Document as JsoupDocument
 
 /**
  * Fetches the previews of pages, with one request for each link. A link that gives no preview gives
  * null. The answer is kept, that one too, so the same unfurler does not ask for the link again. Only
  * a fetch that was cancelled or took too long is no answer: the next one asks again.
+ *
+ * It has no time limit of its own: the caller sets one, with a cancel. A limit of the client that
+ * ended the fetch at the same moment would look like an answer of the page.
  */
 class PageUnfurler : Unfurler {
-    private val httpClient =
-        Unfurler.defaultOkHttpClient().newBuilder().addInterceptor(htmlOnly).build()
+    private val httpClient = Unfurler.defaultOkHttpClient().newBuilder()
+        .connectTimeout(0, TimeUnit.MILLISECONDS)
+        .readTimeout(0, TimeUnit.MILLISECONDS)
+        .writeTimeout(0, TimeUnit.MILLISECONDS)
+        .addInterceptor(htmlOnly)
+        .build()
 
     @Volatile
     private var unfurler = newUnfurler()
 
-    private fun newUnfurler() =
-        Unfurler(extensions = listOf(OpenGraphunfurlExtension()), httpClient = httpClient)
+    private fun newUnfurler() = Unfurler(
+        extensions = listOf(OpenGraphunfurlExtension()),
+        httpClient = httpClient,
+        // The one that it takes by itself prints the whole link, which Android puts in the log.
+        logger = UnfurlLogger.noOp()
+    )
 
     override suspend fun unfurl(url: String): UnfurlResult? {
         val result = unfurler.unfurl(url)
@@ -66,7 +86,7 @@ private object NoPreview
 private class OpenGraphunfurlExtension : HtmlMetadataUnfurlerExtension(htmlByteLimit = WHOLE_PAGE) {
     override suspend fun UnfurlerScope.unfurl(url: HttpUrl): UnfurlResult =
         withContext(Dispatchers.IO) {
-            val html = downloadHtml(url) ?: return@withContext noPreview(url)
+            val html = downloadUntilCancelled(url) ?: return@withContext noPreview(url)
             val page = extractMetadata(html) ?: return@withContext noPreview(url)
             UnfurlResult(
                 url = page.url,
@@ -82,6 +102,39 @@ private class OpenGraphunfurlExtension : HtmlMetadataUnfurlerExtension(htmlByteL
                 )
             )
         }
+
+    /**
+     * As [downloadHtml], but a cancel ends it at any time. That one hears of a cancel only until the
+     * headers are in: then it reads the page in one blocking call, which ends when the request does.
+     */
+    private suspend fun UnfurlerScope.downloadUntilCancelled(url: HttpUrl): JsoupDocument? {
+        val library = this
+        val request = AtomicReference<Call?>()
+        val scope = object : UnfurlerScope {
+            override val logger: UnfurlLogger = library.logger
+            override val httpClient: OkHttpClient = library.httpClient.newBuilder()
+                .addInterceptor { chain ->
+                    request.set(chain.call())
+                    chain.proceed(chain.request())
+                }.build()
+        }
+        return coroutineScope {
+            // At once, so that no cancel comes before it.
+            val ending = launch(start = CoroutineStart.UNDISPATCHED) {
+                try {
+                    awaitCancellation()
+                } finally {
+                    request.get()?.cancel()
+                }
+            }
+            try {
+                scope.downloadHtml(url)
+            } finally {
+                request.set(null)
+                ending.cancel()
+            }
+        }
+    }
 
     private fun noPreview(url: HttpUrl) = UnfurlResult(
         url = url,
