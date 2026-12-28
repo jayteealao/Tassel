@@ -118,7 +118,9 @@ class NewBookmarkViewModel @AssistedInject constructor(
     init {
         // "Already saved in" names a folder that is no longer here once the phone was emptied.
         viewModelScope.launch {
-            bookmarkRepository.emptied.drop(1).collect { _uiState.update { it.copy(saveError = null) } }
+            bookmarkRepository.emptied.drop(1).collect {
+                _uiState.update { it.copy(saveError = null) }
+            }
         }
     }
 

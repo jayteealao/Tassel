@@ -70,12 +70,6 @@ class StorageServiceImpl @Inject constructor(
     /** The documents of which a commit got no answer. */
     private val unanswered: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-    private fun uploadOf(document: String): UploadEnd = when {
-        running.containsKey(document) -> UploadEnd.Running
-        document in unanswered -> UploadEnd.Unknown
-        else -> UploadEnd.Known
-    }
-
     /** Reads and deletes in one step. A document that holds nothing readable goes as well. */
     private suspend fun <T : Any> delete(
         name: String,
@@ -86,7 +80,12 @@ class StorageServiceImpl @Inject constructor(
         val document = collection(name).document(id.toString())
         val caller = currentCoroutineContext().job
         // Before the delete: an upload that ends meanwhile can have arrived after it.
-        val upload = uploadOf("$name/$id")
+        val key = "$name/$id"
+        val upload = when {
+            running.containsKey(key) -> UploadEnd.Running
+            key in unanswered -> UploadEnd.Unknown
+            else -> UploadEnd.Known
+        }
         return firestore.runTransaction { transaction ->
             val stored = transaction.get(document)
             val kept = read(stored.id, stored.data)?.takeUnless(wanted)

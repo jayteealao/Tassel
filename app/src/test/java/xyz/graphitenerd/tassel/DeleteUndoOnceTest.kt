@@ -129,7 +129,9 @@ class DeleteUndoOnceTest {
         var emptiesOnDelete = false
         val bookmarks = object : IBookmarkRepository by repo {
             override suspend fun delete(bookmarkIds: List<Long>, folderIds: List<Long>) =
-                repo.delete(bookmarkIds, folderIds).also { if (emptiesOnDelete) repo.emptied.value++ }
+                repo.delete(bookmarkIds, folderIds).also {
+                    if (emptiesOnDelete) repo.emptied.value++
+                }
 
             override fun undoDelete(deletion: Deletion, onFailed: () -> Unit) {
                 repo.emptied.value++

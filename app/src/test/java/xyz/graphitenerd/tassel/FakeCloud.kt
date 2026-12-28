@@ -209,7 +209,7 @@ class FakeCloud {
             val field = call.getArgument<String>(0)
             val value = call.getArgument<Any?>(1)
             val query = stub<Query>()
-            fun answers(query: Query, limit: Long?) =
+            fun answers(query: Query, limit: Long?) {
                 `when`(query.get(Source.SERVER)).thenAnswer {
                     later {
                         check(signedIn)
@@ -218,6 +218,7 @@ class FakeCloud {
                         read(name, field, down = false, limit = limit) { it == value }
                     }
                 }
+            }
             answers(query, limit = null)
             `when`(query.limit(anyLong())).thenAnswer { limited ->
                 stub<Query>().also { answers(it, limited.getArgument<Long>(0)) }

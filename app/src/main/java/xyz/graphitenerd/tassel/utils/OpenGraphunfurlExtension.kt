@@ -34,11 +34,11 @@ import org.jsoup.nodes.Document as JsoupDocument
  * ended the fetch at the same moment would look like an answer of the page.
  *
  * @param client Makes the requests; a test watches them with one of its own
- * @param io Where the pages are read
+ * @param dispatcher Where the pages are read
  */
 class PageUnfurler(
     client: OkHttpClient = Unfurler.defaultOkHttpClient(),
-    private val io: CoroutineDispatcher = Dispatchers.IO
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : Unfurler {
     private val httpClient = client.newBuilder()
         .connectTimeout(0, TimeUnit.MILLISECONDS)
@@ -51,7 +51,7 @@ class PageUnfurler(
     private var unfurler = newUnfurler()
 
     private fun newUnfurler() = Unfurler(
-        extensions = listOf(OpenGraphunfurlExtension(io)),
+        extensions = listOf(OpenGraphunfurlExtension(dispatcher)),
         httpClient = httpClient,
         // The one that it takes by itself prints the whole link, which Android puts in the log.
         logger = UnfurlLogger.noOp()
@@ -92,10 +92,10 @@ private object NoPreview
  * It reads the whole page: with the library's own limit of 32 KB, a page that names its type
  * later would lose it, and the Videos collection filters on that type.
  */
-private class OpenGraphunfurlExtension(private val io: CoroutineDispatcher) :
+private class OpenGraphunfurlExtension(private val dispatcher: CoroutineDispatcher) :
     HtmlMetadataUnfurlerExtension(htmlByteLimit = WHOLE_PAGE) {
     override suspend fun UnfurlerScope.unfurl(url: HttpUrl): UnfurlResult =
-        withContext(io) {
+        withContext(dispatcher) {
             val html = downloadUntilCancelled(url) ?: return@withContext noPreview(url)
             val page = extractMetadata(html) ?: return@withContext noPreview(url)
             UnfurlResult(

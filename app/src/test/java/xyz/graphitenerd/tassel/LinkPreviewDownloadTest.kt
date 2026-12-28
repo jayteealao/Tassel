@@ -400,8 +400,9 @@ class LinkPreviewDownloadTest {
         clock.runCurrent()
         slow.goOn.countDown()
 
-        for (preview in listOf(first, onClock { first.join(); details.of(server.url("/slow")) })) {
-            val page = preview.result()
+        repeat(2) { time ->
+            val asked = if (time == 0) first else onClock { details.of(server.url("/slow")) }
+            val page = asked.result()
             assertEquals("A made-up article", page?.title)
             assertEquals("article", page?.mediaType)
         }
