@@ -116,9 +116,10 @@ class DeleteUndoOnceTest {
         repo.emptied.value++
 
         compose.awaitGone("Moved 1 bookmark to ${folder.name}")
-        // Longer than a message shows, so one that waits behind it has its turn.
-        compose.mainClock.advanceTimeBy(30_000)
+        // Now the one behind it would have its turn.
+        compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()
+        assertNull(vm.recentScreenState.value.deleteNotice)
         compose.onAllNodesWithText("Undo").assertCountEquals(0)
         compose.onAllNodesWithText("Deleted “${second.title}”").assertCountEquals(0)
     }

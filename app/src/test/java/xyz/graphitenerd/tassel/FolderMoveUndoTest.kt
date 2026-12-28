@@ -1,6 +1,7 @@
 package xyz.graphitenerd.tassel
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -145,51 +146,46 @@ class FolderMoveUndoTest {
         assertEquals(listOf(5L, 7L), listOf(101L, 102L).map { repository.folderOf(it) })
     }
 
-    /** [repository], whose phone is emptied for another account at the end of a move or an undo. */
-    private val emptiedMeanwhile = object : IBookmarkRepository by repository {
+    /** [repository], whose moves and undos end only when [goOn] does. */
+    private inner class Slow : IBookmarkRepository by repository {
+        var goOn = CompletableDeferred(Unit)
+
         override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int =
-            repository.moveBookmarks(ids, folderId).also { repository.emptied.value++ }
+            repository.moveBookmarks(ids, folderId).also { goOn.await() }
 
         override suspend fun undoChanges(changes: List<BookmarkChange>) {
             repository.undoChanges(changes)
-            repository.emptied.value++
+            goOn.await()
         }
     }
 
     @Test
-    fun a_move_during_which_the_phone_is_emptied_gives_no_message() {
-        val mover = FolderMoveController(
-            emptiedMeanwhile,
-            repository,
-            TestScope(dispatcher),
-            dispatcher
-        )
-        mover.open(listOf(101), "Recents")
-        mover.sheet.pick(9)
-
-        mover.confirm(listOf(101), emptyList()) {}
-
-        assertEquals(1, repository.emptied.value)
-        assertNull(mover.lastMove.value)
-    }
-
-    @Test
-    fun an_undo_during_which_the_phone_is_emptied_does_not_say_that_a_folder_is_gone() {
-        // Its first move empties nothing.
-        val bookmarks = object : IBookmarkRepository by emptiedMeanwhile {
-            override suspend fun moveBookmarks(ids: List<Long>, folderId: Long): Int =
-                repository.moveBookmarks(ids, folderId)
+    fun a_move_or_an_undo_during_which_the_phone_is_emptied_gives_no_message() {
+        val slow = Slow()
+        val mover = FolderMoveController(slow, repository, TestScope(dispatcher), dispatcher)
+        fun move() {
+            mover.open(listOf(102), "Recents")
+            mover.sheet.pick(9)
+            mover.confirm(listOf(102), emptyList()) {}
         }
-        val mover = FolderMoveController(bookmarks, repository, TestScope(dispatcher), dispatcher)
-        mover.open(listOf(102), "Recents")
-        mover.sheet.pick(9)
-        mover.confirm(listOf(102), emptyList()) {}
+        move()
+        val record = mover.lastMove.value!!
         kotlinx.coroutines.runBlocking { repository.deleteFolderById(7) }
 
-        mover.undo(mover.lastMove.value!!)
-
-        assertEquals(1, repository.emptied.value)
+        // Its folder is gone, which the undo would say.
+        slow.goOn = CompletableDeferred()
+        mover.undo(record)
+        repository.emptied.value++
+        slow.goOn.complete(Unit)
+        assertEquals(1L, repository.folderOf(102))
         assertNull(mover.undoFallback.value)
+
+        slow.goOn = CompletableDeferred()
+        move()
+        repository.emptied.value++
+        slow.goOn.complete(Unit)
+        assertEquals(9L, repository.folderOf(102))
+        assertNull(mover.lastMove.value)
     }
 
     @Test
