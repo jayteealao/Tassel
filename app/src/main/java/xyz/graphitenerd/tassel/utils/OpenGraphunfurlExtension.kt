@@ -4,10 +4,12 @@ import android.util.Log
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.saket.unfurl.UnfurlLogger
@@ -20,6 +22,7 @@ import okhttp3.Call
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Response
 import org.jsoup.nodes.Document as JsoupDocument
 
 /**
@@ -29,9 +32,15 @@ import org.jsoup.nodes.Document as JsoupDocument
  *
  * It has no time limit of its own: the caller sets one, with a cancel. A limit of the client that
  * ended the fetch at the same moment would look like an answer of the page.
+ *
+ * @param client Makes the requests; a test watches them with one of its own
+ * @param io Where the pages are read
  */
-class PageUnfurler : Unfurler {
-    private val httpClient = Unfurler.defaultOkHttpClient().newBuilder()
+class PageUnfurler(
+    client: OkHttpClient = Unfurler.defaultOkHttpClient(),
+    private val io: CoroutineDispatcher = Dispatchers.IO
+) : Unfurler {
+    private val httpClient = client.newBuilder()
         .connectTimeout(0, TimeUnit.MILLISECONDS)
         .readTimeout(0, TimeUnit.MILLISECONDS)
         .writeTimeout(0, TimeUnit.MILLISECONDS)
@@ -42,7 +51,7 @@ class PageUnfurler : Unfurler {
     private var unfurler = newUnfurler()
 
     private fun newUnfurler() = Unfurler(
-        extensions = listOf(OpenGraphunfurlExtension()),
+        extensions = listOf(OpenGraphunfurlExtension(io)),
         httpClient = httpClient,
         // The one that it takes by itself prints the whole link, which Android puts in the log.
         logger = UnfurlLogger.noOp()
@@ -83,9 +92,10 @@ private object NoPreview
  * It reads the whole page: with the library's own limit of 32 KB, a page that names its type
  * later would lose it, and the Videos collection filters on that type.
  */
-private class OpenGraphunfurlExtension : HtmlMetadataUnfurlerExtension(htmlByteLimit = WHOLE_PAGE) {
+private class OpenGraphunfurlExtension(private val io: CoroutineDispatcher) :
+    HtmlMetadataUnfurlerExtension(htmlByteLimit = WHOLE_PAGE) {
     override suspend fun UnfurlerScope.unfurl(url: HttpUrl): UnfurlResult =
-        withContext(Dispatchers.IO) {
+        withContext(io) {
             val html = downloadUntilCancelled(url) ?: return@withContext noPreview(url)
             val page = extractMetadata(html) ?: return@withContext noPreview(url)
             UnfurlResult(
@@ -110,12 +120,13 @@ private class OpenGraphunfurlExtension : HtmlMetadataUnfurlerExtension(htmlByteL
     private suspend fun UnfurlerScope.downloadUntilCancelled(url: HttpUrl): JsoupDocument? {
         val library = this
         val request = AtomicReference<Call?>()
+        val answer = AtomicReference<Response?>()
         val scope = object : UnfurlerScope {
             override val logger: UnfurlLogger = library.logger
             override val httpClient: OkHttpClient = library.httpClient.newBuilder()
                 .addInterceptor { chain ->
                     request.set(chain.call())
-                    chain.proceed(chain.request())
+                    chain.proceed(chain.request()).also(answer::set)
                 }.build()
         }
         return coroutineScope {
@@ -130,6 +141,12 @@ private class OpenGraphunfurlExtension : HtmlMetadataUnfurlerExtension(htmlByteL
             try {
                 scope.downloadHtml(url)
             } finally {
+                // A cancel just after the answer came: the library drops that one without closing
+                // it, and `ending` may not have run yet.
+                if (!isActive) {
+                    request.get()?.cancel()
+                    answer.get()?.close()
+                }
                 request.set(null)
                 ending.cancel()
             }

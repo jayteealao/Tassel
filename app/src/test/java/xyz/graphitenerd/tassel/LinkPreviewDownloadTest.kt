@@ -17,16 +17,30 @@ import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.withTimeout
+import me.saket.unfurl.Unfurler
+import me.saket.unfurl.defaultOkHttpClient
+import okhttp3.Call
+import okhttp3.Connection
+import okhttp3.EventListener
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,13 +52,16 @@ import org.robolectric.shadows.ShadowLog
 import xyz.graphitenerd.tassel.data.AppDatabase
 import xyz.graphitenerd.tassel.data.repository.FolderRepository
 import xyz.graphitenerd.tassel.screens.share.LinkPreview
+import xyz.graphitenerd.tassel.screens.share.PREVIEW_TIMEOUT_MS
 import xyz.graphitenerd.tassel.screens.share.PageDetails
 import xyz.graphitenerd.tassel.screens.share.UnfurlLinkPreviewer
+import xyz.graphitenerd.tassel.utils.PageUnfurler
 
 /**
  * One preview downloads its page once, all of it, and every field comes from that one download.
  * The pages are made up and come from a server in the test, which counts requests and bytes.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class LinkPreviewDownloadTest {
 
@@ -323,6 +340,40 @@ class LinkPreviewDownloadTest {
         assertTrue("the connection stayed", page.ended.await(5, TimeUnit.SECONDS))
     }
 
+    /** Only the test moves this clock, so a time limit passes when the test says so. */
+    private val clock = TestCoroutineScheduler()
+
+    private fun <T> onClock(work: suspend () -> T): Deferred<T> =
+        CoroutineScope(UnconfinedTestDispatcher(clock)).async { work() }
+
+    @Test
+    fun aCancelOrTheTimeLimitJustAsTheAnswerArrivesEndsTheDownloadToo() {
+        for (byLimit in listOf(true, false)) {
+            val page = server.drips("/arrives-$byLimit")
+            val watched = WatchedClient()
+            val steps = StepByStep()
+            val previewer = UnfurlLinkPreviewer(PageUnfurler(watched.client, steps))
+            val details = PageDetails(FakeRepository(), previewer)
+
+            val preview = onClock { details.of(server.url("/arrives-$byLimit")) }
+            // It asks for the page.
+            steps.next().run()
+            // The answer is there, and the fetch has not gone on with it yet.
+            val takesTheAnswer = steps.next()
+            if (byLimit) {
+                clock.advanceTimeBy(PREVIEW_TIMEOUT_MS)
+                clock.runCurrent()
+            } else {
+                preview.cancel()
+            }
+            takesTheAnswer.run()
+            while (!preview.isCompleted) steps.next().run()
+
+            assertTrue("the request went on", page.ended.await(STUCK, TimeUnit.SECONDS))
+            assertTrue("nobody closed the answer", watched.closed.await(STUCK, TimeUnit.SECONDS))
+        }
+    }
+
     @Test
     fun aSlowPageThatEndsInTimeGivesItsDetailsAndIsAskedForOnce() {
         server.drips("/slow", parts = PARTS, end = true)
@@ -375,6 +426,34 @@ class LinkPreviewDownloadTest {
             logged.forEach { assertFalse(it, text in it) }
         }
     }
+}
+
+/** Seconds after which a test that waits for what never comes ends and fails. No check is about it. */
+private const val STUCK = 60L
+
+/** Runs its work only when the test does, piece by piece, so that something can come in between. */
+private class StepByStep : CoroutineDispatcher() {
+    private val waiting = LinkedBlockingQueue<Runnable>()
+
+    override fun dispatch(context: CoroutineContext, block: Runnable) {
+        waiting += block
+    }
+
+    /** The next piece of work, once there is one. */
+    fun next(): Runnable =
+        checkNotNull(waiting.poll(STUCK, TimeUnit.SECONDS)) { "no more work came" }
+}
+
+/** The client of the library, and what it does with its connections. */
+private class WatchedClient {
+    /** Opens when an answer was read to its end or closed, so that its connection is free. */
+    val closed = CountDownLatch(1)
+
+    val client: OkHttpClient = Unfurler.defaultOkHttpClient().newBuilder()
+        .eventListener(object : EventListener() {
+            override fun connectionReleased(call: Call, connection: Connection) = closed.countDown()
+        })
+        .build()
 }
 
 /** The parts of a page that a test waits for, so that its reader is in the middle of it. */

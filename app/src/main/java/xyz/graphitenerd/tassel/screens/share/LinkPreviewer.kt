@@ -21,8 +21,9 @@ fun interface LinkPreviewer {
 }
 
 /** The preview read from the page's HTML and Open Graph tags. It fails closed, with null. */
-class UnfurlLinkPreviewer @Inject constructor() : LinkPreviewer {
-    private val unfurler = PageUnfurler()
+class UnfurlLinkPreviewer internal constructor(private val unfurler: PageUnfurler) : LinkPreviewer {
+    @Inject
+    constructor() : this(PageUnfurler())
 
     override suspend fun preview(url: String): LinkPreview? {
         val result = unfurler.unfurl(url) ?: return null
