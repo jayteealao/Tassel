@@ -49,7 +49,8 @@ This page keeps the verdicts as they were decided. The line numbers in it, and i
 - **The five long waits are gone.** A wait of FolderViewModelTest or FolderMoveUndoTest that never comes true now fails.
 - **AppStateStoreTest is mended.** It read the settings file while the library replaced it. Windows refuses to replace a file that is open, and the sync stops for good at a write that fails. The log of a failing run shows the refused move. The test now reads on the thread that writes.
 - **295 tests are left** of the 328: 294 in the unit suite and one for a device. New tests are not counted here. Before the last six, the suite took 38.2 s in one run after the work, against 154.9 s in one run before it. Other work on the PC made times vary a lot (the ten runs of the baseline had a median of 72.8 s), so this is not the measure of the gain.
-- **The final suite has 562 tests**, because the cloud sync and the bug fixes brought new ones. Ten runs in a row passed, with a median of 36.1 s for the test task (`e48cd53`).
+- **The final suite has 586 tests**, because the cloud sync and the bug fixes brought new ones. Ten runs in a row passed at `2c8599c`.
+- **The time is measured on an earlier commit.** With both suites in turns, 8 runs each, the old one had a median of 50.0 s and the new one, then 562 tests, 34.3 s (`015eb7b`). The same comparison of the final code, 6 runs each on a PC that other work kept busy, gave 58.1 s and 56.1 s. Single runs took from 41 to 141 s, so it neither confirms nor refutes the gain. No test class is more than about a second slower than in the ten runs of `e48cd53`.
 
 Seven tests have a new name. Six were trimmed. The seventh, `loadingABookmarkPutsItsLinkInTheForm`, is a good test: the form reset that its second half called is gone from the app, so that half went, and the check that caught the mistake stays.
 
