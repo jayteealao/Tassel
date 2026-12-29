@@ -661,8 +661,16 @@
       "source": ".ai/run/logs/break-then-full-20261227T063549Z-eb83.log => BookmarkViewModelTest and GoogleIdTokenSourceTest.anyOtherCredentialFails FAILED; setUserId in BookmarkRepository.kt:65, FolderRepository.kt:26 and BookmarkViewModel.kt:245, all under app/src/main/java/xyz/graphitenerd/tassel"
     },
     {
-      "claim": "Ten runs of the final suite passed in a row: 562 tests, median 36.1 s for the test task",
-      "source": "node .ai/run/test-purge-slop-perf/harness/suite-runs.mjs --runs 10 --label final => failed-runs: 0; the ten files of .ai/run/test-purge-slop-perf/suite/final"
+      "claim": "Ten runs of the final suite passed in a row: 586 tests at 2c8599c",
+      "source": "node .ai/run/test-purge-slop-perf/harness/suite-runs.mjs --runs 10 --label final-2c8599c-busy => failed-runs: 0; the ten files of .ai/run/test-purge-slop-perf/suite/final-2c8599c-busy"
+    },
+    {
+      "claim": "Both suites in turns: 50.0 s and 34.3 s at 015eb7b, 8 runs each; 58.1 s and 56.1 s at 2c8599c, 6 runs each on a busy PC, single runs from 41 to 141 s",
+      "source": "testTaskSeconds in the files of .ai/run/test-purge-slop-perf/suite-side-by-side/final3 and .ai/run/test-purge-slop-perf/suite-side-by-side/2c8599c, folders old and new"
+    },
+    {
+      "claim": "No test class is more than about a second slower at 2c8599c than in the ten runs of e48cd53",
+      "source": "classSeconds, the shortest time of each class, in .ai/run/test-purge-slop-perf/suite/final against suite/final-2c8599c-busy and suite-side-by-side/2c8599c/new; the largest difference is LinkPreviewDownloadTest, 0.6 s to 1.6 s"
     },
     {
       "claim": "Five kept or trimmed tests were replaced by the cloud sync",
